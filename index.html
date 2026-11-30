@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.8.7: รายงาน ทม. ค้นหาชื่อจาก LINE แบบอัจฉริยะ — สะกดต่างแต่ออกเสียงเหมือนกันก็หาเจอ (เช่น เอิร์ธ = เอิร์ท) ทั้งชื่อเล่น ชื่อจริง นามสกุล และเลือกใส่รายชื่อเป็นทีมได้">
-    <meta name="app-version" content="2.8.7">
+    <meta name="app-update-note" content="อัปเดต v2.8.8: รายงาน ทม. วางรายชื่อจาก LINE — ถ้าชื่อซ้ำกันหลายคน เลือกได้ว่าจะเอาคนไหน (แสดงทีม ตำแหน่ง เบอร์โทร ให้ตัดสินใจ)">
+    <meta name="app-version" content="2.8.8">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -3871,7 +3871,9 @@
                 const p = cands[0];
                 if (used.has(p.id)) { items.push({ input, person: p, type: m.type, duplicate: true }); return; }
                 used.add(p.id);
-                items.push({ input, person: p, type: m.type, partial: m.score < 70 || m.fuzzy, fuzzy: m.fuzzy, others: m.candidates.length > 1 ? m.candidates.filter(x => x.id !== p.id) : [] });
+                const multi = m.candidates.length > 1;
+                // v2.8.8: ชื่อซ้ำหลายคน → เก็บตัวเลือกทั้งหมดไว้ให้ผู้ใช้เลือกเอง
+                items.push({ input, person: p, type: m.type, partial: m.score < 70 || m.fuzzy, fuzzy: m.fuzzy, choices: multi ? m.candidates : [], needsPick: multi, others: multi ? m.candidates.filter(x => x.id !== p.id) : [] });
             };
 
             String(text || '').split(/[\n\r,;\/|]+/).forEach(seg => {
@@ -3959,7 +3961,7 @@
             const res = tmReportState.pasteResult;
             let resultHtml = '';
             if (res) {
-                const rowsHtml = res.items.map(it => {
+                const rowsHtml = res.items.map((it, itIdx) => {
                     const p = it.person;
                     const badge = it.duplicate
                         ? '<span class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-semibold">ซ้ำ — ข้าม</span>'
@@ -3970,7 +3972,26 @@
                     const fuzzyNote = it.fuzzy && it.slot
                         ? `<div class="text-[10px] text-amber-700 mt-0.5"><i class="fa-solid fa-spell-check mr-1"></i>สะกดไม่ตรงกับข้อมูล — ระบบเข้าใจว่าคือ "${escHtml(p.nickname || p.firstName || '')}" กรุณาตรวจสอบ</div>`
                         : '';
-                    const others = it.others && it.others.length
+                    // v2.8.8: ชื่อซ้ำ → ให้เลือกว่าจะเอาคนไหน
+                    const choices = it.slot && it.choices && it.choices.length > 1
+                        ? `<div class="mt-1.5 rounded-lg border ${it.needsPick ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-gray-50'} p-2">
+                            <div class="text-[10.5px] font-semibold ${it.needsPick ? 'text-amber-800' : 'text-gray-600'} mb-1.5">
+                                <i class="fa-solid ${it.needsPick ? 'fa-triangle-exclamation' : 'fa-circle-check text-emerald-600'} mr-1"></i>${it.needsPick ? `ชื่อ "${escHtml(it.input)}" ตรงกับ ${it.choices.length} คน — แตะเลือกคนที่ต้องการ` : 'เลือกแล้ว (แตะเพื่อเปลี่ยนคน)'}
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${it.choices.map(c => {
+                                    const on = c.id === p.id;
+                                    const team = teamLabelOf(c.team);
+                                    return `<button type="button" onclick="pickTmPasteCandidate(${itIdx}, this.dataset.pid)" data-pid="${escHtml(c.id)}"
+                                        class="text-left px-2.5 py-1.5 rounded-lg border text-[11px] leading-tight transition ${on ? (it.needsPick ? 'bg-white border-navy-900 text-navy-900 ring-1 ring-navy-900' : 'bg-navy-900 border-navy-900 text-gold-400 shadow') : 'bg-white border-gray-300 text-navy-900 hover:border-gold-500'}">
+                                        <i class="fa-solid ${on ? 'fa-circle-dot' : 'fa-circle'} ${on ? '' : 'text-gray-300'} mr-1"></i><b>${escHtml(personFullName(c))}</b>${c.nickname ? ` (${escHtml(c.nickname)})` : ''}
+                                        <span class="block ${on && !it.needsPick ? 'text-gold-300' : 'text-gray-500'} mt-0.5 pl-4">${team ? escHtml(team) : 'ไม่ระบุสังกัด'}${c.position ? ' • ' + escHtml(c.position) : ''}${c.phone ? ' • ' + escHtml(c.phone) : ''}</span>
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                        </div>`
+                        : '';
+                    const others = !choices && it.others && it.others.length
                         ? `<div class="text-[10px] text-amber-700 mt-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ชื่อนี้ซ้ำกับ: ${it.others.map(o => escHtml(personFullName(o)) + (teamLabelOf(o.team) ? ` [${escHtml(teamLabelOf(o.team))}]` : '')).join(', ')} — ตรวจสอบและเลือกใหม่ได้ที่ช่องด้านล่าง</div>`
                         : '';
                     return `<div class="flex items-start gap-2 py-1.5 border-b border-gray-100 last:border-0">
@@ -3978,16 +3999,18 @@
                         <div class="min-w-0 flex-1 text-xs">
                             <span class="text-gray-500">"${escHtml(it.input)}"</span> <i class="fa-solid fa-arrow-right text-[10px] text-gray-400 mx-1"></i>
                             <b class="text-navy-900">${escHtml(personFullName(p))}</b>${p.nickname ? ` <span class="text-gray-500">(${escHtml(p.nickname)})</span>` : ''} ${badge}
-                            ${fuzzyNote}${others}
+                            ${fuzzyNote}${others}${choices}
                         </div>
                     </div>`;
                 }).join('');
                 const placed = res.items.filter(it => it.slot).length;
+                const pending = res.items.filter(it => it.slot && it.needsPick).length;
                 resultHtml = `
-                    <div class="mt-3 rounded-xl border border-gray-200 bg-white p-3">
+                    <div id="tmPasteResultBox" class="mt-3 rounded-xl border border-gray-200 bg-white p-3">
                         <div class="text-xs font-bold text-navy-900 mb-1.5">
                             <i class="fa-solid fa-list-check text-gold-500 mr-1"></i>${res.mode === 'team' ? 'ใส่รายชื่อทั้งทีม' : 'ผลการค้นหา'}: ใส่รายชื่อแล้ว ${placed} นาย${placed ? ` (ลำดับที่ ${res.start}–${res.start + placed - 1})` : ''}
                         </div>
+                        ${pending ? `<div class="mb-2 text-[11px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-user-group mr-1"></i>มีชื่อซ้ำ ${pending} รายการ — ระบบใส่คนแรกไว้ก่อน กรุณาเลือกว่าจะเอาคนไหน</div>` : ''}
                         ${rowsHtml || '<div class="text-xs text-gray-400">ไม่พบรายชื่อที่ตรงกับข้อมูลกำลังพล</div>'}
                         ${res.unmatched.length ? `<div class="mt-2 text-[11px] text-red-600 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-circle-xmark mr-1"></i>หาไม่พบในข้อมูลกำลังพล: ${res.unmatched.map(u => escHtml(u)).join(', ')}</div>` : ''}
                     </div>`;
@@ -4083,7 +4106,14 @@
             const { items, unmatched } = tmParsePastedNames(tmReportState.pasteText, tmSelectedTeams());
             const { start, placed } = tmPlaceItems(items, tmReportState.pasteStart);
             const fuzzyCount = items.filter(it => it.slot && it.fuzzy).length;
+            const pickCount = items.filter(it => it.slot && it.needsPick).length;
             tmReportState.pasteResult = { items, unmatched, start, mode: 'paste' };
+            if (pickCount) {
+                showStatusPopup('มีชื่อซ้ำ — กรุณาเลือก', `ใส่ ${placed} นาย • มีชื่อที่ตรงกับหลายคน ${pickCount} รายการ กรุณาเลือกว่าจะเอาคนไหนในผลการค้นหา`, 'edit', 2600);
+                render();
+                setTimeout(() => { const el = document.getElementById('tmPasteResultBox'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+                return;
+            }
             if (placed) {
                 showStatusPopup('ใส่รายชื่อเรียบร้อย', `ใส่ ${placed} นาย เริ่มลำดับที่ ${start}${fuzzyCount ? ` • สะกดใกล้เคียง ${fuzzyCount} รายการ (ตรวจสอบ)` : ''}${unmatched.length ? ` • หาไม่พบ ${unmatched.length} รายการ` : ''}`, 'success', 2000);
             } else if (items.length) {
@@ -4132,6 +4162,39 @@
                 showStatusPopup('ล้างการจัดรายชื่อเรียบร้อย', `ล้างรายชื่อ ${assigned} นายแล้ว`, 'delete', 1500);
                 render();
             });
+        }
+        // v2.8.8: เลือกคนที่ต้องการเมื่อชื่อซ้ำกันหลายคน (ถ้าคนที่เลือกอยู่ในลำดับอื่นแล้ว จะสลับตำแหน่งกันให้)
+        function pickTmPasteCandidate(itIdx, pid) {
+            const res = tmReportState.pasteResult;
+            const it = res && res.items[itIdx];
+            if (!it || !it.slot) return;
+            const person = (it.choices || []).find(c => c.id === pid) || (db.personnel || []).find(c => c.id === pid);
+            if (!person) return;
+            const slots = tmPasteSlots();
+            const rowAt = (n) => { const sl = slots[n - 1]; return sl ? tmReportState.sections[sl.sIdx].rows[sl.rIdx] : null; };
+            const row = rowAt(it.slot);
+            if (!row || row.personnelId !== it.person.id) {
+                showStatusPopup('ตำแหน่งเปลี่ยนไปแล้ว', 'รายชื่อลำดับนี้ถูกแก้ไขหลังค้นหา กรุณาเลือกที่ช่องกำลังพลด้านล่างแทน', 'edit', 2400);
+                return;
+            }
+            const prevPerson = it.person;
+            let swapped = 0;
+            if (pid !== prevPerson.id) {
+                // คนที่เลือกมีอยู่ในลำดับอื่นของรายงาน → สลับกัน ไม่ให้ซ้ำ
+                const otherIdx = slots.findIndex((sl, i) => i !== it.slot - 1 && tmReportState.sections[sl.sIdx].rows[sl.rIdx].personnelId === pid);
+                if (otherIdx >= 0) {
+                    const sl = slots[otherIdx];
+                    tmReportState.sections[sl.sIdx].rows[sl.rIdx].personnelId = prevPerson.id;
+                    swapped = otherIdx + 1;
+                    res.items.forEach(x => { if (x !== it && x.slot === swapped) { x.person = prevPerson; x.others = (x.choices || []).filter(c => c.id !== prevPerson.id); } });
+                }
+                row.personnelId = pid;
+                it.person = person;
+                it.others = (it.choices || []).filter(c => c.id !== pid);
+            }
+            it.needsPick = false;
+            if (swapped) showStatusPopup('สลับรายชื่อแล้ว', `${personFullName(person)} อยู่ลำดับที่ ${swapped} เดิม จึงสลับกับ ${personFullName(prevPerson)}`, 'success', 2200);
+            render();
         }
         function clearTmPaste() {
             tmReportState.pasteText = '';
@@ -10767,7 +10830,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.8.7';
+        const APP_VERSION = '2.8.8';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
