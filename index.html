@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.8.10: รายงาน ทม. เลื่อนลำดับรายชื่อง่ายขึ้น — กดค้างที่รายชื่อแล้วลากไปวางได้เลย หรือแตะเลขลำดับเพื่อเลือกลำดับใหม่">
-    <meta name="app-version" content="2.8.10">
+    <meta name="app-update-note" content="อัปเดต v2.8.11: รายงาน ทม. เพิ่มปุ่ม เพิ่มคน / ลบคน ในแต่ละพื้นที่ และปุ่มตรวจปืนซ้ำ / ข้อมูลซ้ำ (หมายเลขปืน กำลังพล เบอร์โทร) พร้อมไฮไลต์แถวที่ซ้ำ">
+    <meta name="app-version" content="2.8.11">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -3459,6 +3459,7 @@
             const noTeam = sortPersonnelByRank(db.personnel || []).filter(p => !teamLabelOf(p.team));
             if (noTeam.length) personTeamGroups.push({ label: 'ไม่ระบุสังกัด', members: noTeam });
             let globalRowCounter = 0;
+            const dupInfo = tmFindDuplicates();
             const sectionsHtml = tmReportState.sections.map((sec, sIdx) => {
                 const rowsHtml = sec.rows.map((row, rIdx) => {
                     const currentGlobalIdx = globalRowCounter++;
@@ -3470,11 +3471,15 @@
                         </option>`).join('')}</optgroup>
                     `).join('');
 
+                    // v2.8.11: ไฮไลต์แถวที่ซ้ำ (ปืนซ้ำ / ชื่อซ้ำ / เบอร์โทรซ้ำ)
+                    const flags = dupInfo.flags.get(currentGlobalIdx + 1) || [];
+                    const flagHtml = flags.length ? `<div class="xl:col-span-12 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">${flags.map(f => `<div><i class="fa-solid ${f.icon} mr-1"></i>${escHtml(f.text)}</div>`).join('')}</div>` : '';
                     return `
-                        <div class="grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-center bg-gray-50/90 p-3 rounded-xl border border-gray-200">
-                            <div class="xl:col-span-1 flex items-center justify-between xl:justify-center">
-                                <span class="w-7 h-7 rounded-full bg-navy-900 text-gold-400 text-xs font-bold flex items-center justify-center">${rIdx + 1}</span>
-                                <span class="text-xs text-gray-500 xl:hidden">ลำดับที่ ${rIdx + 1} (รวมคนที่ ${currentGlobalIdx + 1})</span>
+                        <div id="tmRow-${currentGlobalIdx + 1}" class="grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-center p-3 rounded-xl border ${flags.length ? 'bg-red-50/60 border-red-300 ring-1 ring-red-200' : 'bg-gray-50/90 border-gray-200'}">
+                            <div class="xl:col-span-1 flex items-center justify-between xl:justify-center gap-2">
+                                <span class="w-7 h-7 shrink-0 rounded-full bg-navy-900 text-gold-400 text-xs font-bold flex items-center justify-center">${rIdx + 1}</span>
+                                <span class="text-xs text-gray-500 xl:hidden flex-1">ลำดับที่ ${rIdx + 1} (รวมคนที่ ${currentGlobalIdx + 1})</span>
+                                <button type="button" onclick="removeTmRow(${sIdx}, ${rIdx})" title="ลบคนนี้ออกจากพื้นที่" class="xl:hidden px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold"><i class="fa-solid fa-user-minus mr-1"></i>ลบ</button>
                             </div>
                             <div class="xl:col-span-5">
                                 <label class="block text-[11px] font-semibold text-gray-600 mb-1">กำลังพล / นายตำรวจ</label>
@@ -3484,10 +3489,14 @@
                                 </select>
                                 ${selectedPerson ? `<div class="text-[11px] text-emerald-700 mt-1 font-medium"><i class="fa-solid fa-phone mr-1"></i>เบอร์โทรศัพท์: ${selectedPerson.phone || 'ไม่ได้ระบุเบอร์โทร'}</div>` : ''}
                             </div>
-                            <div class="xl:col-span-6">
+                            <div class="xl:col-span-5">
                                 <label class="block text-[11px] font-semibold text-gray-600 mb-1">อาวุธปืนประจำกาย</label>
                                 <input type="text" value="${row.weapon}" onchange="updateTmRowWeapon(${sIdx}, ${rIdx}, this.value)" class="w-full px-3 py-2 border rounded-xl text-xs sm:text-sm bg-white font-medium text-navy-900">
                             </div>
+                            <div class="hidden xl:flex xl:col-span-1 items-end justify-center self-end pb-0.5">
+                                <button type="button" onclick="removeTmRow(${sIdx}, ${rIdx})" title="ลบคนนี้ออกจากพื้นที่" class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-sm"><i class="fa-solid fa-user-minus"></i></button>
+                            </div>
+                            ${flagHtml}
                         </div>
                     `;
                 }).join('');
@@ -3528,6 +3537,9 @@
 
                         <div class="mt-5 pt-4 border-t border-dashed border-gray-300 flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs text-gray-500">สิ้นสุดรายชื่อคนที่ ${sec.rows.length} ของพื้นที่นี้</span>
+                            <button type="button" onclick="addTmRow(${sIdx})" class="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-semibold flex items-center">
+                                <i class="fa-solid fa-user-plus mr-1.5"></i> เพิ่มคนในพื้นที่นี้
+                            </button>
                             <button type="button" onclick="addTmSectionAfter(${sIdx})" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs sm:text-sm font-semibold shadow flex items-center">
                                 <i class="fa-solid fa-plus mr-1.5"></i> เพิ่มพื้นที่ต่อไปล่างรายชื่อคนที่ ${sec.rows.length}
                             </button>
@@ -3546,6 +3558,9 @@
                         <p class="text-gray-500 text-xs sm:text-sm">เลือกวันที่จากปฏิทินภาษาไทย จัดพื้นที่ กำลังพล และอาวุธปืน เพื่อส่งรายงานทาง LINE</p>
                     </div>
                     <div class="m-actions flex flex-wrap gap-2">
+                        <button type="button" onclick="runTmDuplicateCheck()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow border ${dupInfo.total ? 'bg-red-600 hover:bg-red-700 text-white border-red-600' : 'bg-white hover:bg-amber-50 text-navy-900 border-gold-400'}">
+                            <i class="fa-solid fa-magnifying-glass mr-1.5"></i> ตรวจปืนซ้ำ / ข้อมูลซ้ำ${dupInfo.total ? ` <span class="ml-1 px-1.5 rounded-full bg-white text-red-600 text-[11px] font-bold">${dupInfo.total}</span>` : ''}
+                        </button>
                         <button type="button" onclick="copyTextToClipboard(buildTmReportText())" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs sm:text-sm font-semibold shadow">
                             <i class="fa-regular fa-copy mr-1.5"></i> คัดลอกข้อความ
                         </button>
@@ -3589,6 +3604,7 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <div class="lg:col-span-7">
+                        ${tmReportState.dupCheckOpen ? renderTmDupPanel(dupInfo) : ''}
                         ${pasteBoxHtml}
                         ${sectionsHtml}
                     </div>
@@ -3629,13 +3645,148 @@
             }
             render();
         }
+        // v2.8.11: เพิ่มคน / ลบคน ในพื้นที่
+        function tmGlobalRowIndex(sIdx, rIdx) {
+            return tmReportState.sections.slice(0, sIdx).reduce((n, s) => n + s.rows.length, 0) + rIdx;
+        }
+        // ปรับเลขลำดับในผลการค้นหาจาก LINE ให้ตรงกับรายงานหลังเพิ่ม/ลบคน
+        function tmShiftPasteSlots(slotNo, delta) {
+            const res = tmReportState.pasteResult;
+            if (!res) return;
+            res.items.forEach(it => {
+                if (!it.slot) return;
+                if (delta < 0 && it.slot === slotNo) { it.slot = null; it.removed = true; return; }
+                if (it.slot >= slotNo + (delta < 0 ? 1 : 0)) it.slot += delta;
+            });
+        }
+        function addTmRow(sIdx) {
+            const sec = tmReportState.sections[sIdx];
+            if (!sec) return;
+            if (sec.rows.length >= 30) { showStatusPopup('เพิ่มไม่ได้', 'แต่ละพื้นที่มีได้สูงสุด 30 นาย', 'edit', 1800); return; }
+            const gIdx = tmGlobalRowIndex(sIdx, sec.rows.length);
+            const totalRows = tmReportState.sections.reduce((n, s) => n + s.rows.length, 0);
+            sec.rows.push({ personnelId: '', weapon: DEFAULT_TM_WEAPONS[totalRows % DEFAULT_TM_WEAPONS.length] || '' });
+            sec.count = sec.rows.length;
+            tmShiftPasteSlots(gIdx + 1, 1);
+            render();
+        }
+        function removeTmRow(sIdx, rIdx) {
+            const sec = tmReportState.sections[sIdx];
+            if (!sec || !sec.rows[rIdx]) return;
+            if (sec.rows.length <= 1) {
+                showStatusPopup('ลบไม่ได้', 'พื้นที่ต้องมีอย่างน้อย 1 นาย — ถ้าไม่ใช้พื้นที่นี้ให้กด "ลบพื้นที่นี้" แทน', 'edit', 2400);
+                return;
+            }
+            const doRemove = () => {
+                const gIdx = tmGlobalRowIndex(sIdx, rIdx);
+                sec.rows.splice(rIdx, 1);
+                sec.count = sec.rows.length;
+                tmShiftPasteSlots(gIdx + 1, -1);
+                render();
+            };
+            const person = (db.personnel || []).find(p => p.id === sec.rows[rIdx].personnelId);
+            if (person) showConfirmPopup('ลบคนออกจากพื้นที่', `ต้องการลบ ${personFullName(person)} (ลำดับที่ ${rIdx + 1}) ออกจากพื้นที่นี้ใช่หรือไม่?`, doRemove);
+            else doRemove();
+        }
         function updateTmRowPerson(sIdx, rIdx, pid) {
             tmReportState.sections[sIdx].rows[rIdx].personnelId = pid;
             render();
         }
         function updateTmRowWeapon(sIdx, rIdx, val) {
             tmReportState.sections[sIdx].rows[rIdx].weapon = val;
-            updateTmPreviewBox();
+            render();   // v2.8.11: อัปเดตไฮไลต์ปืนซ้ำทันที
+        }
+
+        // ==========================================
+        // v2.8.11: ตรวจปืนซ้ำ / ข้อมูลซ้ำ ในรายงาน ทม.
+        // ==========================================
+        // ปืนเดียวกัน = หมายเลขปืนเดียวกัน (ไม่สนช่องว่าง/ตัวพิมพ์เล็กใหญ่) เช่น "กท 6558181" = "กท6558181"
+        function tmWeaponKey(w) {
+            const t = String(w || '').trim();
+            if (!t) return '';
+            const m = t.match(/(?:หมายเลข|เลขที่|\bno\.|\bs\/n|\bsn\b)\s*[:.]?\s*(.+)$/i);
+            return (m ? m[1] : t).toLowerCase().replace(/[\s\-_.]/g, '');
+        }
+        function tmFindDuplicates() {
+            const rows = [];
+            tmReportState.sections.forEach((sec, sIdx) => sec.rows.forEach((r, rIdx) => {
+                const sec2 = tmReportState.sections[sIdx];
+                const area = sec2.areaType === 'custom' ? (sec2.customArea || 'ไม่ระบุพื้นที่') : sec2.areaType;
+                rows.push({ g: rows.length + 1, sIdx, rIdx, r, area, person: (db.personnel || []).find(p => p.id === r.personnelId) || null });
+            }));
+            const group = (keyFn) => {
+                const m = new Map();
+                rows.forEach(x => { const k = keyFn(x); if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+                return [...m.values()].filter(list => list.length > 1);
+            };
+            const persons = group(x => x.r.personnelId);
+            const guns = group(x => tmWeaponKey(x.r.weapon));
+            // เบอร์โทรเดียวกันแต่เป็นคนละคน (ข้อมูลกำลังพลอาจกรอกผิด)
+            const phones = group(x => x.person && x.person.phone ? String(x.person.phone).replace(/\D/g, '') : '')
+                .filter(list => new Set(list.map(x => x.r.personnelId)).size > 1);
+            const flags = new Map();
+            const where = (x) => `ชุดที่ ${x.sIdx + 1} คนที่ ${x.rIdx + 1}`;
+            const addFlags = (groups, icon, label) => groups.forEach(list => list.forEach(x => {
+                const others = list.filter(o => o !== x).map(where).join(', ');
+                if (!flags.has(x.g)) flags.set(x.g, []);
+                flags.get(x.g).push({ icon, text: `${label}ซ้ำกับ ${others}` });
+            }));
+            addFlags(guns, 'fa-gun', 'ปืน');
+            addFlags(persons, 'fa-user-group', 'ชื่อ');
+            addFlags(phones, 'fa-phone', 'เบอร์โทร');
+            const emptyPerson = rows.filter(x => !x.r.personnelId);
+            const emptyGun = rows.filter(x => !String(x.r.weapon || '').trim());
+            return { rows, persons, guns, phones, emptyPerson, emptyGun, flags, where, total: persons.length + guns.length + phones.length };
+        }
+        function renderTmDupPanel(d) {
+            const nameOf = (x) => x.person ? personFullName(x.person) : 'ยังไม่เลือกกำลังพล';
+            const goto = (x) => `<button type="button" onclick="tmScrollToRow(${x.g})" class="text-left w-full px-2.5 py-1.5 rounded-lg bg-white border border-red-200 hover:border-red-400 text-[11px] text-navy-900"><b>${escHtml(d.where(x))}</b> <span class="text-gray-500">(${escHtml(x.area)})</span> — ${escHtml(nameOf(x))}${x.r.weapon ? `<span class="block text-gray-500 mt-0.5">${escHtml(x.r.weapon)}</span>` : ''}</button>`;
+            const section = (title, icon, groups, labelFn) => groups.length ? `
+                <div class="mb-3">
+                    <div class="text-xs font-bold text-red-700 mb-1.5"><i class="fa-solid ${icon} mr-1"></i>${title} (${groups.length} รายการ)</div>
+                    ${groups.map(list => `<div class="mb-2 rounded-xl bg-red-50 border border-red-200 p-2">
+                        <div class="text-[11px] font-semibold text-red-800 mb-1">${escHtml(labelFn(list[0]))} — ซ้ำ ${list.length} แห่ง</div>
+                        <div class="grid gap-1">${list.map(goto).join('')}</div>
+                    </div>`).join('')}
+                </div>` : '';
+            const info = [];
+            if (d.emptyPerson.length) info.push(`ยังไม่เลือกกำลังพล ${d.emptyPerson.length} ช่อง: ${d.emptyPerson.map(d.where).join(', ')}`);
+            if (d.emptyGun.length) info.push(`ยังไม่ระบุอาวุธปืน ${d.emptyGun.length} ช่อง: ${d.emptyGun.map(d.where).join(', ')}`);
+            const ok = !d.total;
+            return `
+                <div id="tmDupPanel" class="glass-card rounded-2xl p-5 sm:p-6 mb-6 border-2 ${ok ? 'border-emerald-300' : 'border-red-300'}">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <h3 class="text-base font-bold ${ok ? 'text-emerald-700' : 'text-red-700'}"><i class="fa-solid ${ok ? 'fa-circle-check' : 'fa-triangle-exclamation'} mr-2"></i>${ok ? 'ไม่พบปืนซ้ำ / ข้อมูลซ้ำ' : `พบข้อมูลซ้ำ ${d.total} รายการ`}</h3>
+                        <button type="button" onclick="tmReportState.dupCheckOpen=false; render();" title="ปิด" class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    ${section('ปืนซ้ำ (หมายเลขปืนเดียวกัน)', 'fa-gun', d.guns, x => x.r.weapon)}
+                    ${section('กำลังพลซ้ำ (คนเดียวกันอยู่หลายตำแหน่ง)', 'fa-user-group', d.persons, x => nameOf(x))}
+                    ${section('เบอร์โทรซ้ำ (คนละคนแต่เบอร์เดียวกัน — ตรวจสอบข้อมูลกำลังพล)', 'fa-phone', d.phones, x => 'เบอร์ ' + (x.person ? x.person.phone : ''))}
+                    ${ok ? '<p class="text-xs text-gray-600">ตรวจแล้ว: ปืน กำลังพล และเบอร์โทรศัพท์ ไม่ซ้ำกัน</p>' : '<p class="text-[11px] text-gray-500">แตะรายการเพื่อไปที่ช่องนั้น แถวที่ซ้ำจะมีกรอบสีแดง</p>'}
+                    ${info.length ? `<div class="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">${info.map(t => `<div><i class="fa-solid fa-circle-info mr-1"></i>${escHtml(t)}</div>`).join('')}</div>` : ''}
+                </div>`;
+        }
+        function runTmDuplicateCheck() {
+            const d = tmFindDuplicates();
+            tmReportState.dupCheckOpen = true;
+            render();
+            if (d.total) {
+                const parts = [];
+                if (d.guns.length) parts.push(`ปืนซ้ำ ${d.guns.length}`);
+                if (d.persons.length) parts.push(`กำลังพลซ้ำ ${d.persons.length}`);
+                if (d.phones.length) parts.push(`เบอร์โทรซ้ำ ${d.phones.length}`);
+                showStatusPopup('พบข้อมูลซ้ำ', parts.join(' • ') + ' — ดูรายละเอียดด้านล่าง', 'edit', 2400);
+            } else {
+                showStatusPopup('ไม่พบข้อมูลซ้ำ', 'ปืน กำลังพล และเบอร์โทรศัพท์ไม่ซ้ำกัน', 'success', 1800);
+            }
+            setTimeout(() => { const el = document.getElementById('tmDupPanel'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+        }
+        function tmScrollToRow(g) {
+            const el = document.getElementById('tmRow-' + g);
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('ring-4', 'ring-gold-400');
+            setTimeout(() => el.classList.remove('ring-4', 'ring-gold-400'), 1500);
         }
         function addTmSectionAfter(sIdx) {
             const totalRows = tmReportState.sections.reduce((acc, s) => acc + s.rows.length, 0);
@@ -3972,6 +4123,8 @@
                     const p = it.person;
                     const badge = it.duplicate
                         ? '<span class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-semibold">ซ้ำ — ข้าม</span>'
+                        : it.removed
+                            ? '<span class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-semibold">ลบออกจากพื้นที่แล้ว</span>'
                         : it.already
                             ? `<span class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-semibold">มีในรายงานแล้ว (ลำดับที่ ${it.already}) — ข้าม</span>`
                             : `<span class="px-1.5 py-0.5 rounded ${it.partial ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-semibold">${escHtml(it.type)}</span>`;
@@ -4029,7 +4182,7 @@
                 resultHtml = `
                     <div id="tmPasteResultBox" class="mt-3 rounded-xl border border-gray-200 bg-white p-3">
                         <div class="text-xs font-bold text-navy-900 mb-1.5">
-                            <i class="fa-solid fa-list-check text-gold-500 mr-1"></i>${res.mode === 'team' ? 'ใส่รายชื่อทั้งทีม' : 'ผลการค้นหา'}: ใส่รายชื่อแล้ว ${placed} นาย${placed ? ` (ลำดับที่ ${res.start}–${res.start + placed - 1})` : ''}
+                            <i class="fa-solid fa-list-check text-gold-500 mr-1"></i>${res.mode === 'team' ? 'ใส่รายชื่อทั้งทีม' : 'ผลการค้นหา'}: ใส่รายชื่อแล้ว ${placed} นาย${placed ? ` (ลำดับที่ ${placedList[0].slot}–${placedList[placedList.length - 1].slot})` : ''}
                         </div>
                         ${placed > 1 ? '<div class="text-[10.5px] text-gray-500 mb-1.5"><i class="fa-solid fa-arrows-up-down mr-1 text-gold-500"></i>เลื่อนลำดับได้: กดค้างที่รายชื่อแล้วลากไปวาง หรือแตะเลขลำดับเพื่อเลือกลำดับใหม่ (อาวุธปืนอยู่กับลำดับเดิม)</div>' : ''}
                         ${pending ? `<div class="mb-2 text-[11px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-user-group mr-1"></i>มีชื่อซ้ำ ${pending} รายการ — ระบบใส่คนแรกไว้ก่อน กรุณาเลือกว่าจะเอาคนไหน</div>` : ''}
@@ -10977,7 +11130,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.8.10';
+        const APP_VERSION = '2.8.11';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
