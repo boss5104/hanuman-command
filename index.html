@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.8.5: รายงาน ทม. วางรายชื่อจาก LINE ได้ — ระบบค้นหาชื่อเล่น/ชื่อจริงจากข้อมูลกำลังพล แล้วใส่เรียงตามลำดับ เลือกได้ว่าจะเริ่มจากลำดับที่เท่าไหร่">
-    <meta name="app-version" content="2.8.5">
+    <meta name="app-update-note" content="อัปเดต v2.8.6: รายงาน ทม. เพิ่มปุ่ม ล้างการจัดรายชื่อ — ล้างรายชื่อกำลังพลที่จัดไว้ทั้งหมดได้ในครั้งเดียว (พื้นที่ จำนวนคน และอาวุธปืนคงเดิม)">
+    <meta name="app-version" content="2.8.6">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -3832,6 +3832,11 @@
                             </button>
                         </div>
                     </div>
+                    <div class="mt-2 flex justify-end">
+                        <button type="button" onclick="clearTmAssignments()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs sm:text-sm font-semibold">
+                            <i class="fa-solid fa-user-xmark mr-1"></i> ล้างการจัดรายชื่อ
+                        </button>
+                    </div>
                     ${resultHtml}
                 </div>
             `;
@@ -3873,6 +3878,21 @@
                 showStatusPopup('ไม่พบรายชื่อ', 'ไม่พบชื่อที่ตรงกับข้อมูลกำลังพล กรุณาตรวจสอบข้อความ', 'edit', 2200);
             }
             render();
+        }
+        // v2.8.6: ล้างรายชื่อที่จัดไว้ทุกพื้นที่ (คงพื้นที่ จำนวนคน และอาวุธปืนไว้)
+        function clearTmAssignments() {
+            const assigned = tmReportState.sections.reduce((n, sec) => n + sec.rows.filter(r => r.personnelId).length, 0);
+            if (!assigned) {
+                showStatusPopup('ไม่มีรายชื่อให้ล้าง', 'ยังไม่ได้จัดรายชื่อกำลังพลในรายงานนี้', 'edit', 1800);
+                return;
+            }
+            showConfirmPopup('ล้างการจัดรายชื่อ', `ต้องการล้างรายชื่อกำลังพลที่จัดไว้ทั้งหมด ${assigned} นาย ใช่หรือไม่? (พื้นที่ จำนวนคน และอาวุธปืนยังคงเดิม)`, () => {
+                tmReportState.sections.forEach(sec => sec.rows.forEach(r => { r.personnelId = ''; }));
+                tmReportState.pasteResult = null;
+                tmReportState.pasteStart = 1;
+                showStatusPopup('ล้างการจัดรายชื่อเรียบร้อย', `ล้างรายชื่อ ${assigned} นายแล้ว`, 'delete', 1500);
+                render();
+            });
         }
         function clearTmPaste() {
             tmReportState.pasteText = '';
@@ -10508,7 +10528,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.8.5';
+        const APP_VERSION = '2.8.6';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
