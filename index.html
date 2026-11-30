@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.8.4: เจ้าหน้าที่หลายเครื่องบันทึกผลตรวจเช็คสภาพรถพร้อมกันได้ ผลการตรวจไม่หาย — ระบบรวมผลทีละคันและใช้ฉบับที่บันทึกล่าสุด">
-    <meta name="app-version" content="2.8.4">
+    <meta name="app-update-note" content="อัปเดต v2.8.5: รายงาน ทม. วางรายชื่อจาก LINE ได้ — ระบบค้นหาชื่อเล่น/ชื่อจริงจากข้อมูลกำลังพล แล้วใส่เรียงตามลำดับ เลือกได้ว่าจะเริ่มจากลำดับที่เท่าไหร่">
+    <meta name="app-version" content="2.8.5">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1648,6 +1648,10 @@
             calYear: 2026,
             bulletTotal: 500,
             bulletPerGun: 50,
+            // v2.8.5: วางรายชื่อจาก LINE → ค้นหาชื่อเล่น/ชื่อจริง แล้วใส่เรียงตามลำดับ
+            pasteText: '',
+            pasteStart: 1,
+            pasteResult: null,
             sections: [
                 {
                     id: 'sec_1',
@@ -3522,6 +3526,7 @@
             }).join('');
 
             const generatedText = buildTmReportText();
+            const pasteBoxHtml = renderTmPasteBox(globalRowCounter);
 
             container.innerHTML = `
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -3573,6 +3578,7 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                     <div class="lg:col-span-7">
+                        ${pasteBoxHtml}
                         ${sectionsHtml}
                     </div>
                     <div class="lg:col-span-5">
@@ -3639,6 +3645,241 @@
             showStatusPopup('ลบพื้นที่เรียบร้อย', 'ลบพื้นที่ปฏิบัติการรายการนี้แล้ว', 'delete', 1500);
             render();
         }
+        // ==========================================
+        // v2.8.5: วางรายชื่อจาก LINE (ชื่อเล่น / ชื่อจริง) → ค้นหาจากข้อมูลกำลังพลทั้งหมด แล้วใส่เรียงตามลำดับ
+        // ==========================================
+        // คำนำหน้า/คำเรียกที่มักพิมพ์เกินมาในไลน์ เช่น "พี่เบ้ม" "จ่าต้น" "ผู้กองชล"
+        const TM_PASTE_PREFIXES = ['นางสาว', 'ผู้หมวด', 'ผู้กอง', 'สารวัตร', 'ผู้การ', 'พี่', 'น้อง', 'น้า', 'ลุง', 'ป้า', 'คุณ', 'ท่าน', 'รอง', 'หมวด', 'จ่า', 'หมู่', 'ดาบ', 'ผกก', 'รองผกก', 'สวป', 'สว', 'ผบ', 'นาย', 'นาง'];
+        // คำที่ไม่ใช่ชื่อคน (ไม่ต้องแจ้งว่าหาไม่พบ)
+        const TM_PASTE_NOISE = ['ครับ', 'ค่ะ', 'คะ', 'คับ', 'ค่า', 'จ้า', 'นะ', 'และ', 'กับ', 'เบอร์', 'โทร', 'เบอร์โทร', 'เบอร์โทรศัพท์', 'ปืน', 'กระบอก', 'กระสุน', 'นัด'];
+
+        function tmNormName(str) {
+            return String(str || '').toLowerCase()
+                .replace(/[๐-๙ๆฯ]/g, '')
+                .replace(/[^฀-๿a-z]/g, '');
+        }
+        function tmPastePrefixList() {
+            const set = new Set(TM_PASTE_PREFIXES.map(tmNormName));
+            (db.personnel || []).forEach(p => { const r = tmNormName(p.rank); if (r.length >= 2) set.add(r); });
+            return [...set].filter(Boolean).sort((a, b) => b.length - a.length);
+        }
+        // ตัดคำนำหน้าออกทีละชั้น: "พี่จ่าเบ้ม" → ["จ่าเบ้ม", "เบ้ม"]
+        function tmStripVariants(norm, prefixes) {
+            const out = [];
+            let cur = norm, changed = true;
+            while (changed) {
+                changed = false;
+                for (const pre of prefixes) {
+                    if (cur.length > pre.length && cur.startsWith(pre)) {
+                        cur = cur.slice(pre.length);
+                        out.push(cur);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+            return out;
+        }
+        function tmPersonKeys(p, prefixes) {
+            const nick = tmNormName(p.nickname);
+            const nickStripped = tmStripVariants(nick, prefixes).filter(v => v.length >= 2);
+            return {
+                full: tmNormName(`${p.firstName || ''}${p.lastName || ''}`),
+                rankFull: tmNormName(`${p.rank || ''}${p.firstName || ''}${p.lastName || ''}`),
+                first: tmNormName(p.firstName),
+                rankFirst: tmNormName(`${p.rank || ''}${p.firstName || ''}`),
+                last: tmNormName(p.lastName),
+                nick,
+                nicks: [nick, ...nickStripped].filter(v => v.length >= 2)
+            };
+        }
+        // คืนค่า { score, type, candidates[] } ของคำที่ดีที่สุด
+        function tmMatchName(norm, people, prefixes) {
+            if (!norm || norm.length < 2) return null;
+            const variants = [norm, ...tmStripVariants(norm, prefixes)].filter(v => v.length >= 2);
+            let best = { score: 0, type: '', candidates: [] };
+            people.forEach(({ p, k }) => {
+                let score = 0, type = '';
+                const exact = (key) => key && variants.includes(key);
+                if (exact(k.full) || exact(k.rankFull)) { score = 100; type = 'ชื่อ-นามสกุล'; }
+                else if (k.nicks.some(exact)) { score = 95; type = 'ชื่อเล่น'; }
+                else if (exact(k.first) || exact(k.rankFirst)) { score = 90; type = 'ชื่อจริง'; }
+                else if (exact(k.last)) { score = 70; type = 'นามสกุล'; }
+                else {
+                    // มีคำเกิน เช่น "พี่เบ้มครับ" → หาชื่อที่อยู่ในข้อความ (ชื่อยาวกว่าได้คะแนนมากกว่า)
+                    const nk = k.nicks.filter(n => norm.includes(n)).sort((a, b) => b.length - a.length)[0];
+                    const fk = k.first && k.first.length >= 2 && norm.includes(k.first) ? k.first : '';
+                    if (fk && (!nk || fk.length >= nk.length)) { score = 40 + fk.length; type = 'ชื่อจริง (มีคำเกิน)'; }
+                    else if (nk) { score = 40 + nk.length; type = 'ชื่อเล่น (มีคำเกิน)'; }
+                }
+                if (!score) return;
+                if (score > best.score) best = { score, type, candidates: [p] };
+                else if (score === best.score) best.candidates.push(p);
+            });
+            return best.score ? best : null;
+        }
+        // แยกข้อความจากไลน์เป็นรายชื่อตามลำดับ
+        function tmParsePastedNames(text) {
+            const prefixes = tmPastePrefixList();
+            const people = sortPersonnelByRank(db.personnel || []).map(p => ({ p, k: tmPersonKeys(p, prefixes) }));
+            const prefixSet = new Set(prefixes);
+            const noiseSet = new Set(TM_PASTE_NOISE.map(tmNormName));
+            const items = [], unmatched = [];
+            const used = new Set();
+
+            const pushMatch = (input, m) => {
+                let cands = m.candidates;
+                const fresh = cands.filter(p => !used.has(p.id));
+                if (fresh.length) cands = fresh;
+                const p = cands[0];
+                if (used.has(p.id)) { items.push({ input, person: p, type: m.type, duplicate: true }); return; }
+                used.add(p.id);
+                items.push({ input, person: p, type: m.type, partial: m.score < 70, others: m.candidates.length > 1 ? m.candidates.filter(x => x.id !== p.id) : [] });
+            };
+
+            String(text || '').split(/[\n\r,;\/|]+/).forEach(seg => {
+                const segment = seg.replace(/^\s*[\d\u0E50-\u0E59]+\s*[\.\)]\s*/, ' ');
+                // รวมคำนำหน้าที่พิมพ์แยกไว้กับคำถัดไป เช่น "พี่ เบ้ม" / "ด.ต. สมชาย"
+                const raw = segment.split(/\s+/).filter(t => tmNormName(t));
+                const tokens = [];
+                let carry = '';
+                raw.forEach(t => {
+                    const n = tmNormName(t);
+                    if (prefixSet.has(n)) { carry += t; return; }
+                    tokens.push(carry + t);
+                    carry = '';
+                });
+                for (let i = 0; i < tokens.length; i++) {
+                    // ลองจับคู่ "ชื่อ นามสกุล" ที่พิมพ์แยกสองคำก่อน
+                    if (i + 1 < tokens.length) {
+                        const pair = tmMatchName(tmNormName(tokens[i] + tokens[i + 1]), people, prefixes);
+                        if (pair && pair.score === 100) { pushMatch(`${tokens[i]} ${tokens[i + 1]}`, pair); i++; continue; }
+                    }
+                    const norm = tmNormName(tokens[i]);
+                    if (norm.length < 2 || noiseSet.has(norm)) continue;
+                    const m = tmMatchName(norm, people, prefixes);
+                    if (m) pushMatch(tokens[i], m);
+                    else unmatched.push(tokens[i]);
+                }
+            });
+            return { items, unmatched };
+        }
+
+        function tmPasteSlots() {
+            const slots = [];
+            tmReportState.sections.forEach((sec, sIdx) => sec.rows.forEach((r, rIdx) => slots.push({ sIdx, rIdx })));
+            return slots;
+        }
+
+        function renderTmPasteBox(totalRows) {
+            const slots = tmPasteSlots();
+            const start = Math.max(1, Math.min(totalRows + 1, parseInt(tmReportState.pasteStart, 10) || 1));
+            tmReportState.pasteStart = start;
+            const startOptions = slots.map((sl, i) => {
+                const sec = tmReportState.sections[sl.sIdx];
+                const areaName = sec.areaType === 'custom' ? (sec.customArea || 'ไม่ระบุพื้นที่') : sec.areaType;
+                return `<option value="${i + 1}" ${start === i + 1 ? 'selected' : ''}>ลำดับที่ ${i + 1} — ชุดที่ ${sl.sIdx + 1} (${escHtml(areaName)}) คนที่ ${sl.rIdx + 1}</option>`;
+            }).join('') + `<option value="${totalRows + 1}" ${start === totalRows + 1 ? 'selected' : ''}>ต่อท้าย — ลำดับที่ ${totalRows + 1} (เพิ่มคนในชุดสุดท้าย)</option>`;
+
+            const res = tmReportState.pasteResult;
+            let resultHtml = '';
+            if (res) {
+                const rowsHtml = res.items.map(it => {
+                    const p = it.person;
+                    const badge = it.duplicate
+                        ? '<span class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-600 text-[10px] font-semibold">ซ้ำ — ข้าม</span>'
+                        : `<span class="px-1.5 py-0.5 rounded ${it.partial ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'} text-[10px] font-semibold">${escHtml(it.type)}</span>`;
+                    const slotTxt = it.slot ? `<span class="w-6 h-6 shrink-0 rounded-full bg-navy-900 text-gold-400 text-[10px] font-bold flex items-center justify-center">${it.slot}</span>` : '<span class="w-6 h-6 shrink-0"></span>';
+                    const others = it.others && it.others.length
+                        ? `<div class="text-[10px] text-amber-700 mt-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ชื่อนี้ซ้ำกับ: ${it.others.map(o => escHtml(personFullName(o))).join(', ')} — ตรวจสอบและเลือกใหม่ได้ที่ช่องด้านล่าง</div>`
+                        : '';
+                    return `<div class="flex items-start gap-2 py-1.5 border-b border-gray-100 last:border-0">
+                        ${slotTxt}
+                        <div class="min-w-0 flex-1 text-xs">
+                            <span class="text-gray-500">"${escHtml(it.input)}"</span> <i class="fa-solid fa-arrow-right text-[10px] text-gray-400 mx-1"></i>
+                            <b class="text-navy-900">${escHtml(personFullName(p))}</b>${p.nickname ? ` <span class="text-gray-500">(${escHtml(p.nickname)})</span>` : ''} ${badge}
+                            ${others}
+                        </div>
+                    </div>`;
+                }).join('');
+                const placed = res.items.filter(it => it.slot).length;
+                resultHtml = `
+                    <div class="mt-3 rounded-xl border border-gray-200 bg-white p-3">
+                        <div class="text-xs font-bold text-navy-900 mb-1.5">
+                            <i class="fa-solid fa-list-check text-gold-500 mr-1"></i>ผลการค้นหา: ใส่รายชื่อแล้ว ${placed} นาย${placed ? ` (ลำดับที่ ${res.start}–${res.start + placed - 1})` : ''}
+                        </div>
+                        ${rowsHtml || '<div class="text-xs text-gray-400">ไม่พบรายชื่อที่ตรงกับข้อมูลกำลังพล</div>'}
+                        ${res.unmatched.length ? `<div class="mt-2 text-[11px] text-red-600 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-circle-xmark mr-1"></i>หาไม่พบในข้อมูลกำลังพล: ${res.unmatched.map(u => escHtml(u)).join(', ')}</div>` : ''}
+                    </div>`;
+            }
+
+            return `
+                <div class="glass-card gold-border-top rounded-2xl p-5 sm:p-6 mb-6">
+                    <h3 class="text-base font-bold text-navy-900 mb-1"><i class="fa-brands fa-line text-[#06C755] mr-2"></i>วางรายชื่อจาก LINE</h3>
+                    <p class="text-[11px] sm:text-xs text-gray-500 mb-3">คัดลอกข้อความจากไลน์ (ชื่อเล่น หรือ ชื่อจริง) มาวาง ระบบจะค้นหาจากข้อมูลกำลังพลทั้งหมด แล้วใส่เรียงตามลำดับให้อัตโนมัติ — มีคำเกินได้ เช่น "พี่เบ้ม" ระบบจะหาชื่อเล่น "เบ้ม"</p>
+                    <textarea id="tmPasteText" rows="5" oninput="tmReportState.pasteText=this.value" placeholder="ตัวอย่าง:&#10;1. พี่เบ้ม&#10;2. จ่าต้น&#10;3. สมชาย ใจกล้า" class="w-full px-3 py-2 border rounded-xl text-sm bg-white focus:ring-2 focus:ring-gold-500">${escHtml(tmReportState.pasteText)}</textarea>
+                    <div class="mt-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                        <div class="sm:col-span-7">
+                            <label class="block text-[11px] font-semibold text-gray-600 mb-1">เริ่มใส่ตั้งแต่ลำดับที่</label>
+                            <select id="tmPasteStart" onchange="tmReportState.pasteStart=parseInt(this.value,10)||1" class="w-full px-3 py-2 border rounded-xl text-xs sm:text-sm bg-white">${startOptions}</select>
+                        </div>
+                        <div class="sm:col-span-5 flex gap-2">
+                            <button type="button" onclick="applyTmPastedNames()" class="flex-1 px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs sm:text-sm font-semibold shadow">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> ค้นหาและใส่รายชื่อ
+                            </button>
+                            <button type="button" onclick="clearTmPaste()" title="ล้างข้อความ" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs sm:text-sm font-semibold">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                        </div>
+                    </div>
+                    ${resultHtml}
+                </div>
+            `;
+        }
+
+        function applyTmPastedNames() {
+            const ta = document.getElementById('tmPasteText');
+            if (ta) tmReportState.pasteText = ta.value;
+            const sel = document.getElementById('tmPasteStart');
+            if (sel) tmReportState.pasteStart = parseInt(sel.value, 10) || 1;
+            if (!String(tmReportState.pasteText || '').trim()) {
+                showStatusPopup('ยังไม่มีข้อความ', 'กรุณาวางข้อความรายชื่อจาก LINE ก่อน', 'edit', 1800);
+                return;
+            }
+            const { items, unmatched } = tmParsePastedNames(tmReportState.pasteText);
+            const toPlace = items.filter(it => !it.duplicate);
+            const slots = tmPasteSlots();
+            const start = Math.max(1, Math.min(slots.length + 1, tmReportState.pasteStart));
+            toPlace.forEach((it, i) => {
+                const gIdx = start - 1 + i;
+                let slot = slots[gIdx];
+                if (!slot) {
+                    // เกินจำนวนช่องที่มี → เพิ่มคนในชุดสุดท้าย
+                    const lastIdx = tmReportState.sections.length - 1;
+                    const sec = tmReportState.sections[lastIdx];
+                    const weaponDefault = DEFAULT_TM_WEAPONS[gIdx % DEFAULT_TM_WEAPONS.length] || '';
+                    sec.rows.push({ personnelId: '', weapon: weaponDefault });
+                    sec.count = sec.rows.length;
+                    slot = { sIdx: lastIdx, rIdx: sec.rows.length - 1 };
+                    slots.push(slot);
+                }
+                tmReportState.sections[slot.sIdx].rows[slot.rIdx].personnelId = it.person.id;
+                it.slot = gIdx + 1;
+            });
+            tmReportState.pasteResult = { items, unmatched, start };
+            if (toPlace.length) {
+                showStatusPopup('ใส่รายชื่อเรียบร้อย', `ใส่ ${toPlace.length} นาย เริ่มลำดับที่ ${start}${unmatched.length ? ` • หาไม่พบ ${unmatched.length} รายการ` : ''}`, 'success', 1800);
+            } else {
+                showStatusPopup('ไม่พบรายชื่อ', 'ไม่พบชื่อที่ตรงกับข้อมูลกำลังพล กรุณาตรวจสอบข้อความ', 'edit', 2200);
+            }
+            render();
+        }
+        function clearTmPaste() {
+            tmReportState.pasteText = '';
+            tmReportState.pasteResult = null;
+            render();
+        }
+
         function updateTmPreviewBox() {
             const el = document.getElementById('tmPreviewTextarea');
             if (el) el.value = buildTmReportText();
@@ -10267,7 +10508,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.8.4';
+        const APP_VERSION = '2.8.5';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
