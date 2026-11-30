@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.8.8: รายงาน ทม. วางรายชื่อจาก LINE — ถ้าชื่อซ้ำกันหลายคน เลือกได้ว่าจะเอาคนไหน (แสดงทีม ตำแหน่ง เบอร์โทร ให้ตัดสินใจ)">
-    <meta name="app-version" content="2.8.8">
+    <meta name="app-update-note" content="อัปเดต v2.8.9: รายงาน ทม. เลื่อนลำดับรายชื่อในผลการค้นหาได้ — กดลูกศรขึ้น/ลง หรือลากไปวางตำแหน่งที่ต้องการ">
+    <meta name="app-version" content="2.8.9">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -3961,6 +3961,7 @@
             const res = tmReportState.pasteResult;
             let resultHtml = '';
             if (res) {
+                const placedList = res.items.filter(it => it.slot).sort((a, b) => a.slot - b.slot);
                 const rowsHtml = res.items.map((it, itIdx) => {
                     const p = it.person;
                     const badge = it.duplicate
@@ -3994,13 +3995,28 @@
                     const others = !choices && it.others && it.others.length
                         ? `<div class="text-[10px] text-amber-700 mt-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ชื่อนี้ซ้ำกับ: ${it.others.map(o => escHtml(personFullName(o)) + (teamLabelOf(o.team) ? ` [${escHtml(teamLabelOf(o.team))}]` : '')).join(', ')} — ตรวจสอบและเลือกใหม่ได้ที่ช่องด้านล่าง</div>`
                         : '';
-                    return `<div class="flex items-start gap-2 py-1.5 border-b border-gray-100 last:border-0">
+                    // v2.8.9: เลื่อนลำดับได้ (ลาก หรือกดลูกศรขึ้น/ลง)
+                    const pos = it.slot ? placedList.indexOf(it) : -1;
+                    const moveBtns = it.slot ? `
+                        <div class="flex flex-col gap-1 shrink-0">
+                            <button type="button" onclick="moveTmPasteStep(${itIdx}, -1)" ${pos > 0 ? '' : 'disabled'} title="เลื่อนขึ้น"
+                                class="w-8 h-7 rounded-lg border text-xs ${pos > 0 ? 'bg-white border-gray-300 text-navy-900 hover:bg-navy-900 hover:text-gold-400' : 'bg-gray-50 border-gray-200 text-gray-300 cursor-not-allowed'}"><i class="fa-solid fa-chevron-up"></i></button>
+                            <button type="button" onclick="moveTmPasteStep(${itIdx}, 1)" ${pos >= 0 && pos < placedList.length - 1 ? '' : 'disabled'} title="เลื่อนลง"
+                                class="w-8 h-7 rounded-lg border text-xs ${pos >= 0 && pos < placedList.length - 1 ? 'bg-white border-gray-300 text-navy-900 hover:bg-navy-900 hover:text-gold-400' : 'bg-gray-50 border-gray-200 text-gray-300 cursor-not-allowed'}"><i class="fa-solid fa-chevron-down"></i></button>
+                        </div>` : '';
+                    const dragAttrs = it.slot && placedList.length > 1
+                        ? `draggable="true" ondragstart="tmPasteDragStart(event, ${itIdx})" ondragover="tmPasteDragOver(event)" ondragleave="tmPasteDragLeave(event)" ondrop="tmPasteDrop(event, ${itIdx})" ondragend="tmPasteDragEnd(event)"`
+                        : '';
+                    const moved = it.slot && res.moved && res.moved === p.id;
+                    return `<div ${dragAttrs} ${moved ? 'data-moved="1"' : ''} class="flex items-start gap-2 py-1.5 px-1 -mx-1 rounded-lg border-b border-gray-100 last:border-0 transition-colors ${moved ? 'bg-amber-50' : ''} ${dragAttrs ? 'cursor-grab active:cursor-grabbing' : ''}">
+                        ${dragAttrs ? '<span class="hidden sm:flex w-3 h-6 shrink-0 items-center justify-center text-gray-300" title="ลากเพื่อเลื่อนลำดับ"><i class="fa-solid fa-grip-vertical text-[11px]"></i></span>' : ''}
                         ${slotTxt}
                         <div class="min-w-0 flex-1 text-xs">
                             <span class="text-gray-500">"${escHtml(it.input)}"</span> <i class="fa-solid fa-arrow-right text-[10px] text-gray-400 mx-1"></i>
                             <b class="text-navy-900">${escHtml(personFullName(p))}</b>${p.nickname ? ` <span class="text-gray-500">(${escHtml(p.nickname)})</span>` : ''} ${badge}
                             ${fuzzyNote}${others}${choices}
                         </div>
+                        ${moveBtns}
                     </div>`;
                 }).join('');
                 const placed = res.items.filter(it => it.slot).length;
@@ -4010,6 +4026,7 @@
                         <div class="text-xs font-bold text-navy-900 mb-1.5">
                             <i class="fa-solid fa-list-check text-gold-500 mr-1"></i>${res.mode === 'team' ? 'ใส่รายชื่อทั้งทีม' : 'ผลการค้นหา'}: ใส่รายชื่อแล้ว ${placed} นาย${placed ? ` (ลำดับที่ ${res.start}–${res.start + placed - 1})` : ''}
                         </div>
+                        ${placed > 1 ? '<div class="text-[10.5px] text-gray-500 mb-1.5"><i class="fa-solid fa-arrows-up-down mr-1 text-gold-500"></i>เลื่อนลำดับได้: กดลูกศร ขึ้น/ลง ด้านขวา หรือลากรายชื่อไปวางตำแหน่งที่ต้องการ (อาวุธปืนอยู่กับลำดับเดิม)</div>' : ''}
                         ${pending ? `<div class="mb-2 text-[11px] font-semibold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-user-group mr-1"></i>มีชื่อซ้ำ ${pending} รายการ — ระบบใส่คนแรกไว้ก่อน กรุณาเลือกว่าจะเอาคนไหน</div>` : ''}
                         ${rowsHtml || '<div class="text-xs text-gray-400">ไม่พบรายชื่อที่ตรงกับข้อมูลกำลังพล</div>'}
                         ${res.unmatched.length ? `<div class="mt-2 text-[11px] text-red-600 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5"><i class="fa-solid fa-circle-xmark mr-1"></i>หาไม่พบในข้อมูลกำลังพล: ${res.unmatched.map(u => escHtml(u)).join(', ')}</div>` : ''}
@@ -4195,6 +4212,64 @@
             it.needsPick = false;
             if (swapped) showStatusPopup('สลับรายชื่อแล้ว', `${personFullName(person)} อยู่ลำดับที่ ${swapped} เดิม จึงสลับกับ ${personFullName(prevPerson)}`, 'success', 2200);
             render();
+        }
+        // v2.8.9: เลื่อนลำดับรายชื่อในผลการค้นหา (ย้ายจากตำแหน่ง from ไปแทรกที่ตำแหน่ง to) — อัปเดตลำดับในรายงานด้วย
+        function moveTmPasteItem(fromIdx, toIdx) {
+            const res = tmReportState.pasteResult;
+            if (!res) return;
+            const from = res.items[fromIdx], to = res.items[toIdx];
+            if (!from || !to || !from.slot || !to.slot || from === to) return;
+            const placed = res.items.filter(x => x.slot).sort((a, b) => a.slot - b.slot);
+            const slots = tmPasteSlots();
+            const rowAt = (n) => { const sl = slots[n - 1]; return sl ? tmReportState.sections[sl.sIdx].rows[sl.rIdx] : null; };
+            if (placed.some(x => { const r = rowAt(x.slot); return !r || r.personnelId !== x.person.id; })) {
+                showStatusPopup('ตำแหน่งเปลี่ยนไปแล้ว', 'รายชื่อในรายงานถูกแก้ไขหลังค้นหา กรุณาค้นหาใหม่ หรือเลือกที่ช่องกำลังพลด้านล่างแทน', 'edit', 2400);
+                return;
+            }
+            const slotNums = placed.map(x => x.slot);
+            const toPos = placed.indexOf(to);
+            const order = placed.filter(x => x !== from);
+            order.splice(toPos, 0, from);
+            order.forEach((x, k) => { x.slot = slotNums[k]; rowAt(x.slot).personnelId = x.person.id; });
+            res.items = [...order, ...res.items.filter(x => !x.slot)];
+            res.moved = from.person.id;
+            render();
+            setTimeout(() => {
+                if (tmReportState.pasteResult === res) res.moved = null;
+                const el = document.querySelector('#tmPasteResultBox [data-moved="1"]');
+                if (el) el.classList.remove('bg-amber-50');
+            }, 1200);
+        }
+        function moveTmPasteStep(itIdx, dir) {
+            const res = tmReportState.pasteResult;
+            const it = res && res.items[itIdx];
+            if (!it || !it.slot) return;
+            const placed = res.items.filter(x => x.slot).sort((a, b) => a.slot - b.slot);
+            const target = placed[placed.indexOf(it) + dir];
+            if (target) moveTmPasteItem(itIdx, res.items.indexOf(target));
+        }
+        let tmPasteDragIdx = null;
+        function tmPasteDragStart(e, idx) {
+            tmPasteDragIdx = idx;
+            try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(idx)); } catch (_) {}
+            e.currentTarget.classList.add('opacity-50');
+        }
+        function tmPasteDragOver(e) {
+            if (tmPasteDragIdx === null) return;
+            e.preventDefault();
+            e.currentTarget.classList.add('ring-2', 'ring-gold-500');
+        }
+        function tmPasteDragLeave(e) { e.currentTarget.classList.remove('ring-2', 'ring-gold-500'); }
+        function tmPasteDrop(e, idx) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('ring-2', 'ring-gold-500');
+            const from = tmPasteDragIdx;
+            tmPasteDragIdx = null;
+            if (from !== null && from !== idx) moveTmPasteItem(from, idx);
+        }
+        function tmPasteDragEnd(e) {
+            tmPasteDragIdx = null;
+            e.currentTarget.classList.remove('opacity-50');
         }
         function clearTmPaste() {
             tmReportState.pasteText = '';
@@ -10830,7 +10905,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.8.8';
+        const APP_VERSION = '2.8.9';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
