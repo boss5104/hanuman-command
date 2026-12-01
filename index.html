@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.9.2: สถานะกำลังพล — แตะที่ทีมเพื่อดูรายชื่อ ติ๊กเลือกว่าใครลา / ติดภารกิจ ตั้งแต่วันไหนถึงวันไหน แล้วขึ้นสรุปยอดของทีมทันที พร้อมส่งออกภาพ / LINE">
-    <meta name="app-version" content="2.9.2">
+    <meta name="app-update-note" content="อัปเดต v2.9.3: กดรีเฟรชแล้วอยู่หน้าเดิม ไม่กลับไปหน้าแรก (จำหน้าปัจจุบัน ปุ่มย้อนกลับ และตำแหน่งเลื่อนจอ)">
+    <meta name="app-version" content="2.9.3">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1431,6 +1431,41 @@
         
         let navigationHistory = [];
         let currentRoute = { page: 'home', params: {} };
+        // v2.9.3: รีเฟรชแล้วอยู่หน้าเดิม — จำหน้าปัจจุบัน / ประวัติปุ่มย้อนกลับ / ตำแหน่งเลื่อนจอ ไว้ในแท็บนี้ (sessionStorage)
+        const ROUTE_STORE = 'hanuman_route';
+        function routeClean(r) {
+            if (!r || typeof r.page !== 'string' || !r.page) return null;
+            const params = Object.assign({}, r.params && typeof r.params === 'object' ? r.params : {});
+            delete params.highlightId;   // ไม่ต้องไฮไลต์ซ้ำหลังรีเฟรช
+            return { page: r.page, params };
+        }
+        function saveRouteState() {
+            try {
+                sessionStorage.setItem(ROUTE_STORE, JSON.stringify({ route: routeClean(currentRoute), hist: navigationHistory.slice(-30).map(routeClean).filter(Boolean) }));
+            } catch (e) {}
+        }
+        (function restoreRouteState() {
+            try {
+                const st = JSON.parse(sessionStorage.getItem(ROUTE_STORE) || 'null');
+                const r = st && routeClean(st.route);
+                if (r) {
+                    currentRoute = r;
+                    navigationHistory = Array.isArray(st.hist) ? st.hist.map(routeClean).filter(Boolean) : [];
+                }
+            } catch (e) {}
+        })();
+        window.addEventListener('pagehide', () => {
+            saveRouteState();
+            try { sessionStorage.setItem('hanuman_scroll', JSON.stringify({ page: currentRoute.page, y: Math.round(window.scrollY || 0) })); } catch (e) {}
+        });
+        // คืนตำแหน่งเลื่อนจอหลังรีเฟรช (ครั้งเดียว)
+        function restoreScrollOnce() {
+            let sc = null;
+            try { sc = JSON.parse(sessionStorage.getItem('hanuman_scroll') || 'null'); sessionStorage.removeItem('hanuman_scroll'); } catch (e) {}
+            if (!sc || sc.page !== currentRoute.page || !(sc.y > 0)) return;
+            const go = () => window.scrollTo({ top: sc.y });
+            requestAnimationFrame(go); setTimeout(go, 300); setTimeout(go, 1200);
+        }
         let currentModalContext = null;
         let orgChartZoom = 1;
         let orgChartPan = { x: 0, y: 0 };
@@ -2133,6 +2168,7 @@
                 if (role === 'staff' && !STAFF_PAGES.includes(currentRoute.page)) currentRoute = { page: 'home', params: {} };
                 if (role === 'staff' && currentRoute.page === 'home') { renderStaffHome(app); return; }
             }
+            saveRouteState();
             const { page, params } = currentRoute;
             if (page !== 'personnel_chart' && orgChartFullscreen) {
                 orgChartFullscreen = false;
@@ -11182,6 +11218,7 @@ ${st.leader2Name}
             const savedTheme = localStorage.getItem('hanuman_theme') || 'light';
             setAppTheme(savedTheme);
             render();
+            restoreScrollOnce();
             if (GAS_WEB_APP_URL) {
                 await loadFromGoogleSheets(false);
             } else setSyncStatus('offline');
@@ -11192,7 +11229,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.9.2';
+        const APP_VERSION = '2.9.3';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
