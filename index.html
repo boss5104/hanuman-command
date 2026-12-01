@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.8.11: รายงาน ทม. เพิ่มปุ่ม เพิ่มคน / ลบคน ในแต่ละพื้นที่ และปุ่มตรวจปืนซ้ำ / ข้อมูลซ้ำ (หมายเลขปืน กำลังพล เบอร์โทร) พร้อมไฮไลต์แถวที่ซ้ำ">
-    <meta name="app-version" content="2.8.11">
+    <meta name="app-update-note" content="อัปเดต v2.9.0: เมนูใหม่ เช็คยอดกำลังพล (ทีม A B C D) — เช็คยอดสถานะกำลังพล (ใครติดภารกิจ / ลา ตั้งแต่–ถึง) • เช็คยอดสถานะประจำวันแบบติ๊กเช็คลิสต์ • สถิติการลารายเดือน / รายปี / ปีงบประมาณ • สรุปและส่งออกภาพ / ข้อความ LINE พร้อมดูตัวอย่าง">
+    <meta name="app-version" content="2.9.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1491,6 +1491,8 @@
             expenseItems: ['ค่าน้ำมันเชื้อเพลิง', 'ค่าทางด่วน', 'ค่าอาหาร', 'ค่าน้ำดื่ม', 'ค่าที่พัก'],
             incomeItems: ['ค่าเบี้ยเลี้ยง', 'ค่าตอบแทนการปฏิบัติงาน', 'เงินทดรองจ่าย'],
             busyTasks: ['ฝึกอบรม', 'ลาพักผ่อน', 'ลาป่วย', 'ราชการต่างจังหวัด', 'ภารกิจถวายความปลอดภัย', 'ประชุม'],
+            // v2.9.0: ประเภทการลา (เมนูเช็คยอดกำลังพล)
+            leaveTypes: ['ลาป่วย', 'ลากิจส่วนตัว', 'ลาพักผ่อน', 'ลาคลอดบุตร', 'ลาไปช่วยเหลือภริยาที่คลอดบุตร', 'ลาอุปสมบท / ประกอบพิธีฮัจย์', 'ลาศึกษา / ฝึกอบรม', 'ลาอื่น ๆ'],
             prepDuties: ['เตรียมวิทยุสื่อสาร', 'เตรียมอาวุธ', 'เตรียมยานพาหนะ', 'เตรียมอุปกรณ์ปฐมพยาบาล'],
             opDuties: ['หัวหน้าชุด', 'พลขับ', 'ชุดจู่โจม', 'ชุดระวังป้องกัน', 'ชุดสนับสนุน'],
             // หน่วยของผู้ใช้ (ใช้ตอนวิเคราะห์เอกสารภารกิจว่าเกี่ยวข้องกับหน่วยเราอย่างไร)
@@ -1623,6 +1625,11 @@
             db.missionBills = parse(db.missionBills, []); if (!Array.isArray(db.missionBills)) db.missionBills = [];
             // v2.4: ผลการตรวจเช็คสภาพรถ (กรอกโดยเจ้าหน้าที่)
             db.vehicleChecks = parse(db.vehicleChecks, []); if (!Array.isArray(db.vehicleChecks)) db.vehicleChecks = [];
+            // v2.9.0: บันทึกการลา / ยอดประจำวัน (เช็คยอดกำลังพล)
+            db.leaves = parse(db.leaves, []); if (!Array.isArray(db.leaves)) db.leaves = [];
+            db.leaves = db.leaves.filter(l => l && typeof l === 'object');
+            db.dailyRoll = parse(db.dailyRoll, {});
+            if (!db.dailyRoll || typeof db.dailyRoll !== 'object' || Array.isArray(db.dailyRoll)) db.dailyRoll = {};
             db.cmdDaily = parse(db.cmdDaily, {});
             if (!db.cmdDaily || typeof db.cmdDaily !== 'object' || Array.isArray(db.cmdDaily)) db.cmdDaily = {};
             db.presets = parse(db.presets, {});
@@ -1853,7 +1860,7 @@
                     });
                 });
             }
-            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks'].forEach(k => {
+            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll'].forEach(k => {
                 const rv = remoteData[k];
                 if (rv === undefined || rv === null || rv === '') remoteData[k] = db[k];
             });
@@ -1863,10 +1870,15 @@
             remoteData.cmdDaily = cmdMerge.map;
             const vcMerge = mergeVehicleChecks(db.vehicleChecks, remoteData.vehicleChecks);
             remoteData.vehicleChecks = vcMerge.list;
+            // v2.9.0: การลา (รวมทีละรายการ) / ยอดประจำวัน (รวมทีละวัน) — กันข้อมูลหายเมื่อหลายเครื่องบันทึกพร้อมกัน
+            const lvMerge = mergeLeaves(db.leaves, remoteData.leaves);
+            remoteData.leaves = lvMerge.list;
+            const rollMerge = mergeCmdDailyMaps(db.dailyRoll, remoteData.dailyRoll);
+            remoteData.dailyRoll = rollMerge.map;
             db = remoteData;
             ensureOrgHierarchy();
             ensureExtraCollections();
-            if (cmdMerge.localWins || vcMerge.localWins) {
+            if (cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins) {
                 if (cmdMerge.localWins) { try { cmdRechain(); } catch (e) { console.warn('cmd rechain', e); } }
                 setDirty(true);
                 clearTimeout(syncTimer);
@@ -1910,6 +1922,19 @@
             const cutoff = Date.now() - 120 * 86400000;
             const list = Array.from(out.values()).filter(r => !(r.deleted && ts(r) < cutoff));
             return { list, localWins };
+        }
+
+        // v2.9.0: บันทึกการลา — รวมทีละรายการตาม id ใช้ฉบับที่แก้ไขล่าสุด (รายการที่ลบมีเครื่องหมายลบ จึงไม่ฟื้นกลับ)
+        function mergeLeaves(localArr, remoteArr) {
+            const parse = (v) => { if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = []; } } return Array.isArray(v) ? v.filter(r => r && typeof r === 'object' && r.id) : []; };
+            const L = parse(localArr), R = parse(remoteArr);
+            const ts = r => Date.parse(r.updatedAt || r.createdAt || '') || 0;
+            const out = new Map();
+            R.forEach(r => { const o = out.get(r.id); if (!o || ts(r) > ts(o)) out.set(r.id, r); });
+            let localWins = false;
+            L.forEach(a => { const b = out.get(a.id); if (!b || ts(a) > ts(b)) { out.set(a.id, a); localWins = true; } });
+            const cutoff = Date.now() - 180 * 86400000;
+            return { list: Array.from(out.values()).filter(r => !(r.deleted && ts(r) < cutoff)), localWins };
         }
 
         async function callGas(payload) {
@@ -2130,6 +2155,10 @@
                 case 'vehicles': renderVehicles(app); break;
                 case 'vcheck': renderVehicleCheck(app); break;
                 case 'vcheck_history': renderVcHistory(app); break;
+                case 'roster_menu': renderRosterMenu(app); break;
+                case 'roster_status': renderRosterStatus(app); break;
+                case 'roster_daily': renderRosterDaily(app); break;
+                case 'roster_stats': renderRosterStats(app); break;
                 default: renderHome(app);
             }
         }
@@ -2144,6 +2173,10 @@
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '1. ตารางเวร (เวรหนุมาน / เวร ว.5 / รายงาน ทม. / รายงานผู้บังคับบัญชา)', subtitle: 'ระบบจัดการวงรอบเข้าเวรและรายงานประจำวัน', keywords: 'ตารางเวร เวรหนุมาน high low rest ว.5 รายงาน ทม รายงานผู้บังคับบัญชา', action: () => navigate('duty_menu') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'รายงาน ทม. (จัดทำรายงานส่งทาง LINE)', subtitle: 'ปฏิทินเลือกวัน พื้นที่ปฏิบัติการ กำลังพล และอาวุธปืน', keywords: 'รายงาน ทม สวนจิตร ราชฤทธิ์ วิมานเมฆ ปืน กระสุน', action: () => navigate('report_tm') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'รายงานผู้บังคับบัญชา (ผลการปฏิบัติ ชป.นก)', subtitle: 'สรุปยอดสะสมรายพื้นที่และหัวหน้าชุดปฏิบัติ', keywords: 'รายงานผู้บังคับบัญชา ชป.นก ยอดสะสม ผลการปฏิบัติ', action: () => navigate('report_commander') },
+                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'เช็คยอดกำลังพล (ทีม A B C D)', subtitle: 'สถานะกำลังพล • ยอดประจำวัน • สถิติการลา', keywords: 'เช็คยอด ยอดกำลังพล คงเหลือ ลา ติดภารกิจ ทีม A B C D', action: () => navigate('roster_menu') },
+                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'เช็คยอดสถานะกำลังพล', subtitle: 'ใครติดภารกิจ ใครลา ตั้งแต่วันที่ถึงวันที่ สรุปยอดคงเหลือแต่ละทีม', keywords: 'สถานะกำลังพล ยอดคงเหลือ ติดภารกิจ ลา', action: () => navigate('roster_status') },
+                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'เช็คยอดสถานะประจำวัน (เช็คลิสต์)', subtitle: 'ติ๊กเช็คชื่อกำลังพลแต่ละทีม คำนวณยอดมา/ไม่มา', keywords: 'เช็คชื่อ ยอดประจำวัน เช็คลิสต์ มา ไม่มา', action: () => navigate('roster_daily') },
+                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'สถิติการลา (รายเดือน / รายปี / ปีงบประมาณ)', subtitle: 'สถิติการลารายบุคคล ดูย้อนหลังได้', keywords: 'สถิติการลา ลาป่วย ลากิจ ลาพักผ่อน วันลา', action: () => navigate('roster_stats') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '4.7 แผนภาพสายการบังคับบัญชา (5 ระดับ)', subtitle: 'ผังโครงสร้างสายการบังคับบัญชา ทีม A, B, C, D', keywords: 'แผนผัง แผนภาพ สายการบังคับบัญชา โครงสร้าง ทีม A B C D', action: () => navigate('personnel_chart') }
             );
 
@@ -2181,6 +2214,20 @@
                     subtitle: `${fmtThaiRange(b.startDate, b.endDate)} ${b.note ? '• ' + b.note : ''}`,
                     keywords: `ติดภารกิจ ราชการ ${b.name || ''} ${busyLabel(b)} ${b.task} ${b.startDate} ${b.endDate || ''} ${b.note || ''}`,
                     action: () => navigate('duty_w5', { fMonth: dp.length === 3 ? String(parseInt(dp[1], 10)) : 'all', fYear: dp.length === 3 ? String(parseInt(dp[0], 10)) : 'all', highlightId: `busy-row-${b.id}` })
+                });
+            });
+
+            // v2.9.0: บันทึกการลา
+            (db.leaves || []).filter(l => l && !l.deleted && l.startDate).forEach(l => {
+                const p = db.personnel.find(x => x.id === l.personnelId);
+                const nm = p ? `${p.rank || ''}${p.firstName || ''} ${p.lastName || ''}`.trim() : (l.name || '-');
+                items.push({
+                    category: 'การลา',
+                    badgeColor: 'bg-pink-100 text-pink-800',
+                    title: `${nm} — ${l.type || 'ลา'}`,
+                    subtitle: `${fmtThaiRange(l.startDate, l.endDate || l.startDate)} ${l.note ? '• ' + l.note : ''}`,
+                    keywords: `ลา การลา ${l.type || ''} ${nm} ${p ? (p.nickname || '') : ''} ${l.startDate} ${l.endDate || ''} ${l.note || ''}`,
+                    action: () => navigate('roster_status', { date: l.startDate })
                 });
             });
 
@@ -2345,9 +2392,19 @@
                     <div class="flex items-center gap-2 mb-3">
                         <i class="fa-solid fa-bolt text-gold-600"></i>
                         <span class="text-sm font-bold text-navy-900">เมนูลัด</span>
-                        <span class="text-xs text-gray-500">จัดทำรายงานส่งทาง LINE ได้ทันที</span>
+                        <span class="text-xs text-gray-500">เช็คยอดกำลังพล และจัดทำรายงานส่งทาง LINE ได้ทันที</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div onclick="navigate('roster_menu')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-4 sm:p-5 cursor-pointer flex items-center gap-4">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md border border-gold-500/20 shrink-0">
+                                <i class="fa-solid fa-users-between-lines"></i>
+                            </div>
+                            <div class="min-w-0 flex-grow">
+                                <h3 class="text-base sm:text-lg font-bold text-navy-900">เช็คยอดกำลังพล</h3>
+                                <p class="text-gray-500 text-xs sm:text-sm font-body">สถานะกำลังพล • ยอดประจำวัน • สถิติการลา</p>
+                            </div>
+                            <i class="fa-solid fa-arrow-right text-gold-500 shrink-0"></i>
+                        </div>
                         <div onclick="navigate('report_commander')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-4 sm:p-5 cursor-pointer flex items-center gap-4">
                             <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md border border-gold-500/20 shrink-0">
                                 <i class="fa-solid fa-clipboard-check"></i>
@@ -5865,7 +5922,8 @@ ${st.leader2Name}
                 { id: '4.4', title: 'ข้อมูลกำลังพล ทีม B', count: `${teamBCount} นาย`, desc: 'ทำเนียบกำลังพลประจำชุดปฏิบัติการ B', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'B', title: 'ข้อมูลกำลังพล ทีม B' })" },
                 { id: '4.5', title: 'ข้อมูลกำลังพล ทีม C', count: `${teamCCount} นาย`, desc: 'ทำเนียบกำลังพลประจำชุดปฏิบัติการ C', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'C', title: 'ข้อมูลกำลังพล ทีม C' })" },
                 { id: '4.6', title: 'ข้อมูลกำลังพล ทีม D', count: `${teamDCount} นาย`, desc: 'ทำเนียบกำลังพลประจำชุดปฏิบัติการ D', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'D', title: 'ข้อมูลกำลังพล ทีม D' })" },
-                { id: '4.7', title: 'แผนภาพสายการบังคับบัญชา', count: '5 ระดับ', desc: 'ผังโครงสร้าง 5 ระดับ ย่อ-ขยายอิสระ ส่งออก JPEG / PDF และแชร์ทาง LINE', icon: 'fa-sitemap', action: "navigate('personnel_chart')" }
+                { id: '4.7', title: 'แผนภาพสายการบังคับบัญชา', count: '5 ระดับ', desc: 'ผังโครงสร้าง 5 ระดับ ย่อ-ขยายอิสระ ส่งออก JPEG / PDF และแชร์ทาง LINE', icon: 'fa-sitemap', action: "navigate('personnel_chart')" },
+                { id: '4.8', title: 'เช็คยอดกำลังพล', count: 'ทีม A B C D', desc: 'สถานะกำลังพล (ภารกิจ / ลา) • เช็คยอดประจำวัน • สถิติการลารายเดือน / รายปี', icon: 'fa-users-between-lines', action: "navigate('roster_menu')" }
             ];
 
             container.innerHTML = `
@@ -8432,6 +8490,7 @@ ${st.leader2Name}
             if (type === 'gcalSettings') { submitGcalSettings(); return; }
             if (type === 'aiSettings') { submitAiSettings(); return; }
             if (type === 'cmdRestore') { submitCmdRestore(); return; }
+            if (type === 'rsLeave') { rsSubmitLeave(); return; }
             if (String(type).startsWith('vc') && typeof vcHandleModalSubmit === 'function') { vcHandleModalSubmit(currentModalContext); return; }
             let afterSaveNav = null;
             let afterMission = null;
@@ -8743,7 +8802,11 @@ ${st.leader2Name}
             if (!date) return [];
             return (db.dutyBusy || []).filter(b => b.startDate && date >= b.startDate && date <= (b.endDate || b.startDate));
         }
-        function isPersonBusy(pid, date) { return busyEntriesOn(date).some(b => b.personnelId === pid); }
+        // v2.9.0: ผู้ที่ลา (เมนูเช็คยอดกำลังพล) นับว่าไม่ว่างด้วย
+        function isPersonBusy(pid, date) {
+            return busyEntriesOn(date).some(b => b.personnelId === pid)
+                || (db.leaves || []).some(l => l && !l.deleted && l.personnelId === pid && l.startDate && date >= l.startDate && date <= (l.endDate || l.startDate));
+        }
         function busyLabel(b) { const p = db.personnel.find(x => x.id === b.personnelId); return p ? personNick(p) : (b.name || '-'); }
 
         // ---------- 7.1 จัดการข้อมูล: เลือกลบหลายรายการ (ใช้ได้ทุกหัวข้อ) ----------
@@ -9563,7 +9626,7 @@ ${st.leader2Name}
         const PRESET_LABELS = {
             equipment: 'อุปกรณ์', weapons: 'อาวุธ', uniforms: 'การแต่งกาย', areas: 'พื้นที่ปฏิบัติงาน',
             expenseItems: 'รายการค่าใช้จ่าย', incomeItems: 'รายการรับเงิน', busyTasks: 'ภารกิจ / ราชการ',
-            prepDuties: 'หน้าที่เตรียมของ', opDuties: 'หน้าที่ปฏิบัติงาน', units: 'หน่วยของท่าน (ใช้วิเคราะห์เอกสาร)'
+            prepDuties: 'หน้าที่เตรียมของ', opDuties: 'หน้าที่ปฏิบัติงาน', units: 'หน่วยของท่าน (ใช้วิเคราะห์เอกสาร)', leaveTypes: 'ประเภทการลา'
         };
         function emptyOps(m) {
             return { area: '', vehicleIds: [], vehicleOther: '', equipment: [], weapons: [], uniforms: [], apptDate: (m && m.date) || '', apptTime: '', apptPlace: '', crew: [], updatedAt: '' };
@@ -11130,7 +11193,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.8.11';
+        const APP_VERSION = '2.9.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -14912,6 +14975,1205 @@ ${st.leader2Name}
                 </div>
                 <div class="vc-card">${rows}</div>`}`;
         }
+    </script>
+    <!-- ===== v2.9.0: เช็คยอดกำลังพล (สถานะกำลังพล / ยอดประจำวัน / สถิติการลา) ===== -->
+    <style id="rsStyles">
+        .rs-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 16px; background: #eef1f6; border: 1px solid #e2e8f0; }
+        .rs-tab { padding: 9px 6px; border-radius: 12px; font-weight: 600; font-size: 13px; color: #0a1128; text-align: center; transition: all .15s; line-height: 1.25; }
+        .rs-tab:hover { background: rgba(255,255,255,.7); }
+        .rs-tab.on { background: #0a1128; color: #e6c25b; box-shadow: 0 6px 16px -8px rgba(10,17,40,.7); }
+        .rs-tile { border-radius: 16px; padding: 12px 14px; border: 1px solid #e2e8f0; background: #fff; text-align: center; }
+        .rs-tile .l { font-size: 12px; color: #64748b; font-weight: 600; }
+        .rs-tile .v { font: 700 26px/1.15 'Prompt', sans-serif; }
+        .rs-tile .u { font-size: 12px; color: #64748b; font-weight: 500; }
+        .rs-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+        .rs-tbl th { background: #0a1128; color: #f3d98b; font-weight: 600; font-size: 13px; padding: 9px 8px; text-align: center; vertical-align: middle; white-space: nowrap; }
+        .rs-tbl th:first-child { border-top-left-radius: 12px; }
+        .rs-tbl th:last-child { border-top-right-radius: 12px; }
+        .rs-tbl td { padding: 8px; text-align: center; vertical-align: middle; border-bottom: 1px solid #eef1f6; }
+        .rs-tbl tbody tr:nth-child(even) td { background: #faf8f2; }
+        .rs-tbl tr.tot td { background: #fdf3d6 !important; font-weight: 700; }
+        .rs-tbl td.l, .rs-tbl th.l { text-align: left; }
+        .rs-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .rs-leave { background: #ffe4e6; color: #9f1239; border: 1px solid #fecdd3; }
+        .rs-duty { background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+        .rs-other { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+        .rs-ok { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .rs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 10px; border-radius: 14px; border: 1.5px solid #e5e7eb; background: #fff; transition: border-color .15s, background .15s; }
+        .rs-row.on { border-color: #34d399; background: #f0fdf4; }
+        .rs-row.off { border-color: #fda4af; background: #fff1f2; }
+        .rs-row .rs-chk { width: 22px; height: 22px; accent-color: #059669; cursor: pointer; flex-shrink: 0; }
+        .rs-row .rs-why { display: none; flex-basis: 100%; gap: 6px; }
+        .rs-row.off .rs-why { display: flex; }
+        .rs-warn { color: #b45309; font-size: 11.5px; font-weight: 600; }
+        .rs-seg { display: inline-flex; padding: 3px; border-radius: 12px; background: #eef1f6; gap: 3px; }
+        .rs-seg button { padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #0a1128; }
+        .rs-seg button.on { background: #0a1128; color: #e6c25b; }
+        .rs-sticky { position: sticky; top: 64px; z-index: 20; }
+        body.theme-dark .rs-tabs, body.theme-dark .rs-seg { background: #1e293b; border-color: #334155; }
+        body.theme-dark .rs-tab, body.theme-dark .rs-seg button { color: #e2e8f0; }
+        body.theme-dark .rs-tab.on, body.theme-dark .rs-seg button.on { background: #c5a059; color: #0a1128; }
+        body.theme-dark .rs-tile, body.theme-dark .rs-row { background: #0f172a; border-color: #334155; }
+        body.theme-dark .rs-row.on { background: rgba(6, 95, 70, .25); border-color: #059669; }
+        body.theme-dark .rs-row.off { background: rgba(159, 18, 57, .22); border-color: #be123c; }
+        body.theme-dark .rs-tbl td { border-color: #334155; }
+        body.theme-dark .rs-tbl tbody tr:nth-child(even) td { background: rgba(255,255,255,.03); }
+        body.theme-dark .rs-tbl tr.tot td { background: rgba(197,160,89,.18) !important; }
+    </style>
+    <script>
+        // =====================================================================
+        // v2.9.0: เช็คยอดกำลังพล
+        //  - db.leaves   : บันทึกการลา [{ id, personnelId, name, team, type, startDate, endDate, days, note, createdAt, updatedAt, deleted? }]
+        //  - db.dailyRoll: ยอดประจำวัน { 'YYYY-MM-DD': { date, savedAt, tot: { A: n }, absent: { pid: { k, r, n, t } }, hq } }
+        //  - ผู้ติดภารกิจ อ้างอิงจาก db.dutyBusy (ตารางผู้ติดภารกิจเดิม) และกำลังพลในตารางภารกิจ (ops.crew) ของวันนั้น
+        //  - ข้อมูลทั้งหมดซิงค์ขึ้น Google Sheet พร้อมฐานข้อมูลหลัก และเก็บไว้จนกว่าจะลบ
+        // =====================================================================
+        const RS_TYPE_COLORS = ['#e11d48', '#2563eb', '#059669', '#db2777', '#7c3aed', '#d97706', '#0891b2', '#64748b'];
+        const RS_CAT = {
+            leave: { label: 'ลา', cls: 'rs-leave', icon: 'fa-bed', color: '#e11d48' },
+            duty: { label: 'ติดภารกิจ', cls: 'rs-duty', icon: 'fa-person-military-rifle', color: '#4f46e5' },
+            other: { label: 'อื่น ๆ', cls: 'rs-other', icon: 'fa-circle-question', color: '#64748b' }
+        };
+
+        // ---------- ตัวช่วยทั่วไป ----------
+        function rsLs(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : v; } catch (e) { return def; } }
+        function rsLsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function rsIncludeHQ() { return rsLs('hanuman_rs_hq', '0') === '1'; }
+        function rsToggleHQ(on) {
+            rsLsSet('hanuman_rs_hq', on ? '1' : '0');
+            if (currentRoute.page === 'roster_daily' && rsDraft && rsDraft.saved) rsQueueSave(true);
+            render();
+        }
+        function rsIsoToDate(iso) { const p = String(iso).split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+        function rsDays(s, e) { if (!s) return 0; return Math.round((rsIsoToDate(e || s) - rsIsoToDate(s)) / 86400000) + 1; }
+        function rsFmtNum(n) { n = Number(n) || 0; return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+        function rsMonthEnd(y, m) { return `${y}-${pad2(m)}-${pad2(new Date(y, m, 0).getDate())}`; }
+        function rsTeamKey(p) {
+            const t = String((p && p.team) || '').replace(/^ทีม\s*/, '').trim().toUpperCase();
+            return ORG_TEAMS.includes(t) ? t : 'HQ';
+        }
+        function rsTeamLabel(k) { return k === 'HQ' ? 'กองบัญชาการ / ไม่สังกัดทีม' : 'ทีม ' + k; }
+        function rsTeamShort(k) { return k === 'HQ' ? 'บก.' : k; }
+        function rsLeaveTypes() {
+            const a = db.presets && Array.isArray(db.presets.leaveTypes) ? db.presets.leaveTypes : [];
+            return a.length ? a : DEFAULT_PRESETS.leaveTypes.slice();
+        }
+        function rsTypeColor(t) {
+            const i = rsLeaveTypes().indexOf(t);
+            return i < 0 ? '#64748b' : RS_TYPE_COLORS[i % RS_TYPE_COLORS.length];
+        }
+        function rsPerson(pid) { return db.personnel.find(p => p.id === pid) || null; }
+        function rsNameOf(pid, fallback) { const p = rsPerson(pid); return p ? personFullName(p) : (fallback || '-'); }
+        function rsNickOf(pid) { const p = rsPerson(pid); return p ? String(p.nickname || '').trim() : ''; }
+        function rsIsLeaveTask(task) { return /^\s*ลา/.test(String(task || '')); }
+
+        // ---------- ทีม A B C D (+ กองบัญชาการ ถ้าเลือกนับรวม) ----------
+        function rsGroups(forceHQ) {
+            const inc = forceHQ === undefined ? rsIncludeHQ() : forceHQ;
+            const map = {};
+            ORG_TEAMS.forEach(t => { map[t] = { key: t, label: rsTeamLabel(t), members: [] }; });
+            map.HQ = { key: 'HQ', label: rsTeamLabel('HQ'), members: [] };
+            sortPersonnelByRank(db.personnel).forEach(p => map[rsTeamKey(p)].members.push(p));
+            const groups = ORG_TEAMS.map(t => map[t]);
+            if (inc && map.HQ.members.length) groups.push(map.HQ);
+            return { groups, hqCount: map.HQ.members.length };
+        }
+
+        // ---------- บันทึกการลา (เก็บเครื่องหมายลบไว้ กันข้อมูลฟื้นกลับเมื่อซิงค์หลายเครื่อง) ----------
+        function rsLeavesLive() { return (db.leaves || []).filter(l => l && !l.deleted); }
+        // รวมรายการลา + รายการ "ลา..." ในตารางผู้ติดภารกิจเดิม
+        function rsLeaveRecs() {
+            const out = rsLeavesLive().map(l => ({
+                src: 'leaves', id: l.id, pid: l.personnelId, name: rsNameOf(l.personnelId, l.name), team: rsPerson(l.personnelId) ? rsTeamKey(rsPerson(l.personnelId)) : (l.team || 'HQ'),
+                type: l.type || 'ลาอื่น ๆ', start: l.startDate, end: l.endDate || l.startDate, days: (l.days === '' || l.days == null) ? null : Number(l.days), note: l.note || ''
+            }));
+            (db.dutyBusy || []).forEach(b => {
+                if (!b || !b.startDate || !rsIsLeaveTask(b.task)) return;
+                out.push({ src: 'dutyBusy', id: b.id, pid: b.personnelId, name: rsNameOf(b.personnelId, b.name), team: rsPerson(b.personnelId) ? rsTeamKey(rsPerson(b.personnelId)) : 'HQ',
+                    type: String(b.task).trim(), start: b.startDate, end: b.endDate || b.startDate, days: null, note: b.note || '' });
+            });
+            return out.filter(r => r.start);
+        }
+        function rsRecDays(r) { return r.days != null && !isNaN(r.days) ? r.days : rsDays(r.start, r.end); }
+        // จำนวนวันลาที่อยู่ในช่วง s–e (ปัดเป็นครึ่งวัน)
+        function rsOverlapDays(r, s, e) {
+            const a = r.start > s ? r.start : s, b = r.end < e ? r.end : e;
+            if (a > b) return 0;
+            const span = rsDays(r.start, r.end), ov = rsDays(a, b);
+            return span ? Math.round(rsRecDays(r) * ov / span * 2) / 2 : 0;
+        }
+
+        // ---------- สถานะของแต่ละคนในวันที่เลือก ----------
+        // คืนค่า Map pid -> [{ cat: 'leave' | 'duty', label, start, end, note, src, id }]
+        function rsEntriesOn(date) {
+            const map = new Map();
+            const add = (pid, e) => { if (!pid) return; if (!map.has(pid)) map.set(pid, []); map.get(pid).push(e); };
+            rsLeavesLive().forEach(l => {
+                const end = l.endDate || l.startDate;
+                if (l.startDate && date >= l.startDate && date <= end) add(l.personnelId, { cat: 'leave', label: l.type || 'ลา', start: l.startDate, end, note: l.note || '', src: 'leaves', id: l.id });
+            });
+            (db.dutyBusy || []).forEach(b => {
+                const end = b.endDate || b.startDate;
+                if (b.startDate && date >= b.startDate && date <= end) add(b.personnelId, { cat: rsIsLeaveTask(b.task) ? 'leave' : 'duty', label: b.task || 'ติดภารกิจ', start: b.startDate, end, note: b.note || '', src: 'dutyBusy', id: b.id });
+            });
+            (db.missions || []).forEach(m => {
+                if (!m || m.date !== date || (typeof missionIsCancelled === 'function' && missionIsCancelled(m)) || !m.ops) return;
+                (m.ops.crew || []).forEach(c => add(c.pid, { cat: 'duty', label: 'ภารกิจ: ' + (m.name || '-'), start: m.date, end: m.date, note: (c.opDuty || ''), src: 'missions', id: m.id }));
+            });
+            // ลาก่อน แล้วจึงติดภารกิจ
+            map.forEach(arr => arr.sort((a, b) => (a.cat === b.cat ? 0 : a.cat === 'leave' ? -1 : 1)));
+            return map;
+        }
+        function rsEntryText(e, withRange = true) { return `${e.label}${withRange ? ` (${fmtThaiRange(e.start, e.end)})` : ''}`; }
+        // นับยอดตามสถานะอ้างอิง
+        function rsTally(groups, entries) {
+            const teams = groups.map(g => {
+                const out = { key: g.key, label: g.label, total: g.members.length, leave: [], duty: [] };
+                g.members.forEach(p => {
+                    const es = entries.get(p.id);
+                    if (!es || !es.length) return;
+                    (es[0].cat === 'leave' ? out.leave : out.duty).push({ p, es });
+                });
+                out.remain = out.total - out.leave.length - out.duty.length;
+                return out;
+            });
+            const sum = k => teams.reduce((a, t) => a + (Array.isArray(t[k]) ? t[k].length : t[k]), 0);
+            return { teams, total: sum('total'), leave: sum('leave'), duty: sum('duty'), remain: sum('remain') };
+        }
+
+        // ---------- ส่วนประกอบหน้าจอ ----------
+        function rsCrumbs(label) {
+            updateBreadcrumbs([
+                { label: 'หน้าหลัก', action: "navigate('home')" },
+                { label: 'เช็คยอดกำลังพล', action: "navigate('roster_menu')" },
+                ...(label ? [{ label }] : [])
+            ]);
+        }
+        function rsTabsHtml(active) {
+            const t = (page, icon, label, short) => `<button type="button" onclick="navigate('${page}')" class="rs-tab ${active === page ? 'on' : ''}"><i class="fa-solid ${icon} mr-1"></i><span class="hidden sm:inline">${label}</span><span class="sm:hidden">${short}</span></button>`;
+            return `<div class="rs-tabs mb-4">
+                ${t('roster_status', 'fa-users-rectangle', 'สถานะกำลังพล', 'สถานะ')}
+                ${t('roster_daily', 'fa-list-check', 'ยอดประจำวัน', 'ประจำวัน')}
+                ${t('roster_stats', 'fa-chart-column', 'สถิติการลา', 'สถิติลา')}
+            </div>`;
+        }
+        function rsHeroHtml(icon, title, sub, buttons) {
+            return `<div class="vc-hero mb-4">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 min-w-0">
+                        <div class="w-14 h-14 rounded-2xl bg-white/10 border border-gold-500/40 text-gold-300 flex items-center justify-center text-2xl shrink-0"><i class="fa-solid ${icon}"></i></div>
+                        <div class="min-w-0">
+                            <h2 class="text-xl sm:text-2xl font-bold">${title}</h2>
+                            <p class="text-xs sm:text-sm text-gray-300">${sub}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">${buttons}</div>
+                </div>
+            </div>`;
+        }
+        const RS_BTN_GOLD = 'btn-formal-primary px-3.5 py-2 rounded-xl font-bold text-sm';
+        const RS_BTN_GHOST = 'px-3.5 py-2 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/20';
+        function rsTileHtml(label, val, color, unit = 'นาย', sub = '') {
+            return `<div class="rs-tile"><div class="l">${label}</div><div class="v" style="color:${color}">${val} <span class="u">${unit}</span></div>${sub ? `<div class="text-[11px] text-gray-500 mt-0.5">${sub}</div>` : ''}</div>`;
+        }
+        function rsPillHtml(cat, text) { const c = RS_CAT[cat] || RS_CAT.other; return `<span class="rs-pill ${c.cls}"><i class="fa-solid ${c.icon} text-[10px]"></i>${escHtml(text)}</span>`; }
+        function rsHqToggleHtml() {
+            const { hqCount } = rsGroups(false);
+            if (!hqCount) return '';
+            return `<label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-navy-900 cursor-pointer" title="กำลังพลที่ไม่ได้อยู่ทีม A B C D">
+                <input type="checkbox" ${rsIncludeHQ() ? 'checked' : ''} onchange="rsToggleHQ(this.checked)" class="w-4 h-4 accent-navy-900">นับรวมกองบัญชาการ / ไม่สังกัดทีม (${hqCount} นาย)</label>`;
+        }
+        function rsDateBarHtml(date, pickedFn, navFn) {
+            return `<div class="flex items-center gap-1.5">
+                <button type="button" onclick="${navFn}(-1)" class="w-9 h-10 rounded-xl border border-gray-200 bg-white text-navy-900 hover:border-gold-500 shrink-0" title="วันก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="w-48 sm:w-56">${thaiDateBtnHtml('rs_date', date, pickedFn, 'เลือกวันที่', { noClear: true })}</div>
+                <button type="button" onclick="${navFn}(1)" class="w-9 h-10 rounded-xl border border-gray-200 bg-white text-navy-900 hover:border-gold-500 shrink-0" title="วันถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+                ${date !== todayIso() ? `<button type="button" onclick="${pickedFn}(todayIso())" class="px-3 h-10 rounded-xl bg-navy-900 text-gold-400 text-xs font-semibold shrink-0">วันนี้</button>` : ''}
+            </div>`;
+        }
+        function rsRecActionsHtml(src, id) {
+            if (src === 'missions') return `<button type="button" onclick="navigate('mission_detail', { id: '${escHtml(id)}' })" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg" title="เปิดภารกิจ"><i class="fa-solid fa-up-right-from-square"></i></button>`;
+            return `<button type="button" onclick="rsEditRec('${src}', '${escHtml(id)}')" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg" title="แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" onclick="rsDeleteRec('${src}', '${escHtml(id)}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="ลบ"><i class="fa-solid fa-trash"></i></button>`;
+        }
+        function rsEditRec(src, id) {
+            if (src === 'leaves') rsOpenLeaveModal(id);
+            else if (src === 'dutyBusy') openBusyModal(id);
+            else if (src === 'missions') navigate('mission_detail', { id });
+        }
+        function rsDeleteRec(src, id) {
+            if (src === 'dutyBusy') { deleteItem('dutyBusy', id); return; }
+            if (src !== 'leaves') return;
+            const l = (db.leaves || []).find(x => x.id === id);
+            if (!l) return;
+            showConfirmPopup('ยืนยันการลบข้อมูลการลา', `ลบ ${rsNameOf(l.personnelId, l.name)} — ${l.type} (${fmtThaiRange(l.startDate, l.endDate)}) ออกจากระบบและ Google Sheet ใช่หรือไม่?`, () => {
+                rsTombstoneLeave(id);
+                saveDB();
+                closeModal();
+                render();
+                showStatusPopup('ลบข้อมูลเรียบร้อย', 'ลบข้อมูลการลารายการนี้แล้ว', 'delete');
+            });
+        }
+        function rsTombstoneLeave(id) {
+            db.leaves = (db.leaves || []).map(x => x.id === id ? { id, deleted: true, updatedAt: new Date().toISOString() } : x);
+        }
+
+        // ---------- ฟอร์มบันทึก / แก้ไขการลา ----------
+        function rsOpenLeaveModal(id = null, preset = {}) {
+            const l = id ? (db.leaves || []).find(x => x.id === id && !x.deleted) : null;
+            const people = sortPersonnelByRank(db.personnel);
+            const start = l ? l.startDate : (preset.date || todayIso());
+            const end = l ? (l.endDate || l.startDate) : start;
+            const types = rsLeaveTypes();
+            const curType = l ? l.type : (preset.type || types[0]);
+            const typeOpts = types.concat(curType && !types.includes(curType) ? [curType] : []).map(t => `<option value="${escHtml(t)}" ${t === curType ? 'selected' : ''}>${escHtml(t)}</option>`).join('');
+            const teamBtns = ORG_TEAMS.concat(['HQ']).map(k => `<button type="button" onclick="rsLvPickTeam('${k}')" class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white hover:bg-amber-50 text-xs font-semibold text-navy-900">${k === 'HQ' ? 'บก.' : 'ทีม ' + k}</button>`).join('');
+            const peopleHtml = l
+                ? `<select id="f_lv_pid" class="w-full border rounded-xl px-3 py-2">${people.map(p => `<option value="${p.id}" ${p.id === l.personnelId ? 'selected' : ''}>${escHtml(personFullName(p))}${p.nickname ? ' (' + escHtml(p.nickname) + ')' : ''} — ${escHtml(rsTeamShort(rsTeamKey(p)))}</option>`).join('')}</select>`
+                : `<input type="text" id="lvSearch" oninput="rsLvFilter()" placeholder="ค้นหา ยศ ชื่อ ชื่อเล่น ทีม..." class="w-full border rounded-xl px-3 py-2 text-sm mb-2">
+                   <div class="flex flex-wrap items-center gap-1.5 mb-2 text-xs"><span class="text-gray-500">เลือกทั้งทีม:</span>${teamBtns}<button type="button" onclick="rsLvClear()" class="px-2.5 py-1 rounded-lg text-red-600 hover:bg-red-50 font-semibold">ล้าง</button></div>
+                   <div id="lvPeopleList" class="space-y-1 max-h-56 overflow-y-auto pr-1">
+                   ${people.map(p => `<label class="flex items-center gap-2.5 p-2 rounded-xl border border-gray-200 hover:border-rose-400 hover:bg-rose-50/40 cursor-pointer" data-team="${rsTeamKey(p)}">
+                        <input type="checkbox" name="lv_pid" value="${p.id}" ${preset.pid === p.id ? 'checked' : ''} onchange="rsLvCount()" class="w-4 h-4 accent-rose-600">
+                        <span class="text-sm font-semibold text-navy-900 flex-1 min-w-0 truncate">${escHtml(personFullName(p))} <span class="text-[11px] font-normal text-gray-500">${escHtml(p.nickname || '')}</span></span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-600 shrink-0">${escHtml(teamLabelOf(p.team) || '-')}</span>
+                   </label>`).join('')}
+                   </div>`;
+            openModal(l ? 'แก้ไขข้อมูลการลา' : 'บันทึกการลา', `
+                <div>
+                    <label class="block text-sm font-medium mb-1">กำลังพล ${l ? '' : `(เลือกได้หลายนาย • เลือกแล้ว <span id="lvCount" class="font-bold text-rose-600">${preset.pid ? 1 : 0}</span> นาย)`}</label>
+                    ${peopleHtml}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 flex items-center justify-between"><span>ประเภทการลา</span>
+                        <button type="button" onclick="rsManageLeaveTypes()" class="text-[11px] font-semibold text-gold-600 hover:underline"><i class="fa-solid fa-gear mr-1"></i>จัดการประเภทการลา</button></label>
+                    <select id="f_lv_type" class="w-full border rounded-xl px-3 py-2">${typeOpts}</select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-sm font-medium mb-1">ตั้งแต่วันที่</label>${thaiDateBtnHtml('f_lv_start', start, 'rsLvDatesChanged', 'เลือกวันที่', { noClear: true })}</div>
+                    <div><label class="block text-sm font-medium mb-1">ถึงวันที่</label>${thaiDateBtnHtml('f_lv_end', end, 'rsLvDatesChanged', 'เลือกวันที่', { noClear: true })}</div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 items-end">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">จำนวนวันลา</label>
+                        <input type="number" id="f_lv_days" min="0.5" step="0.5" value="${escHtml(l && l.days != null && l.days !== '' ? l.days : rsDays(start, end))}" oninput="this.dataset.manual='1'" ${l && l.days != null && l.days !== '' && Number(l.days) !== rsDays(l.startDate, l.endDate) ? 'data-manual="1"' : ''} class="w-full border rounded-xl px-3 py-2">
+                    </div>
+                    <div class="text-[11px] text-gray-500 pb-2" id="lvDaysHint">นับรวมวันแรกและวันสุดท้าย ${rsDays(start, end)} วัน • ลาครึ่งวันใส่ 0.5</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">หมายเหตุ</label>
+                    <input type="text" id="f_lv_note" value="${escHtml(l ? l.note || '' : '')}" placeholder="เช่น ใบรับรองแพทย์, ไปต่างจังหวัด" class="w-full border rounded-xl px-3 py-2">
+                </div>
+                <div id="lvOverlapHint"></div>
+                <div class="text-[11px] text-gray-500"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>ข้อมูลการลาใช้คำนวณยอดกำลังพล ยอดประจำวัน และสถิติการลา • ซิงค์ขึ้น Google Sheet อัตโนมัติ</div>
+            `, { type: 'rsLeave', id });
+        }
+        function rsLvFilter() {
+            const q = fv('lvSearch').toLowerCase();
+            document.querySelectorAll('#lvPeopleList > label').forEach(el => { el.style.display = el.innerText.toLowerCase().includes(q) ? 'flex' : 'none'; });
+        }
+        function rsLvCount() { const el = document.getElementById('lvCount'); if (el) el.innerText = document.querySelectorAll('input[name="lv_pid"]:checked').length; rsLvOverlapHint(); }
+        function rsLvPickTeam(k) { document.querySelectorAll(`#lvPeopleList > label[data-team="${k}"] input`).forEach(cb => { cb.checked = true; }); rsLvCount(); }
+        function rsLvClear() { document.querySelectorAll('#lvPeopleList input').forEach(cb => { cb.checked = false; }); rsLvCount(); }
+        function rsLvDatesChanged() {
+            let s = fv('f_lv_start'), e = fv('f_lv_end');
+            if (s && e && e < s) { document.getElementById('f_lv_end').value = s; const d = document.getElementById('f_lv_end_disp'); if (d) d.innerHTML = fmtThaiDMY(s); e = s; }
+            const n = rsDays(s, e || s);
+            const inp = document.getElementById('f_lv_days');
+            if (inp && inp.dataset.manual !== '1') inp.value = n;
+            const h = document.getElementById('lvDaysHint');
+            if (h) h.innerText = `นับรวมวันแรกและวันสุดท้าย ${n} วัน • ลาครึ่งวันใส่ 0.5`;
+            rsLvOverlapHint();
+        }
+        // แจ้งเตือนเมื่อผู้ที่เลือกมีการลา / ติดภารกิจซ้อนในช่วงวันเดียวกัน
+        function rsLvOverlapHint() {
+            const box = document.getElementById('lvOverlapHint');
+            if (!box) return;
+            const s = fv('f_lv_start'), e = fv('f_lv_end') || s;
+            const editId = currentModalContext && currentModalContext.id;
+            const pids = document.getElementById('f_lv_pid') ? [fv('f_lv_pid')] : Array.from(document.querySelectorAll('input[name="lv_pid"]:checked')).map(c => c.value);
+            if (!s || !pids.length) { box.innerHTML = ''; return; }
+            const hits = [];
+            rsLeaveRecs().forEach(r => { if (r.id !== editId && pids.includes(r.pid) && r.start <= e && r.end >= s) hits.push(`${rsNameOf(r.pid, r.name)} — ${r.type} (${fmtThaiRange(r.start, r.end)})`); });
+            (db.dutyBusy || []).forEach(b => { const be = b.endDate || b.startDate; if (!rsIsLeaveTask(b.task) && pids.includes(b.personnelId) && b.startDate <= e && be >= s) hits.push(`${rsNameOf(b.personnelId, b.name)} — ติดภารกิจ ${b.task} (${fmtThaiRange(b.startDate, be)})`); });
+            box.innerHTML = hits.length ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900"><div class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>มีรายการซ้อนในช่วงวันที่นี้</div>${hits.slice(0, 8).map(h => `<div>• ${escHtml(h)}</div>`).join('')}${hits.length > 8 ? `<div>และอีก ${hits.length - 8} รายการ</div>` : ''}</div>` : '';
+        }
+        function rsSubmitLeave() {
+            const id = currentModalContext && currentModalContext.id;
+            const s = fv('f_lv_start');
+            let e = fv('f_lv_end') || s;
+            const type = fv('f_lv_type').trim();
+            const note = fv('f_lv_note').trim();
+            let days = parseFloat(fv('f_lv_days'));
+            if (!s) { showStatusPopup('ยังไม่ได้เลือกวันที่', 'กรุณาเลือกวันที่เริ่มลา', 'edit', 2000); return; }
+            if (!type) { showStatusPopup('ยังไม่ได้เลือกประเภทการลา', 'กรุณาเลือกประเภทการลา', 'edit', 2000); return; }
+            if (e < s) e = s;
+            if (!(days > 0)) days = rsDays(s, e);
+            const now = new Date().toISOString();
+            let n = 0;
+            if (id) {
+                const l = (db.leaves || []).find(x => x.id === id);
+                const p = rsPerson(fv('f_lv_pid'));
+                if (l) { Object.assign(l, { personnelId: p ? p.id : l.personnelId, name: p ? personFullName(p) : l.name, team: p ? rsTeamKey(p) : l.team, type, startDate: s, endDate: e, days, note, updatedAt: now }); n = 1; }
+            } else {
+                const pids = Array.from(document.querySelectorAll('input[name="lv_pid"]:checked')).map(c => c.value);
+                if (!pids.length) { showStatusPopup('ยังไม่ได้เลือกกำลังพล', 'กรุณาติ๊กเลือกกำลังพลอย่างน้อย 1 นาย', 'edit', 2000); return; }
+                if (!Array.isArray(db.leaves)) db.leaves = [];
+                pids.forEach(pid => {
+                    const p = rsPerson(pid);
+                    db.leaves.push({ id: uid('lv'), personnelId: pid, name: personFullName(p), team: p ? rsTeamKey(p) : '', type, startDate: s, endDate: e, days, note, createdAt: now, updatedAt: now });
+                });
+                n = pids.length;
+            }
+            if (db.presets && Array.isArray(db.presets.leaveTypes) && !db.presets.leaveTypes.includes(type)) db.presets.leaveTypes.push(type);
+            saveDB();
+            closeModal();
+            render();
+            showStatusPopup(id ? 'แก้ไขข้อมูลการลาเรียบร้อย' : 'บันทึกการลาเรียบร้อย', `${type} ${fmtThaiRange(s, e)} • ${n} นาย — ซิงค์ลง Google Sheet แล้ว`, id ? 'edit' : 'success', 2400);
+        }
+        function rsManageLeaveTypes() {
+            if (!Array.isArray(db.presets.leaveTypes) || !db.presets.leaveTypes.length) db.presets.leaveTypes = DEFAULT_PRESETS.leaveTypes.slice();
+            openPresetManager('leaveTypes');
+        }
+
+        // =====================================================================
+        // หน้าเมนูหลัก: เช็คยอดกำลังพล
+        // =====================================================================
+        function renderRosterMenu(container) {
+            rsCrumbs('');
+            const today = todayIso();
+            const { groups } = rsGroups();
+            const T = rsTally(groups, rsEntriesOn(today));
+            const roll = rsRollLive(today);
+            const rollT = roll ? rsRollTotals(roll) : null;
+            const y = new Date().getFullYear(), m = new Date().getMonth() + 1;
+            const monthRecs = rsLeaveRecs().filter(r => rsOverlapDays(r, `${y}-${pad2(m)}-01`, rsMonthEnd(y, m)) > 0);
+            const card = (page, icon, no, title, desc, badge) => `
+                <div onclick="navigate('${page}')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-5 sm:p-6 cursor-pointer flex items-start gap-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md border border-gold-500/20 shrink-0"><i class="fa-solid ${icon}"></i></div>
+                    <div class="min-w-0 flex-grow">
+                        <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-gold-600">เมนู ${no}</span>${badge}</div>
+                        <h3 class="text-base sm:text-lg font-bold text-navy-900 mt-0.5">${title}</h3>
+                        <p class="text-gray-500 text-xs sm:text-sm mt-1 font-body">${desc}</p>
+                    </div>
+                </div>`;
+            const badge = (txt, cls = 'bg-navy-900/5 text-navy-800') => `<span class="px-2 py-0.5 rounded-full ${cls} text-[11px] font-semibold whitespace-nowrap">${txt}</span>`;
+            container.innerHTML = `
+                ${rsHeroHtml('fa-users-between-lines', 'เช็คยอดกำลังพล', `กำลังพลทั้งหมดแยกทีม A B C D • ข้อมูล ณ ${escHtml(formatThaiDateFullYear(today))}`,
+                    `<button type="button" onclick="rsOpenLeaveModal()" class="${RS_BTN_GOLD}"><i class="fa-solid fa-bed mr-1.5"></i>บันทึกการลา</button>
+                     <button type="button" onclick="openBusyModal(null, todayIso())" class="${RS_BTN_GHOST}"><i class="fa-solid fa-person-military-rifle mr-1.5"></i>บันทึกติดภารกิจ</button>`)}
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    ${rsTileHtml('ยอดกำลังพลทั้งหมด', T.total, '#0a1128')}
+                    ${rsTileHtml('ติดภารกิจ / ราชการ', T.duty, RS_CAT.duty.color)}
+                    ${rsTileHtml('ลา', T.leave, RS_CAT.leave.color)}
+                    ${rsTileHtml('คงเหลือ', T.remain, '#059669')}
+                </div>
+                <div class="glass-card rounded-2xl p-3 sm:p-4 mb-5 overflow-x-auto">
+                    <table class="rs-tbl">
+                        <thead><tr><th>ทีม</th><th>ยอด</th><th>ติดภารกิจ</th><th>ลา</th><th>คงเหลือ</th></tr></thead>
+                        <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}</td><td>${t.total}</td><td>${t.duty.length}</td><td>${t.leave.length}</td><td class="font-bold text-emerald-700">${t.remain}</td></tr>`).join('')}
+                            <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.remain}</td></tr></tbody>
+                    </table>
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2">${rsHqToggleHtml()}<span class="text-[11px] text-gray-500">คำนวณจากข้อมูลการลา ตารางผู้ติดภารกิจ และกำลังพลในตารางภารกิจของวันนี้</span></div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+                    ${card('roster_status', 'fa-users-rectangle', '1', 'เช็คยอดสถานะกำลังพล', 'ใครไปภารกิจอะไร ใครลา ลาแบบไหน ตั้งแต่วันที่เท่าไหร่ถึงเท่าไหร่ สรุปยอดคงเหลือแต่ละทีมและยอดรวม', badge(`ไม่อยู่วันนี้ ${T.duty + T.leave} นาย`, 'bg-rose-50 text-rose-700'))}
+                    ${card('roster_daily', 'fa-list-check', '2', 'เช็คยอดสถานะประจำวัน', 'ติ๊กเช็คลิสต์รายชื่อแต่ละทีม อ้างอิงสถานะการลา/ภารกิจ คำนวณยอดมา-ไม่มาอัตโนมัติ', badge(rollT ? `บันทึกแล้ว • มา ${rollT.present}/${rollT.total}` : 'วันนี้ยังไม่ได้เช็ค', rollT ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'))}
+                    ${card('roster_stats', 'fa-chart-column', '3', 'สถิติการลา', 'สถิติการลารายบุคคล ดูย้อนหลังรายเดือน รายปี หรือปีงบประมาณ เก็บไว้ใน Google Sheet จนกว่าจะลบ', badge(`เดือนนี้ ${monthRecs.length} รายการ`))}
+                </div>`;
+        }
+
+        // =====================================================================
+        // เมนู 1: เช็คยอดสถานะกำลังพล
+        // =====================================================================
+        function rsStatusDate() { const d = currentRoute.params && currentRoute.params.date; return isIsoDate(d) ? d : todayIso(); }
+        function rsStatusDatePicked(d) { if (d) navigate('roster_status', { date: d, kind: (currentRoute.params || {}).kind || 'all' }, false); }
+        function rsStatusNav(delta) { rsStatusDatePicked(isoAddDays(rsStatusDate(), delta)); }
+        function rsStatusSetKind(k) { navigate('roster_status', { date: rsStatusDate(), kind: k, ym: (currentRoute.params || {}).ym }, false); }
+        function rsStatusMonthNav(delta) {
+            const cur = rsStatusYm();
+            let y = cur.y, m = cur.m + delta;
+            if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+            navigate('roster_status', { date: rsStatusDate(), kind: (currentRoute.params || {}).kind || 'all', ym: `${y}-${pad2(m)}` }, false);
+        }
+        function rsStatusYm() {
+            const ym = (currentRoute.params || {}).ym;
+            const src = /^\d{4}-\d{2}$/.test(ym || '') ? ym : rsStatusDate().slice(0, 7);
+            return { y: +src.slice(0, 4), m: +src.slice(5, 7) };
+        }
+        // รายการลา / ติดภารกิจ ทั้งหมดในเดือนที่เลือก
+        function rsMonthRecords(y, m, kind) {
+            const s = `${y}-${pad2(m)}-01`, e = rsMonthEnd(y, m);
+            const out = [];
+            if (kind === 'all' || kind === 'leave') rsLeaveRecs().forEach(r => { if (r.start <= e && r.end >= s) out.push({ ...r, cat: 'leave', label: r.type }); });
+            if (kind === 'all' || kind === 'duty') {
+                (db.dutyBusy || []).forEach(b => {
+                    const be = b.endDate || b.startDate;
+                    if (!b.startDate || rsIsLeaveTask(b.task) || b.startDate > e || be < s) return;
+                    out.push({ src: 'dutyBusy', id: b.id, pid: b.personnelId, name: rsNameOf(b.personnelId, b.name), team: rsPerson(b.personnelId) ? rsTeamKey(rsPerson(b.personnelId)) : 'HQ', cat: 'duty', label: b.task || '-', start: b.startDate, end: be, days: null, note: b.note || '' });
+                });
+                (db.missions || []).forEach(mi => {
+                    if (!mi || !mi.date || mi.date < s || mi.date > e || !mi.ops || (typeof missionIsCancelled === 'function' && missionIsCancelled(mi))) return;
+                    (mi.ops.crew || []).forEach(c => {
+                        const p = rsPerson(c.pid); if (!p) return;
+                        out.push({ src: 'missions', id: mi.id, pid: p.id, name: personFullName(p), team: rsTeamKey(p), cat: 'duty', label: 'ภารกิจ: ' + (mi.name || '-'), start: mi.date, end: mi.date, days: null, note: c.opDuty || '' });
+                    });
+                });
+            }
+            return out.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0) || String(a.team).localeCompare(String(b.team)) || a.name.localeCompare(b.name, 'th'));
+        }
+        function renderRosterStatus(container) {
+            rsCrumbs('เช็คยอดสถานะกำลังพล');
+            const date = rsStatusDate();
+            const kind = ['leave', 'duty'].includes((currentRoute.params || {}).kind) ? currentRoute.params.kind : 'all';
+            const { groups } = rsGroups();
+            const entries = rsEntriesOn(date);
+            const T = rsTally(groups, entries);
+            const ym = rsStatusYm();
+            const recs = rsMonthRecords(ym.y, ym.m, kind);
+            const personLine = (x) => {
+                const e = x.es[0];
+                const nick = x.p.nickname ? ` <span class="text-[11px] text-gray-500">(${escHtml(x.p.nickname)})</span>` : '';
+                return `<div class="flex items-start gap-2 py-2 border-b border-gray-100 last:border-0" id="rsst-${escHtml(x.p.id)}">
+                    <div class="min-w-0 flex-grow">
+                        <div class="text-sm font-semibold text-navy-900">${escHtml(personFullName(x.p))}${nick}</div>
+                        <div class="mt-1 flex flex-wrap gap-1">${x.es.map(en => rsPillHtml(en.cat, en.label)).join('')}</div>
+                        <div class="text-[11px] text-gray-500 mt-1"><i class="fa-regular fa-calendar mr-1"></i>${escHtml(fmtThaiRange(e.start, e.end))} (${rsDays(e.start, e.end)} วัน)${e.note ? ' • ' + escHtml(e.note) : ''}</div>
+                    </div>
+                    <div class="shrink-0 whitespace-nowrap">${rsRecActionsHtml(e.src, e.id)}</div>
+                </div>`;
+            };
+            const teamCard = (t) => {
+                const absent = t.duty.concat(t.leave);
+                return `<div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="px-4 py-3 bg-navy-900 text-white flex items-center justify-between gap-2">
+                        <div class="font-bold"><i class="fa-solid fa-shield text-gold-400 mr-1.5"></i>${escHtml(t.label)}</div>
+                        <div class="text-xs"><span class="text-gray-300">ยอด ${t.total}</span> • <span class="text-gold-300 font-bold">คงเหลือ ${t.remain}</span></div>
+                    </div>
+                    <div class="grid grid-cols-3 text-center text-xs border-b border-gray-100">
+                        <div class="py-2"><div class="text-gray-500">ติดภารกิจ</div><div class="font-bold text-indigo-700 text-base">${t.duty.length}</div></div>
+                        <div class="py-2 border-x border-gray-100"><div class="text-gray-500">ลา</div><div class="font-bold text-rose-700 text-base">${t.leave.length}</div></div>
+                        <div class="py-2"><div class="text-gray-500">คงเหลือ</div><div class="font-bold text-emerald-700 text-base">${t.remain}</div></div>
+                    </div>
+                    <div class="px-4 py-1">${absent.map(personLine).join('') || '<div class="py-4 text-center text-sm text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>อยู่ครบทุกนาย</div>'}</div>
+                </div>`;
+            };
+            const kindBtn = (k, l) => `<button type="button" onclick="rsStatusSetKind('${k}')" class="${kind === k ? 'on' : ''}">${l}</button>`;
+            const recRows = recs.map((r, i) => `<tr id="rsrec-${escHtml(r.src)}-${escHtml(r.id)}-${escHtml(r.pid)}">
+                    <td>${i + 1}</td>
+                    <td class="l"><div class="font-semibold text-navy-900 whitespace-nowrap">${escHtml(r.name)}</div>${rsNickOf(r.pid) ? `<div class="text-[11px] text-gray-500">${escHtml(rsNickOf(r.pid))}</div>` : ''}</td>
+                    <td>${escHtml(rsTeamShort(r.team))}</td>
+                    <td>${rsPillHtml(r.cat, r.label)}</td>
+                    <td class="whitespace-nowrap">${escHtml(fmtThaiDMY(r.start))}</td>
+                    <td class="whitespace-nowrap">${escHtml(fmtThaiDMY(r.end))}</td>
+                    <td>${r.cat === 'leave' ? rsFmtNum(rsRecDays(r)) : rsDays(r.start, r.end)}</td>
+                    <td class="text-xs text-gray-600">${escHtml(r.note || '-')}</td>
+                    <td class="whitespace-nowrap">${rsRecActionsHtml(r.src, r.id)}</td>
+                </tr>`).join('');
+            container.innerHTML = `
+                ${rsTabsHtml('roster_status')}
+                ${rsHeroHtml('fa-users-rectangle', 'เช็คยอดสถานะกำลังพล', 'ใครติดภารกิจอะไร ใครลา ลาแบบไหน ตั้งแต่วันที่ถึงวันที่ • สรุปยอดคงเหลือแต่ละทีมและยอดรวม',
+                    `<button type="button" onclick="rsOpenLeaveModal(null, { date: rsStatusDate() })" class="${RS_BTN_GOLD}"><i class="fa-solid fa-bed mr-1.5"></i>บันทึกการลา</button>
+                     <button type="button" onclick="openBusyModal(null, rsStatusDate())" class="${RS_BTN_GHOST}"><i class="fa-solid fa-person-military-rifle mr-1.5"></i>บันทึกติดภารกิจ</button>
+                     <button type="button" onclick="rsOpenStatusExport()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i>สรุปและส่งออก</button>`)}
+                <div class="glass-card rounded-2xl p-3 mb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    ${rsDateBarHtml(date, 'rsStatusDatePicked', 'rsStatusNav')}
+                    ${rsHqToggleHtml()}
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    ${rsTileHtml('ยอดกำลังพลทั้งหมด', T.total, '#0a1128')}
+                    ${rsTileHtml('ติดภารกิจ / ราชการ', T.duty, RS_CAT.duty.color)}
+                    ${rsTileHtml('ลา', T.leave, RS_CAT.leave.color)}
+                    ${rsTileHtml('คงเหลือ', T.remain, '#059669', 'นาย', T.total ? `คิดเป็น ${Math.round(T.remain * 100 / T.total)}%` : '')}
+                </div>
+                <div class="glass-card rounded-2xl p-3 sm:p-4 mb-4 overflow-x-auto">
+                    <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-table-list text-gold-600 mr-1.5"></i>สรุปยอดแยกทีม ประจำวันที่ ${escHtml(formatThaiDateFullYear(date))}</div>
+                    <table class="rs-tbl">
+                        <thead><tr><th>ทีม</th><th>ยอด</th><th>ติดภารกิจ</th><th>ลา</th><th>คงเหลือ</th></tr></thead>
+                        <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}</td><td>${t.total}</td><td class="text-indigo-700 font-semibold">${t.duty.length}</td><td class="text-rose-700 font-semibold">${t.leave.length}</td><td class="font-bold text-emerald-700">${t.remain}</td></tr>`).join('')}
+                            <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.remain}</td></tr></tbody>
+                    </table>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">${T.teams.map(teamCard).join('')}</div>
+
+                <div class="glass-card rounded-2xl p-3 sm:p-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="rsStatusMonthNav(-1)" class="w-8 h-8 rounded-lg border border-gray-200 bg-white text-navy-900"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                            <div class="text-sm font-bold text-navy-900"><i class="fa-solid fa-clipboard-list text-gold-600 mr-1.5"></i>รายการลา / ติดภารกิจ เดือน${THAI_MONTHS_FULL[ym.m - 1]} ${ym.y + 543} <span class="text-gray-500 font-normal">(${recs.length} รายการ)</span></div>
+                            <button type="button" onclick="rsStatusMonthNav(1)" class="w-8 h-8 rounded-lg border border-gray-200 bg-white text-navy-900"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                        </div>
+                        <div class="rs-seg">${kindBtn('all', 'ทั้งหมด')}${kindBtn('leave', 'การลา')}${kindBtn('duty', 'ติดภารกิจ')}</div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="rs-tbl">
+                            <thead><tr><th>#</th><th class="l">ยศ ชื่อ - สกุล</th><th>ทีม</th><th>สถานะ</th><th>ตั้งแต่</th><th>ถึง</th><th>วัน</th><th>หมายเหตุ</th><th>จัดการ</th></tr></thead>
+                            <tbody>${recRows || '<tr><td colspan="9" class="py-8 text-gray-400">ไม่มีรายการในเดือนนี้</td></tr>'}</tbody>
+                        </table>
+                    </div>
+                </div>`;
+        }
+
+        // =====================================================================
+        // เมนู 2: เช็คยอดสถานะประจำวัน (เช็คลิสต์)
+        // =====================================================================
+        let rsDraft = null;      // { date, present: {pid: bool}, kinds: {pid}, reasons: {pid}, saved: bool }
+        let rsDraftTimer = null;
+        function rsRollMap() { if (!db.dailyRoll || typeof db.dailyRoll !== 'object' || Array.isArray(db.dailyRoll)) db.dailyRoll = {}; return db.dailyRoll; }
+        function rsRollLive(date) { const r = rsRollMap()[date]; return r && !r.deleted && r.date ? r : null; }
+        function rsRollTotals(r) {
+            const tot = Object.values(r.tot || {}).reduce((a, n) => a + (Number(n) || 0), 0);
+            const ab = Object.values(r.absent || {});
+            const cnt = k => ab.filter(a => a.k === k).length;
+            return { total: tot, present: tot - ab.length, absent: ab.length, leave: cnt('leave'), duty: cnt('duty'), other: cnt('other') };
+        }
+        function rsDailyDate() { const d = currentRoute.params && currentRoute.params.date; return isIsoDate(d) ? d : todayIso(); }
+        function rsDailyDatePicked(d) { if (d) { rsFlushDraft(); navigate('roster_daily', { date: d }, false); } }
+        function rsDailyNav(delta) { rsDailyDatePicked(isoAddDays(rsDailyDate(), delta)); }
+        function rsLoadDraft(date) {
+            const saved = rsRollLive(date);
+            const entries = rsEntriesOn(date);
+            const d = { date, present: {}, kinds: {}, reasons: {}, saved: !!saved, savedAt: saved ? saved.savedAt : 0, entries };
+            // วันที่ยังไม่บันทึก: ไม่กำหนดค่า → ใช้สถานะอ้างอิง (ลา / ติดภารกิจ = ไม่มา) ตามข้อมูลล่าสุดเสมอ
+            if (saved) db.personnel.forEach(p => {
+                const a = saved.absent && saved.absent[p.id];
+                d.present[p.id] = !a;
+                if (a) { d.kinds[p.id] = a.k || 'other'; d.reasons[p.id] = a.r || ''; }
+            });
+            return d;
+        }
+        function rsDraftState(p) {
+            const es = rsDraft.entries.get(p.id) || [];
+            const present = rsDraft.present[p.id] !== undefined ? !!rsDraft.present[p.id] : !es.length;
+            const kind = rsDraft.kinds[p.id] || (es[0] ? es[0].cat : 'other');
+            const reason = rsDraft.reasons[p.id] || '';
+            const autoReason = es[0] ? rsEntryText(es[0]) : '';
+            return { present, kind, reason, autoReason, es, shown: reason || autoReason || (RS_CAT[kind] || RS_CAT.other).label };
+        }
+        function rsDailyTally(groups) {
+            const teams = groups.map(g => {
+                const t = { key: g.key, label: g.label, total: g.members.length, present: 0, leave: [], duty: [], other: [], presentList: [] };
+                g.members.forEach(p => {
+                    const s = rsDraftState(p);
+                    if (s.present) { t.present++; t.presentList.push(p); }
+                    else (t[s.kind] || t.other).push({ p, s });
+                });
+                t.absent = t.leave.length + t.duty.length + t.other.length;
+                return t;
+            });
+            const sum = k => teams.reduce((a, t) => a + (Array.isArray(t[k]) ? t[k].length : t[k]), 0);
+            return { teams, total: sum('total'), present: sum('present'), absent: sum('absent'), leave: sum('leave'), duty: sum('duty'), other: sum('other') };
+        }
+        function rsDailyRowHtml(p) {
+            const s = rsDraftState(p);
+            const warn = s.present && s.es.length ? `<div class="rs-warn"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ตามข้อมูล: ${escHtml(rsEntryText(s.es[0]))} — แต่ติ๊กว่ามาปฏิบัติ</div>` : '';
+            const ref = s.es.length ? `<div class="flex flex-wrap gap-1 mt-0.5">${s.es.map(e => rsPillHtml(e.cat, rsEntryText(e))).join('')}</div>` : '';
+            return `<div class="rs-row ${s.present ? 'on' : 'off'}" id="rsd-row-${escHtml(p.id)}">
+                <label class="flex items-center gap-2.5 flex-grow min-w-0 cursor-pointer">
+                    <input type="checkbox" class="rs-chk" ${s.present ? 'checked' : ''} onchange="rsdToggle('${escHtml(p.id)}', this.checked)">
+                    <span class="min-w-0">
+                        <span class="block text-sm font-semibold text-navy-900 truncate">${escHtml(personFullName(p))}${p.nickname ? ` <span class="text-[11px] font-normal text-gray-500">(${escHtml(p.nickname)})</span>` : ''}</span>
+                        ${ref}${warn}
+                    </span>
+                </label>
+                <span class="rs-pill ${s.present ? 'rs-ok' : (RS_CAT[s.kind] || RS_CAT.other).cls} shrink-0">${s.present ? '<i class="fa-solid fa-check text-[10px]"></i>มา' : escHtml((RS_CAT[s.kind] || RS_CAT.other).label)}</span>
+                <div class="rs-why">
+                    <select onchange="rsdSetKind('${escHtml(p.id)}', this.value)" class="border rounded-lg px-2 py-1.5 text-xs bg-white shrink-0">
+                        ${Object.keys(RS_CAT).map(k => `<option value="${k}" ${s.kind === k ? 'selected' : ''}>${RS_CAT[k].label}</option>`).join('')}
+                    </select>
+                    <input type="text" value="${escHtml(s.reason)}" oninput="rsdSetReason('${escHtml(p.id)}', this.value)" placeholder="${escHtml(s.autoReason || 'ระบุสาเหตุ (ถ้ามี)')}" class="flex-grow min-w-0 border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                </div>
+            </div>`;
+        }
+        function rsDailySummaryHtml(T) {
+            const absentLine = (x) => `<div class="flex items-start gap-2 py-1.5 border-b border-gray-100 last:border-0 text-sm">
+                <span class="rs-pill ${(RS_CAT[x.s.kind] || RS_CAT.other).cls} shrink-0">${escHtml((RS_CAT[x.s.kind] || RS_CAT.other).label)}</span>
+                <span class="min-w-0"><b class="text-navy-900">${escHtml(personFullName(x.p))}</b>${x.p.nickname ? ` <span class="text-[11px] text-gray-500">(${escHtml(x.p.nickname)})</span>` : ''}<span class="text-gray-600"> — ${escHtml(x.s.shown)}</span></span></div>`;
+            return `
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-3">
+                    ${rsTileHtml('ยอดทั้งหมด', T.total, '#0a1128')}
+                    ${rsTileHtml('มาปฏิบัติ', T.present, '#059669')}
+                    ${rsTileHtml('ติดภารกิจ', T.duty, RS_CAT.duty.color)}
+                    ${rsTileHtml('ลา', T.leave, RS_CAT.leave.color)}
+                    ${rsTileHtml('อื่น ๆ / ไม่มา', T.other, RS_CAT.other.color)}
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    <div class="glass-card rounded-2xl p-3 overflow-x-auto">
+                        <table class="rs-tbl">
+                            <thead><tr><th>ทีม</th><th>ยอด</th><th>มา</th><th>ติดภารกิจ</th><th>ลา</th><th>อื่น ๆ</th></tr></thead>
+                            <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}</td><td>${t.total}</td><td class="font-bold text-emerald-700">${t.present}</td><td class="text-indigo-700 font-semibold">${t.duty.length}</td><td class="text-rose-700 font-semibold">${t.leave.length}</td><td>${t.other.length}</td></tr>`).join('')}
+                                <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.present}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.other}</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3">
+                        <div class="text-sm font-bold text-navy-900 mb-1"><i class="fa-solid fa-user-xmark text-rose-600 mr-1.5"></i>ผู้ไม่ได้มาปฏิบัติ (${T.absent} นาย)</div>
+                        <div class="max-h-64 overflow-y-auto pr-1">${T.teams.filter(t => t.absent).map(t => `<div class="text-[11px] font-bold text-gold-600 mt-2">${escHtml(t.label)}</div>${t.duty.concat(t.leave, t.other).map(absentLine).join('')}`).join('') || '<div class="py-4 text-center text-sm text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>มาปฏิบัติครบทุกนาย</div>'}</div>
+                    </div>
+                </div>`;
+        }
+        function rsDailyStatusHtml() {
+            if (!rsDraft.saved) return `<span class="rs-pill rs-other"><i class="fa-regular fa-clock text-[10px]"></i>ยังไม่ได้บันทึกยอดวันนี้ (ค่าเริ่มต้นจากสถานะกำลังพล)</span>`;
+            const t = new Date(rsDraft.savedAt || Date.now());
+            return `<span class="rs-pill rs-ok"><i class="fa-solid fa-cloud-arrow-up text-[10px]"></i>บันทึกแล้ว ${pad2(t.getHours())}.${pad2(t.getMinutes())} น. • ซิงค์ Google Sheet อัตโนมัติ</span>`;
+        }
+        function rsDailyRefresh(pid) {
+            const { groups } = rsGroups();
+            const T = rsDailyTally(groups);
+            const sum = document.getElementById('rsdSum');
+            if (sum) sum.innerHTML = rsDailySummaryHtml(T);
+            T.teams.forEach(t => { const el = document.getElementById('rsd-team-cnt-' + t.key); if (el) el.innerHTML = `มา <b class="text-gold-300">${t.present}</b>/${t.total}`; });
+            if (pid) {
+                const p = rsPerson(pid), row = document.getElementById('rsd-row-' + pid);
+                if (p && row) row.outerHTML = rsDailyRowHtml(p);
+            }
+            const st = document.getElementById('rsdStatus');
+            if (st) st.innerHTML = rsDailyStatusHtml();
+        }
+        function rsdToggle(pid, on) {
+            rsDraft.present[pid] = !!on;
+            rsDailyRefresh(pid);
+            rsQueueSave();
+        }
+        function rsdSetKind(pid, k) { rsDraft.kinds[pid] = k; rsDailyRefresh(pid); rsQueueSave(); }
+        function rsdSetReason(pid, v) { rsDraft.reasons[pid] = v; rsQueueSave(); clearTimeout(rsDraft._sumT); rsDraft._sumT = setTimeout(() => rsDailyRefresh(), 400); }
+        function rsdTeamAll(key, on) {
+            const g = rsGroups().groups.find(x => x.key === key);
+            if (!g) return;
+            g.members.forEach(p => { rsDraft.present[p.id] = !!on; });
+            rsQueueSave();
+            render();
+        }
+        function rsdResetToRef() {
+            showConfirmPopup('ติ๊กตามสถานะกำลังพล', 'ตั้งค่าเช็คลิสต์ใหม่ตามข้อมูลการลา / ติดภารกิจของวันนี้ (ผู้ที่ลา/ติดภารกิจ = ไม่มา, คนอื่น = มา) ใช่หรือไม่?', () => {
+                rsDraft.present = {}; rsDraft.kinds = {}; rsDraft.reasons = {};
+                rsDraft.entries = rsEntriesOn(rsDraft.date);
+                rsQueueSave(true);
+                render();
+            });
+        }
+        function rsQueueSave(now) {
+            clearTimeout(rsDraftTimer);
+            if (now) rsSaveDraft(); else rsDraftTimer = setTimeout(rsSaveDraft, 700);
+        }
+        function rsFlushDraft() { if (rsDraftTimer) { clearTimeout(rsDraftTimer); rsDraftTimer = null; rsSaveDraft(); } }
+        function rsSaveDraft(showMsg) {
+            rsDraftTimer = null;
+            if (!rsDraft) return;
+            const { groups } = rsGroups();
+            const rec = { date: rsDraft.date, savedAt: Date.now(), updatedAt: new Date().toISOString(), hq: rsIncludeHQ() ? 1 : 0, tot: {}, absent: {} };
+            groups.forEach(g => {
+                rec.tot[g.key] = g.members.length;
+                g.members.forEach(p => {
+                    const s = rsDraftState(p);
+                    rsDraft.present[p.id] = s.present;   // ยึดตามที่บันทึก (ไม่เปลี่ยนตามข้อมูลอ้างอิงภายหลัง)
+                    if (s.present) return;
+                    rsDraft.kinds[p.id] = s.kind;
+                    rec.absent[p.id] = { k: s.kind, r: s.reason || s.autoReason || '', n: personFullName(p), t: g.key };
+                });
+            });
+            rsRollMap()[rsDraft.date] = rec;
+            rsDraft.saved = true;
+            rsDraft.savedAt = rec.savedAt;
+            saveDB();
+            const st = document.getElementById('rsdStatus');
+            if (st) st.innerHTML = rsDailyStatusHtml();
+            const hist = document.getElementById('rsdHist');
+            if (hist) hist.innerHTML = rsDailyHistoryHtml();
+            if (showMsg) showStatusPopup('บันทึกยอดประจำวันเรียบร้อย', `${formatThaiDateFullYear(rec.date)} • มา ${rsRollTotals(rec).present}/${rsRollTotals(rec).total} นาย — ซิงค์ลง Google Sheet แล้ว`, 'success', 2400);
+        }
+        function rsDeleteRoll(date) {
+            const r = rsRollLive(date);
+            if (!r) return;
+            showConfirmPopup('ลบยอดประจำวัน', `ลบยอดที่บันทึกของวันที่ ${formatThaiDateFullYear(date)} ออกจากระบบและ Google Sheet ใช่หรือไม่?`, () => {
+                rsRollMap()[date] = { date, deleted: true, savedAt: Date.now() };
+                if (rsDraft && rsDraft.date === date) rsDraft = null;
+                saveDB();
+                render();
+                showStatusPopup('ลบยอดประจำวันเรียบร้อย', formatThaiDateFullYear(date), 'delete', 2000);
+            });
+        }
+        function rsDailyHistoryHtml() {
+            const ym = rsDailyDate().slice(0, 7);
+            const days = Object.values(rsRollMap()).filter(r => r && !r.deleted && r.date && r.date.slice(0, 7) === ym).sort((a, b) => (a.date < b.date ? 1 : -1));
+            const y = +ym.slice(0, 4), m = +ym.slice(5, 7);
+            return `<div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-clock-rotate-left text-gold-600 mr-1.5"></i>ยอดประจำวันที่บันทึกไว้ เดือน${THAI_MONTHS_FULL[m - 1]} ${y + 543} (${days.length} วัน)</div>
+                <div class="overflow-x-auto"><table class="rs-tbl">
+                    <thead><tr><th>วันที่</th><th>ยอด</th><th>มา</th><th>ติดภารกิจ</th><th>ลา</th><th>อื่น ๆ</th><th>จัดการ</th></tr></thead>
+                    <tbody>${days.map(r => { const t = rsRollTotals(r); return `<tr class="${r.date === rsDailyDate() ? 'tot' : ''}">
+                        <td class="whitespace-nowrap font-semibold text-navy-900">${escHtml(weekdayShort(r.date))} ${escHtml(fmtThaiDMY(r.date))}</td><td>${t.total}</td><td class="font-bold text-emerald-700">${t.present}</td><td>${t.duty}</td><td>${t.leave}</td><td>${t.other}</td>
+                        <td class="whitespace-nowrap">
+                            <button type="button" onclick="rsDailyDatePicked('${r.date}')" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg" title="เปิด / แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
+                            <button type="button" onclick="rsOpenDailyExport('${r.date}')" class="p-1.5 text-navy-900 hover:bg-gray-100 rounded-lg" title="ส่งออก"><i class="fa-solid fa-file-export"></i></button>
+                            <button type="button" onclick="rsDeleteRoll('${r.date}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                        </td></tr>`; }).join('') || '<tr><td colspan="7" class="py-6 text-gray-400">ยังไม่มียอดที่บันทึกในเดือนนี้</td></tr>'}</tbody>
+                </table></div>`;
+        }
+        function renderRosterDaily(container) {
+            rsCrumbs('เช็คยอดสถานะประจำวัน');
+            const date = rsDailyDate();
+            const savedRec = rsRollLive(date);
+            // โหลดใหม่เมื่อเปลี่ยนวัน / มีการบันทึกจากเครื่องอื่นที่ใหม่กว่า / ยอดถูกลบ
+            if (!rsDraft || rsDraft.date !== date || (!rsDraftTimer && ((savedRec && (savedRec.savedAt || 0) > (rsDraft.savedAt || 0)) || (!savedRec && rsDraft.saved)))) rsDraft = rsLoadDraft(date);
+            else rsDraft.entries = rsEntriesOn(date);
+            const { groups } = rsGroups();
+            const T = rsDailyTally(groups);
+            const refCount = groups.reduce((a, g) => a + g.members.filter(p => (rsDraft.entries.get(p.id) || []).length).length, 0);
+            const teamBlock = (g) => {
+                const t = T.teams.find(x => x.key === g.key);
+                return `<div class="glass-card rounded-2xl overflow-hidden">
+                    <div class="px-4 py-3 bg-navy-900 text-white flex items-center justify-between gap-2">
+                        <div class="font-bold"><i class="fa-solid fa-shield text-gold-400 mr-1.5"></i>${escHtml(g.label)} <span id="rsd-team-cnt-${g.key}" class="ml-1 text-xs font-normal text-gray-300">มา <b class="text-gold-300">${t.present}</b>/${t.total}</span></div>
+                        <div class="flex gap-1.5 text-[11px]">
+                            <button type="button" onclick="rsdTeamAll('${g.key}', true)" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20"><i class="fa-solid fa-check-double mr-1"></i>มาทั้งทีม</button>
+                            <button type="button" onclick="rsdTeamAll('${g.key}', false)" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20"><i class="fa-solid fa-xmark mr-1"></i>ไม่เลือก</button>
+                        </div>
+                    </div>
+                    <div class="p-2.5 space-y-1.5">${g.members.map(rsDailyRowHtml).join('') || '<div class="py-4 text-center text-sm text-gray-400">ไม่มีกำลังพลในทีมนี้</div>'}</div>
+                </div>`;
+            };
+            container.innerHTML = `
+                ${rsTabsHtml('roster_daily')}
+                ${rsHeroHtml('fa-list-check', 'เช็คยอดสถานะประจำวัน', 'ติ๊ก ✓ ผู้ที่มาปฏิบัติ • อ้างอิงข้อมูลการลา / ติดภารกิจ อัตโนมัติ • บันทึกและคำนวณยอดทันทีที่ติ๊ก',
+                    `<button type="button" onclick="rsSaveDraft(true)" class="${RS_BTN_GOLD}"><i class="fa-solid fa-floppy-disk mr-1.5"></i>บันทึกยอดประจำวัน</button>
+                     <button type="button" onclick="rsFlushDraft(); rsOpenDailyExport(rsDailyDate())" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i>สรุปและส่งออก</button>`)}
+                <div class="glass-card rounded-2xl p-3 mb-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    ${rsDateBarHtml(date, 'rsDailyDatePicked', 'rsDailyNav')}
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="rsdStatus">${rsDailyStatusHtml()}</span>
+                        <button type="button" onclick="rsdResetToRef()" class="px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-navy-900 hover:border-gold-500"><i class="fa-solid fa-rotate mr-1 text-gold-600"></i>ติ๊กตามสถานะกำลังพล</button>
+                        ${rsDraft.saved ? `<button type="button" onclick="rsDeleteRoll('${date}')" class="px-3 py-2 rounded-xl border border-red-200 bg-white text-xs font-semibold text-red-600 hover:bg-red-50"><i class="fa-solid fa-trash mr-1"></i>ลบยอดวันนี้</button>` : ''}
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    ${refCount ? `<div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900"><i class="fa-solid fa-bell mr-1"></i>วันนี้มีผู้ติดภารกิจ / ลา ตามข้อมูล <b>${refCount}</b> นาย — แสดงป้ายแจ้งไว้ที่รายชื่อ</div>` : '<div class="text-xs text-gray-500"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>วันนี้ไม่มีผู้ติดภารกิจ / ลา ตามข้อมูล</div>'}
+                    ${rsHqToggleHtml()}
+                </div>
+                <div id="rsdSum" class="mb-4">${rsDailySummaryHtml(T)}</div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">${groups.map(teamBlock).join('')}</div>
+                <div class="glass-card rounded-2xl p-3 sm:p-4" id="rsdHist">${rsDailyHistoryHtml()}</div>`;
+        }
+
+        // =====================================================================
+        // เมนู 3: สถิติการลา (รายเดือน / รายปี / ปีงบประมาณ)
+        // =====================================================================
+        function rsStatsParams() {
+            const p = currentRoute.params || {};
+            const now = new Date();
+            const mode = ['month', 'year', 'fy'].includes(p.mode) ? p.mode : 'month';
+            const fyNow = now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear();
+            const year = +p.year || (mode === 'fy' ? fyNow : now.getFullYear());
+            const month = +p.month || now.getMonth() + 1;
+            return { mode, year, month, team: p.team || 'all', q: p.q || '', all: p.all === '1' ? '1' : '' };
+        }
+        function rsStatsSet(patch) {
+            const cur = rsStatsParams();
+            const next = Object.assign({}, cur, patch);
+            if (patch.mode && patch.mode !== cur.mode && !patch.year) {
+                const now = new Date();
+                next.year = patch.mode === 'fy' ? (now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear()) : now.getFullYear();
+            }
+            navigate('roster_stats', next, false);
+        }
+        function rsPeriod(sp) {
+            if (sp.mode === 'month') return { start: `${sp.year}-${pad2(sp.month)}-01`, end: rsMonthEnd(sp.year, sp.month), label: `เดือน${THAI_MONTHS_FULL[sp.month - 1]} พ.ศ. ${sp.year + 543}` };
+            if (sp.mode === 'fy') return { start: `${sp.year - 1}-10-01`, end: `${sp.year}-09-30`, label: `ปีงบประมาณ พ.ศ. ${sp.year + 543} (1 ต.ค. ${String(sp.year + 542).slice(-2)} – 30 ก.ย. ${String(sp.year + 543).slice(-2)})` };
+            return { start: `${sp.year}-01-01`, end: `${sp.year}-12-31`, label: `ปี พ.ศ. ${sp.year + 543}` };
+        }
+        // เดือนในช่วงเวลา (สำหรับตารางรายเดือน)
+        function rsPeriodMonths(sp) {
+            if (sp.mode === 'month') return [];
+            const out = [];
+            const startY = sp.mode === 'fy' ? sp.year - 1 : sp.year, startM = sp.mode === 'fy' ? 10 : 1;
+            for (let i = 0; i < 12; i++) {
+                let m = startM + i, y = startY;
+                if (m > 12) { m -= 12; y++; }
+                out.push({ y, m, start: `${y}-${pad2(m)}-01`, end: rsMonthEnd(y, m) });
+            }
+            return out;
+        }
+        function rsStatsData(sp) {
+            const per = rsPeriod(sp);
+            let recs = rsLeaveRecs().filter(r => rsOverlapDays(r, per.start, per.end) > 0);
+            if (sp.team !== 'all') recs = recs.filter(r => r.team === sp.team);
+            const types = rsLeaveTypes().slice();
+            recs.forEach(r => { if (!types.includes(r.type)) types.push(r.type); });
+            const byType = {};
+            types.forEach(t => { byType[t] = { n: 0, d: 0 }; });
+            const people = new Map();
+            recs.forEach(r => {
+                const d = rsOverlapDays(r, per.start, per.end);
+                byType[r.type].n++; byType[r.type].d += d;
+                if (!people.has(r.pid)) people.set(r.pid, { pid: r.pid, name: r.name, team: r.team, n: 0, d: 0, t: {} });
+                const x = people.get(r.pid);
+                x.n++; x.d += d;
+                if (!x.t[r.type]) x.t[r.type] = { n: 0, d: 0 };
+                x.t[r.type].n++; x.t[r.type].d += d;
+            });
+            // รวมคนที่ไม่มีการลา (ถ้าเลือกแสดงทุกคน)
+            if (sp.all) {
+                db.personnel.forEach(p => {
+                    const k = rsTeamKey(p);
+                    if (sp.team !== 'all' && k !== sp.team) return;
+                    if (!people.has(p.id)) people.set(p.id, { pid: p.id, name: personFullName(p), team: k, n: 0, d: 0, t: {} });
+                });
+            }
+            const rankOf = pid => { const p = rsPerson(pid); return p ? getRankOrder(p.rank) : 99; };
+            let list = Array.from(people.values()).sort((a, b) => b.d - a.d || b.n - a.n || rankOf(a.pid) - rankOf(b.pid) || a.name.localeCompare(b.name, 'th'));
+            const q = String(sp.q || '').trim().toLowerCase();
+            if (q) list = list.filter(x => `${x.name} ${rsNickOf(x.pid)} ${rsTeamShort(x.team)}`.toLowerCase().includes(q));
+            const usedTypes = types.filter(t => byType[t].n > 0);
+            const months = rsPeriodMonths(sp).map(mo => {
+                const row = { ...mo, t: {}, n: 0, d: 0 };
+                recs.forEach(r => {
+                    const d = rsOverlapDays(r, mo.start, mo.end);
+                    if (!d) return;
+                    if (!row.t[r.type]) row.t[r.type] = { n: 0, d: 0 };
+                    row.t[r.type].n++; row.t[r.type].d += d; row.n++; row.d += d;
+                });
+                return row;
+            });
+            return { per, recs: recs.sort((a, b) => (a.start < b.start ? 1 : a.start > b.start ? -1 : 0)), types, usedTypes, byType, list, months, totalN: recs.length, totalD: recs.reduce((a, r) => a + rsOverlapDays(r, per.start, per.end), 0), people: people.size };
+        }
+        let rsStatsSearchT = null;
+        function rsStatsSearch(v) { clearTimeout(rsStatsSearchT); rsStatsSearchT = setTimeout(() => { rsStatsSet({ q: v }); setTimeout(() => { const el = document.getElementById('rsStatsQ'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 30); }, 350); }
+        function renderRosterStats(container) {
+            rsCrumbs('สถิติการลา');
+            const sp = rsStatsParams();
+            const D = rsStatsData(sp);
+            const cols = D.usedTypes.length ? D.usedTypes : rsLeaveTypes().slice(0, 3);
+            const yearsSet = new Set([new Date().getFullYear(), sp.year]);
+            rsLeaveRecs().forEach(r => { yearsSet.add(+r.start.slice(0, 4)); if (sp.mode === 'fy' && +r.start.slice(5, 7) >= 10) yearsSet.add(+r.start.slice(0, 4) + 1); });
+            const years = Array.from(yearsSet).sort((a, b) => b - a);
+            const segBtn = (k, l) => `<button type="button" onclick="rsStatsSet({ mode: '${k}' })" class="${sp.mode === k ? 'on' : ''}">${l}</button>`;
+            const cell = (v) => v && v.n ? `<div class="font-bold text-navy-900">${rsFmtNum(v.d)} <span class="text-[10px] font-normal text-gray-500">วัน</span></div><div class="text-[10px] text-gray-500">${v.n} ครั้ง</div>` : '<span class="text-gray-300">-</span>';
+            const typeTiles = D.types.filter(t => D.byType[t].n || rsLeaveTypes().includes(t)).map(t => `
+                <div class="rs-tile" style="border-top:3px solid ${rsTypeColor(t)}">
+                    <div class="l truncate" title="${escHtml(t)}">${escHtml(t)}</div>
+                    <div class="v" style="color:${rsTypeColor(t)}">${rsFmtNum(D.byType[t].d)} <span class="u">วัน</span></div>
+                    <div class="text-[11px] text-gray-500">${D.byType[t].n} ครั้ง</div>
+                </div>`).join('');
+            const monthTable = D.months.length ? `
+                <div class="glass-card rounded-2xl p-3 sm:p-4 mb-4 overflow-x-auto">
+                    <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-calendar-days text-gold-600 mr-1.5"></i>สรุปการลารายเดือน — ${escHtml(D.per.label)} <span class="text-[11px] font-normal text-gray-500">(แตะเดือนเพื่อดูรายละเอียด)</span></div>
+                    <table class="rs-tbl">
+                        <thead><tr><th>เดือน</th>${cols.map(t => `<th>${escHtml(t)}</th>`).join('')}<th>รวม</th></tr></thead>
+                        <tbody>${D.months.map(mo => `<tr class="cursor-pointer hover:bg-amber-50" onclick="rsStatsSet({ mode: 'month', year: ${mo.y}, month: ${mo.m} })">
+                                <td class="font-semibold text-navy-900 whitespace-nowrap">${THAI_MONTHS_SHORT[mo.m - 1]} ${String(mo.y + 543).slice(-2)}</td>${cols.map(t => `<td>${cell(mo.t[t])}</td>`).join('')}<td>${cell({ n: mo.n, d: mo.d })}</td></tr>`).join('')}
+                            <tr class="tot"><td>รวม</td>${cols.map(t => `<td>${rsFmtNum(D.byType[t].d)} วัน / ${D.byType[t].n} ครั้ง</td>`).join('')}<td>${rsFmtNum(D.totalD)} วัน / ${D.totalN} ครั้ง</td></tr></tbody>
+                    </table>
+                </div>` : '';
+            const personRows = D.list.map((x, i) => `<tr>
+                    <td>${i + 1}</td>
+                    <td class="l"><button type="button" onclick="rsOpenPersonHistory('${escHtml(x.pid)}')" class="text-left hover:underline"><div class="font-semibold text-navy-900 whitespace-nowrap">${escHtml(x.name)}</div>${rsNickOf(x.pid) ? `<div class="text-[11px] text-gray-500">${escHtml(rsNickOf(x.pid))}</div>` : ''}</button></td>
+                    <td>${escHtml(rsTeamShort(x.team))}</td>
+                    ${cols.map(t => `<td>${cell(x.t[t])}</td>`).join('')}
+                    <td class="font-bold">${x.n}</td>
+                    <td class="font-bold text-rose-700">${rsFmtNum(x.d)}</td>
+                    <td class="whitespace-nowrap">
+                        <button type="button" onclick="rsOpenPersonHistory('${escHtml(x.pid)}')" class="p-1.5 text-navy-900 hover:bg-gray-100 rounded-lg" title="ประวัติการลาย้อนหลัง"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                        <button type="button" onclick="rsOpenLeaveModal(null, { pid: '${escHtml(x.pid)}' })" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="บันทึกการลา"><i class="fa-solid fa-plus"></i></button>
+                    </td></tr>`).join('');
+            const recRows = D.recs.map((r, i) => `<tr>
+                    <td>${i + 1}</td>
+                    <td class="l"><div class="font-semibold text-navy-900 whitespace-nowrap">${escHtml(r.name)}</div></td>
+                    <td>${escHtml(rsTeamShort(r.team))}</td>
+                    <td><span class="rs-pill" style="background:${rsTypeColor(r.type)}18;color:${rsTypeColor(r.type)};border:1px solid ${rsTypeColor(r.type)}44">${escHtml(r.type)}</span></td>
+                    <td class="whitespace-nowrap">${escHtml(fmtThaiRange(r.start, r.end))}</td>
+                    <td>${rsFmtNum(rsRecDays(r))}</td>
+                    <td class="text-xs text-gray-600">${escHtml(r.note || '-')}${r.src === 'dutyBusy' ? ' <span class="text-[10px] text-indigo-600">(จากตารางผู้ติดภารกิจ)</span>' : ''}</td>
+                    <td class="whitespace-nowrap">${rsRecActionsHtml(r.src, r.id)}</td></tr>`).join('');
+            const teamOpts = [['all', 'ทุกทีม']].concat(ORG_TEAMS.map(t => [t, 'ทีม ' + t]), [['HQ', 'กองบัญชาการ']]).map(([k, l]) => `<option value="${k}" ${sp.team === k ? 'selected' : ''}>${l}</option>`).join('');
+            container.innerHTML = `
+                ${rsTabsHtml('roster_stats')}
+                ${rsHeroHtml('fa-chart-column', 'สถิติการลา', 'สถิติการลารายบุคคล • เลือกดูเป็นเดือน ปี หรือปีงบประมาณ • เก็บใน Google Sheet จนกว่าจะลบ',
+                    `<button type="button" onclick="rsOpenLeaveModal()" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>บันทึกการลา</button>
+                     <button type="button" onclick="rsManageLeaveTypes()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-gear mr-1.5"></i>ประเภทการลา</button>
+                     <button type="button" onclick="rsOpenStatsExport()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i>สรุปและส่งออก</button>`)}
+                <div class="glass-card rounded-2xl p-3 mb-4 flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    <div class="rs-seg shrink-0">${segBtn('month', 'รายเดือน')}${segBtn('year', 'รายปี')}${segBtn('fy', 'ปีงบประมาณ')}</div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${sp.mode === 'month' ? `<select onchange="rsStatsSet({ month: +this.value })" class="border rounded-xl px-3 py-2 text-sm bg-white">${THAI_MONTHS_FULL.map((n, i) => `<option value="${i + 1}" ${sp.month === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}
+                        <select onchange="rsStatsSet({ year: +this.value })" class="border rounded-xl px-3 py-2 text-sm bg-white">${years.map(y => `<option value="${y}" ${sp.year === y ? 'selected' : ''}>${sp.mode === 'fy' ? 'ปีงบฯ ' : 'พ.ศ. '}${y + 543}</option>`).join('')}</select>
+                        <select onchange="rsStatsSet({ team: this.value })" class="border rounded-xl px-3 py-2 text-sm bg-white">${teamOpts}</select>
+                    </div>
+                    <div class="flex items-center gap-2 lg:ml-auto">
+                        <input id="rsStatsQ" type="text" value="${escHtml(sp.q)}" oninput="rsStatsSearch(this.value)" placeholder="ค้นหาชื่อ / ชื่อเล่น..." class="border rounded-xl px-3 py-2 text-sm bg-white w-44">
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-900 cursor-pointer whitespace-nowrap"><input type="checkbox" ${sp.all ? 'checked' : ''} onchange="rsStatsSet({ all: this.checked ? '1' : '' })" class="w-4 h-4 accent-navy-900">แสดงทุกคน</label>
+                    </div>
+                </div>
+                <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-chart-pie text-gold-600 mr-1.5"></i>${escHtml(D.per.label)}${sp.team !== 'all' ? ' • ' + escHtml(rsTeamLabel(sp.team)) : ''} — ลา ${D.totalN} ครั้ง รวม ${rsFmtNum(D.totalD)} วัน (${D.people} นาย)</div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">${typeTiles}</div>
+                ${monthTable}
+                <div class="glass-card rounded-2xl p-3 sm:p-4 mb-4 overflow-x-auto">
+                    <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-user-clock text-gold-600 mr-1.5"></i>สถิติการลารายบุคคล <span class="text-[11px] font-normal text-gray-500">(แตะชื่อเพื่อดูประวัติการลาย้อนหลังทั้งหมด)</span></div>
+                    <table class="rs-tbl">
+                        <thead><tr><th>#</th><th class="l">ยศ ชื่อ - สกุล</th><th>ทีม</th>${cols.map(t => `<th>${escHtml(t)}</th>`).join('')}<th>รวม (ครั้ง)</th><th>รวม (วัน)</th><th>จัดการ</th></tr></thead>
+                        <tbody>${personRows || `<tr><td colspan="${cols.length + 6}" class="py-8 text-gray-400">ไม่มีการลาในช่วงเวลานี้</td></tr>`}</tbody>
+                    </table>
+                </div>
+                <div class="glass-card rounded-2xl p-3 sm:p-4 overflow-x-auto">
+                    <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-list text-gold-600 mr-1.5"></i>รายการการลาทั้งหมดในช่วงเวลานี้ (${D.recs.length} รายการ)</div>
+                    <table class="rs-tbl">
+                        <thead><tr><th>#</th><th class="l">ยศ ชื่อ - สกุล</th><th>ทีม</th><th>ประเภท</th><th>วันที่ลา</th><th>วัน</th><th>หมายเหตุ</th><th>จัดการ</th></tr></thead>
+                        <tbody>${recRows || '<tr><td colspan="8" class="py-8 text-gray-400">ไม่มีรายการ</td></tr>'}</tbody>
+                    </table>
+                </div>`;
+        }
+        // ประวัติการลาย้อนหลังทั้งหมดของบุคคล (แยกตามปีงบประมาณ)
+        function rsOpenPersonHistory(pid) {
+            const p = rsPerson(pid);
+            const recs = rsLeaveRecs().filter(r => r.pid === pid).sort((a, b) => (a.start < b.start ? 1 : -1));
+            const name = p ? personFullName(p) : (recs[0] ? recs[0].name : '-');
+            const fyOf = iso => (+iso.slice(5, 7) >= 10 ? +iso.slice(0, 4) + 1 : +iso.slice(0, 4));
+            const byFy = new Map();
+            recs.forEach(r => { const f = fyOf(r.start); if (!byFy.has(f)) byFy.set(f, []); byFy.get(f).push(r); });
+            const blocks = Array.from(byFy.entries()).sort((a, b) => b[0] - a[0]).map(([fy, arr]) => {
+                const tt = {};
+                arr.forEach(r => { if (!tt[r.type]) tt[r.type] = { n: 0, d: 0 }; tt[r.type].n++; tt[r.type].d += rsRecDays(r); });
+                return `<div class="rounded-2xl border border-gray-200 overflow-hidden">
+                    <div class="px-3 py-2 bg-navy-900 text-white text-sm font-bold flex flex-wrap items-center justify-between gap-2"><span><i class="fa-solid fa-calendar text-gold-400 mr-1.5"></i>ปีงบประมาณ ${fy + 543}</span>
+                        <span class="flex flex-wrap gap-1">${Object.keys(tt).map(t => `<span class="rs-pill" style="background:#fff;color:${rsTypeColor(t)}">${escHtml(t)} ${rsFmtNum(tt[t].d)} วัน (${tt[t].n})</span>`).join('')}</span></div>
+                    <table class="rs-tbl"><thead><tr><th>ประเภท</th><th>วันที่ลา</th><th>วัน</th><th>หมายเหตุ</th><th>จัดการ</th></tr></thead>
+                    <tbody>${arr.map(r => `<tr><td><span class="rs-pill" style="background:${rsTypeColor(r.type)}18;color:${rsTypeColor(r.type)};border:1px solid ${rsTypeColor(r.type)}44">${escHtml(r.type)}</span></td><td class="whitespace-nowrap">${escHtml(fmtThaiRange(r.start, r.end))}</td><td>${rsFmtNum(rsRecDays(r))}</td><td class="text-xs">${escHtml(r.note || '-')}</td><td class="whitespace-nowrap">${rsRecActionsHtml(r.src, r.id)}</td></tr>`).join('')}</tbody></table>
+                </div>`;
+            }).join('');
+            openModal(`ประวัติการลา: ${name}`, `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm text-navy-900">${p ? `${escHtml(rsTeamLabel(rsTeamKey(p)))}${p.nickname ? ' • ' + escHtml(p.nickname) : ''}${p.position ? ' • ' + escHtml(p.position) : ''}` : ''}<div class="text-xs text-gray-500">ลาทั้งหมด ${recs.length} ครั้ง รวม ${rsFmtNum(recs.reduce((a, r) => a + rsRecDays(r), 0))} วัน</div></div>
+                    <button type="button" onclick="rsOpenLeaveModal(null, { pid: '${escHtml(pid)}' })" class="px-3 py-2 rounded-xl bg-navy-900 text-gold-400 text-xs font-semibold"><i class="fa-solid fa-plus mr-1"></i>บันทึกการลา</button>
+                </div>
+                <div class="space-y-3">${blocks || '<div class="py-8 text-center text-gray-400 text-sm">ยังไม่มีประวัติการลา</div>'}</div>
+            `, { type: 'exportPreview' });
+            setModalWide(true);
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // สรุปและส่งออก (ดูตัวอย่างก่อน • ภาพ JPEG / ส่ง LINE / ข้อความ)
+        // =====================================================================
+        Object.assign(XP_OPT_DEFS, {
+            rsx: [
+                { k: 'summary', label: 'สรุปยอดรวม', hint: 'ยอดทั้งหมด ติดภารกิจ ลา คงเหลือ', scope: 'both', def: true, min: true },
+                { k: 'team', label: 'ตารางยอดแยกทีม', hint: 'ยอดของทีม A B C D', scope: 'both', def: true, min: true },
+                { k: 'list', label: 'รายชื่อผู้ติดภารกิจ / ลา', hint: 'ใครติดภารกิจอะไร ใครลาแบบไหน', scope: 'both', def: true, min: true },
+                { k: 'range', label: 'ตั้งแต่วันที่ – ถึงวันที่', hint: 'ช่วงวันที่ลา / ติดภารกิจ', scope: 'both', def: true },
+                { k: 'nick', label: 'ชื่อเล่น', hint: 'ชื่อเล่นต่อท้ายชื่อ', scope: 'both', def: false },
+                { k: 'note', label: 'หมายเหตุ', hint: 'หมายเหตุของแต่ละรายการ', scope: 'both', def: false }
+            ],
+            rdx: [
+                { k: 'summary', label: 'สรุปยอดรวม', hint: 'ยอด มา ติดภารกิจ ลา อื่น ๆ', scope: 'both', def: true, min: true },
+                { k: 'team', label: 'ตารางยอดแยกทีม', hint: 'ยอดมา/ไม่มาของแต่ละทีม', scope: 'both', def: true, min: true },
+                { k: 'list', label: 'รายชื่อผู้ไม่ได้มา', hint: 'ใครติดภารกิจอะไร ใครลา', scope: 'both', def: true, min: true },
+                { k: 'present', label: 'รายชื่อผู้มาปฏิบัติ', hint: 'รายชื่อที่ติ๊กว่ามา แยกทีม', scope: 'both', def: false },
+                { k: 'nick', label: 'ชื่อเล่น', hint: 'ชื่อเล่นต่อท้ายชื่อ', scope: 'both', def: false }
+            ],
+            rlx: [
+                { k: 'summary', label: 'สรุปตามประเภทการลา', hint: 'จำนวนครั้ง / วัน แต่ละประเภท', scope: 'both', def: true, min: true },
+                { k: 'months', label: 'ตารางรายเดือน', hint: 'เฉพาะรายปี / ปีงบประมาณ', scope: 'both', def: true },
+                { k: 'people', label: 'สถิติรายบุคคล', hint: 'จำนวนวันลาแต่ละคน', scope: 'both', def: true, min: true },
+                { k: 'recs', label: 'รายการการลาทั้งหมด', hint: 'วันที่ลาและหมายเหตุ', scope: 'both', def: false }
+            ]
+        });
+        const RS_XP_W = 900;
+        function rsNameX(pid, name, o) { const n = rsNickOf(pid); return name + (o.nick && n ? ` (${n})` : ''); }
+        function rsXpTile(label, val, color, bg, unit = 'นาย') {
+            return `<div style="flex:1;border-radius:12px;padding:10px 8px;background:${bg};border:1px solid ${color}33;text-align:center"><div style="font-size:12.5px;color:#475569;font-weight:600">${label}</div><div style="font:700 24px/1.25 'Prompt',sans-serif;color:${color}">${val} <span style="font-size:12px;color:#64748b;font-weight:500">${unit}</span></div></div>`;
+        }
+        function rsXpPill(cat, text) {
+            const c = { leave: ['#ffe4e6', '#9f1239'], duty: ['#e0e7ff', '#3730a3'], other: ['#f1f5f9', '#334155'] }[cat] || ['#f1f5f9', '#334155'];
+            return `<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:${c[0]};color:${c[1]};font-weight:700;font-size:12.5px">${escHtml(text)}</span>`;
+        }
+        function rsOpenXp(prefix, title, hint, textFn, sheetFn, imgFn) {
+            xpPreviewFns[prefix] = () => mountScaledPreview(prefix + 'Preview', sheetFn(), RS_XP_W);
+            xpTextFns[prefix] = textFn;
+            openModal(title, xpOptsHtml(prefix) + xpTabsHtml(prefix, hint, textFn(), imgFn), { type: 'exportPreview' });
+            setModalWide(true);
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+            xpSwitchTab(prefix, 'img');
+        }
+        async function rsXpImage(sheetHtml, name, text, mode) {
+            const url = await renderHtmlToJpeg(sheetHtml, RS_XP_W);
+            if (mode === 'download') downloadDataUrl(url, safeFileName(name) + '.jpg');
+            else await shareImagesToLine([url], name, text);
+        }
+
+        // ----- ส่งออก: สถานะกำลังพล -----
+        let rsXpDate = '';
+        function rsStatusExportData() { const { groups } = rsGroups(); return rsTally(groups, rsEntriesOn(rsXpDate)); }
+        function rsOpenStatusExport() {
+            rsXpDate = rsStatusDate();
+            rsOpenXp('rsx', `สรุปยอดสถานะกำลังพล — ${formatThaiDateFullYear(rsXpDate)} (ดูตัวอย่างก่อนส่ง)`, 'ข้อความรายงานยอดกำลังพล ใครติดภารกิจ / ลา', buildRsStatusText, buildRsStatusSheet, 'rsExportStatusImage');
+        }
+        function rsExportStatusImage(mode) { return rsXpImage(buildRsStatusSheet(), `ยอดสถานะกำลังพล ${fmtThaiDMY(rsXpDate)}`, buildRsStatusText(), mode); }
+        function buildRsStatusText() {
+            const o = xpOpts('rsx');
+            const T = rsStatusExportData();
+            const L = ['เรียน ผู้บังคับบัญชา', '', `       รายงานยอดสถานะกำลังพล ประจำวันที่ ${formatThaiDateFullYear(rsXpDate)}`];
+            if (o.summary) L.push(`ยอดทั้งหมด ${T.total} นาย | ติดภารกิจ ${T.duty} | ลา ${T.leave} | คงเหลือ ${T.remain} นาย`);
+            L.push('');
+            T.teams.forEach(t => {
+                if (o.team) L.push(`▪️ ${t.label}  ยอด ${t.total} | ติดภารกิจ ${t.duty.length} | ลา ${t.leave.length} | คงเหลือ ${t.remain}`);
+                else if (o.list && (t.duty.length || t.leave.length)) L.push(`▪️ ${t.label}`);
+                if (o.list) t.duty.concat(t.leave).forEach(x => {
+                    const e = x.es[0];
+                    L.push(`    ${e.cat === 'leave' ? '🛌' : '🚓'} ${rsNameX(x.p.id, personFullName(x.p), o)} : ${e.label}${o.range ? ` (${fmtThaiRange(e.start, e.end)})` : ''}${o.note && e.note ? ` *${e.note}` : ''}`);
+                });
+                if (o.team || o.list) L.push('');
+            });
+            if (o.summary) L.push(`รวมทุกทีม คงเหลือ ${T.remain}/${T.total} นาย`);
+            L.push('', '        จึงเรียนมาเพื่อโปรดทราบ');
+            return L.join('\n');
+        }
+        function buildRsStatusSheet() {
+            const o = xpOpts('rsx');
+            const T = rsStatusExportData();
+            const rows = [];
+            T.teams.forEach(t => t.duty.concat(t.leave).forEach(x => rows.push({ t, x })));
+            const listHead = `<th class="ctr" style="width:40px">ลำดับ</th><th class="ctr">ยศ ชื่อ - สกุล</th><th class="ctr" style="width:70px">ทีม</th><th class="ctr">สถานะ / ภารกิจ</th>${o.range ? '<th class="ctr" style="width:170px">ตั้งแต่ – ถึง</th>' : ''}${o.note ? '<th class="ctr">หมายเหตุ</th>' : ''}`;
+            const listBody = rows.map(({ t, x }, i) => {
+                const e = x.es[0];
+                return `<tr><td class="ctr">${i + 1}</td><td class="ctr" style="font-weight:600">${escHtml(rsNameX(x.p.id, personFullName(x.p), o))}</td><td class="ctr">${escHtml(rsTeamShort(t.key))}</td><td class="ctr">${rsXpPill(e.cat, e.label)}</td>${o.range ? `<td class="ctr" style="white-space:nowrap">${escHtml(fmtThaiRange(e.start, e.end))}<div style="font-size:11px;color:#64748b">${rsDays(e.start, e.end)} วัน</div></td>` : ''}${o.note ? `<td class="ctr" style="font-size:12.5px">${escHtml(e.note || '-')}</td>` : ''}</tr>`;
+            }).join('');
+            const nCol = 4 + (o.range ? 1 : 0) + (o.note ? 1 : 0);
+            return `<div class="xp-sheet">
+                ${xpHeadHtml('PERSONNEL STATUS REPORT', 'รายงานยอดสถานะกำลังพล', `ประจำวันที่ ${escHtml(formatThaiDateFullYear(rsXpDate))} • ทีม A B C D${rsIncludeHQ() ? ' และกองบัญชาการ' : ''}`)}
+                ${o.summary ? `<div style="display:flex;gap:10px;margin-bottom:14px">
+                    ${rsXpTile('ยอดทั้งหมด', T.total, '#0a1128', '#f8fafc')}
+                    ${rsXpTile('ติดภารกิจ', T.duty, '#4338ca', '#eef2ff')}
+                    ${rsXpTile('ลา', T.leave, '#be123c', '#fff1f2')}
+                    ${rsXpTile('คงเหลือ', T.remain, '#047857', '#ecfdf5')}
+                </div>` : ''}
+                ${o.team ? `<div class="xp-sec">ยอดกำลังพลแยกทีม</div>
+                <table class="xp-table">
+                    <thead><tr><th class="ctr">ทีม</th><th class="ctr">ยอด</th><th class="ctr">ติดภารกิจ</th><th class="ctr">ลา</th><th class="ctr">คงเหลือ</th></tr></thead>
+                    <tbody>${T.teams.map(t => `<tr><td class="ctr" style="font-weight:700">${escHtml(t.label)}</td><td class="ctr">${t.total}</td><td class="ctr" style="color:#4338ca;font-weight:600">${t.duty.length}</td><td class="ctr" style="color:#be123c;font-weight:600">${t.leave.length}</td><td class="ctr" style="color:#047857;font-weight:700">${t.remain}</td></tr>`).join('')}
+                        <tr class="tot"><td class="ctr">รวมทุกทีม</td><td class="ctr">${T.total}</td><td class="ctr">${T.duty}</td><td class="ctr">${T.leave}</td><td class="ctr">${T.remain}</td></tr></tbody>
+                </table>` : ''}
+                ${o.list ? `<div class="xp-sec">รายชื่อผู้ติดภารกิจ / ลา (${rows.length} นาย)</div>
+                <table class="xp-table"><thead><tr>${listHead}</tr></thead>
+                    <tbody>${listBody || `<tr><td class="ctr" colspan="${nCol}" style="color:#047857;font-weight:600">อยู่ครบทุกนาย</td></tr>`}</tbody></table>` : ''}
+                ${xpFootHtml()}
+            </div>`;
+        }
+
+        // ----- ส่งออก: ยอดประจำวัน -----
+        let rsXpDailyDate = '';
+        function rsDailyExportData() {
+            const keep = rsDraft;
+            rsDraft = keep && keep.date === rsXpDailyDate ? keep : rsLoadDraft(rsXpDailyDate);
+            const T = rsDailyTally(rsGroups().groups);
+            T.saved = rsDraft.saved;
+            rsDraft = keep;
+            return T;
+        }
+        function rsOpenDailyExport(date) {
+            rsXpDailyDate = date || rsDailyDate();
+            rsOpenXp('rdx', `สรุปยอดสถานะประจำวัน — ${formatThaiDateFullYear(rsXpDailyDate)} (ดูตัวอย่างก่อนส่ง)`, 'ข้อความรายงานยอดประจำวัน', buildRsDailyText, buildRsDailySheet, 'rsExportDailyImage');
+        }
+        function rsExportDailyImage(mode) { return rsXpImage(buildRsDailySheet(), `ยอดสถานะประจำวัน ${fmtThaiDMY(rsXpDailyDate)}`, buildRsDailyText(), mode); }
+        function buildRsDailyText() {
+            const o = xpOpts('rdx');
+            const T = rsDailyExportData();
+            const L = ['เรียน ผู้บังคับบัญชา', '', `       รายงานยอดกำลังพลประจำวัน ${weekdayShort(rsXpDailyDate)} ${formatThaiDateFullYear(rsXpDailyDate)}`];
+            if (o.summary) L.push(`ยอด ${T.total} นาย | มา ${T.present} | ติดภารกิจ ${T.duty} | ลา ${T.leave}${T.other ? ` | อื่น ๆ ${T.other}` : ''}`);
+            L.push('');
+            T.teams.forEach(t => {
+                if (o.team) L.push(`▪️ ${t.label}  ยอด ${t.total} | มา ${t.present} | ไม่มา ${t.absent}`);
+                else if ((o.list && t.absent) || (o.present && t.present)) L.push(`▪️ ${t.label}`);
+                if (o.list) t.duty.concat(t.leave, t.other).forEach(x => L.push(`    ${x.s.kind === 'leave' ? '🛌' : x.s.kind === 'duty' ? '🚓' : '▫️'} ${rsNameX(x.p.id, personFullName(x.p), o)} : ${x.s.shown}`));
+                if (o.present && t.presentList.length) L.push(`    ✅ มา: ${t.presentList.map(p => rsNameX(p.id, personFullName(p), o)).join(', ')}`);
+                if (o.team || o.list || o.present) L.push('');
+            });
+            if (o.summary) L.push(`รวมทุกทีม มาปฏิบัติ ${T.present}/${T.total} นาย`);
+            L.push('', '        จึงเรียนมาเพื่อโปรดทราบ');
+            return L.join('\n');
+        }
+        function buildRsDailySheet() {
+            const o = xpOpts('rdx');
+            const T = rsDailyExportData();
+            const rows = [];
+            T.teams.forEach(t => t.duty.concat(t.leave, t.other).forEach(x => rows.push({ t, x })));
+            return `<div class="xp-sheet">
+                ${xpHeadHtml('DAILY ROLL CALL', 'รายงานยอดกำลังพลประจำวัน', `${escHtml(weekdayShort(rsXpDailyDate))} ${escHtml(formatThaiDateFullYear(rsXpDailyDate))}${T.saved ? '' : ' • (ยังไม่ได้บันทึกยอด — ใช้สถานะอ้างอิง)'}`)}
+                ${o.summary ? `<div style="display:flex;gap:10px;margin-bottom:14px">
+                    ${rsXpTile('ยอดทั้งหมด', T.total, '#0a1128', '#f8fafc')}
+                    ${rsXpTile('มาปฏิบัติ', T.present, '#047857', '#ecfdf5')}
+                    ${rsXpTile('ติดภารกิจ', T.duty, '#4338ca', '#eef2ff')}
+                    ${rsXpTile('ลา', T.leave, '#be123c', '#fff1f2')}
+                    ${rsXpTile('อื่น ๆ', T.other, '#475569', '#f1f5f9')}
+                </div>` : ''}
+                ${o.team ? `<div class="xp-sec">ยอดกำลังพลแยกทีม</div>
+                <table class="xp-table">
+                    <thead><tr><th class="ctr">ทีม</th><th class="ctr">ยอด</th><th class="ctr">มา</th><th class="ctr">ติดภารกิจ</th><th class="ctr">ลา</th><th class="ctr">อื่น ๆ</th></tr></thead>
+                    <tbody>${T.teams.map(t => `<tr><td class="ctr" style="font-weight:700">${escHtml(t.label)}</td><td class="ctr">${t.total}</td><td class="ctr" style="color:#047857;font-weight:700">${t.present}</td><td class="ctr" style="color:#4338ca;font-weight:600">${t.duty.length}</td><td class="ctr" style="color:#be123c;font-weight:600">${t.leave.length}</td><td class="ctr">${t.other.length}</td></tr>`).join('')}
+                        <tr class="tot"><td class="ctr">รวมทุกทีม</td><td class="ctr">${T.total}</td><td class="ctr">${T.present}</td><td class="ctr">${T.duty}</td><td class="ctr">${T.leave}</td><td class="ctr">${T.other}</td></tr></tbody>
+                </table>` : ''}
+                ${o.list ? `<div class="xp-sec">ผู้ไม่ได้มาปฏิบัติ (${rows.length} นาย)</div>
+                <table class="xp-table"><thead><tr><th class="ctr" style="width:40px">ลำดับ</th><th class="ctr">ยศ ชื่อ - สกุล</th><th class="ctr" style="width:70px">ทีม</th><th class="ctr" style="width:110px">สถานะ</th><th class="ctr">รายละเอียด</th></tr></thead>
+                    <tbody>${rows.map(({ t, x }, i) => `<tr><td class="ctr">${i + 1}</td><td class="ctr" style="font-weight:600">${escHtml(rsNameX(x.p.id, personFullName(x.p), o))}</td><td class="ctr">${escHtml(rsTeamShort(t.key))}</td><td class="ctr">${rsXpPill(x.s.kind, (RS_CAT[x.s.kind] || RS_CAT.other).label)}</td><td class="ctr">${escHtml(x.s.shown)}</td></tr>`).join('') || '<tr><td class="ctr" colspan="5" style="color:#047857;font-weight:600">มาปฏิบัติครบทุกนาย</td></tr>'}</tbody></table>` : ''}
+                ${o.present ? `<div class="xp-sec">รายชื่อผู้มาปฏิบัติ (${T.present} นาย)</div>
+                <table class="xp-table"><thead><tr><th class="ctr" style="width:120px">ทีม</th><th class="ctr">รายชื่อ</th></tr></thead>
+                    <tbody>${T.teams.map(t => `<tr><td class="ctr" style="font-weight:700">${escHtml(t.label)}<div style="font-size:11px;color:#64748b;font-weight:500">${t.present} นาย</div></td><td class="ctr" style="font-size:12.5px;line-height:1.7">${t.presentList.map(p => escHtml(rsNameX(p.id, personFullName(p), o))).join(' • ') || '-'}</td></tr>`).join('')}</tbody></table>` : ''}
+                ${xpFootHtml()}
+            </div>`;
+        }
+
+        // ----- ส่งออก: สถิติการลา -----
+        let rsXpStats = null;
+        function rsOpenStatsExport() {
+            rsXpStats = rsStatsParams();
+            const per = rsPeriod(rsXpStats);
+            rsOpenXp('rlx', `สรุปสถิติการลา — ${per.label} (ดูตัวอย่างก่อนส่ง)`, 'ข้อความสรุปสถิติการลา', buildRsStatsText, buildRsStatsSheet, 'rsExportStatsImage');
+        }
+        function rsExportStatsImage(mode) { return rsXpImage(buildRsStatsSheet(), `สถิติการลา ${rsPeriod(rsXpStats).label}`, buildRsStatsText(), mode); }
+        function buildRsStatsText() {
+            const o = xpOpts('rlx');
+            const D = rsStatsData(rsXpStats);
+            const L = ['เรียน ผู้บังคับบัญชา', '', `       สรุปสถิติการลา ${D.per.label}${rsXpStats.team !== 'all' ? ' ' + rsTeamLabel(rsXpStats.team) : ''}`, `ลาทั้งหมด ${D.totalN} ครั้ง รวม ${rsFmtNum(D.totalD)} วัน (${D.people} นาย)`, ''];
+            if (o.summary) { D.usedTypes.forEach(t => L.push(`▪️ ${t} : ${D.byType[t].n} ครั้ง ${rsFmtNum(D.byType[t].d)} วัน`)); if (D.usedTypes.length) L.push(''); }
+            if (o.months && D.months.length) {
+                L.push('📅 รายเดือน');
+                D.months.filter(mo => mo.n).forEach(mo => L.push(`    ${THAI_MONTHS_SHORT[mo.m - 1]} ${String(mo.y + 543).slice(-2)} : ${mo.n} ครั้ง ${rsFmtNum(mo.d)} วัน`));
+                if (!D.months.some(mo => mo.n)) L.push('    ไม่มีการลา');
+                L.push('');
+            }
+            if (o.people && D.list.length) {
+                L.push('👤 รายบุคคล');
+                D.list.forEach((x, i) => L.push(`    ${i + 1}. ${x.name} (${rsTeamShort(x.team)}) : ${x.n} ครั้ง ${rsFmtNum(x.d)} วัน${Object.keys(x.t).length ? ' — ' + Object.keys(x.t).map(t => `${t} ${rsFmtNum(x.t[t].d)}`).join(', ') : ''}`));
+                L.push('');
+            }
+            if (o.recs && D.recs.length) {
+                L.push('🗒️ รายการการลา');
+                D.recs.forEach((r, i) => L.push(`    ${i + 1}. ${r.name} : ${r.type} ${fmtThaiRange(r.start, r.end)} (${rsFmtNum(rsRecDays(r))} วัน)${r.note ? ' *' + r.note : ''}`));
+                L.push('');
+            }
+            L.push('        จึงเรียนมาเพื่อโปรดทราบ');
+            return L.join('\n');
+        }
+        function buildRsStatsSheet() {
+            const o = xpOpts('rlx');
+            const D = rsStatsData(rsXpStats);
+            const cols = D.usedTypes;
+            const cell = v => v && v.n ? `${rsFmtNum(v.d)}<div style="font-size:10.5px;color:#64748b">${v.n} ครั้ง</div>` : '<span style="color:#cbd5e1">-</span>';
+            return `<div class="xp-sheet">
+                ${xpHeadHtml('LEAVE STATISTICS', 'สรุปสถิติการลา', `${escHtml(D.per.label)}${rsXpStats.team !== 'all' ? ' • ' + escHtml(rsTeamLabel(rsXpStats.team)) : ''} • ลา ${D.totalN} ครั้ง รวม ${rsFmtNum(D.totalD)} วัน (${D.people} นาย)`)}
+                ${o.summary ? `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">${(cols.length ? cols : ['ไม่มีการลา']).map(t => cols.length ? `<div style="flex:1;min-width:150px;border-radius:12px;padding:10px 8px;background:#fff;border:1px solid #e2e8f0;border-top:4px solid ${rsTypeColor(t)};text-align:center"><div style="font-size:12.5px;color:#475569;font-weight:600">${escHtml(t)}</div><div style="font:700 22px/1.25 'Prompt',sans-serif;color:${rsTypeColor(t)}">${rsFmtNum(D.byType[t].d)} <span style="font-size:12px;color:#64748b;font-weight:500">วัน</span></div><div style="font-size:11.5px;color:#64748b">${D.byType[t].n} ครั้ง</div></div>` : `<div style="flex:1;text-align:center;color:#94a3b8;padding:10px">${t}</div>`).join('')}</div>` : ''}
+                ${o.months && D.months.length ? `<div class="xp-sec">สรุปรายเดือน (จำนวนวันลา)</div>
+                <table class="xp-table"><thead><tr><th class="ctr">เดือน</th>${cols.map(t => `<th class="ctr">${escHtml(t)}</th>`).join('')}<th class="ctr">รวม</th></tr></thead>
+                    <tbody>${D.months.map(mo => `<tr><td class="ctr" style="font-weight:600;white-space:nowrap">${THAI_MONTHS_FULL[mo.m - 1]} ${mo.y + 543}</td>${cols.map(t => `<td class="ctr">${cell(mo.t[t])}</td>`).join('')}<td class="ctr" style="font-weight:700">${cell({ n: mo.n, d: mo.d })}</td></tr>`).join('')}
+                    <tr class="tot"><td class="ctr">รวม</td>${cols.map(t => `<td class="ctr">${rsFmtNum(D.byType[t].d)}</td>`).join('')}<td class="ctr">${rsFmtNum(D.totalD)}</td></tr></tbody></table>` : ''}
+                ${o.people ? `<div class="xp-sec">สถิติการลารายบุคคล (จำนวนวัน)</div>
+                <table class="xp-table"><thead><tr><th class="ctr" style="width:40px">ลำดับ</th><th class="ctr">ยศ ชื่อ - สกุล</th><th class="ctr" style="width:60px">ทีม</th>${cols.map(t => `<th class="ctr">${escHtml(t)}</th>`).join('')}<th class="ctr" style="width:70px">รวม (ครั้ง)</th><th class="ctr" style="width:70px">รวม (วัน)</th></tr></thead>
+                    <tbody>${D.list.map((x, i) => `<tr><td class="ctr">${i + 1}</td><td class="ctr" style="font-weight:600;white-space:nowrap">${escHtml(x.name)}</td><td class="ctr">${escHtml(rsTeamShort(x.team))}</td>${cols.map(t => `<td class="ctr">${cell(x.t[t])}</td>`).join('')}<td class="ctr" style="font-weight:700">${x.n}</td><td class="ctr" style="font-weight:700;color:#be123c">${rsFmtNum(x.d)}</td></tr>`).join('') || `<tr><td class="ctr" colspan="${cols.length + 5}" style="color:#94a3b8">ไม่มีการลาในช่วงเวลานี้</td></tr>`}</tbody></table>` : ''}
+                ${o.recs ? `<div class="xp-sec">รายการการลา (${D.recs.length} รายการ)</div>
+                <table class="xp-table"><thead><tr><th class="ctr" style="width:40px">ลำดับ</th><th class="ctr">ยศ ชื่อ - สกุล</th><th class="ctr">ประเภท</th><th class="ctr">วันที่ลา</th><th class="ctr" style="width:50px">วัน</th><th class="ctr">หมายเหตุ</th></tr></thead>
+                    <tbody>${D.recs.map((r, i) => `<tr><td class="ctr">${i + 1}</td><td class="ctr" style="font-weight:600;white-space:nowrap">${escHtml(r.name)}</td><td class="ctr"><span style="display:inline-block;padding:3px 10px;border-radius:999px;background:${rsTypeColor(r.type)}18;color:${rsTypeColor(r.type)};font-weight:700;font-size:12.5px">${escHtml(r.type)}</span></td><td class="ctr" style="white-space:nowrap">${escHtml(fmtThaiRange(r.start, r.end))}</td><td class="ctr">${rsFmtNum(rsRecDays(r))}</td><td class="ctr" style="font-size:12.5px">${escHtml(r.note || '-')}</td></tr>`).join('') || '<tr><td class="ctr" colspan="6" style="color:#94a3b8">ไม่มีรายการ</td></tr>'}</tbody></table>` : ''}
+                ${xpFootHtml()}
+            </div>`;
+        }
+
+        // ออกจากหน้ายอดประจำวัน / ปิดแอป → บันทึกที่ค้างทันที
+        window.addEventListener('pagehide', () => { try { rsFlushDraft(); } catch (e) {} });
     </script>
 </body>
 </html>
