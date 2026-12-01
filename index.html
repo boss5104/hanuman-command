@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.9.0: เมนูใหม่ เช็คยอดกำลังพล (ทีม A B C D) — เช็คยอดสถานะกำลังพล (ใครติดภารกิจ / ลา ตั้งแต่–ถึง) • เช็คยอดสถานะประจำวันแบบติ๊กเช็คลิสต์ • สถิติการลารายเดือน / รายปี / ปีงบประมาณ • สรุปและส่งออกภาพ / ข้อความ LINE พร้อมดูตัวอย่าง">
-    <meta name="app-version" content="2.9.0">
+    <meta name="app-update-note" content="อัปเดต v2.9.1: ย้ายเมนู เช็คยอดกำลังพล มาไว้หน้าแรก — เห็นยอดกำลังพลวันนี้แยกทีม A B C D และกดเข้า สถานะกำลังพล / ยอดประจำวัน / สถิติการลา ได้ทันที">
+    <meta name="app-version" content="2.9.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -2387,24 +2387,17 @@
                     <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gold-500/40 overflow-hidden z-40"></div>
                 </div>
 
+                <!-- v2.9.1: เช็คยอดกำลังพล บนหน้าแรก (ยอดวันนี้ + เมนูย่อย) -->
+                ${typeof homeRosterHtml === 'function' ? homeRosterHtml() : ''}
+
                 <!-- v2.8.0: เมนูลัด รายงานผู้บังคับบัญชา / รายงาน ทม. -->
                 <div class="mb-6 sm:mb-8">
                     <div class="flex items-center gap-2 mb-3">
                         <i class="fa-solid fa-bolt text-gold-600"></i>
                         <span class="text-sm font-bold text-navy-900">เมนูลัด</span>
-                        <span class="text-xs text-gray-500">เช็คยอดกำลังพล และจัดทำรายงานส่งทาง LINE ได้ทันที</span>
+                        <span class="text-xs text-gray-500">จัดทำรายงานส่งทาง LINE ได้ทันที</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <div onclick="navigate('roster_menu')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-4 sm:p-5 cursor-pointer flex items-center gap-4">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md border border-gold-500/20 shrink-0">
-                                <i class="fa-solid fa-users-between-lines"></i>
-                            </div>
-                            <div class="min-w-0 flex-grow">
-                                <h3 class="text-base sm:text-lg font-bold text-navy-900">เช็คยอดกำลังพล</h3>
-                                <p class="text-gray-500 text-xs sm:text-sm font-body">สถานะกำลังพล • ยอดประจำวัน • สถิติการลา</p>
-                            </div>
-                            <i class="fa-solid fa-arrow-right text-gold-500 shrink-0"></i>
-                        </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div onclick="navigate('report_commander')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-4 sm:p-5 cursor-pointer flex items-center gap-4">
                             <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md border border-gold-500/20 shrink-0">
                                 <i class="fa-solid fa-clipboard-check"></i>
@@ -11193,7 +11186,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.9.0';
+        const APP_VERSION = '2.9.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -15381,6 +15374,43 @@ ${st.leader2Name}
                     ${card('roster_daily', 'fa-list-check', '2', 'เช็คยอดสถานะประจำวัน', 'ติ๊กเช็คลิสต์รายชื่อแต่ละทีม อ้างอิงสถานะการลา/ภารกิจ คำนวณยอดมา-ไม่มาอัตโนมัติ', badge(rollT ? `บันทึกแล้ว • มา ${rollT.present}/${rollT.total}` : 'วันนี้ยังไม่ได้เช็ค', rollT ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'))}
                     ${card('roster_stats', 'fa-chart-column', '3', 'สถิติการลา', 'สถิติการลารายบุคคล ดูย้อนหลังรายเดือน รายปี หรือปีงบประมาณ เก็บไว้ใน Google Sheet จนกว่าจะลบ', badge(`เดือนนี้ ${monthRecs.length} รายการ`))}
                 </div>`;
+        }
+
+        // v2.9.1: การ์ดเช็คยอดกำลังพลบนหน้าแรก — ยอดวันนี้แยกทีม + ปุ่มเข้าเมนูย่อยทั้ง 3
+        function homeRosterHtml() {
+            const today = todayIso();
+            const T = rsTally(rsGroups().groups, rsEntriesOn(today));
+            const roll = rsRollLive(today);
+            const rt = roll ? rsRollTotals(roll) : null;
+            const stat = (l, v, c) => `<div class="text-center px-2"><div class="text-[11px] text-gray-300">${l}</div><div class="text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></div>`;
+            const sub = (page, icon, title, desc) => `<button type="button" onclick="event.stopPropagation(); navigate('${page}')" class="nav-btn-card glass-card rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3 w-full">
+                    <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid ${icon}"></i></div>
+                    <div class="min-w-0 flex-grow"><div class="text-sm sm:text-base font-bold text-navy-900">${title}</div><div class="text-[11px] sm:text-xs text-gray-500 font-body">${desc}</div></div>
+                    <i class="fa-solid fa-chevron-right text-gold-500 shrink-0"></i></button>`;
+            return `<div class="mb-6 sm:mb-8">
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-users-between-lines text-gold-600"></i>
+                    <span class="text-sm font-bold text-navy-900">เช็คยอดกำลังพล</span>
+                    <span class="text-xs text-gray-500">ข้อมูล ณ ${escHtml(formatThaiDateFullYear(today))}</span>
+                </div>
+                <div onclick="navigate('roster_status')" class="vc-hero cursor-pointer mb-3">
+                    <div class="relative z-10 flex flex-col md:flex-row md:items-center gap-4">
+                        <div class="flex items-center justify-around md:justify-start md:gap-6 bg-white/5 rounded-2xl py-2 px-2 border border-white/10">
+                            ${stat('ยอดทั้งหมด', T.total, '#ffffff')}${stat('ติดภารกิจ', T.duty, '#a5b4fc')}${stat('ลา', T.leave, '#fda4af')}${stat('คงเหลือ', T.remain, '#6ee7b7')}
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-grow">
+                            ${T.teams.map(t => `<div class="rounded-xl bg-white/10 border border-white/10 px-3 py-2 text-center">
+                                <div class="text-xs font-bold text-gold-300">${escHtml(t.label)}</div>
+                                <div class="text-[11px] text-gray-300">เหลือ <b class="text-white text-sm">${t.remain}</b>/${t.total}${t.duty.length || t.leave.length ? ` • ภารกิจ ${t.duty.length} ลา ${t.leave.length}` : ''}</div></div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    ${sub('roster_status', 'fa-users-rectangle', 'เช็คยอดสถานะกำลังพล', 'ใครติดภารกิจ / ลา ตั้งแต่–ถึง')}
+                    ${sub('roster_daily', 'fa-list-check', 'เช็คยอดสถานะประจำวัน', rt ? `บันทึกแล้ว • มา ${rt.present}/${rt.total} นาย` : 'วันนี้ยังไม่ได้เช็คยอด')}
+                    ${sub('roster_stats', 'fa-chart-column', 'สถิติการลา', 'รายเดือน / รายปี / ปีงบประมาณ')}
+                </div>
+            </div>`;
         }
 
         // =====================================================================
