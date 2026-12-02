@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.10.0: แผนภาพสายการบังคับบัญชา — ส่งออกเป็นภาพโดยเลือกข้อมูลได้ (ภาพ ยศ ชื่อ สกุล ตำแหน่ง ฯลฯ) • สรุปยอดแต่ละทีม มี / ลา / ติดภารกิจ / เหลือ และภาพรวม • แก้ลบการ์ดแล้วกลับมาเอง และเพิ่มข้อมูลแล้วไม่ขึ้น">
-    <meta name="app-version" content="2.10.0">
+    <meta name="app-update-note" content="อัปเดต v2.10.1: แผนภาพสายการบังคับบัญชา — เพิ่มแบบ “สรุปแบบดูง่าย” สำหรับรายงานผู้บังคับบัญชา (ยอดรวม ยอดแต่ละทีม รายชื่อพร้อมสถานะ) และข้อความรายงานส่ง LINE">
+    <meta name="app-version" content="2.10.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -579,6 +579,38 @@
         .oc-sum-away b { color: #0a1128; font-weight: 600; }
         .oc-sheet.oc-cols-1 .oc-sum-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .oc-sheet.oc-cols-1 .oc-sum td.br, .oc-sheet.oc-cols-1 .oc-sum th.br { display: none; }
+        /* v2.10.1: สรุปแผนภาพแบบดูง่าย (รายงานผู้บังคับบัญชา) */
+        .oc-brief { position: fixed; left: -12000px; top: 0; width: 1000px; box-sizing: border-box; padding: 34px 36px 26px; background: #fff; color: #0a1128; font-family: 'Prompt', 'Sarabun', sans-serif; border: 1px solid #e7dcc0; }
+        .oc-brief.narrow { width: 620px; padding: 26px 20px 20px; }
+        .oc-brief .ob-head { text-align: center; border-bottom: 2px solid #c5a059; padding-bottom: 14px; margin-bottom: 16px; }
+        .oc-brief .ob-eyebrow { font-size: 11px; letter-spacing: .28em; color: #a3803b; font-weight: 600; }
+        .oc-brief .ob-title { font-size: 24px; font-weight: 700; margin-top: 2px; }
+        .oc-brief .ob-sub { font: 400 14px 'Sarabun', sans-serif; color: #475569; }
+        .oc-brief .oc-sum { margin-top: 0; box-shadow: none; }
+        .oc-brief .ob-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
+        .oc-brief.narrow .ob-grid { grid-template-columns: minmax(0, 1fr); }
+        .oc-brief.narrow .oc-sum td.br, .oc-brief.narrow .oc-sum th.br { display: none; }
+        .oc-brief.narrow .oc-sum-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .oc-brief .ob-team { border: 1.5px solid var(--tc, #0a1128); border-radius: 14px; overflow: hidden; }
+        .oc-brief .ob-team.ob-hq { grid-column: 1 / -1; }
+        .oc-brief .ob-team-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 14px; background: linear-gradient(135deg, var(--ta, #0a1128), #0a1128); color: #f3d98b; font-weight: 700; font-size: 15px; }
+        .oc-brief .ob-team-h span { font: 400 12px 'Sarabun', sans-serif; color: #fff; }
+        .oc-brief .ob-row { display: flex; align-items: center; gap: 10px; padding: 6px 14px; border-top: 1px solid #f1ead8; font: 400 13.5px 'Sarabun', sans-serif; }
+        .oc-brief .ob-row:nth-child(even) { background: #fcfaf4; }
+        .oc-brief .ob-lv { width: 62px; flex-shrink: 0; font: 600 11px 'Prompt', sans-serif; color: var(--ta, #475569); }
+        .oc-brief .ob-ph { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1.5px solid #c5a059; }
+        .oc-brief .ob-nm { flex: 1; min-width: 0; }
+        .oc-brief .ob-nm b { font-weight: 600; color: #0a1128; }
+        .oc-brief .ob-nm i { font-style: normal; color: #64748b; font-size: 12px; }
+        .oc-brief .ob-st { flex-shrink: 0; font: 600 11px 'Prompt', sans-serif; padding: 2px 9px; border-radius: 999px; }
+        .oc-brief .ob-st.ok { background: #d1fae5; color: #047857; }
+        .oc-brief .ob-st.leave { background: #fef3c7; color: #b45309; }
+        .oc-brief .ob-st.duty { background: #dbeafe; color: #1d4ed8; }
+        .oc-brief .ob-empty { padding: 10px 14px; color: #94a3b8; font-size: 12px; }
+        .oc-brief .ob-foot { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 10px; border-top: 1px solid #e5dcc3; font: 400 11px 'Sarabun', sans-serif; color: #64748b; }
+        .oc-xp-mode { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 14px; border: 1.5px solid #e5e7eb; cursor: pointer; background: #fff; }
+        .oc-xp-mode:has(input:checked) { border-color: #c5a059; background: #fffbeb; }
+        body.theme-dark .oc-xp-mode { background: #1e293b; border-color: #334155; color: #e2e8f0; }
         .oc-xp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         @media (min-width: 640px) { .oc-xp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .oc-xp-opt { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 12px; border: 1px solid #e5e7eb; cursor: pointer; font-size: 13px; color: #0a1128; background: #fff; }
@@ -6350,15 +6382,17 @@ ${st.leader2Name}
             let entries = new Map();
             try { if (typeof rsEntriesOn === 'function') entries = rsEntriesOn(d); } catch (e) { console.warn('org summary entries', e); }
             const tally = (key, label, levels) => {
-                const g = { key, label, levels: levels.map(([lbl, arr]) => ({ label: lbl, n: arr.length })), total: 0, officer: 0, trooper: 0, leave: [], duty: [] };
+                const g = { key, label, levels: levels.map(([lbl, arr]) => ({ label: lbl, n: arr.length })), total: 0, officer: 0, trooper: 0, leave: [], duty: [], members: [] };
                 const seen = new Set();
-                levels.forEach(([, arr]) => arr.forEach(n => {
+                levels.forEach(([lbl, arr]) => arr.forEach(n => {
                     const k = n.personnelId || n.id;
                     if (seen.has(k)) return; seen.add(k);
                     g.total++;
                     if (orgNodeIsOfficer(n)) g.officer++; else g.trooper++;
                     const es = n.personnelId ? entries.get(n.personnelId) : null;
-                    if (es && es.length) (es[0].cat === 'leave' ? g.leave : g.duty).push({ name: orgDisplayName(n), label: es[0].label });
+                    const st = es && es.length ? es[0] : null;
+                    if (st) (st.cat === 'leave' ? g.leave : g.duty).push({ name: orgDisplayName(n), label: st.label });
+                    g.members.push({ node: n, level: lbl, st });
                 }));
                 g.remain = g.total - g.leave.length - g.duty.length;
                 return g;
@@ -6938,6 +6972,9 @@ ${st.leader2Name}
                         <button type="button" onclick="printOrgChart()" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm flex items-center">
                             <i class="fa-solid fa-print mr-1.5 text-gold-600"></i> พิมพ์
                         </button>
+                        <button type="button" onclick="openExportOrgChartModal('brief')" class="btn-formal-primary px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center" title="สรุปยอดและรายชื่อแบบดูง่าย สำหรับรายงานผู้บังคับบัญชา">
+                            <i class="fa-solid fa-clipboard-list mr-1.5"></i> สรุปรายงาน ผบ.
+                        </button>
                         <button type="button" onclick="openExportOrgChartModal()" class="btn-formal px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center">
                             <i class="fa-solid fa-file-export mr-1.5"></i> ส่งออกเป็นภาพ (เลือกข้อมูลได้)
                         </button>
@@ -7501,7 +7538,7 @@ ${st.leader2Name}
         function orgXpOpts() {
             let o = {};
             try { o = JSON.parse(localStorage.getItem('hanuman_org_xp') || '{}') || {}; } catch (e) {}
-            const out = { layout: ['4', '2', '1'].includes(String(o.layout)) ? String(o.layout) : '4', date: o.date || '' };
+            const out = { mode: o.mode === 'brief' ? 'brief' : 'full', layout: ['4', '2', '1'].includes(String(o.layout)) ? String(o.layout) : '4', date: o.date || '' };
             ORG_XP_FIELDS.forEach(f => { out[f.k] = o[f.k] === undefined ? f.def : !!o[f.k]; });
             return out;
         }
@@ -7513,12 +7550,22 @@ ${st.leader2Name}
             return cls;
         }
 
-        function openExportOrgChartModal() {
+        function openExportOrgChartModal(mode) {
             if (!document.getElementById('orgChartCanvas')) return;
             const o = orgXpOpts();
+            if (mode === 'brief' || mode === 'full') o.mode = mode;
             const S = orgSummary(o.date || null);
             openModal('ส่งออกแผนภาพเป็นภาพ — เลือกข้อมูลที่จะใส่', `
                 <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-navy-900 mb-2"><i class="fa-solid fa-layer-group text-gold-600 mr-1"></i>แบบที่ต้องการ</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <label class="oc-xp-mode"><input type="radio" name="oxp_mode" value="brief" ${o.mode === 'brief' ? 'checked' : ''} class="w-4 h-4 mt-0.5 accent-navy-900">
+                                <span class="text-xs"><b class="text-sm text-navy-900">สรุปแบบดูง่าย (รายงานผู้บังคับบัญชา)</b><br>หน้าเดียว: ยอดรวม ตารางยอดแต่ละทีม และรายชื่อเรียงตามสายบังคับบัญชา พร้อมสถานะ ลา / ภารกิจ / ปฏิบัติงาน + ข้อความรายงานส่ง LINE</span></label>
+                            <label class="oc-xp-mode"><input type="radio" name="oxp_mode" value="full" ${o.mode !== 'brief' ? 'checked' : ''} class="w-4 h-4 mt-0.5 accent-navy-900">
+                                <span class="text-xs"><b class="text-sm text-navy-900">แผนภาพเต็ม</b><br>ผังสายการบังคับบัญชาแบบการ์ด พร้อมเส้นโยงและกรอบทีม เหมือนบนหน้าจอ</span></label>
+                        </div>
+                    </div>
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <label class="text-sm font-semibold text-navy-900"><i class="fa-solid fa-list-check text-gold-600 mr-1"></i>ข้อมูลบนการ์ดแต่ละคน</label>
@@ -7540,6 +7587,7 @@ ${st.leader2Name}
                                 <option value="2" ${o.layout === '2' ? 'selected' : ''}>2 คอลัมน์</option>
                                 <option value="1" ${o.layout === '1' ? 'selected' : ''}>แนวตั้ง 1 คอลัมน์ (ดูในมือถือ / LINE)</option>
                             </select>
+                            <div class="text-[11px] text-gray-500 mt-1">แบบสรุป: 4 ทีม / 2 คอลัมน์ = ภาพแนวนอน • แนวตั้ง = ภาพแคบสำหรับมือถือ</div>
                         </div>
                         <div>
                             <label class="block text-sm font-medium mb-1">สรุปยอด ณ วันที่</label>
@@ -7559,7 +7607,7 @@ ${st.leader2Name}
         function orgXpCheckAll(on) { document.querySelectorAll('input[name="oxp_f"]').forEach(cb => { cb.checked = on; }); }
 
         function submitOrgExportOpts() {
-            const o = { layout: (document.getElementById('oxp_layout') || {}).value || '4' };
+            const o = { mode: (document.querySelector('input[name="oxp_mode"]:checked') || {}).value === 'brief' ? 'brief' : 'full', layout: (document.getElementById('oxp_layout') || {}).value || '4' };
             const d = (document.getElementById('oxp_date') || {}).value || '';
             o.date = d && d !== todayIso() ? d : '';
             const on = new Set(Array.from(document.querySelectorAll('input[name="oxp_f"]:checked')).map(cb => cb.value));
@@ -7579,6 +7627,24 @@ ${st.leader2Name}
                 return;
             }
             showStatusPopup('กำลังสร้างภาพ...', 'กรุณารอสักครู่', 'upload', 0);
+
+            if (o.mode === 'brief') {
+                let el = null;
+                try {
+                    el = buildOrgBriefSheet(o);
+                    document.body.appendChild(el);
+                    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 80)));
+                    const c = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+                    el.remove();
+                    closeStatusPopup();
+                    exportedCanvasDataUrl = c.toDataURL('image/jpeg', 0.92);
+                    openOrgExportPreview(o);
+                } catch (err) {
+                    if (el) el.remove();
+                    showStatusPopup('เกิดข้อผิดพลาดในการส่งออก', (err && err.message) ? err.message : 'ไม่สามารถสร้างภาพได้', 'delete');
+                }
+                return;
+            }
 
             const prevTransform = canvasEl.style.transform;
             const xpCls = orgXpClasses(o);
@@ -7614,35 +7680,122 @@ ${st.leader2Name}
                 closeStatusPopup();
 
                 exportedCanvasDataUrl = renderedCanvas.toDataURL('image/jpeg', 0.92);
-                const chosen = ORG_XP_FIELDS.filter(f => o[f.k]).map(f => f.label).join(' • ');
-
-                openModal('ตัวอย่างแผนภาพก่อนส่งออก (JPEG / PDF / LINE)', `
-                    <div class="space-y-4">
-                        <div class="bg-gray-100 p-3 rounded-xl border max-h-[55vh] overflow-auto text-center">
-                            <img src="${exportedCanvasDataUrl}" class="max-w-full h-auto mx-auto rounded-lg shadow-md border">
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2 text-xs text-gray-600">
-                            <span><i class="fa-solid fa-list-check text-gold-600 mr-1"></i>ข้อมูลในภาพ: ${escHtml(chosen || '-')}</span>
-                            <button type="button" onclick="openExportOrgChartModal()" class="ml-auto px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-navy-900 font-semibold"><i class="fa-solid fa-sliders mr-1"></i>เลือกข้อมูลใหม่</button>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <button type="button" onclick="downloadOrgChartJPEG()" class="py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm shadow flex items-center justify-center">
-                                <i class="fa-solid fa-file-image mr-1.5"></i> บันทึกไฟล์ JPEG
-                            </button>
-                            <button type="button" onclick="downloadOrgChartPDF()" class="py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-xs sm:text-sm shadow flex items-center justify-center">
-                                <i class="fa-solid fa-file-pdf mr-1.5"></i> บันทึกไฟล์ PDF
-                            </button>
-                            <button type="button" onclick="shareOrgChartToLine()" class="btn-formal-primary py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center">
-                                <i class="fa-brands fa-line text-lg mr-1.5"></i> แชร์ส่งทาง LINE
-                            </button>
-                        </div>
-                    </div>
-                `, { type: 'exportPreview' });
-                document.getElementById('modalSaveBtn').classList.add('hidden');
+                openOrgExportPreview(o);
             } catch (err) {
                 restore();
                 showStatusPopup('เกิดข้อผิดพลาดในการส่งออก', (err && err.message) ? err.message : 'ไม่สามารถสร้างภาพได้', 'delete');
             }
+        }
+
+        // ---- v2.10.1: สรุปแผนภาพแบบดูง่าย สำหรับรายงานผู้บังคับบัญชา ----
+        function orgXpTextNames() { try { return localStorage.getItem('hanuman_org_xp_txtnames') !== '0'; } catch (e) { return true; } }
+        function orgXpToggleTextNames(on) {
+            try { localStorage.setItem('hanuman_org_xp_txtnames', on ? '1' : '0'); } catch (e) {}
+            const ta = document.getElementById('oxp_text');
+            if (ta) ta.value = buildOrgReportText(window._orgXpLast || orgXpOpts());
+        }
+        // ชื่อตามข้อมูลที่เลือก (ยศ / ชื่อ / สกุล / ชื่อเล่น)
+        function orgXpName(node, o) {
+            const x = orgNameParts(node);
+            let nm = `${o.rank ? x.rank : ''}${o.first ? x.first : ''}`;
+            if (o.last && x.last) nm += (nm ? ' ' : '') + x.last;
+            nm = nm.trim() || orgDisplayName(node);
+            if (o.nick && x.p && x.p.nickname) nm += ` (${x.p.nickname})`;
+            return nm;
+        }
+        function orgStatusText(st) {
+            if (!st) return 'ปฏิบัติงาน';
+            return st.cat === 'leave' ? String(st.label || 'ลา') : 'ติดภารกิจ';
+        }
+        function buildOrgBriefSheet(o) {
+            const S = orgSummary(o.date || null);
+            const el = document.createElement('div');
+            el.className = 'oc-brief' + (o.layout === '1' ? ' narrow' : '');
+            const memberRow = (m) => {
+                const p = orgPersonOf(m.node);
+                const pos = (p && p.position) || m.node.position || '';
+                const cls = !m.st ? 'ok' : (m.st.cat === 'leave' ? 'leave' : 'duty');
+                return `<div class="ob-row">
+                    <span class="ob-lv">${escHtml(m.level)}</span>
+                    ${o.photo ? `<img class="ob-ph" src="${escHtml(orgNodePhoto(m.node, 80))}" alt="">` : ''}
+                    <span class="ob-nm"><b>${escHtml(orgXpName(m.node, o))}</b>${o.pos && pos ? ` <i>• ${escHtml(pos)}</i>` : ''}${o.phone && p && p.phone ? ` <i>• ${escHtml(p.phone)}</i>` : ''}</span>
+                    <span class="ob-st ${cls}">${escHtml(orgStatusText(m.st))}</span>
+                </div>`;
+            };
+            const teamBox = (g) => `
+                <div class="ob-team ${g.key === 'HQ' ? 'ob-hq' : 'oc-team-' + g.key}">
+                    <div class="ob-team-h">${escHtml(g.key === 'HQ' ? 'ผู้บังคับบัญชา (ผกก. / รอง ผกก.)' : g.label)}<span>ยอดเต็ม ${g.total} • ลา ${g.leave.length} • ภารกิจ ${g.duty.length} • เหลือ ${g.remain}</span></div>
+                    ${g.members.map(memberRow).join('') || '<div class="ob-empty">ไม่มีกำลังพลในแผนภาพ</div>'}
+                </div>`;
+            el.innerHTML = `
+                <div class="ob-head">
+                    <div class="ob-eyebrow">กองบังคับการปราบปราม • หน่วยปฏิบัติการพิเศษหนุมาน</div>
+                    <div class="ob-title">สรุปแผนภาพสายการบังคับบัญชา</div>
+                    <div class="ob-sub">ยอดกำลังพล ประจำวันที่ ${escHtml(formatThaiDateFullYear(S.date))}</div>
+                </div>
+                <section class="oc-sum">${orgSummaryInnerHtml(S)}</section>
+                <div class="ob-grid">${S.groups.map(teamBox).join('')}</div>
+                <div class="ob-foot"><span>เหลือ = ยอดเต็ม − ลา − ติดภารกิจ</span><span>HANUMAN TACTICAL COMMAND</span></div>`;
+            return el;
+        }
+        function buildOrgReportText(o) {
+            o = o || orgXpOpts();
+            const S = orgSummary(o.date || null);
+            const names = orgXpTextNames();
+            const dutyLbl = (st) => String(st.label || '').replace(/^ภารกิจ:\s*/, '');
+            const L = ['เรียน ผู้บังคับบัญชา', '', `       สรุปยอดกำลังพลตามแผนภาพสายการบังคับบัญชา ประจำวันที่ ${formatThaiDateFullYear(S.date)}`,
+                `ยอดเต็ม ${S.total} นาย (นายตำรวจ ${S.officer} / ชั้นประทวน ${S.trooper})`,
+                `ลา ${S.leave} นาย • ติดภารกิจ ${S.duty} นาย • เหลือปฏิบัติงาน ${S.remain} นาย`, ''];
+            S.groups.forEach((g, i) => {
+                L.push(`${i + 1}. ${g.key === 'HQ' ? 'ผู้บังคับบัญชา' : g.label} ยอดเต็ม ${g.total} ลา ${g.leave.length} ภารกิจ ${g.duty.length} เหลือ ${g.remain}`);
+                if (names) g.members.forEach(m => L.push(`   - ${m.level} ${orgXpName(m.node, o)}${m.st ? ` (${m.st.cat === 'leave' ? orgStatusText(m.st) : 'ภารกิจ: ' + dutyLbl(m.st)})` : ''}`));
+                else {
+                    g.leave.forEach(x => L.push(`   - ลา: ${x.name} (${x.label})`));
+                    g.duty.forEach(x => L.push(`   - ภารกิจ: ${x.name} (${String(x.label).replace(/^ภารกิจ:\s*/, '')})`));
+                }
+            });
+            L.push('', `รวมทั้งหมด ${S.total} นาย เหลือปฏิบัติงาน ${S.remain} นาย`, '', 'จึงเรียนมาเพื่อโปรดทราบ');
+            return L.join('\n');
+        }
+
+        function openOrgExportPreview(o) {
+            const chosen = (o.mode === 'brief' ? 'สรุปแบบดูง่าย • ' : 'แผนภาพเต็ม • ') + ORG_XP_FIELDS.filter(f => o[f.k] && !(o.mode === 'brief' && ['badge', 'teamsub', 'lines', 'summary'].includes(f.k))).map(f => f.label).join(' • ');
+
+            openModal('ตัวอย่างแผนภาพก่อนส่งออก (JPEG / PDF / LINE)', `
+                <div class="space-y-4">
+                    <div class="bg-gray-100 p-3 rounded-xl border max-h-[55vh] overflow-auto text-center">
+                        <img src="${exportedCanvasDataUrl}" class="max-w-full h-auto mx-auto rounded-lg shadow-md border">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                        <span><i class="fa-solid fa-list-check text-gold-600 mr-1"></i>ข้อมูลในภาพ: ${escHtml(chosen || '-')}</span>
+                        <button type="button" onclick="openExportOrgChartModal()" class="ml-auto px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-navy-900 font-semibold"><i class="fa-solid fa-sliders mr-1"></i>เลือกข้อมูลใหม่</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="downloadOrgChartJPEG()" class="py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm shadow flex items-center justify-center">
+                            <i class="fa-solid fa-file-image mr-1.5"></i> บันทึกไฟล์ JPEG
+                        </button>
+                        <button type="button" onclick="downloadOrgChartPDF()" class="py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-xs sm:text-sm shadow flex items-center justify-center">
+                            <i class="fa-solid fa-file-pdf mr-1.5"></i> บันทึกไฟล์ PDF
+                        </button>
+                        <button type="button" onclick="shareOrgChartToLine()" class="btn-formal-primary py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center">
+                            <i class="fa-brands fa-line text-lg mr-1.5"></i> แชร์ภาพทาง LINE
+                        </button>
+                    </div>
+                    <div class="rounded-xl border border-gold-500/40 p-3 bg-amber-50/40">
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="text-sm font-semibold text-navy-900"><i class="fa-solid fa-file-lines text-gold-600 mr-1"></i>ข้อความรายงานผู้บังคับบัญชา</span>
+                            <label class="text-xs text-navy-900 flex items-center gap-1.5 ml-auto"><input type="checkbox" id="oxp_txt_names" ${orgXpTextNames() ? 'checked' : ''} onchange="orgXpToggleTextNames(this.checked)" class="w-4 h-4 accent-navy-900">ใส่รายชื่อ</label>
+                        </div>
+                        <textarea id="oxp_text" rows="8" class="w-full border rounded-xl px-3 py-2 text-xs font-body bg-white">${escHtml(buildOrgReportText(o))}</textarea>
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <button type="button" onclick="copyTextToClipboard(document.getElementById('oxp_text').value)" class="py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-navy-900 text-xs sm:text-sm font-semibold"><i class="fa-regular fa-copy mr-1"></i>คัดลอกข้อความ</button>
+                            <button type="button" onclick="shareTextToLine(document.getElementById('oxp_text').value)" class="py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs sm:text-sm font-semibold"><i class="fa-brands fa-line mr-1"></i>ส่งข้อความทาง LINE</button>
+                        </div>
+                    </div>
+                </div>
+            `, { type: 'exportPreview' });
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+            window._orgXpLast = o;
         }
 
         function downloadOrgChartJPEG() {
@@ -11574,7 +11727,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.10.0';
+        const APP_VERSION = '2.10.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
