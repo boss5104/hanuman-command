@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.21.0: ปุ่มติดตั้งแอปกดครั้งเดียวติดตั้งให้เลย ไม่ต้องทำตามขั้นตอน (Samsung Internet เปิด Chrome ติดตั้งให้อัตโนมัติ)">
+    <meta name="app-update-note" content="อัปเดต v2.22.0: รปจ. เรียงวันใหม่ เริ่มวันพุธ จบวันอังคาร (การ์ดรายวัน ตารางสรุป ชั่วโมงรายวัน และรายงานส่งออก)">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -2448,7 +2448,7 @@
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'เช็คยอดสถานะประจำวัน (เช็คลิสต์)', subtitle: 'ติ๊กเช็คชื่อกำลังพลแต่ละทีม คำนวณยอดมา/ไม่มา', keywords: 'เช็คชื่อ ยอดประจำวัน เช็คลิสต์ มา ไม่มา', action: () => navigate('roster_daily') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'สถิติการลา (รายเดือน / รายปี / ปีงบประมาณ)', subtitle: 'สถิติการลารายบุคคล ดูย้อนหลังได้', keywords: 'สถิติการลา ลาป่วย ลากิจ ลาพักผ่อน วันลา', action: () => navigate('roster_stats') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '4.7 แผนภาพสายการบังคับบัญชา (5 ระดับ)', subtitle: 'ผังโครงสร้างสายการบังคับบัญชา ทีม A, B, C, D', keywords: 'แผนผัง แผนภาพ สายการบังคับบัญชา โครงสร้าง ทีม A B C D', action: () => navigate('personnel_chart') },
-                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '5. ระเบียบปฏิบัติประจำ (รปจ.)', subtitle: 'กิจกรรมประจำวันของทีม High / Low / Rest วันจันทร์ – อาทิตย์', keywords: 'รปจ ระเบียบปฏิบัติประจำ high low rest กิจกรรม ตารางเวลา ประจำวัน', action: () => navigate('routine') }
+                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '5. ระเบียบปฏิบัติประจำ (รปจ.)', subtitle: 'กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร', keywords: 'รปจ ระเบียบปฏิบัติประจำ high low rest กิจกรรม ตารางเวลา ประจำวัน', action: () => navigate('routine') }
             );
 
             db.dutyHanuman.forEach(d => {
@@ -12419,7 +12419,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.20.0';
+        const APP_VERSION = '2.22.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -17815,17 +17815,20 @@ ${st.leader2Name}
             Low: { label: 'LOW', th: 'เวรสนับสนุน', color: '#d97706', soft: '#fffbeb', bd: '#fde68a', emoji: '🟡', icon: 'fa-shield-halved' },
             Rest: { label: 'REST', th: 'พักเวร', color: '#059669', soft: '#ecfdf5', bd: '#a7f3d0', emoji: '🟢', icon: 'fa-mug-hot' }
         };
-        // สีประจำวันแบบไทย
+        // สีประจำวันแบบไทย — v2.22.0: เรียงสัปดาห์ รปจ. เริ่มวันพุธ จบวันอังคาร (k ยังเป็น 1 = จันทร์ ... 7 = อาทิตย์ เหมือนเดิม)
         const RPJ_DAYS = [
-            { k: 1, full: 'จันทร์', short: 'จ.', color: '#eab308' },
-            { k: 2, full: 'อังคาร', short: 'อ.', color: '#ec4899' },
             { k: 3, full: 'พุธ', short: 'พ.', color: '#16a34a' },
             { k: 4, full: 'พฤหัสบดี', short: 'พฤ.', color: '#f97316' },
             { k: 5, full: 'ศุกร์', short: 'ศ.', color: '#3b82f6' },
             { k: 6, full: 'เสาร์', short: 'ส.', color: '#8b5cf6' },
-            { k: 7, full: 'อาทิตย์', short: 'อา.', color: '#ef4444' }
+            { k: 7, full: 'อาทิตย์', short: 'อา.', color: '#ef4444' },
+            { k: 1, full: 'จันทร์', short: 'จ.', color: '#eab308' },
+            { k: 2, full: 'อังคาร', short: 'อ.', color: '#ec4899' }
         ];
-        const RPJ_ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
+        const RPJ_ALL_DAYS = RPJ_DAYS.map(d => d.k);                 // [3, 4, 5, 6, 7, 1, 2]
+        const RPJ_WEEK_TXT = 'พุธ – อังคาร';
+        function rpjDayPos(k) { const i = RPJ_ALL_DAYS.indexOf(+k); return i < 0 ? 99 : i; }
+        function rpjDayCmp(a, b) { return rpjDayPos(a) - rpjDayPos(b); }
         const RPJ_CATS = [
             { k: 'roll', label: 'ตรวจยอด / ประชุม', color: '#1d4ed8' },
             { k: 'ready', label: 'เวรยาม / เตรียมพร้อม', color: '#dc2626' },
@@ -17859,7 +17862,7 @@ ${st.leader2Name}
             let d = it.days;
             if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = d.split(','); } }
             if (!Array.isArray(d)) d = [];
-            it.days = Array.from(new Set(d.map(Number).filter(n => n >= 1 && n <= 7))).sort((a, b) => a - b);
+            it.days = Array.from(new Set(d.map(Number).filter(n => n >= 1 && n <= 7))).sort(rpjDayCmp);
             if (!it.cat) it.cat = 'other';
             return it;
         }
@@ -17901,14 +17904,14 @@ ${st.leader2Name}
         }
         function rpjSig(it) { return [it.start, it.end, it.title, it.detail, it.place, it.resp, it.dress, it.cat].map(v => String(v || '').trim()).join('\u0001'); }
         function rpjDaysLabel(days, short) {
-            const ds = days.slice().sort((a, b) => a - b);
-            if (ds.length === 7) return short ? 'ทุกวัน' : 'ทุกวัน (จันทร์ – อาทิตย์)';
+            const ds = days.slice().sort(rpjDayCmp);
+            if (ds.length === 7) return short ? 'ทุกวัน' : `ทุกวัน (${RPJ_WEEK_TXT})`;
             const name = k => short ? rpjDay(k).short : rpjDay(k).full;
             const runs = [];
-            ds.forEach(d => { const r = runs[runs.length - 1]; if (r && d === r[r.length - 1] + 1) r.push(d); else runs.push([d]); });
+            ds.forEach(d => { const r = runs[runs.length - 1]; if (r && rpjDayPos(d) === rpjDayPos(r[r.length - 1]) + 1) r.push(d); else runs.push([d]); });
             return runs.map(r => r.length >= 3 ? `${name(r[0])} – ${name(r[r.length - 1])}` : r.map(name).join(', ')).join(', ');
         }
-        function rpjDaysPhrase(days) { return days.length === 7 ? 'ทุกวัน (จันทร์ – อาทิตย์)' : 'วัน' + rpjDaysLabel(days); }
+        function rpjDaysPhrase(days) { return days.length === 7 ? `ทุกวัน (${RPJ_WEEK_TXT})` : 'วัน' + rpjDaysLabel(days); }
         // รวมวันที่มีกิจกรรมเหมือนกันทุกสถานะที่เลือก => [{ days: [1..5], lists: { High: [...] } }]
         function rpjGroupDays(days, statuses, group, all) {
             const out = [];
@@ -17984,7 +17987,7 @@ ${st.leader2Name}
             const tab = rpjTab();
             const unit = rpjUnit();
             container.innerHTML = `
-                ${rsHeroHtml('fa-book-bookmark', 'ระเบียบปฏิบัติประจำ (รปจ.)', `กิจกรรมประจำวันของทีม High / Low / Rest วันจันทร์ – อาทิตย์${unit ? ' • ' + escHtml(unit) : ''}`,
+                ${rsHeroHtml('fa-book-bookmark', 'ระเบียบปฏิบัติประจำ (รปจ.)', `กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร${unit ? ' • ' + escHtml(unit) : ''}`,
                     `<button type="button" onclick="rpjOpenItem(null, { status: '${RPJ_ST.includes(tab) ? tab : 'High'}' })" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มกิจกรรม</button>
                      <button type="button" onclick="rpjOpenBulk({ status: '${RPJ_ST.includes(tab) ? tab : 'High'}' })" class="${RS_BTN_GOLD}" title="ลงหลายกิจกรรม หลายช่วงเวลาในครั้งเดียว หรือวางข้อความจาก LINE"><i class="fa-solid fa-layer-group mr-1.5"></i>ลงหลายช่วงเวลา / วางจาก LINE</button>
                      <button type="button" onclick="rpjOpenExport()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i>สรุป / ส่งออก</button>
@@ -18585,7 +18588,7 @@ ${st.leader2Name}
             const ctx = currentModalContext || {};
             const val = id => String((document.getElementById(id) || {}).value || '').trim();
             const sts = rpjPicked('rpjStPick');
-            const days = rpjPicked('rpjDayPick').map(Number).sort((a, b) => a - b);
+            const days = rpjPicked('rpjDayPick').map(Number).sort(rpjDayCmp);
             const catBtn = document.querySelector('#rpjCatPick .rpj-pk.on');
             const base = {
                 days, start: val('rpj_start'), end: val('rpj_end'), title: val('rpj_title'),
@@ -18853,7 +18856,7 @@ ${st.leader2Name}
                 const keep = toks.filter(t => t.i < ex.index).length || /วันธรรมดา|วันทำการ|วันราชการ|วันหยุด|สุดสัปดาห์/.test(s.slice(0, ex.index)) ? days : RPJ_ALL_DAYS.slice();
                 days = keep.filter(d => !cut.includes(d));
             }
-            days = Array.from(new Set(days)).sort((a, b) => a - b);
+            days = Array.from(new Set(days)).sort(rpjDayCmp);
             return days.length ? days : null;
         }
         // หาสถานะจากข้อความ เช่น "🔴 HIGH", "ทีม Low", "พักเวร" — คืน null ถ้าไม่พบ
@@ -19012,7 +19015,7 @@ ${st.leader2Name}
         // ---------- หน้าต่างลงหลายช่วงเวลา / วางจาก LINE ----------
         let rpjBulk = null;
         const RPJ_BULK_ST_OPTS = [['High'], ['Low'], ['Rest'], ['High', 'Low'], ['High', 'Rest'], ['Low', 'Rest'], ['High', 'Low', 'Rest']];
-        const RPJ_BULK_DAY_OPTS = [RPJ_ALL_DAYS, [1, 2, 3, 4, 5], [6, 7], [1], [2], [3], [4], [5], [6], [7]];
+        const RPJ_BULK_DAY_OPTS = [RPJ_ALL_DAYS, [3, 4, 5, 1, 2], [6, 7]].concat(RPJ_ALL_DAYS.map(d => [d]));
         function rpjBulkRow(o = {}) {
             return Object.assign({ sts: null, days: null, start: '', end: '', title: '', detail: '', place: '', resp: '', dress: '', cat: '', on: true, more: false }, o);
         }
@@ -19078,7 +19081,7 @@ ${st.leader2Name}
             if (m === 'paste') setTimeout(() => { const x = document.getElementById('rpjBkText'); if (x && !x.value) x.focus(); }, 50);
         }
         function rpjBulkDef() {
-            const sts = rpjPicked('rpjBkSt'), days = rpjPicked('rpjBkDay').map(Number).sort((a, b) => a - b);
+            const sts = rpjPicked('rpjBkSt'), days = rpjPicked('rpjBkDay').map(Number).sort(rpjDayCmp);
             return { sts: sts.length ? RPJ_ST.filter(s => sts.includes(s)) : [], days };
         }
         function rpjBulkEff(r, def) {
@@ -19217,7 +19220,7 @@ ${st.leader2Name}
                 const ea = rpjBulkEff(a.r, def), eb = rpjBulkEff(b.r, def);
                 const ka = RPJ_ST.indexOf(ea.sts[0]), kb = RPJ_ST.indexOf(eb.sts[0]);
                 const ma = rpjMin(a.r.start), mb = rpjMin(b.r.start);
-                return ka - kb || (ea.days[0] || 0) - (eb.days[0] || 0) || (ma === null ? 9999 : ma) - (mb === null ? 9999 : mb) || a.i - b.i;
+                return ka - kb || rpjDayPos(ea.days[0]) - rpjDayPos(eb.days[0]) || (ma === null ? 9999 : ma) - (mb === null ? 9999 : mb) || a.i - b.i;
             }).map(x => x.r);
             rpjBulkDraw();
         }
@@ -19286,7 +19289,7 @@ ${st.leader2Name}
                 }
                 const cur = rpjAll();
                 list.forEach(g => {
-                    g.days.sort((a, b) => a - b);
+                    g.days.sort(rpjDayCmp);
                     // merge: กิจกรรมเดิมที่สถานะ / เวลา / ชื่อตรงกัน → รวมวันเข้าไป (เติมรายละเอียดที่ยังว่าง)
                     const same = cur.find(it => it.status === g.status && it.start === g.start && (it.end || '') === (g.end || '') && String(it.title).trim() === g.title);
                     if (same) {
@@ -19294,7 +19297,7 @@ ${st.leader2Name}
                         const fill = {};
                         ['detail', 'place', 'resp', 'dress'].forEach(k => { if (!same[k] && g[k]) fill[k] = g[k]; });
                         if (!add.length && !Object.keys(fill).length) { nSkip++; return; }
-                        Object.assign(same, fill, { days: same.days.concat(add).sort((a, b) => a - b) });
+                        Object.assign(same, fill, { days: same.days.concat(add).sort(rpjDayCmp) });
                         rpjPut(Object.assign({}, same));
                         nMerged++;
                         return;
@@ -19640,7 +19643,7 @@ ${st.leader2Name}
                     <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl shadow-md border border-gold-500/20 shrink-0"><i class="fa-solid fa-book-bookmark"></i></div>
                     <div class="min-w-0">
                         <h3 class="text-lg sm:text-xl font-bold text-navy-900">5. ระเบียบปฏิบัติประจำ (รปจ.)</h3>
-                        <p class="text-gray-500 text-sm font-body leading-relaxed">กิจกรรมประจำวันของทีม High / Low / Rest วันจันทร์ – อาทิตย์ สรุปเป็นตาราง ส่งออกภาพ / ข้อความ</p>
+                        <p class="text-gray-500 text-sm font-body leading-relaxed">กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร สรุปเป็นตาราง ส่งออกภาพ / ข้อความ</p>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1 min-w-0">${all.length ? RPJ_ST.map(chip).join('') : '<div class="sm:col-span-3 text-sm text-gray-500 font-body">ยังไม่มีข้อมูล — แตะเพื่อกรอก รปจ. หรือโหลดตัวอย่าง</div>'}</div>
