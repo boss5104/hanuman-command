@@ -1,4 +1,4 @@
-// HANUMAN — service worker สำหรับติดตั้งเป็นแอปบนหน้าจอ (v2.15.0)
+// HANUMAN — service worker สำหรับติดตั้งเป็นแอปบนหน้าจอ (v2.16.0)
 // ไม่เก็บแคช: ทุกครั้งโหลดโค้ด/ข้อมูลล่าสุดจากเซิร์ฟเวอร์ (ระบบแจ้งอัปเดตเวอร์ชันทำงานตามเดิม)
 // ออฟไลน์: แสดงหน้าแจ้งให้เชื่อมต่ออินเทอร์เน็ต แทนหน้าข้อผิดพลาดของเบราว์เซอร์
 const OFFLINE_HTML = '<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HANUMAN</title></head>'
