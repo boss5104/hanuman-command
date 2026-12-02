@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.23.0: รปจ. สีเรียบ เป็นทางการ • Flow chart แนวนอน ทุกวันอยู่แนวเดียวกัน เลือกทีม High / Low / Rest ที่จะแสดงพร้อมกันได้ • เลือกวันเริ่มต้นสัปดาห์ได้ • ตัวหนังสือใหญ่ขึ้น พิมพ์อ่านง่าย">
+    <meta name="app-update-note" content="อัปเดต v2.24.0: รปจ. Flow chart วันพุธ – อังคารเรียงแนวนอน กิจกรรมเรียงลงใต้วัน (เวลาเดียวกันอยู่แถวเดียวกัน) • ปรับขนาดตัวอักษรได้ A− / A+ • จัดหน้าใหม่ให้เป็นระเบียบ ทันสมัย">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -12419,7 +12419,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.23.0';
+        const APP_VERSION = '2.24.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -16463,15 +16463,15 @@ ${st.leader2Name}
         }
         function rsHeroHtml(icon, title, sub, buttons) {
             return `<div class="vc-hero mb-4">
-                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="flex items-center gap-4 min-w-0">
+                <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 min-w-0 xl:flex-1">
                         <div class="w-14 h-14 rounded-2xl bg-white/10 border border-gold-500/40 text-gold-300 flex items-center justify-center text-2xl shrink-0"><i class="fa-solid ${icon}"></i></div>
                         <div class="min-w-0">
-                            <h2 class="text-xl sm:text-2xl font-bold">${title}</h2>
+                            <h2 class="text-xl sm:text-2xl font-bold leading-snug">${title}</h2>
                             <p class="text-xs sm:text-sm text-gray-300">${sub}</p>
                         </div>
                     </div>
-                    <div class="flex flex-wrap gap-2 shrink-0">${buttons}</div>
+                    <div class="flex flex-wrap gap-2 xl:justify-end xl:max-w-[62%]">${buttons}</div>
                 </div>
             </div>`;
         }
@@ -17672,12 +17672,12 @@ ${st.leader2Name}
         .rpj-tab:hover { background: rgba(255,255,255,.75); }
         .rpj-tab .n { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
         .rpj-tab.on { color: #fff; background: var(--c, #0a1128); box-shadow: 0 6px 16px -8px var(--c, #0a1128); }
-        .rpj-st { border-radius: 18px; border: 1.5px solid var(--bd); background: var(--soft); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+        .rpj-st { border-radius: 16px; border: 1px solid #e2e8f0; border-top: 4px solid var(--c); background: #fff; cursor: pointer; transition: transform .15s, box-shadow .15s; box-shadow: 0 6px 18px -14px rgba(10,17,40,.5); }
         .rpj-st:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -16px var(--c); }
         .rpj-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; color: #fff; font: 700 14px 'Prompt', sans-serif; letter-spacing: .04em; }
         .rpj-live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: 6px; box-shadow: 0 0 0 0 rgba(16,185,129,.6); animation: rpjPulse 1.6s infinite; vertical-align: middle; }
         @keyframes rpjPulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
-        .rpj-day { border-radius: 18px; border: 1px solid #e2e8f0; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+        .rpj-day { border-radius: 16px; border: 1px solid #e2e8f0; background: #fff; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 18px -15px rgba(10,17,40,.5); }
         .rpj-day.today { box-shadow: 0 0 0 2px #c5a059, 0 12px 24px -18px rgba(10,17,40,.6); }
         .rpj-day-head { display: flex; align-items: center; gap: 7px; padding: 9px 10px 9px 12px; border-bottom: 1px solid #eef1f6; border-top: 3px solid var(--dc); background: #f8fafc; }
         .rpj-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dc); flex-shrink: 0; }
@@ -17764,48 +17764,71 @@ ${st.leader2Name}
         .rpj-ws { display: inline-flex; align-items: center; gap: 7px; font: 600 13.5px 'Prompt', sans-serif; color: #0a1128; white-space: nowrap; }
         .rpj-ws select { border: 1px solid #cbd5e1; border-radius: 9px; padding: 5px 8px; font: 700 13.5px 'Prompt', sans-serif; color: #0a1128; background: #fff; }
         .rpx-hflow { display: grid; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #fff; font-family: 'Sarabun', 'Prompt', sans-serif; }
-        .rpx-h-hd { background: #0a1128; color: #f3d98b; text-align: center; padding: 8px 6px; font: 700 15px/1.3 'Prompt', sans-serif; border-left: 1px solid rgba(255,255,255,.12); white-space: nowrap; }
-        .rpx-h-hd.corner { border-left: 0; color: #fff; font-size: 14px; }
-        .rpx-h-lab { padding: 8px 10px; border-top: 1px solid #dbe2ea; border-left: 5px solid #0a1128; background: #f1f4f8; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
-        .rpx-h-lab b { font: 700 17px/1.3 'Prompt', sans-serif; color: #0a1128; }
-        .rpx-h-lab small { font: 500 12.5px/1.35 'Prompt', sans-serif; color: #475569; }
-        .rpx-h-lab .rpj-today { align-self: flex-start; }
-        .rpx-h-lab.today { background: #fbf6e9; }
-        .rpx-h-c { position: relative; padding: 8px 9px; border-top: 1px solid #dbe2ea; border-left: 1px solid #eef1f5; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-        .rpx-h-c.alt { background: #fafbfc; }
-        .rpx-h-c.today { background: #fffcf3; }
-        .rpx-h-c.none { color: #94a3b8; font-size: 14px; align-items: flex-start; padding-left: 16px; }
-        .rpx-h-c.sp::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px; margin-top: -1px; background: #94a3b8; }
-        .rpx-h-c.sp.first::before { left: 50%; }
-        .rpx-h-c.sp.last::before { right: 50%; }
-        .rpx-h-c .ah { position: absolute; left: 0; top: 50%; margin-top: -6px; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 8px solid #94a3b8; z-index: 2; }
-        .rpx-h-box { position: relative; z-index: 1; border: 1.5px solid #64748b; border-radius: 10px; background: #fff; overflow: hidden; margin-left: 6px; max-width: 320px; }
-        .rpx-h-box .tm { color: #fff; font: 700 14px/1.4 'Prompt', sans-serif; padding: 3px 8px; white-space: nowrap; }
-        .rpx-h-box .tm .no { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 999px; background: #fff; color: #0a1128; font-size: 11.5px; margin-right: 5px; padding: 0 3px; box-sizing: border-box; }
-        .rpx-h-box .bd { padding: 6px 8px 7px; color: #0a1128; }
-        .rpx-h-box .bd b { display: block; font: 700 15.5px/1.4 'Prompt', sans-serif; }
-        .rpx-h-box .bd .d { font-size: 13.5px; line-height: 1.45; color: #334155; white-space: pre-line; margin-top: 2px; }
-        .rpx-h-box .bd .x { font-size: 13px; line-height: 1.5; color: #475569; margin-top: 3px; }
-        .rpx-h-box .bd .du { font: 600 12px/1.5 'Prompt', sans-serif; color: #64748b; margin-top: 3px; }
-        .rpj-screen .rpx-h-box { cursor: pointer; transition: transform .12s, box-shadow .12s; }
-        .rpj-screen .rpx-h-box:hover { transform: translateY(-1px); box-shadow: 0 10px 18px -12px rgba(10,17,40,.8); }
-        .rpj-sheet .xp-table { font-size: 15.5px; }
-        .rpj-sheet .xp-table th { font-size: 14.5px; }
-        .rpj-sheet .xp-table td, .rpj-sheet .xp-table th { line-height: 22px; }
-        .rpj-sheet .xp-sec { font-size: 16.5px; }
+        .rpj-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 8px 10px 8px 14px; border-radius: 16px; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 6px 18px -14px rgba(10,17,40,.45); }
+        .rpj-tb-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+        .rpj-tb-lb { font: 600 13px 'Prompt', sans-serif; color: #64748b; }
+        .rpj-tb-sep { width: 1px; height: 22px; background: #e2e8f0; }
+        body.theme-dark .rpj-toolbar { background: #0f172a; border-color: #334155; }
+        body.theme-dark .rpj-tb-sep { background: #334155; }
+        .rpj-fz { display: inline-flex; align-items: center; gap: 5px; font: 600 13.5px 'Prompt', sans-serif; color: #0a1128; white-space: nowrap; }
+        .rpj-fz button { min-width: 34px; height: 30px; padding: 0 6px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0a1128; font: 700 13px 'Prompt', sans-serif; }
+        .rpj-fz button.up { font-size: 15.5px; }
+        .rpj-fz button.v { min-width: 52px; font-weight: 600; color: #475569; }
+        .rpj-fz button:hover:not(:disabled) { border-color: #0a1128; }
+        .rpj-fz button:disabled { opacity: .4; }
+        .rpx-vflow { display: grid; border: 1px solid #cbd5e1; border-radius: .8em; overflow: hidden; background: #fff; color: #0a1128; font-family: 'Sarabun', 'Prompt', sans-serif; line-height: 1.4; }
+        .rpx-v-hd { background: #0a1128; color: #fff; text-align: center; padding: .55em .4em .5em; border-left: 1px solid rgba(255,255,255,.14); border-bottom: .22em solid #0a1128; }
+        .rpx-v-hd b { display: block; font: 700 1.1em/1.3 'Prompt', sans-serif; }
+        .rpx-v-hd small { display: block; font: 500 .78em/1.4 'Prompt', sans-serif; color: #cbd5e1; margin-top: .1em; }
+        .rpx-v-hd .td { display: inline-block; margin: .15em 0 .05em; padding: 0 .6em; border-radius: 999px; background: #c5a059; color: #0a1128; font: 700 .72em/1.6 'Prompt', sans-serif; }
+        .rpx-v-hd.today { border-bottom-color: #c5a059; }
+        .rpx-v-hd.corner { border-left: 0; display: flex; align-items: center; justify-content: center; color: #f3d98b; font: 700 .85em 'Prompt', sans-serif; }
+        .rpx-v-t { background: #f1f4f8; border-top: 1px solid #dbe2ea; text-align: center; padding: .6em .2em; font: 700 .95em/1.2 'Prompt', sans-serif; color: #0a1128; }
+        .rpx-v-t small { display: block; font: 500 .75em 'Prompt', sans-serif; color: #64748b; }
+        .rpx-v-c { position: relative; min-width: 0; padding: .45em .5em; border-top: 1px solid #e5e9ef; border-left: 1px solid #e9edf2; display: flex; flex-direction: column; justify-content: center; gap: .4em; }
+        .rpx-v-c.alt, .rpx-v-t.alt { background-color: #fafbfc; }
+        .rpx-v-t.alt { background-color: #eaeef4; }
+        .rpx-v-c.today { background-color: #fffcf3; }
+        .rpx-v-c.sp::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #94a3b8; }
+        .rpx-v-c.sp.first::before { top: 50%; }
+        .rpx-v-c.sp.last::before { bottom: 50%; }
+        .rpx-v-c .ah { position: absolute; left: 50%; top: 0; margin-left: -.38em; width: 0; height: 0; border-left: .38em solid transparent; border-right: .38em solid transparent; border-top: .5em solid #94a3b8; z-index: 2; }
+        .rpx-v-box { position: relative; z-index: 1; border: 1.5px solid #64748b; border-radius: .55em; background: #fff; overflow: hidden; }
+        .rpx-v-box .tm { color: #fff; font: 700 .86em/1.5 'Prompt', sans-serif; padding: .15em .5em; }
+        .rpx-v-box .tm .no { display: inline-block; min-width: 1.35em; height: 1.35em; line-height: 1.35em; text-align: center; border-radius: 999px; background: #fff; color: #0a1128; font-size: .85em; margin-right: .35em; padding: 0 .2em; box-sizing: border-box; vertical-align: .05em; }
+        .rpx-v-box .bd { padding: .35em .55em .45em; }
+        .rpx-v-box .bd b { display: block; font: 600 .97em/1.4 'Prompt', sans-serif; color: #0a1128; }
+        .rpx-v-box .bd .d { font-size: .84em; line-height: 1.45; color: #334155; white-space: pre-line; margin-top: .15em; }
+        .rpx-v-box .bd .x { font-size: .82em; line-height: 1.45; color: #475569; margin-top: .2em; }
+        .rpx-v-box .bd .du { font: 500 .76em/1.5 'Prompt', sans-serif; color: #64748b; margin-top: .2em; }
+        .rpx-v-f { background: #f1f4f8; border-top: 1px solid #cbd5e1; border-left: 1px solid #e2e8f0; text-align: center; padding: .5em .3em; }
+        .rpx-v-f b { display: block; font: 700 .9em/1.35 'Prompt', sans-serif; color: #0a1128; }
+        .rpx-v-f small { display: block; font: 500 .76em/1.4 'Prompt', sans-serif; color: #64748b; }
+        .rpx-v-f.corner { border-left: 0; display: flex; align-items: center; justify-content: center; font: 700 .85em 'Prompt', sans-serif; color: #475569; }
+        .rpx-v-none { text-align: center; color: #94a3b8; font-size: .85em; padding: .6em .2em; }
+        .rpj-screen .rpx-v-box { cursor: pointer; transition: transform .12s, box-shadow .12s; }
+        .rpj-screen .rpx-v-box:hover { transform: translateY(-1px); box-shadow: 0 .6em 1.1em -.75em rgba(10,17,40,.8); }
+        .rpj-screen .rpx-v-box .bd .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        body.theme-dark .rpj-fz { color: #e2e8f0; }
+        body.theme-dark .rpj-fz button { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .rpj-screen .rpx-vflow { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .rpj-screen .rpx-v-t, body.theme-dark .rpj-screen .rpx-v-f { background: #111c33; border-color: #334155; color: #f1f5f9; }
+        body.theme-dark .rpj-screen .rpx-v-t.alt { background: #0d1628; }
+        body.theme-dark .rpj-screen .rpx-v-f b { color: #f1f5f9; }
+        body.theme-dark .rpj-screen .rpx-v-c { border-color: #1e293b; }
+        body.theme-dark .rpj-screen .rpx-v-c.alt { background-color: #0d1528; }
+        body.theme-dark .rpj-screen .rpx-v-c.today { background-color: rgba(197,160,89,.08); }
+        body.theme-dark .rpj-screen .rpx-v-c.sp::before { background: #475569; }
+        body.theme-dark .rpj-screen .rpx-v-box { background: #0f172a; }
+        body.theme-dark .rpj-screen .rpx-v-box .bd b { color: #f1f5f9; }
+        body.theme-dark .rpj-screen .rpx-v-box .bd .d, body.theme-dark .rpj-screen .rpx-v-box .bd .x { color: #94a3b8; }
+        .rpj-sheet .xp-table { font-size: calc(15.5px * var(--rpj-fz, 1)); }
+        .rpj-sheet .xp-table th { font-size: calc(14.5px * var(--rpj-fz, 1)); }
+        .rpj-sheet .xp-table td, .rpj-sheet .xp-table th { line-height: 1.45; }
+        .rpj-sheet .xp-sec { font-size: calc(16.5px * var(--rpj-fz, 1)); }
         body.theme-dark .rpj-ws { color: #e2e8f0; }
         body.theme-dark .rpj-ws select { background: #0f172a; border-color: #334155; color: #e2e8f0; }
         body.theme-dark .rpj-screen .rpx-hflow { background: #0f172a; border-color: #334155; }
-        body.theme-dark .rpj-screen .rpx-h-lab { background: #111c33; border-top-color: #334155; }
-        body.theme-dark .rpj-screen .rpx-h-lab b { color: #f1f5f9; }
-        body.theme-dark .rpj-screen .rpx-h-lab small { color: #94a3b8; }
-        body.theme-dark .rpj-screen .rpx-h-c { border-color: #1e293b; }
-        body.theme-dark .rpj-screen .rpx-h-c.alt { background: #0d1528; }
-        body.theme-dark .rpj-screen .rpx-h-c.today, body.theme-dark .rpj-screen .rpx-h-lab.today { background: rgba(197,160,89,.1); }
-        body.theme-dark .rpj-screen .rpx-h-c.sp::before { background: #475569; }
-        body.theme-dark .rpj-screen .rpx-h-box { background: #0f172a; }
-        body.theme-dark .rpj-screen .rpx-h-box .bd { color: #e2e8f0; }
-        body.theme-dark .rpj-screen .rpx-h-box .bd .d, body.theme-dark .rpj-screen .rpx-h-box .bd .x { color: #94a3b8; }
         body.theme-dark .rpj-fbar, body.theme-dark .rpj-tg, body.theme-dark .rpj-dk:not(.on) { background: #0f172a; border-color: #334155; color: #e2e8f0; }
         body.theme-dark .rpj-fbar .lb { color: #f1f5f9; }
         body.theme-dark .rpj-tg.on { background: #1e293b; color: #f1f5f9; }
@@ -18068,6 +18091,7 @@ ${st.leader2Name}
                 ${rpjTodayHtml(all)}
                 ${rpjTabsHtml(tab, all)}
                 ${all.length ? '' : rpjEmptyHtml()}
+                ${rpjToolbarHtml()}
                 ${tab === 'overview' ? rpjOverviewHtml(all) : rpjStatusHtml(tab, all)}
             `;
         }
@@ -18110,10 +18134,17 @@ ${st.leader2Name}
                 <div class="text-[12.5px] text-gray-500 mt-2"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>ทีมที่เข้าเวรอ้างอิงจาก <a href="javascript:void(0)" onclick="navigate('duty_hanuman')" class="font-semibold text-gold-600 hover:underline">ตารางเวรหนุมาน (High / Low / Rest)</a> • แตะการ์ดเพื่อดู รปจ. ของสถานะนั้น</div>
             </div>`;
         }
+        // v2.24.0: แถบเครื่องมือเดียว — รูปแบบการแสดงผล / วันเริ่มต้นสัปดาห์ / ขนาดตัวอักษร
+        function rpjToolbarHtml() {
+            return `<div class="rpj-toolbar mb-4">
+                <div class="rpj-tb-grp"><span class="rpj-tb-lb">มุมมอง</span>${rpjViewSegHtml()}</div>
+                <div class="rpj-tb-grp">${rpjWeekSelHtml()}<span class="rpj-tb-sep"></span>${rpjFzHtml()}</div>
+            </div>`;
+        }
         function rpjTabsHtml(tab, all) {
             const t = (k, label, sub, color) => `<button type="button" onclick="rpjSetTab('${k}')" class="rpj-tab ${tab === k ? 'on' : ''}" style="--c:${color}">${label}<span class="n">${sub}</span></button>`;
             const cnt = s => all.filter(it => it.status === s).length;
-            return `<div class="flex justify-end mb-2">${rpjWeekSelHtml()}</div><div class="rpj-tabs mb-4">
+            return `<div class="rpj-tabs mb-3">
                 ${RPJ_ST.map(s => t(s, `<i class="fa-solid ${RPJ_META[s].icon} mr-1"></i>${RPJ_META[s].label}`, `${RPJ_META[s].th} • ${cnt(s)}`, RPJ_META[s].color)).join('')}
                 ${t('overview', '<i class="fa-solid fa-table-cells mr-1"></i>ตารางสรุป', 'เทียบ High / Low / Rest', '#0a1128')}
             </div>`;
@@ -18137,8 +18168,7 @@ ${st.leader2Name}
                         <button type="button" onclick="rpjOpenExport({ statuses: ['${s}'], layout: 'week', view: rpjView() })" class="btn-formal px-3 py-2 rounded-xl text-[13px] font-semibold"><i class="fa-solid fa-file-export mr-1"></i>ส่งออก ${M.label}</button>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    ${rpjViewSegHtml()}
+                <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
                     <span class="text-[12.5px] text-gray-500 flex flex-wrap items-center gap-2">${view === 'flow' ? `<button type="button" onclick="rpjSetTab('overview')" class="btn-formal px-3 py-1.5 rounded-lg text-[13px] font-semibold"><i class="fa-solid fa-table-columns mr-1"></i>เทียบหลายทีมพร้อมกัน (High / Low / Rest)</button>` : ''}<span><i class="fa-solid fa-hand-pointer text-gold-600 mr-1"></i>แตะกิจกรรมเพื่อแก้ไข${view === 'horizontal' ? ' • เส้นแดง = เวลาปัจจุบัน' : ''}</span></span>
                 </div>
                 ${view === 'vertical' ? `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
@@ -18206,7 +18236,7 @@ ${st.leader2Name}
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="min-w-0"><div class="text-xl font-bold text-navy-900"><i class="fa-solid fa-table-cells text-gold-600 mr-1.5"></i>ตารางสรุป รปจ. (High / Low / Rest)</div>
                         <div class="text-[13px] text-gray-500">${rpjView() === 'flow' ? 'Flow chart เทียบหลายทีมพร้อมกัน — เลือกทีมและวันที่ต้องการดูได้' : 'รวมวันที่กิจกรรมเหมือนกันไว้แถวเดียวกัน • แตะช่องเพื่อแก้ไขสถานะนั้น'}</div></div>
-                    <div class="flex flex-wrap items-center gap-2">${rpjViewSegHtml()}
+                    <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="rpjOpenExport({ layout: 'matrix', view: rpjView() })" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-[13px] font-semibold"><i class="fa-solid fa-file-export mr-1"></i>ส่งออกตารางสรุป</button></div>
                 </div>
                 ${rpjView() !== 'vertical' ? rpjOverviewAltHtml(groups, all, rpjView()) : `<div class="glass-card rounded-2xl p-2 sm:p-3 mb-4 overflow-x-auto">
@@ -18315,53 +18345,69 @@ ${st.leader2Name}
                 </div></div>`;
             }).join('')}</div>`;
         }
-        // v2.23.0: Flow chart แนวนอน — แถวละวัน (หรือแถวละทีม) อ่านซ้ายไปขวาตามลำดับเวลา
-        //  คอลัมน์ = เวลาเริ่ม (เวลาเดียวกันอยู่คอลัมน์เดียวกันทุกแถว) จึงเทียบ พุธ – อังคาร ได้ในแนวเดียวกัน
-        //  rows = [{ label, sub, color, list, day, today }]
-        function rpjFlowCols(rows) {
-            const starts = Array.from(new Set(rows.flatMap(r => r.list.map(it => rpjMin(it.start)).filter(v => v !== null)))).sort((a, b) => a - b);
-            return starts.concat(rows.some(r => r.list.some(it => rpjMin(it.start) === null)) ? [null] : []);
+        // v2.24.0: Flow chart — วันเรียงแนวนอน (พุธ → อังคาร) กิจกรรมเรียงลงใต้วันตามลำดับเวลา
+        //  แถว = เวลาเริ่ม (เวลาเดียวกันอยู่แถวเดียวกันทุกวัน อ่านเทียบกันได้เป็นระเบียบ)
+        //  cols = [{ label, sub, color, list, day, today }] • ขนาดตัวอักษรปรับได้ (rpjFz) — ทุกขนาดในแผนภาพเป็น em
+        const RPJ_FZ_KEY = 'hanuman_rpj_fz';
+        function rpjFz() { const v = parseFloat(rsLs(RPJ_FZ_KEY, '1')); return v >= 0.8 && v <= 1.6 ? Math.round(v * 10) / 10 : 1; }
+        function rpjFzSet(d) {
+            const v = d === 0 ? 1 : Math.max(0.8, Math.min(1.6, Math.round((rpjFz() + d) * 10) / 10));
+            rsLsSet(RPJ_FZ_KEY, String(v));
+            if (rpjXp && document.getElementById('rpjXpPanel')) rpjXpRefresh(); else render();
         }
-        function rpjFlowRowsHtml(rows, o, ctx) {
-            const cols = rpjFlowCols(rows);
-            const at = (r, t) => r.list.filter(it => t === null ? rpjMin(it.start) === null : rpjMin(it.start) === t);
-            const box = (it, r, no) => {
-                const c = r.color || '#0a1128', ex = rpjXsExtra(it, o), cat = rpjCat(it.cat);
-                const act = ctx.screen ? ` onclick="rpjOpenItem('${it.id}', { day: ${r.day} })" title="${escHtml(`${rpjRange(it)} ${it.title} — แตะเพื่อแก้ไข`)}"` : '';
-                return `<div class="rpx-h-box" style="border-color:${c}"${act}>
-                    <div class="tm" style="background:${c}"><span class="no">${no}</span>${escHtml(rpjRange(it, false))}${rpjOvernight(it) ? ' (+1)' : ''}</div>
-                    <div class="bd"${o.cat ? ` style="box-shadow:inset 4px 0 0 ${cat.color}"` : ''}><b>${escHtml(it.title)}</b>${o.detail && it.detail ? `<div class="d">${escHtml(it.detail)}</div>` : ''}${ex.length ? `<div class="x">${ex.join('<br>')}</div>` : ''}${rpjDurTxt(it) ? `<div class="du">${rpjDurTxt(it)}${o.cat ? ` • ${escHtml(cat.label)}` : ''}</div>` : (o.cat ? `<div class="du">${escHtml(cat.label)}</div>` : '')}</div>
+        function rpjFzHtml() {
+            const v = rpjFz();
+            return `<span class="rpj-fz" title="ปรับขนาดตัวอักษรของ Flow chart และรายงาน รปจ. (ใช้ทั้งบนจอและภาพส่งออก / พิมพ์)"><i class="fa-solid fa-text-height text-gold-600"></i>ขนาดตัวอักษร
+                <button type="button" onclick="rpjFzSet(-0.1)" ${v <= 0.8 ? 'disabled' : ''} aria-label="ลดขนาดตัวอักษร">A−</button>
+                <button type="button" onclick="rpjFzSet(0)" class="v" title="กลับเป็นขนาดปกติ">${Math.round(v * 100)}%</button>
+                <button type="button" onclick="rpjFzSet(0.1)" ${v >= 1.6 ? 'disabled' : ''} aria-label="เพิ่มขนาดตัวอักษร" class="up">A+</button></span>`;
+        }
+        function rpjFlowTimes(cols) {
+            const starts = Array.from(new Set(cols.flatMap(c => c.list.map(it => rpjMin(it.start)).filter(v => v !== null)))).sort((a, b) => a - b);
+            return starts.concat(cols.some(c => c.list.some(it => rpjMin(it.start) === null)) ? [null] : []);
+        }
+        function rpjFlowDaysHtml(cols, o, ctx) {
+            const fz = ctx.fz || rpjFz(), times = rpjFlowTimes(cols), n = Math.max(1, cols.length);
+            const at = (c, t) => c.list.filter(it => t === null ? rpjMin(it.start) === null : rpjMin(it.start) === t);
+            const box = (it, c, no) => {
+                const col = c.color || '#0a1128', ex = rpjXsExtra(it, o), cat = rpjCat(it.cat);
+                const act = ctx.screen ? ` onclick="rpjOpenItem('${it.id}', { day: ${c.day} })" title="${escHtml(`${rpjRange(it)} ${it.title} — แตะเพื่อแก้ไข`)}"` : '';
+                const meta = [rpjDurTxt(it), o.cat ? escHtml(cat.label) : ''].filter(Boolean).join(' • ');
+                return `<div class="rpx-v-box" style="border-color:${col}"${act}>
+                    <div class="tm" style="background:${col}"><span class="no">${no}</span>${escHtml(rpjRange(it, false))}${rpjOvernight(it) ? ' (+1)' : ''}</div>
+                    <div class="bd"${o.cat ? ` style="box-shadow:inset .28em 0 0 ${cat.color}"` : ''}><b>${escHtml(it.title)}</b>${o.detail && it.detail ? `<div class="d">${escHtml(it.detail)}</div>` : ''}${ex.length ? `<div class="x">${ex.join('<br>')}</div>` : ''}${meta ? `<div class="du">${meta}</div>` : ''}</div>
                 </div>`;
             };
-            const tpl = `grid-template-columns:${ctx.labW || 128}px repeat(${Math.max(1, cols.length)},minmax(${ctx.colW || 0}px,1fr))`;
-            const head = `<div class="rpx-h-hd corner">${escHtml(ctx.corner || 'วัน / เวลา')}</div>` + (cols.length ? cols.map(t => `<div class="rpx-h-hd">${t === null ? 'ไม่ระบุเวลา' : `${pad2(Math.floor(t / 60) % 24)}.${pad2(t % 60)} น.`}</div>`).join('') : '<div class="rpx-h-hd"></div>');
-            const body = rows.map((r, ri) => {
-                const idx = cols.map((t, ci) => at(r, t).length ? ci : -1).filter(ci => ci >= 0);
-                const a = idx[0], b = idx[idx.length - 1];
-                let no = 0;
-                const alt = ri % 2 ? ' alt' : '', td = r.today ? ' today' : '';
-                const lab = `<div class="rpx-h-lab${alt}${td}" style="border-left-color:${r.color || '#0a1128'}"><b>${escHtml(r.label)}</b>${r.today ? '<span class="rpj-today">วันนี้</span>' : ''}${r.sub ? `<small>${escHtml(r.sub)}</small>` : ''}</div>`;
-                if (!idx.length) return lab + `<div class="rpx-h-c${alt}${td} none" style="grid-column:span ${Math.max(1, cols.length)}">- ไม่มีกิจกรรม -</div>`;
-                return lab + cols.map((t, ci) => {
-                    const items = at(r, t);
-                    const sp = idx.length > 1 && ci >= a && ci <= b ? ` sp${ci === a ? ' first' : ''}${ci === b ? ' last' : ''}` : '';
-                    const arrow = items.length && ci > a ? '<span class="ah"></span>' : '';
-                    return `<div class="rpx-h-c${alt}${td}${sp}">${arrow}${items.map(it => box(it, r, ++no)).join('')}</div>`;
+            const head = `<div class="rpx-v-hd corner">${escHtml(ctx.corner || 'เวลา')}</div>` + cols.map(c => `<div class="rpx-v-hd${c.today ? ' today' : ''}"><b>${escHtml(c.label)}</b>${c.today ? '<span class="td">วันนี้</span>' : ''}${c.sub ? `<small>${escHtml(c.sub)}</small>` : ''}</div>`).join('');
+            const span = cols.map(c => { const idx = times.map((t, i) => at(c, t).length ? i : -1).filter(i => i >= 0); return idx.length ? [idx[0], idx[idx.length - 1]] : null; });
+            const cnt = cols.map(() => 0);
+            const body = times.length ? times.map((t, ri) => {
+                const alt = ri % 2 ? ' alt' : '';
+                return `<div class="rpx-v-t${alt}">${t === null ? 'ไม่ระบุ' : `${pad2(Math.floor(t / 60) % 24)}.${pad2(t % 60)}`}<small>${t === null ? 'เวลา' : 'น.'}</small></div>` + cols.map((c, ci) => {
+                    const sp = span[ci], items = at(c, t);
+                    const cls = `rpx-v-c${alt}${c.today ? ' today' : ''}${sp && sp[0] !== sp[1] && ri >= sp[0] && ri <= sp[1] ? ` sp${ri === sp[0] ? ' first' : ''}${ri === sp[1] ? ' last' : ''}` : ''}`;
+                    if (!sp) return `<div class="${cls}">${ri === 0 ? '<div class="rpx-v-none">- ไม่มีกิจกรรม -</div>' : ''}</div>`;
+                    return `<div class="${cls}">${items.length && ri > sp[0] ? '<span class="ah"></span>' : ''}${items.map(it => box(it, c, ++cnt[ci])).join('')}</div>`;
                 }).join('');
-            }).join('');
-            return `<div class="rpx-hflow" style="${tpl}">${head}${body}</div>`;
+            }).join('') : `<div class="rpx-v-none" style="grid-column:1 / -1">- ไม่มีกิจกรรม -</div>`;
+            const foot = times.length ? `<div class="rpx-v-f corner">สิ้นสุด</div>` + cols.map(c => {
+                const last = c.list.filter(it => it.end && rpjMin(it.start) !== null).sort((a, b) => (rpjMin(a.start) + rpjDur(a)) - (rpjMin(b.start) + rpjDur(b))).pop();
+                const tot = c.list.reduce((a, it) => a + rpjDur(it), 0);
+                return `<div class="rpx-v-f${c.today ? ' today' : ''}"><b>${last ? `${rpjT(last.end)} น.${rpjOvernight(last) ? ' (+1)' : ''}` : '-'}</b>${c.list.length ? `<small>${c.list.length} กิจกรรม${tot ? ` • ${rpjHrs(tot)} ชม.` : ''}</small>` : ''}</div>`;
+            }).join('') : '';
+            return `<div class="rpx-vflow" style="font-size:${(15 * fz).toFixed(1)}px;grid-template-columns:4.3em repeat(${n},minmax(${ctx.colW || 0}em,1fr))">${head}${body}${foot}</div>`;
         }
-        // ความกว้างขั้นต่ำบนจอ (ให้คอลัมน์เวลาอยู่แนวเดียวกัน เลื่อนดูแนวนอนได้)
-        function rpjFlowMinW(rows) { return 128 + Math.max(1, rpjFlowCols(rows).length) * 178; }
-        function rpjFlowWeekRows(s, days, all) {
+        function rpjFlowWeekCols(s, days, all, markToday = true) {
             const today = rpjDow(todayIso());
             return days.map(k => {
                 const list = rpjList(s, k, all), tot = list.reduce((a, it) => a + rpjDur(it), 0);
-                return { label: rpjDay(k).full, sub: list.length ? `${list.length} กิจกรรม${tot ? ` • ${rpjHrs(tot)} ชม.` : ''}` : '', color: RPJ_META[s].color, list, day: k, today: k === today };
+                return { label: rpjDay(k).full, sub: list.length ? `${list.length} กิจกรรม${tot ? ` • ${rpjHrs(tot)} ชม.` : ''}` : 'ไม่มีกิจกรรม', color: RPJ_META[s].color, list, day: k, today: markToday && k === today };
             });
         }
-        function rpjFlowScreenHtml(rows) {
-            return `<div class="overflow-x-auto"><div style="min-width:${rpjFlowMinW(rows)}px">${rpjFlowRowsHtml(rows, RPJ_SCREEN_OPT, { screen: true, colW: 170 })}</div></div>`;
+        // บนจอ: 7 วันเรียงแนวนอน (จอแคบเลื่อนซ้าย–ขวาได้)
+        function rpjFlowScreenHtml(cols) {
+            const fz = rpjFz();
+            return `<div class="overflow-x-auto"><div style="min-width:${Math.round((4.3 + cols.length * 10.5) * 15 * fz)}px">${rpjFlowDaysHtml(cols, RPJ_SCREEN_OPT, { screen: true, colW: 9.5, fz })}</div></div>`;
         }
         // ทีมที่เลือกให้แสดงใน Flow chart สรุป (จำไว้ในเครื่อง)
         function rpjFSel() {
@@ -18385,22 +18431,21 @@ ${st.leader2Name}
             return `<div class="rpj-fbar">
                     <div class="grp"><span class="lb"><i class="fa-solid fa-people-group text-gold-600 mr-1"></i>เลือกทีมที่จะแสดง</span>${RPJ_ST.map(tg).join('')}
                         ${sel.length < RPJ_ST.length ? `<button type="button" onclick="rpjFOnly(RPJ_ST.slice())" class="rpj-dk">ทั้ง 3 ทีม</button>` : ''}</div>
-                    <div class="grp">${rpjWeekSelHtml()}</div>
                     <button type="button" onclick="rpjOpenExport(${preset})" class="btn-formal px-3 py-2 rounded-lg text-[13px] font-semibold ml-auto"><i class="fa-solid fa-file-export mr-1"></i>ส่งออก / พิมพ์ Flow chart</button>
                 </div>
                 <div class="rpj-screen mb-2">${sel.map(s => {
-                    const M = RPJ_META[s], rows = rpjFlowWeekRows(s, RPJ_ALL_DAYS, all), H = rpjHours(s, RPJ_ALL_DAYS, all);
+                    const M = RPJ_META[s], rows = rpjFlowWeekCols(s, RPJ_ALL_DAYS, all), H = rpjHours(s, RPJ_ALL_DAYS, all);
                     const head = rpjXsHead(M.label, `${M.th}${teams[s].length ? ' • วันนี้ ' + escHtml(rpjTeamsTxt(teams[s])) : ''}`, M.color, `${RPJ_WEEK_TXT} • ${rpjHrs(H.tot)} ชม./สัปดาห์`);
                     return `<div class="rpx-secw">${head}<div class="rpx-panel">${rpjFlowScreenHtml(rows)}</div></div>`;
                 }).join('')}</div>
-                <div class="text-[12.5px] text-gray-500 mb-4"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>อ่านจากซ้ายไปขวาตามลำดับเวลา • <b>คอลัมน์เดียวกัน = เวลาเริ่มเดียวกัน</b> เทียบได้ทุกวันในแนวเดียวกัน • ทีมที่เข้าเวรอ้างอิงจากตารางเวรหนุมาน • แตะกล่องกิจกรรมเพื่อแก้ไข</div>`;
+                <div class="text-[12.5px] text-gray-500 mb-4"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>วันเรียงจากซ้ายไปขวา กิจกรรมเรียงลงใต้วันตามเวลา • <b>แถวเดียวกัน = เวลาเริ่มเดียวกัน</b> เทียบได้ทุกวัน • ปรับขนาดตัวอักษรได้ที่ A− / A+ • ทีมที่เข้าเวรอ้างอิงจากตารางเวรหนุมาน • แตะกล่องกิจกรรมเพื่อแก้ไข</div>`;
         }
         function rpjFlowLegendHtml() {
             return `<div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#475569;margin-top:10px;align-items:center">
                 <b style="color:#0a1128">สัญลักษณ์</b>
                 <span><span style="display:inline-block;width:26px;height:16px;border-radius:4px;border:1.5px solid #64748b;border-top-width:5px;vertical-align:middle;margin-right:5px;box-sizing:border-box"></span>กิจกรรม (เวลา • ระยะเวลา)</span>
-                <span><b style="color:#64748b">→</b> ลำดับการปฏิบัติ (อ่านซ้ายไปขวา)</span>
-                <span><b style="color:#0a1128">คอลัมน์เดียวกัน</b> = เวลาเริ่มเดียวกัน</span>
+                <span><b style="color:#64748b">↓</b> ลำดับการปฏิบัติในแต่ละวัน (อ่านบนลงล่าง)</span>
+                <span><b style="color:#0a1128">แถวเดียวกัน</b> = เวลาเริ่มเดียวกัน</span>
             </div>`;
         }
         function rpjCatLegendHtml(items) {
@@ -18417,7 +18462,7 @@ ${st.leader2Name}
                 });
                 return `<div class="rpj-screen glass-card rounded-2xl p-2 sm:p-3 overflow-x-auto"><div style="min-width:880px">${rpjGanttHtml(lanes, RPJ_SCREEN_OPT, { screen: true, range: rpjGRange(lanes.map(l => l.list)) })}</div></div>${rpjCatLegendHtml(mine)}`;
             }
-            return `<div class="rpj-screen glass-card rounded-2xl p-2 sm:p-3">${rpjFlowScreenHtml(rpjFlowWeekRows(s, RPJ_ALL_DAYS, all))}</div>${rpjCatLegendHtml(mine)}`;
+            return `<div class="rpj-screen glass-card rounded-2xl p-2 sm:p-3">${rpjFlowScreenHtml(rpjFlowWeekCols(s, RPJ_ALL_DAYS, all))}</div>${rpjCatLegendHtml(mine)}`;
         }
         // ตารางสรุป — มุมมองแนวนอน / Flow chart (แยกตามกลุ่มวัน เทียบ High / Low / Rest)
         function rpjOverviewAltHtml(groups, all, view) {
@@ -18558,17 +18603,17 @@ ${st.leader2Name}
         function rpjXsFlowSecs(o, sts, days, teams, all) {
             if (rpjXp.layout === 'date') {
                 const dow = rpjDow(rpjXp.date);
-                return [{ label: `วัน${rpjDay(dow).full}ที่ ${formatThaiDateFullYear(rpjXp.date)}`, color: '#0a1128', corner: 'ทีม / เวลา',
-                    rows: sts.map(s => ({ label: RPJ_META[s].label, sub: o.teams ? (rpjTeamsTxt(teams[s]) || 'ยังไม่ได้จัดทีม') : RPJ_META[s].th, color: RPJ_META[s].color, list: rpjList(s, dow, all), day: dow })) }];
+                return [{ label: `วัน${rpjDay(dow).full}ที่ ${formatThaiDateFullYear(rpjXp.date)}`, color: '#0a1128', corner: 'เวลา',
+                    cols: sts.map(s => ({ label: RPJ_META[s].label, sub: o.teams ? (rpjTeamsTxt(teams[s]) || 'ยังไม่ได้จัดทีม') : RPJ_META[s].th, color: RPJ_META[s].color, list: rpjList(s, dow, all), day: dow })) }];
             }
             return sts.map(s => ({ label: RPJ_META[s].label, sub: RPJ_META[s].th + (o.teams && teams[s].length ? ' • ' + escHtml(rpjTeamsTxt(teams[s])) : ''), color: RPJ_META[s].color,
-                right: o.hours ? `${rpjHrs(rpjHours(s, days, all).tot)} ชม./สัปดาห์` : '', corner: 'วัน / เวลา',
-                rows: rpjFlowWeekRows(s, days, all).map(r => Object.assign(r, { today: false })) }));
+                right: o.hours ? `${rpjHrs(rpjHours(s, days, all).tot)} ชม./สัปดาห์` : '', corner: 'เวลา',
+                cols: rpjFlowWeekCols(s, days, all, false) }));
         }
         function rpjXsFlowBody(o, sts, days, teams, all, used) {
             const secs = rpjXsFlowSecs(o, sts, days, teams, all);
-            secs.forEach(sec => sec.rows.forEach(r => used.push(...r.list)));
-            return secs.map(sec => `<div class="rpx-secw">${rpjXsHead(sec.label, sec.sub || '', sec.color, sec.right || '')}<div class="rpx-panel">${rpjFlowRowsHtml(sec.rows, o, { corner: sec.corner })}</div></div>`).join('') + rpjFlowLegendHtml();
+            secs.forEach(sec => sec.cols.forEach(c => used.push(...c.list)));
+            return secs.map(sec => `<div class="rpx-secw">${rpjXsHead(sec.label, sec.sub || '', sec.color, sec.right || '')}<div class="rpx-panel">${rpjFlowDaysHtml(sec.cols, o, { corner: sec.corner })}</div></div>`).join('') + rpjFlowLegendHtml();
         }
 
         // ---------- เพิ่ม / แก้ไขกิจกรรม ----------
@@ -19492,8 +19537,8 @@ ${st.leader2Name}
             const x = rpjXp;
             if (x.view === 'horizontal') return 1480;
             if (x.view === 'flow') {
-                const cols = Math.max(1, ...rpjXsFlowSecs(xpOpts('rpx'), rpjXpSts(), rpjXpDays(), rpjTeamsOn(todayIso()), rpjAll()).map(sec => rpjFlowCols(sec.rows).length));
-                return Math.max(1100, Math.min(3000, 190 + cols * 190));
+                const n = Math.max(1, ...rpjXsFlowSecs(xpOpts('rpx'), rpjXpSts(), rpjXpDays(), rpjTeamsOn(todayIso()), rpjAll()).map(sec => sec.cols.length));
+                return Math.max(920, Math.min(3000, Math.round((80 + n * 192) * rpjFz())));
             }
             return x.layout === 'matrix' && x.statuses.length >= 3 ? 1120 : 920;
         }
@@ -19521,7 +19566,7 @@ ${st.leader2Name}
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${Object.keys(RPJ_LAYOUTS).map(lay).join('')}</div>
                 </div>
                 <div>
-                    <div class="text-sm font-bold text-navy-900 mb-1.5"><i class="fa-solid fa-display text-gold-600 mr-1.5"></i>การแสดงผล</div>
+                    <div class="text-sm font-bold text-navy-900 mb-1.5 flex flex-wrap items-center justify-between gap-2"><span><i class="fa-solid fa-display text-gold-600 mr-1.5"></i>การแสดงผล</span>${rpjFzHtml()}</div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${Object.keys(RPJ_VIEWS).map(k => `<button type="button" onclick="rpjXpSet('view', '${k}')" class="rpj-lay ${x.view === k ? 'on' : ''}"><i class="fa-solid ${RPJ_VIEWS[k].icon}"></i><span><b>${RPJ_VIEWS[k].label}</b><small>${RPJ_VIEWS[k].sub}</small></span></button>`).join('')}</div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -19741,7 +19786,7 @@ ${st.leader2Name}
             const descHtml = o.desc ? `<div class="xp-sec">คำอธิบาย</div>
                 <div style="display:flex;flex-direction:column;gap:6px">${sts.filter(s => rpjDesc(s)).map(s => `<div style="display:flex;gap:10px;align-items:flex-start;font-size:15.5px"><span style="flex-shrink:0;min-width:58px;text-align:center;padding:2px 8px;border-radius:999px;background:${RPJ_META[s].color};color:#fff;font:700 14px/1.6 'Prompt',sans-serif">${RPJ_META[s].label}</span><span>${escHtml(rpjDesc(s))}</span></div>`).join('')}</div>
                 ${rpjNote() ? `<div style="margin-top:10px;padding:8px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:15px;white-space:pre-line"><b>หมายเหตุ:</b> ${escHtml(rpjNote())}</div>` : ''}` : '';
-            return `<div class="xp-sheet rpj-sheet">
+            return `<div class="xp-sheet rpj-sheet" style="--rpj-fz:${rpjFz()}">
                 ${xpHeadHtml('STANDING OPERATING PROCEDURE', 'ระเบียบปฏิบัติประจำ (รปจ.)', sub)}
                 ${teamStrip}
                 ${body}
