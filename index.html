@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.25.0: ตารางสรุป รปจ. มีเส้นแบ่งแถว / คอลัมน์ / ช่วงเวลา ชัดเจน อ่านง่ายขึ้น ทั้งบนจอและภาพส่งออก">
+    <meta name="app-update-note" content="อัปเดต v2.26.0: แผนภาพสายการบังคับบัญชา มีเมนูพิมพ์ / ส่งออก A4 ตัวอักษรใหญ่ ระยะห่างกระชับ พร้อมดูตัวอย่างก่อนพิมพ์">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -584,6 +584,7 @@
         .oc-sheet.xp-no-first.xp-no-rank .oc-f-last { margin-left: 0; }
         .oc-nick, .oc-phone { display: none; font: 400 12px/1.4 'Sarabun', sans-serif; color: #475569; margin-top: 2px; }
         .oc-card-row1 .oc-nick, .oc-card-row1 .oc-phone { color: #e2e8f0; }
+        .oc-phone i { font-size: .8em; }
         .oc-sheet.xp-nick .oc-nick, .oc-sheet.xp-phone .oc-phone { display: block; }
         .oc-sheet.xp-no-photo .oc-photo, .oc-sheet.xp-no-rank .oc-f-rank, .oc-sheet.xp-no-first .oc-f-first,
         .oc-sheet.xp-no-last .oc-f-last, .oc-sheet.xp-no-pos .oc-pos, .oc-sheet.xp-no-badge .oc-badge,
@@ -674,18 +675,6 @@
         body.theme-dark .vdrop { background: #1e293b; }
         body.theme-eyecare .vdrop { background: #fcf7ed; }
 
-        /* พิมพ์แผนภาพ */
-        @media print {
-            @page { size: A3 landscape; margin: 8mm; }
-            body.printing-org { background: #fff !important; }
-            body.printing-org header, body.printing-org footer, body.printing-org #breadcrumbBar,
-            body.printing-org .oc-no-print, body.printing-org .no-export { display: none !important; }
-            body.printing-org main { max-width: none !important; padding: 0 !important; }
-            body.printing-org #orgChartViewport { max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
-            body.printing-org .oc-sizer { width: 1440px !important; height: auto !important; zoom: .98; }
-            body.printing-org .oc-sheet { position: relative !important; transform: none !important; box-shadow: none !important; }
-            body.printing-org .oc-sec-empty { display: none !important; }
-        }
         /* ===== ส่วนขยาย: ปุ่มปฏิทินไทย / รายละเอียด ===== */
         .tdp-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: .75rem; background: #fff; font-weight: 600; color: #0a1128; text-align: left; font-family: 'Sarabun', 'Prompt', sans-serif; }
         .tdp-btn:hover { border-color: var(--hn-gold); }
@@ -728,6 +717,110 @@
         .oc-shell.oc-fs #orgChartViewport.oc-vp { height: auto; }
         .oc-zoom-range { width: 110px; accent-color: #c5a059; }
         @media (max-width: 640px) { .oc-zoom-range { width: 84px; } }
+
+        /* ===== v2.26.0: พิมพ์ / ส่งออก A4 — กระชับ ตัวอักษรใหญ่ อ่านง่ายบนกระดาษ =====
+           --f = ตัวคูณขนาดตัวอักษร, --a4w = ความกว้างแผ่น (px @96dpi ≈ ขนาดจริงบน A4) */
+        .oc-sheet.oc-a4 { --f: 1.3; width: var(--a4w, 1123px) !important; padding: 16px 16px 10px !important; gap: 30px !important;
+            background: #fff !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+        .oc-sheet.oc-a4.a4-normal { gap: 44px !important; padding: 22px 22px 14px !important; }
+        .oc-sheet.oc-a4::before, .oc-sheet.oc-a4 .oc-crest { display: none; }
+        .oc-sheet.oc-a4 .oc-head { margin-bottom: 0; }
+        .oc-sheet.oc-a4 .oc-eyebrow { font-size: calc(11px * var(--f)); letter-spacing: .18em; }
+        .oc-sheet.oc-a4 .oc-title { font-size: calc(21px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-subtitle { font-size: calc(13px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-orn { margin-top: 3px; }
+        .oc-sheet.oc-a4 .oc-frame { min-width: 0; padding: calc(12px + 8px * var(--f)) 12px 10px; border-radius: 14px; box-shadow: none; }
+        .oc-sheet.oc-a4.a4-normal .oc-frame { padding: calc(16px + 8px * var(--f)) 18px 14px; }
+        .oc-sheet.oc-a4 .oc-frame-tag { top: 0; transform: translate(-50%, -50%); font-size: calc(12px * var(--f)); padding: 2px 16px; box-shadow: none; }
+        .oc-sheet.oc-a4 .oc-row-body { gap: 10px; }
+        .oc-sheet.oc-a4 .oc-card { width: auto; min-width: 0; padding: 8px 10px; border-radius: 10px; box-shadow: none; border-color: #cdbf9a; }
+        .oc-sheet.oc-a4 .oc-card-row1, .oc-sheet.oc-a4 .oc-card-row2 { width: auto; min-width: calc(150px + 60px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-photo { width: calc(46px * var(--f)); height: calc(46px * var(--f)); padding: 2px; }
+        .oc-sheet.oc-a4 .oc-card-row1 .oc-photo { width: calc(52px * var(--f)); height: calc(52px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-name { font-size: calc(14px * var(--f)); line-height: 1.3; margin-top: 4px; }
+        .oc-sheet.oc-a4 .oc-card-row1 .oc-name { font-size: calc(15px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-f-first, .oc-sheet.oc-a4 .oc-f-last { white-space: nowrap; } /* ไม่ตัดคำกลางชื่อ / นามสกุล */
+        .oc-sheet.oc-a4 .oc-pos { font-size: calc(12.5px * var(--f)); line-height: 1.3; margin-top: 1px; }
+        .oc-sheet.oc-a4 .oc-nick, .oc-sheet.oc-a4 .oc-phone { font-size: calc(12px * var(--f)); line-height: 1.3; margin-top: 1px; }
+        .oc-sheet.oc-a4 .oc-badge { font-size: calc(10.5px * var(--f)); margin-top: 4px; padding: 1px 10px; }
+        .oc-sheet.oc-a4 .oc-teams { gap: 10px; }
+        .oc-sheet.oc-a4 .oc-team { padding: 0 8px 10px; gap: 10px; row-gap: 10px; border-radius: 12px; box-shadow: none; }
+        .oc-sheet.oc-a4.a4-normal .oc-team { padding: 0 12px 14px; gap: 16px; row-gap: 16px; }
+        .oc-sheet.oc-a4 .oc-team-head { margin: 0 -8px; padding: 6px 8px 5px; }
+        .oc-sheet.oc-a4.a4-normal .oc-team-head { margin: 0 -12px; padding: 9px 8px 8px; }
+        .oc-sheet.oc-a4 .oc-team-title { font-size: calc(18px * var(--f)); letter-spacing: .12em; }
+        .oc-sheet.oc-a4 .oc-team-sub { font-size: calc(11.5px * var(--f)); margin-top: 2px; }
+        .oc-sheet.oc-a4 .oc-level-head { margin-bottom: 5px; gap: 6px; }
+        .oc-sheet.oc-a4 .oc-level-label { font-size: calc(11.5px * var(--f)); letter-spacing: .02em; }
+        .oc-sheet.oc-a4 .oc-level-count { font-size: calc(10px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-level-body { gap: 6px; }
+        .oc-sheet.oc-a4 .oc-level-body.stack { align-items: stretch; }
+        .oc-sheet.oc-a4 .oc-team .oc-card, .oc-sheet.oc-a4 .oc-team .oc-empty { max-width: none; }
+        .oc-sheet.oc-a4 .oc-level-body:not(.stack) .oc-card { flex: 1 1 calc(120px + 40px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-empty { font-size: calc(12px * var(--f)); padding: 8px 12px; }
+        .oc-sheet.oc-a4 .oc-sum { margin-top: 0; border-radius: 12px; box-shadow: none; }
+        .oc-sheet.oc-a4 .oc-sum-head { padding: 6px 12px; }
+        .oc-sheet.oc-a4 .oc-sum-title { font-size: calc(14.5px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-sum-date { font-size: calc(11.5px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-sum-kpis { gap: 6px; padding: 8px 10px 2px; }
+        .oc-sheet.oc-a4 .oc-sum-kpi { padding: 4px 8px; border-radius: 10px; }
+        .oc-sheet.oc-a4 .oc-sum-kpi b { font-size: calc(19px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-sum-kpi span { font-size: calc(11px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-sum-wrap { padding: 6px 10px 8px; overflow: visible; }
+        .oc-sheet.oc-a4 .oc-sum table { font-size: calc(12.5px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-sum th { font-size: calc(11.5px * var(--f)); padding: 3px 6px; }
+        .oc-sheet.oc-a4 .oc-sum td { padding: 3px 6px; }
+        .oc-sheet.oc-a4 .oc-sum td.br { font-size: calc(11.5px * var(--f)); }
+        .oc-sheet.oc-a4 .oc-sum-away { padding: 0 12px 8px; font-size: calc(11.5px * var(--f)); line-height: 1.45; }
+        .oc-sheet.oc-a4 .oc-foot { margin-top: 0; padding-top: 5px; font-size: calc(10px * var(--f)); }
+        /* การ์ดแนวนอน (รูปซ้าย ชื่อขวา) — ลดความสูงการ์ดได้มาก เหมาะกับกระดาษ */
+        .oc-sheet.oc-a4.a4-row .oc-card { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px 6px 11px; }
+        .oc-sheet.oc-a4.a4-row .oc-card::before { right: auto; bottom: 0; width: 4px; height: auto; background: linear-gradient(180deg, #a3803b, #f3d98b, #a3803b); }
+        .oc-sheet.oc-a4.a4-row .oc-photo { margin: 0; flex-shrink: 0; width: calc(36px * var(--f)); height: calc(36px * var(--f)); }
+        .oc-sheet.oc-a4.a4-row .oc-card-row1 .oc-photo { width: calc(42px * var(--f)); height: calc(42px * var(--f)); }
+        .oc-sheet.oc-a4.a4-row .oc-txt { flex: 1 1 auto; min-width: 0; }
+        .oc-sheet.oc-a4.a4-row .oc-name { margin-top: 0; }
+        .oc-sheet.oc-a4.a4-row .oc-badge { margin-top: 3px; }
+        .oc-sheet.oc-a4.xp-no-photo .oc-card { padding-top: 8px; }
+        .oc-sheet.oc-a4.a4-row.xp-no-photo .oc-card { padding-top: 6px; }
+        /* ประหยัดหมึก — พื้นขาว ตัวอักษรเข้ม */
+        .oc-sheet.a4-ink .oc-frame, .oc-sheet.a4-ink .oc-frame-row1, .oc-sheet.a4-ink .oc-team,
+        .oc-sheet.a4-ink .oc-card, .oc-sheet.a4-ink .oc-card-row2, .oc-sheet.a4-ink .oc-sum-kpi, .oc-sheet.a4-ink .oc-empty { background: #fff; }
+        .oc-sheet.a4-ink .oc-card-row1 { background: #fff; border: 1.5px solid #0a1128; }
+        .oc-sheet.a4-ink .oc-card-row1 .oc-name { color: #0a1128; }
+        .oc-sheet.a4-ink .oc-card-row1 .oc-pos { color: #475569; }
+        .oc-sheet.a4-ink .oc-card-row1 .oc-nick, .oc-sheet.a4-ink .oc-card-row1 .oc-phone { color: #475569; }
+        .oc-sheet.a4-ink .oc-badge, .oc-sheet.a4-ink .oc-card-row1 .oc-badge { background: #fff; color: #0a1128; border: 1px solid #0a1128; }
+        .oc-sheet.a4-ink .oc-frame-tag { background: #fff; color: #0a1128; border-color: #0a1128; }
+        .oc-sheet.a4-ink .oc-team-head { background: #fff; border-bottom: 2px solid var(--tc); }
+        .oc-sheet.a4-ink .oc-team-title { color: var(--ta); text-shadow: none; }
+        .oc-sheet.a4-ink .oc-team-sub { color: #334155; }
+        .oc-sheet.a4-ink .oc-sum-head { background: #fff; border-bottom-color: #0a1128; }
+        .oc-sheet.a4-ink .oc-sum-title { color: #0a1128; }
+        .oc-sheet.a4-ink .oc-sum-date { color: #475569; }
+        .oc-sheet.a4-ink .oc-sum th { background: #f8fafc; }
+        .oc-sheet.a4-ink .oc-sum tr.tot td { background: #eef2f7; color: #0a1128; border-top: 1.5px solid #0a1128; }
+        .oc-sheet.a4-ink .oc-sum tr.tot td.br { color: #334155; }
+        /* หน้าต่างตั้งค่าพิมพ์ A4 */
+        .oa4-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        @media (min-width: 1024px) { .oa4-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); } }
+        .oa4-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+        .oa4-seg label { position: relative; flex: 1 1 0; min-width: 76px; cursor: pointer; }
+        .oa4-seg input { position: absolute; opacity: 0; pointer-events: none; }
+        .oa4-seg span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; box-sizing: border-box; padding: 7px 6px; border-radius: 12px; border: 1.5px solid #e5e7eb; background: #fff; color: #0a1128; font: 600 12px/1.25 'Prompt', sans-serif; text-align: center; }
+        .oa4-seg span small { font: 400 10.5px 'Sarabun', sans-serif; color: #64748b; }
+        .oa4-seg input:checked + span { border-color: #c5a059; background: #fffbeb; box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.25); }
+        .oa4-seg input:focus-visible + span { outline: 2px solid #c5a059; outline-offset: 2px; }
+        body.theme-dark .oa4-seg span { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .oa4-seg input:checked + span { background: rgba(197, 160, 89, 0.15); }
+        .oa4-lbl { display: block; font: 600 13px 'Prompt', sans-serif; color: #0a1128; margin-bottom: 6px; }
+        body.theme-dark .oa4-lbl { color: #e2e8f0; }
+        .oa4-pv { position: relative; background: #e5e7eb; border-radius: 14px; border: 1px solid #d1d5db; padding: 14px; max-height: 66vh; overflow: auto; }
+        .oa4-pv .oa4-page { position: relative; margin: 0 auto 14px; background: #fff; box-shadow: 0 6px 18px -6px rgba(10, 17, 40, 0.45); }
+        .oa4-pv .oa4-page:last-child { margin-bottom: 0; }
+        .oa4-pv .oa4-page img { display: block; width: 100%; height: auto; }
+        .oa4-pv .oa4-pno { position: absolute; top: 6px; right: 8px; font: 600 10.5px 'Prompt', sans-serif; background: rgba(10, 17, 40, 0.75); color: #f3d98b; padding: 1px 8px; border-radius: 999px; }
+        .oa4-busy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(229, 231, 235, 0.65); font: 600 13px 'Prompt', sans-serif; color: #0a1128; border-radius: 14px; }
 
         /* ===== v2.0: วิเคราะห์เอกสารภารกิจ / Google Calendar ===== */
         .ai-drop { border: 2px dashed #c5a059; border-radius: 18px; background: linear-gradient(180deg, #fffdf7, #fbf4e1); padding: 22px 16px; text-align: center; cursor: pointer; transition: all .18s ease; }
@@ -6923,28 +7016,6 @@ ${st.leader2Name}
             }, 60);
         }
 
-        function printOrgChart() {
-            const prevZoom = orgChartZoom;
-            const prevUser = orgChartUserZoomed;
-            orgForcedCols = 4;
-            applyOrgColsClass(4);
-            document.body.classList.add('printing-org');
-            setOrgChartZoom(1, { noAnchor: true });
-            drawOrgConnectorLines();
-            const restore = () => {
-                document.body.classList.remove('printing-org');
-                orgForcedCols = null;
-                applyOrgColsClass(orgEffectiveCols());
-                drawOrgConnectorLines();
-                setOrgChartZoom(prevZoom, { noAnchor: true });
-                orgChartUserZoomed = prevUser;
-                if (!prevUser) fitOrgChartToViewport();
-                window.removeEventListener('afterprint', restore);
-            };
-            window.addEventListener('afterprint', restore);
-            setTimeout(() => window.print(), 150);
-        }
-
         function setupOrgChartInteractions() {
             const vp = document.getElementById('orgChartViewport');
             if (!vp) return;
@@ -7091,11 +7162,13 @@ ${st.leader2Name}
                             <button type="button" class="oc-act del" onclick="deleteHierarchyNode('${rowKey}', ${tk}, '${node.id}')" title="ลบ"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                         <div class="oc-photo"><img src="${escHtml(photo)}" alt="" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Officer&background=0a1128&color=c5a059&size=150'"></div>
+                        <div class="oc-txt">
                         <div class="oc-name"><span class="oc-f-rank">${escHtml(np.rank)}</span><span class="oc-f-first">${escHtml(np.first)}</span>${np.last ? `<span class="oc-f-last">${escHtml(np.last)}</span>` : ''}</div>
                         ${np.p && np.p.nickname ? `<div class="oc-nick">(${escHtml(np.p.nickname)})</div>` : ''}
                         <div class="oc-pos">${escHtml(pos)}</div>
-                        ${np.p && np.p.phone ? `<div class="oc-phone"><i class="fa-solid fa-phone" style="font-size:10px"></i> ${escHtml(np.p.phone)}</div>` : ''}
+                        ${np.p && np.p.phone ? `<div class="oc-phone"><i class="fa-solid fa-phone"></i> ${escHtml(np.p.phone)}</div>` : ''}
                         ${showBadge ? `<div class="oc-badge">${escHtml(teamBadgeText(team))}</div>` : ''}
+                        </div>
                     </div>
                 `;
             };
@@ -7175,8 +7248,8 @@ ${st.leader2Name}
                         <button type="button" onclick="refreshOrgChart()" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm flex items-center">
                             <i class="fa-solid fa-arrows-rotate mr-1.5 text-gold-600"></i> รีเฟรช
                         </button>
-                        <button type="button" onclick="printOrgChart()" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm flex items-center">
-                            <i class="fa-solid fa-print mr-1.5 text-gold-600"></i> พิมพ์
+                        <button type="button" onclick="openOrgA4Modal()" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm flex items-center" title="จัดรูปแบบสำหรับพิมพ์กระดาษ A4 ตัวอักษรใหญ่ ระยะห่างกระชับ พร้อมดูตัวอย่างก่อนพิมพ์ / บันทึก PDF">
+                            <i class="fa-solid fa-print mr-1.5 text-gold-600"></i> พิมพ์ / ส่งออก A4
                         </button>
                         <button type="button" onclick="openExportOrgChartModal('brief')" class="btn-formal-primary px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center" title="สรุปยอดและรายชื่อแบบดูง่าย สำหรับรายงานผู้บังคับบัญชา">
                             <i class="fa-solid fa-clipboard-list mr-1.5"></i> สรุปรายงาน ผบ.
@@ -8191,6 +8264,48 @@ ${st.leader2Name}
             generateOrgChartImage(o);
         }
 
+        // v2.26.0: จัดแผ่นแผนภาพให้อยู่ในสภาพพร้อมส่งออก (ใช้ร่วมกันทั้งส่งออกภาพ และพิมพ์ A4) — คืนฟังก์ชันคืนค่าเดิม
+        // extraCls = คลาสเพิ่มเติม, vars = CSS variables ที่ตั้งชั่วคราว เช่น { '--f': 1.3 }
+        function orgPrepareExportDom(canvasEl, o, extraCls = [], vars = {}) {
+            const prevTransform = canvasEl.style.transform;
+            const xpCls = orgXpClasses(o).concat(extraCls);
+            const cols = +o.layout || 4;
+            canvasEl.classList.add('oc-exporting', ...xpCls);
+            Object.keys(vars).forEach(k => canvasEl.style.setProperty(k, String(vars[k])));
+            canvasEl.style.transform = 'none';
+            orgForcedCols = cols;
+            applyOrgColsClass(cols);
+            // v2.11.0: ซ่อนส่วน / ทีม / ระดับในทีม ที่ไม่ได้เลือกรายงาน
+            const F = orgXpFilter(o);
+            const hidEls = [];
+            const hide = (el) => { if (el && !el.classList.contains('xp-hide')) { el.classList.add('xp-hide'); hidEls.push(el); } };
+            orgSections().forEach(sec => { if (!F.secs.includes(sec.key)) hide(document.getElementById('org-secrow-' + sec.key)); });
+            const showTeams = F.levels.length ? F.teams : [];
+            ORG_TEAMS.forEach(t => { if (!showTeams.includes(t)) hide(document.getElementById('org-team-' + t)); });
+            ORG_TEAM_LEVELS.forEach(l => { if (!F.levels.includes(l.key)) canvasEl.querySelectorAll(`.oc-level[data-row="${l.key}"]`).forEach(hide); });
+            const teamsWrap = canvasEl.querySelector('.oc-teams');
+            const prevGrid = teamsWrap ? teamsWrap.style.gridTemplateColumns : '';
+            if (teamsWrap) {
+                if (!showTeams.length) hide(teamsWrap);
+                else if (showTeams.length < cols) teamsWrap.style.gridTemplateColumns = `repeat(${showTeams.length}, minmax(0, 1fr))`;
+            }
+            orgApplySummaryDate(o.date || null, F);
+            drawOrgConnectorLines();
+
+            return () => {
+                canvasEl.classList.remove('oc-exporting', ...xpCls);
+                Object.keys(vars).forEach(k => canvasEl.style.removeProperty(k));
+                hidEls.forEach(el => el.classList.remove('xp-hide'));
+                if (teamsWrap) teamsWrap.style.gridTemplateColumns = prevGrid;
+                orgForcedCols = null;
+                applyOrgColsClass(orgEffectiveCols());
+                orgApplySummaryDate(orgSumDate);
+                canvasEl.style.transform = prevTransform;
+                drawOrgConnectorLines();
+                if (!orgChartUserZoomed) fitOrgChartToViewport();
+            };
+        }
+
         async function generateOrgChartImage(o) {
             o = o || orgXpOpts();
             const canvasEl = document.getElementById('orgChartCanvas');
@@ -8219,41 +8334,7 @@ ${st.leader2Name}
                 return;
             }
 
-            const prevTransform = canvasEl.style.transform;
-            const xpCls = orgXpClasses(o);
-            const cols = +o.layout || 4;
-            canvasEl.classList.add('oc-exporting', ...xpCls);
-            canvasEl.style.transform = 'none';
-            orgForcedCols = cols;
-            applyOrgColsClass(cols);
-            // v2.11.0: ซ่อนส่วน / ทีม / ระดับในทีม ที่ไม่ได้เลือกรายงาน
-            const F = orgXpFilter(o);
-            const hidEls = [];
-            const hide = (el) => { if (el && !el.classList.contains('xp-hide')) { el.classList.add('xp-hide'); hidEls.push(el); } };
-            orgSections().forEach(sec => { if (!F.secs.includes(sec.key)) hide(document.getElementById('org-secrow-' + sec.key)); });
-            const showTeams = F.levels.length ? F.teams : [];
-            ORG_TEAMS.forEach(t => { if (!showTeams.includes(t)) hide(document.getElementById('org-team-' + t)); });
-            ORG_TEAM_LEVELS.forEach(l => { if (!F.levels.includes(l.key)) canvasEl.querySelectorAll(`.oc-level[data-row="${l.key}"]`).forEach(hide); });
-            const teamsWrap = canvasEl.querySelector('.oc-teams');
-            const prevGrid = teamsWrap ? teamsWrap.style.gridTemplateColumns : '';
-            if (teamsWrap) {
-                if (!showTeams.length) hide(teamsWrap);
-                else if (showTeams.length < cols) teamsWrap.style.gridTemplateColumns = `repeat(${showTeams.length}, minmax(0, 1fr))`;
-            }
-            orgApplySummaryDate(o.date || null, F);
-            drawOrgConnectorLines();
-
-            const restore = () => {
-                canvasEl.classList.remove('oc-exporting', ...xpCls);
-                hidEls.forEach(el => el.classList.remove('xp-hide'));
-                if (teamsWrap) teamsWrap.style.gridTemplateColumns = prevGrid;
-                orgForcedCols = null;
-                applyOrgColsClass(orgEffectiveCols());
-                orgApplySummaryDate(orgSumDate);
-                canvasEl.style.transform = prevTransform;
-                drawOrgConnectorLines();
-                if (!orgChartUserZoomed) fitOrgChartToViewport();
-            };
+            const restore = orgPrepareExportDom(canvasEl, o);
 
             try {
                 await new Promise(r => requestAnimationFrame(() => r()));
@@ -8430,6 +8511,333 @@ ${st.leader2Name}
             } catch (e) {}
             downloadOrgChartJPEG();
             shareTextToLine('แผนภาพสายการบังคับบัญชา หน่วยปฏิบัติการพิเศษหนุมาน (ไฟล์ภาพถูกบันทึกเรียบร้อยแล้ว)');
+        }
+
+        // ---- v2.26.0: พิมพ์ / ส่งออก A4 — ตัวอักษรใหญ่ ระยะห่างกระชับ ดูตัวอย่างก่อนพิมพ์ ----
+        const ORG_A4_FONTS = [{ v: 100, l: 'ปกติ' }, { v: 115, l: 'ใหญ่' }, { v: 130, l: 'ใหญ่มาก' }, { v: 150, l: 'ใหญ่พิเศษ' }];
+        const ORG_A4_MARGIN = 10; // ขอบกระดาษ (มม.) — กันเครื่องพิมพ์ตัดขอบ
+        let _oa4Timer = null, _oa4Busy = false, _oa4Again = false, _oa4LastOrient = null;
+
+        function orgA4Opts() {
+            let s = {};
+            try { s = JSON.parse(localStorage.getItem('hanuman_org_a4') || '{}') || {}; } catch (e) {}
+            const o = orgXpOpts();
+            o.mode = 'full';
+            ORG_XP_FIELDS.forEach(f => { if (s[f.k] !== undefined) o[f.k] = !!s[f.k]; });
+            ['secOff', 'teamOff', 'lvOff'].forEach(k => { if (Array.isArray(s[k])) o[k] = s[k].map(String); });
+            o.date = s.date || '';
+            o.orient = s.orient === 'p' ? 'p' : 'l';
+            o.layout = ['4', '2', '1'].includes(String(s.layout)) ? String(s.layout) : (o.orient === 'p' ? '2' : '4');
+            o.font = ORG_A4_FONTS.some(x => x.v === +s.font) ? +s.font : 130;
+            o.space = s.space === 'normal' ? 'normal' : 'tight';
+            o.card = s.card === 'col' ? 'col' : 'row';
+            o.fit = s.fit === 'one' ? 'one' : 'pages';
+            o.ink = !!s.ink;
+            return o;
+        }
+
+        function openOrgA4Modal() {
+            if (!document.getElementById('orgChartCanvas')) return;
+            const o = orgA4Opts();
+            _oa4LastOrient = o.orient;
+            const seg = (name, items, cur) => `<div class="oa4-seg">${items.map(it => `
+                <label><input type="radio" name="${name}" value="${it.v}" ${String(cur) === String(it.v) ? 'checked' : ''} onchange="orgA4Changed()"><span>${it.l}${it.s ? `<small>${it.s}</small>` : ''}</span></label>`).join('')}</div>`;
+            const chk = (name, val, on, icon, label) => `
+                <label class="oc-xp-opt"><input type="checkbox" name="${name}" value="${val}" ${on ? 'checked' : ''} onchange="orgA4Changed()" class="w-4 h-4 accent-navy-900"><i class="fa-solid ${icon} text-gold-600 w-4 text-center"></i><span>${label}</span></label>`;
+            openModal('พิมพ์ / ส่งออก A4 — แผนภาพสายการบังคับบัญชา', `
+                <div class="oa4-grid">
+                    <div class="space-y-3.5">
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-file text-gold-600 mr-1"></i>กระดาษ A4</span>
+                            ${seg('oa4_orient', [{ v: 'l', l: '<i class="fa-solid fa-panorama"></i> แนวนอน', s: '297 × 210 มม.' }, { v: 'p', l: '<i class="fa-solid fa-file"></i> แนวตั้ง', s: '210 × 297 มม.' }], o.orient)}</div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-table-columns text-gold-600 mr-1"></i>จัดวางทีม</span>
+                            ${seg('oa4_layout', [{ v: '4', l: '4 ทีมเรียงกัน' }, { v: '2', l: '2 คอลัมน์' }, { v: '1', l: '1 คอลัมน์' }], o.layout)}</div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-text-height text-gold-600 mr-1"></i>ขนาดตัวอักษร</span>
+                            ${seg('oa4_font', ORG_A4_FONTS.map(f => ({ v: f.v, l: f.l, s: f.v + '%' })), o.font)}</div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-compress text-gold-600 mr-1"></i>ระยะห่างตาราง / กรอบ</span>
+                            ${seg('oa4_space', [{ v: 'tight', l: 'กระชับ', s: 'ระยะห่างน้อย' }, { v: 'normal', l: 'ปกติ', s: 'โปร่งขึ้น' }], o.space)}</div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-id-card text-gold-600 mr-1"></i>รูปแบบการ์ดรายชื่อ</span>
+                            ${seg('oa4_card', [{ v: 'row', l: 'แนวนอน', s: 'รูปซ้าย ชื่อขวา (ประหยัดพื้นที่)' }, { v: 'col', l: 'แนวตั้ง', s: 'เหมือนบนจอ' }], o.card)}</div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-copy text-gold-600 mr-1"></i>การแบ่งหน้า</span>
+                            ${seg('oa4_fit', [{ v: 'pages', l: 'แบ่งหลายหน้า', s: 'ตัวอักษรคงขนาด' }, { v: 'one', l: 'ย่อพอดี 1 หน้า', s: 'ตัวอักษรอาจเล็กลง' }], o.fit)}</div>
+                        <label class="oc-xp-opt"><input type="checkbox" id="oa4_ink" ${o.ink ? 'checked' : ''} onchange="orgA4Changed()" class="w-4 h-4 accent-navy-900"><i class="fa-solid fa-droplet text-gold-600 w-4 text-center"></i><span>ประหยัดหมึก (พื้นขาว ตัวอักษรเข้ม)</span></label>
+                        <details class="rounded-xl border border-gray-200 p-3">
+                            <summary class="cursor-pointer text-sm font-semibold text-navy-900"><i class="fa-solid fa-sliders text-gold-600 mr-1"></i>ข้อมูลที่จะพิมพ์ / ส่วนที่รายงาน / วันที่</summary>
+                            <div class="oc-xp-sub">ข้อมูลบนการ์ดแต่ละคน</div>
+                            <div class="grid grid-cols-2 gap-2">${ORG_XP_FIELDS.map(f => chk('oa4_f', f.k, o[f.k], f.icon, f.label)).join('')}</div>
+                            <div class="oc-xp-sub">ส่วนบน (ผู้บังคับบัญชา)</div>
+                            <div class="grid grid-cols-2 gap-2">${orgSections().map(sec => chk('oa4_sec', sec.key, !o.secOff.includes(sec.key), 'fa-user-tie', escHtml(sec.label))).join('')}</div>
+                            <div class="oc-xp-sub">ระดับในกรอบทีม</div>
+                            <div class="grid grid-cols-2 gap-2">${orgTeamLevels().map(l => chk('oa4_lv', l.key, !o.lvOff.includes(l.key), 'fa-user-shield', escHtml(l.long || l.label))).join('')}</div>
+                            <div class="oc-xp-sub">ทีม</div>
+                            <div class="grid grid-cols-2 gap-2">${ORG_TEAMS.map(t => chk('oa4_team', t, !o.teamOff.includes(t), 'fa-people-group', 'ทีม ' + escHtml(t))).join('')}</div>
+                            <div class="oc-xp-sub">สรุปยอด ณ วันที่</div>
+                            <input type="date" id="oa4_date" value="${escHtml(o.date || todayIso())}" onchange="orgA4Changed()" class="w-full border rounded-xl px-3 py-2 text-sm">
+                        </details>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                            <span class="oa4-lbl" style="margin:0"><i class="fa-solid fa-eye text-gold-600 mr-1"></i>ตัวอย่างก่อนพิมพ์ (กระดาษ A4)</span>
+                            <span id="oa4_info" class="text-[11px] text-gray-500"></span>
+                        </div>
+                        <div id="oa4_pv" class="oa4-pv"><div style="height:260px"></div></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+                            <button type="button" onclick="orgA4Export('print', this)" class="py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm shadow flex items-center justify-center"><i class="fa-solid fa-print mr-1.5"></i> พิมพ์</button>
+                            <button type="button" onclick="orgA4Export('pdf', this)" class="py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-xs sm:text-sm shadow flex items-center justify-center"><i class="fa-solid fa-file-pdf mr-1.5"></i> บันทึก PDF (A4)</button>
+                            <button type="button" onclick="orgA4Export('jpg', this)" class="py-2.5 px-3 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-navy-900 font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center"><i class="fa-solid fa-file-image mr-1.5"></i> บันทึกภาพ JPEG</button>
+                        </div>
+                        <div class="text-[11px] text-gray-500 mt-2"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>ตอนพิมพ์ ให้เลือกกระดาษ A4 และขนาด "100% / ขนาดจริง" (ไม่ต้องย่อให้พอดี) • ตัวอย่างจะอัปเดตทันทีเมื่อเปลี่ยนตัวเลือก</div>
+                    </div>
+                </div>
+            `, { type: 'orgA4' });
+            setModalWide('xl');
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+            orgA4Changed(true);
+        }
+
+        function orgA4ReadForm() {
+            const o = orgA4Opts();
+            const rv = (n, d) => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || d;
+            o.orient = rv('oa4_orient', 'l') === 'p' ? 'p' : 'l';
+            o.layout = rv('oa4_layout', '4');
+            o.font = +rv('oa4_font', 130) || 130;
+            o.space = rv('oa4_space', 'tight') === 'normal' ? 'normal' : 'tight';
+            o.card = rv('oa4_card', 'row') === 'col' ? 'col' : 'row';
+            o.fit = rv('oa4_fit', 'pages') === 'one' ? 'one' : 'pages';
+            o.ink = !!(document.getElementById('oa4_ink') || {}).checked;
+            if (document.querySelector('input[name="oa4_f"]')) {
+                const on = new Set(Array.from(document.querySelectorAll('input[name="oa4_f"]:checked')).map(cb => cb.value));
+                ORG_XP_FIELDS.forEach(f => { o[f.k] = on.has(f.k); });
+                const offOf = (name, all) => { const s = new Set(Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value)); return all.filter(k => !s.has(k)); };
+                o.secOff = offOf('oa4_sec', orgSections().map(s => s.key));
+                o.lvOff = offOf('oa4_lv', orgTeamLevels().map(l => l.key));
+                o.teamOff = offOf('oa4_team', ORG_TEAMS.slice());
+            }
+            const d = (document.getElementById('oa4_date') || {}).value || '';
+            o.date = d && d !== todayIso() ? d : '';
+            return o;
+        }
+        function orgA4Validate(o) {
+            if (!o.rank && !o.first && !o.last && !o.photo && !o.pos) return 'เลือกข้อมูลบนการ์ดอย่างน้อย 1 อย่าง เช่น ภาพ ยศ ชื่อ หรือตำแหน่ง';
+            const F = orgXpFilter(o);
+            if (!F.secs.length && !(F.levels.length && F.teams.length)) return 'เลือกส่วนที่จะพิมพ์อย่างน้อย 1 ส่วน';
+            return '';
+        }
+
+        function orgA4Changed(now) {
+            // เปลี่ยนแนวกระดาษ => ปรับการจัดวางทีมให้เหมาะ (แนวตั้ง 2 คอลัมน์ / แนวนอน 4 ทีม) เปลี่ยนเองต่อได้
+            const or = (document.querySelector('input[name="oa4_orient"]:checked') || {}).value;
+            if (or && _oa4LastOrient && or !== _oa4LastOrient) {
+                const want = or === 'p' ? '2' : '4';
+                const r = document.querySelector(`input[name="oa4_layout"][value="${want}"]`);
+                if (r) r.checked = true;
+            }
+            _oa4LastOrient = or || _oa4LastOrient;
+            clearTimeout(_oa4Timer);
+            _oa4Timer = setTimeout(orgA4RefreshPreview, now === true ? 30 : 350);
+        }
+
+        // ทำงานทีละครั้ง (การสร้างภาพต้องจัดแผนภาพจริงชั่วคราว) — ถ้ามีการเปลี่ยนตัวเลือกระหว่างสร้าง จะสร้างตัวอย่างใหม่ต่อทันที
+        async function orgA4Locked(fn) {
+            while (_oa4Busy) await new Promise(r => setTimeout(r, 120));
+            _oa4Busy = true;
+            try { return await fn(); }
+            finally {
+                _oa4Busy = false;
+                if (_oa4Again) { _oa4Again = false; orgA4RefreshPreview(); }
+            }
+        }
+
+        async function orgA4RefreshPreview() {
+            const pv = document.getElementById('oa4_pv');
+            if (!pv) return;
+            if (_oa4Busy) { _oa4Again = true; return; }
+            const o = orgA4ReadForm();
+            const info = document.getElementById('oa4_info');
+            const err = orgA4Validate(o);
+            if (err) {
+                pv.innerHTML = `<div class="py-16 text-center text-sm text-amber-700"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${escHtml(err)}</div>`;
+                if (info) info.textContent = '';
+                return;
+            }
+            try { localStorage.setItem('hanuman_org_a4', JSON.stringify(o)); } catch (e) {}
+            if (!pv.querySelector('.oa4-busy')) pv.insertAdjacentHTML('beforeend', '<div class="oa4-busy"><span><i class="fa-solid fa-spinner fa-spin mr-1.5 text-gold-600"></i>กำลังจัดหน้า...</span></div>');
+            await orgA4Locked(async () => {
+                try {
+                    const r = await orgA4Render(o, 1.25);
+                    const box = document.getElementById('oa4_pv');
+                    if (!box) return;
+                    const land = r.orient !== 'p';
+                    box.innerHTML = r.pages.map((u, i) => `
+                        <div class="oa4-page" style="max-width:${land ? '100%' : '460px'}">
+                            <img src="${u}" alt="ตัวอย่างหน้า ${i + 1}">
+                            <span class="oa4-pno">หน้า ${i + 1}/${r.pages.length}</span>
+                        </div>`).join('');
+                    const el = document.getElementById('oa4_info');
+                    if (el) {
+                        const pt = r.namePt.toFixed(1);
+                        el.innerHTML = `${r.pages.length} หน้า • A4 ${land ? 'แนวนอน' : 'แนวตั้ง'} • ชื่อบนกระดาษ ≈ <b class="text-navy-900">${pt} pt</b>`
+                            + (r.namePt < 9 ? ' <span class="text-amber-700">(ตัวอักษรเล็ก แนะนำ "แบ่งหลายหน้า" หรือ 2 คอลัมน์)</span>' : '');
+                    }
+                } catch (e) {
+                    const box = document.getElementById('oa4_pv');
+                    if (box) box.innerHTML = `<div class="py-16 text-center text-sm text-red-700"><i class="fa-solid fa-circle-exclamation mr-1"></i>${escHtml((e && e.message) || 'สร้างตัวอย่างไม่สำเร็จ')}</div>`;
+                }
+            });
+        }
+
+        // จุดตัดหน้าที่ปลอดภัย (พิกัด px ของแผ่นแผนภาพ) — ไม่ตัดผ่านการ์ด / หัวกรอบ / แถวตาราง
+        function orgA4BreakPoints(canvasEl) {
+            const topOf = (el) => { let y = 0, cur = el; while (cur && cur !== canvasEl) { y += cur.offsetTop; cur = cur.offsetParent; } return y; };
+            const vis = (el) => !!(el && el.offsetParent);
+            const atoms = [];
+            const add = (t, b) => { if (b > t) atoms.push([t - 1, b + 1]); };
+            const box = (el) => { const t = topOf(el); return [t, t + el.offsetHeight]; };
+            const firstItem = (root) => Array.from(root.querySelectorAll('.oc-card, .oc-empty')).find(vis);
+            canvasEl.querySelectorAll('.oc-head, .oc-team-head, .oc-card, .oc-empty, .oc-sum-head, .oc-sum-kpis, .oc-sum tr, .oc-sum-away > div, .oc-foot').forEach(el => { if (vis(el)) add(...box(el)); });
+            // ป้ายชื่อส่วน + การ์ดแถวแรก / หัวระดับ + การ์ดแรก / หัวกรอบทีม + การ์ดแรก / หัวตาราง + แถวแรก อยู่หน้าเดียวกัน
+            canvasEl.querySelectorAll('.oc-frame').forEach(fr => {
+                if (!vis(fr)) return;
+                const tag = fr.querySelector('.oc-frame-tag');
+                const it = firstItem(fr);
+                add(topOf(fr) - (tag ? tag.offsetHeight / 2 + 2 : 0), it ? box(it)[1] : box(fr)[1]);
+            });
+            canvasEl.querySelectorAll('.oc-team').forEach(tm => {
+                if (!vis(tm)) return;
+                const it = firstItem(tm);
+                if (it) add(topOf(tm), box(it)[1]);
+                tm.querySelectorAll(':scope > .oc-level').forEach(lv => { if (vis(lv)) { const f = firstItem(lv); add(topOf(lv), f ? box(f)[1] : box(lv)[1]); } });
+            });
+            const tb = canvasEl.querySelector('.oc-sum tbody tr');
+            if (vis(tb)) add(topOf(canvasEl.querySelector('.oc-sum')), box(tb)[1]);
+            // ท้ายแผ่น (วันที่ข้อมูล) ติดไปกับส่วนก่อนหน้า — ไม่ให้ขึ้นหน้าใหม่อยู่ลำพัง
+            const foot = canvasEl.querySelector('.oc-foot');
+            if (vis(foot)) {
+                let prev = foot.previousElementSibling;
+                while (prev && !(vis(prev) && prev.offsetHeight)) prev = prev.previousElementSibling;
+                if (prev) add(box(prev)[1] - 30, box(foot)[1]);
+            }
+            atoms.sort((a, b) => a[0] - b[0]);
+            const out = [];
+            let end = -Infinity;
+            atoms.forEach(([t, b]) => {
+                if (t > end && end > -Infinity) out.push((end + t) / 2);
+                end = Math.max(end, b);
+            });
+            return out;
+        }
+
+        // จัดแผนภาพเป็นหน้า A4 แล้วคืนภาพแต่ละหน้า (JPEG) — ขนาดตัวอักษรบนกระดาษ ≈ ขนาดที่ตั้งไว้ (1px = 1/96 นิ้ว)
+        async function orgA4Render(o, scale = 2) {
+            const canvasEl = document.getElementById('orgChartCanvas');
+            if (!canvasEl) throw new Error('ไม่พบแผนภาพ');
+            if (typeof html2canvas === 'undefined') throw new Error('ไม่พบไลบรารีส่งออกภาพ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+            const land = o.orient !== 'p';
+            const M = ORG_A4_MARGIN, pageW = land ? 297 : 210, pageH = land ? 210 : 297;
+            const cw = pageW - 2 * M, ch = pageH - 2 * M;
+            const sheetW = Math.round(cw / 25.4 * 96);
+            const cls = ['oc-a4', o.card === 'col' ? 'a4-col' : 'a4-row', o.space === 'normal' ? 'a4-normal' : 'a4-tight'];
+            if (o.ink) cls.push('a4-ink');
+            const restore = orgPrepareExportDom(canvasEl, o, cls, { '--f': o.font / 100, '--a4w': sheetW + 'px' });
+            try {
+                await new Promise(r => requestAnimationFrame(() => r()));
+                await new Promise(r => setTimeout(r, 60));
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                drawOrgConnectorLines();
+                const W = canvasEl.offsetWidth, H = canvasEl.offsetHeight;
+                const breaks = orgA4BreakPoints(canvasEl);
+                const shot = await html2canvas(canvasEl, { scale, useCORS: true, backgroundColor: '#ffffff', logging: false });
+                const k = shot.width / W;            // px ของภาพ ต่อ px ของแผ่น
+                const pxPerMm = shot.width / cw;     // แผ่นกว้างเต็มพื้นที่พิมพ์
+                const pageHcss = ch / cw * W;        // ความสูงที่ใส่ได้ต่อหน้า (px ของแผ่น)
+                let slices = [], fit = 1;
+                if (o.fit === 'one' || H <= pageHcss + 1) {
+                    slices = [[0, H]];
+                    fit = Math.min(1, pageHcss / H);
+                } else {
+                    let y = 0;
+                    while (y < H - 1) {
+                        const lim = y + pageHcss;
+                        if (lim >= H) { slices.push([y, H]); break; }
+                        const c = breaks.filter(b => b > y + pageHcss * 0.3 && b <= lim);
+                        const end = c.length ? Math.max(...c) : lim;
+                        slices.push([y, end]);
+                        y = end;
+                    }
+                }
+                const PW = Math.round(pageW * pxPerMm), PH = Math.round(pageH * pxPerMm);
+                const pages = slices.map(([a, b], i) => {
+                    const c = document.createElement('canvas');
+                    c.width = PW; c.height = PH;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, PW, PH);
+                    const sy = Math.round(a * k), sh = Math.min(shot.height - sy, Math.round((b - a) * k));
+                    const dw = shot.width * fit, dh = sh * fit;
+                    ctx.drawImage(shot, 0, sy, shot.width, sh, M * pxPerMm + (shot.width - dw) / 2, M * pxPerMm, dw, dh);
+                    if (slices.length > 1) {
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = `${Math.round(3 * pxPerMm)}px Sarabun, sans-serif`;
+                        ctx.textAlign = 'right';
+                        ctx.fillText(`หน้า ${i + 1}/${slices.length}`, PW - M * pxPerMm, PH - 4.5 * pxPerMm);
+                    }
+                    return c.toDataURL('image/jpeg', 0.92);
+                });
+                // ขนาดชื่อบนกระดาษจริง (pt) = px × มม./px ÷ 0.3528
+                const namePt = 14 * (o.font / 100) * fit * (cw / W) / 0.3528;
+                return { pages, orient: o.orient, namePt };
+            } finally {
+                restore();
+            }
+        }
+
+        async function orgA4Export(kind, btn) {
+            const o = orgA4ReadForm();
+            const err = orgA4Validate(o);
+            if (err) return showStatusPopup('ยังไม่ได้เลือกข้อมูล', err, 'delete', 2600);
+            try { localStorage.setItem('hanuman_org_a4', JSON.stringify(o)); } catch (e) {}
+            await runWithBusy(btn, () => orgA4Locked(async () => {
+                const r = await orgA4Render(o, 2);
+                const base = `แผนภาพสายการบังคับบัญชา_A4_${todayIso()}`;
+                if (kind === 'print') {
+                    orgA4PrintPages(r.pages, r.orient);
+                } else if (kind === 'pdf') {
+                    if (!window.jspdf) throw new Error('ไม่พบไลบรารีสร้าง PDF');
+                    const { jsPDF } = window.jspdf;
+                    const land = r.orient !== 'p';
+                    const pdf = new jsPDF(land ? 'l' : 'p', 'mm', 'a4');
+                    r.pages.forEach((u, i) => {
+                        if (i > 0) pdf.addPage('a4', land ? 'l' : 'p');
+                        pdf.addImage(u, 'JPEG', 0, 0, land ? 297 : 210, land ? 210 : 297);
+                    });
+                    pdf.save(`${base}.pdf`);
+                    showStatusPopup('บันทึก PDF เรียบร้อย', `ไฟล์ PDF ขนาด A4 จำนวน ${r.pages.length} หน้า`, 'success', 2200);
+                } else {
+                    r.pages.forEach((u, i) => downloadDataUrl(u, `${base}${r.pages.length > 1 ? '_หน้า' + (i + 1) : ''}.jpg`, true));
+                    showStatusPopup('บันทึกภาพเรียบร้อย', `บันทึกภาพขนาด A4 จำนวน ${r.pages.length} หน้า ลงในเครื่องแล้ว`, 'success', 2200);
+                }
+            }));
+        }
+
+        function orgA4PrintPages(pages, orient) {
+            const land = orient !== 'p';
+            const ifr = document.createElement('iframe');
+            ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+            document.body.appendChild(ifr);
+            const d = ifr.contentWindow.document;
+            d.open();
+            d.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>แผนภาพสายการบังคับบัญชา</title><style>
+                @page { size: A4 ${land ? 'landscape' : 'portrait'}; margin: 0; }
+                html, body { margin: 0; padding: 0; background: #fff; }
+                .pg { width: ${land ? 297 : 210}mm; height: ${land ? 209.5 : 296.5}mm; overflow: hidden; page-break-after: always; break-after: page; }
+                .pg:last-child { page-break-after: auto; break-after: auto; }
+                .pg img { display: block; width: 100%; height: 100%; object-fit: contain; }
+            </style></head><body>${pages.map(u => `<div class="pg"><img src="${u}" alt=""></div>`).join('')}</body></html>`);
+            d.close();
+            const go = () => {
+                try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (e) {}
+                setTimeout(() => ifr.remove(), 4000);
+            };
+            Promise.race([waitImages(d.body), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(go, 150));
         }
 
         function getAllHierarchyNodes() {
@@ -9669,6 +10077,7 @@ ${st.leader2Name}
             if (type === 'autoDutyHanuman') { runDutyHanumanAuto(); return; }
             if (type === 'orgAutoPull') { runOrgAutoPull(); return; }
             if (type === 'orgExportOpts') { submitOrgExportOpts(); return; }
+            if (type === 'orgA4') { orgA4Export('pdf', document.getElementById('modalSaveBtn')); return; }
             if (type === 'orgSection') { submitOrgSection(); return; }
             if (type === 'w5ClearMonth') { submitW5ClearMonth(); return; }
             if (type === 'presetManage') { submitPresetManager(currentModalContext.key); return; }
@@ -10189,7 +10598,8 @@ ${st.leader2Name}
         function setModalWide(on = true) {
             const box = document.getElementById('modalDialogBox');
             box.classList.toggle('max-w-2xl', !on);
-            box.classList.toggle('max-w-4xl', on);
+            box.classList.toggle('max-w-4xl', on === true);
+            box.classList.toggle('max-w-6xl', on === 'xl');
         }
         function waitImages(root) {
             const imgs = Array.from(root.querySelectorAll('img'));
@@ -12419,7 +12829,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.25.0';
+        const APP_VERSION = '2.26.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
