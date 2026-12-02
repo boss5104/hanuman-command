@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.10.1: แผนภาพสายการบังคับบัญชา — เพิ่มแบบ “สรุปแบบดูง่าย” สำหรับรายงานผู้บังคับบัญชา (ยอดรวม ยอดแต่ละทีม รายชื่อพร้อมสถานะ) และข้อความรายงานส่ง LINE">
-    <meta name="app-version" content="2.10.1">
+    <meta name="app-update-note" content="อัปเดต v2.11.0: แผนภาพสายการบังคับบัญชา — เพิ่ม / ลบ / เรียงลำดับส่วนได้ (เช่น ลบส่วน ผกก. / รอง ผกก.) เพิ่มส่วน “สารวัตร” ต่อจาก รอง ผกก. แยกจากสารวัตรประจำทีม และตอนส่งออกเลือกได้ว่าจะรายงานส่วนไหนบ้าง">
+    <meta name="app-version" content="2.11.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -464,6 +464,18 @@
             box-shadow: 0 6px 12px -6px rgba(5, 9, 20, 0.6);
         }
         .oc-frame-add { position: absolute; top: -13px; right: 22px; }
+        /* v2.11.0: ส่วนบนเพิ่ม / ลบได้ */
+        .oc-frame-tools { position: absolute; bottom: -13px; right: 18px; display: flex; gap: 4px; z-index: 3; }
+        .oc-add.oc-add-del { color: #b91c1c; border-color: #fecaca; }
+        .oc-add.oc-add-del:hover { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .oc-sheet.oc-cols-1 .oc-frame-tools { right: 8px; }
+        .oc-sheet.oc-exporting .oc-sec-empty, .oc-sheet.oc-exporting .xp-hide { display: none !important; }
+        .oc-sec-mgr { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 12px; border: 1px solid #e5e7eb; background: #fff; }
+        body.theme-dark .oc-sec-mgr { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+        .oc-sec-mgr .sm-btn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #e5e7eb; background: #f8fafc; color: #0a1128; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+        .oc-sec-mgr .sm-btn:disabled { opacity: .35; cursor: not-allowed; }
+        .oc-sec-mgr .sm-btn.del { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+        .oc-xp-sub { font: 600 11px 'Prompt', sans-serif; color: #64748b; margin: 8px 0 5px; }
         .oc-ctl { position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
         .oc-chip {
             font: 600 11px 'Prompt', sans-serif; padding: 4px 13px; border-radius: 999px; letter-spacing: .03em;
@@ -586,6 +598,7 @@
         .oc-brief .ob-eyebrow { font-size: 11px; letter-spacing: .28em; color: #a3803b; font-weight: 600; }
         .oc-brief .ob-title { font-size: 24px; font-weight: 700; margin-top: 2px; }
         .oc-brief .ob-sub { font: 400 14px 'Sarabun', sans-serif; color: #475569; }
+        .oc-brief .ob-parts { font: 500 12px 'Prompt', sans-serif; color: #8a6a2c; margin-top: 4px; }
         .oc-brief .oc-sum { margin-top: 0; box-shadow: none; }
         .oc-brief .ob-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
         .oc-brief.narrow .ob-grid { grid-template-columns: minmax(0, 1fr); }
@@ -646,6 +659,7 @@
             body.printing-org #orgChartViewport { max-height: none !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
             body.printing-org .oc-sizer { width: 1440px !important; height: auto !important; zoom: .98; }
             body.printing-org .oc-sheet { position: relative !important; transform: none !important; box-shadow: none !important; }
+            body.printing-org .oc-sec-empty { display: none !important; }
         }
         /* ===== ส่วนขยาย: ปุ่มปฏิทินไทย / รายละเอียด ===== */
         .tdp-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: .75rem; background: #fff; font-weight: 600; color: #0a1128; text-align: left; font-family: 'Sarabun', 'Prompt', sans-serif; }
@@ -1585,6 +1599,20 @@
 
         // รายชื่อทีมทั้งหมดในระบบ (เพิ่ม ทีม D)
         const ORG_TEAMS = ['A', 'B', 'C', 'D'];
+        // v2.11.0: ประเภทตำแหน่งของส่วนบนแผนภาพ (ใช้จัดกำลังพลลงส่วนอัตโนมัติตามตำแหน่ง)
+        const ORG_SEC_ROLES = { cmd: 'ผู้กำกับการ', dep: 'รองผู้กำกับการ', insp: 'สารวัตร', dinsp: 'รองสารวัตร' };
+        const ORG_SEC_PRESETS = [
+            { role: 'cmd', label: 'ผู้กำกับการ (ผกก.)', short: 'ผกก.' },
+            { role: 'dep', label: 'รองผู้กำกับการ (รอง ผกก.)', short: 'รอง ผกก.' },
+            { role: 'insp', label: 'สารวัตร (สว.)', short: 'สว.' },
+            { role: 'dinsp', label: 'รองสารวัตร (รอง สว.)', short: 'รอง สว.' }
+        ];
+        // ระดับภายในกรอบทีม
+        const ORG_TEAM_LEVELS = [
+            { key: 'row3', label: 'สารวัตร', long: 'สารวัตรประจำทีม', short: 'สว.' },
+            { key: 'row4', label: 'รองสารวัตร', long: 'รองสารวัตรประจำทีม', short: 'รอง สว.' },
+            { key: 'row5', label: 'กำลังพล', long: 'กำลังพลประจำทีม', short: 'กำลังพล' }
+        ];
         // แสดงชื่อสังกัด: ค่าว่าง/'-' = ไม่ระบุ (ช่องว่าง)
         function teamLabelOf(team) {
             const t = String(team == null ? '' : team).trim();
@@ -1934,8 +1962,7 @@
             // ลบการ์ดของกำลังพลที่ถูกลบออกจากฐานข้อมูลแล้ว (ทำทุกครั้ง ไม่ต้องรอเปิดอัปเดตอัตโนมัติ)
             const alive = (node) => !!node && (!node.personnelId || !personnel.length || byId.has(node.personnelId));
             const fix = (arr) => (arr || []).filter(alive).map(updateNode);
-            db.orgHierarchy.row1 = fix(db.orgHierarchy.row1);
-            db.orgHierarchy.row2 = fix(db.orgHierarchy.row2);
+            db.orgHierarchy.sections.forEach(s => { db.orgHierarchy[s.key] = fix(db.orgHierarchy[s.key]); });
             ORG_TEAMS.forEach(t => {
                 db.orgHierarchy.row3[t] = fix(db.orgHierarchy.row3[t]);
                 db.orgHierarchy.row4[t] = fix(db.orgHierarchy.row4[t]);
@@ -6373,11 +6400,33 @@ ${st.leader2Name}
             return o !== 999 && o < getRankOrder('ด.ต.');
         }
 
+        // ---- v2.11.0: ส่วนบนของแผนภาพ (เพิ่ม / ลบ / เรียงได้) ----
+        function orgSections() { ensureOrgHierarchy(); return db.orgHierarchy.sections; }
+        function orgSecOf(key) { return orgSections().find(s => s.key === key) || null; }
+        function orgArrOf(rowKey, teamKey) {
+            const oh = db.orgHierarchy;
+            if (teamKey) return (oh[rowKey] && oh[rowKey][teamKey]) || null;
+            return orgSecOf(rowKey) ? oh[rowKey] : null;
+        }
+        // ทุกตำแหน่งในแผนภาพ: [rowKey, teamKey|null]
+        function orgAllRows() {
+            return orgSections().map(s => [s.key, null]).concat(ORG_TEAM_LEVELS.flatMap(l => ORG_TEAMS.map(t => [l.key, t])));
+        }
+        function orgRowLabel(rowKey, teamKey) {
+            if (!teamKey) { const s = orgSecOf(rowKey); return s ? s.label : ''; }
+            const l = ORG_TEAM_LEVELS.find(x => x.key === rowKey);
+            return `${l ? l.long : ''} (ทีม ${teamKey})`;
+        }
+        // ตัวกรองส่วนที่จะรายงาน (ใช้ตอนส่งออก) — null = ทุกส่วน
+        function orgFilterAll() { return { secs: null, teams: null, levels: null }; }
+        function orgFilterHas(f, kind, k) { return !f || !f[kind] || f[kind].includes(k); }
+
         // ---- v2.10.0: สรุปยอดกำลังพลตามแผนภาพ (มี / ลา / ติดภารกิจ / เหลือ) ----
         let orgSumDate = null; // null = วันนี้
-        function orgSummary(date) {
+        function orgSummary(date, filter) {
             ensureOrgHierarchy();
             const oh = db.orgHierarchy;
+            const F = filter || null;
             const d = date || todayIso();
             let entries = new Map();
             try { if (typeof rsEntriesOn === 'function') entries = rsEntriesOn(d); } catch (e) { console.warn('org summary entries', e); }
@@ -6397,14 +6446,24 @@ ${st.leader2Name}
                 g.remain = g.total - g.leave.length - g.duty.length;
                 return g;
             };
-            const groups = [tally('HQ', 'ผู้บังคับบัญชา', [['ผกก.', oh.row1], ['รอง ผกก.', oh.row2]])]
-                .concat(ORG_TEAMS.map(t => tally(t, 'ทีม ' + t, [['สว.', oh.row3[t]], ['รอง สว.', oh.row4[t]], ['กำลังพล', oh.row5[t]]])));
+            // v2.11.0: ส่วนบนแต่ละส่วนเป็นกลุ่มของตัวเอง (key = 'sec:<key>') แล้วตามด้วยทีม A–D
+            const secGroups = oh.sections.filter(s => orgFilterHas(F, 'secs', s.key)).map(s => {
+                const g = tally('sec:' + s.key, s.label, [[s.short, oh[s.key]]]);
+                g.top = true; g.short = s.short;
+                return g;
+            }).filter(g => !F || g.total); // ตอนส่งออก: ส่วนที่ยังว่างไม่ต้องรายงาน (กรอบก็ถูกซ่อนในภาพ)
+            const teamLevels = ORG_TEAM_LEVELS.filter(l => orgFilterHas(F, 'levels', l.key));
+            const teamGroups = teamLevels.length ? ORG_TEAMS.filter(t => orgFilterHas(F, 'teams', t))
+                .map(t => { const g = tally(t, 'ทีม ' + t, teamLevels.map(l => [l.short, oh[l.key][t]])); g.short = 'ทีม ' + t; return g; }) : [];
+            const groups = secGroups.concat(teamGroups);
             const sum = (k) => groups.reduce((a, g) => a + (Array.isArray(g[k]) ? g[k].length : g[k]), 0);
             const lv = (lbl) => groups.reduce((a, g) => a + g.levels.filter(x => x.label === lbl).reduce((b, x) => b + x.n, 0), 0);
+            const lvLabels = [];
+            groups.forEach(g => g.levels.forEach(x => { if (!lvLabels.includes(x.label)) lvLabels.push(x.label); }));
             return {
                 date: d, groups,
                 total: sum('total'), officer: sum('officer'), trooper: sum('trooper'), leave: sum('leave'), duty: sum('duty'), remain: sum('remain'),
-                levels: ['ผกก.', 'รอง ผกก.', 'สว.', 'รอง สว.', 'กำลังพล'].map(l => ({ label: l, n: lv(l) })).filter(x => x.n)
+                levels: lvLabels.map(l => ({ label: l, n: lv(l) })).filter(x => x.n)
             };
         }
         function orgDisplayName(node) {
@@ -6415,7 +6474,7 @@ ${st.leader2Name}
             const lvText = (levels) => levels.filter(x => x.n).map(x => `${x.label} ${x.n}`).join(' • ') || '-';
             const row = (g) => `
                 <tr>
-                    <td class="l"><span class="tdot oc-team-${g.key}" style="${g.key === 'HQ' ? '--tc:#0a1128' : ''}"></span><b>${escHtml(g.label)}</b></td>
+                    <td class="l"><span class="tdot ${g.top ? '' : 'oc-team-' + g.key}" style="${g.top ? '--tc:#0a1128' : ''}"></span><b>${escHtml(g.label)}</b></td>
                     <td class="br">${escHtml(lvText(g.levels))}</td>
                     <td><b>${g.total}</b></td>
                     <td>${g.officer}</td>
@@ -6459,8 +6518,8 @@ ${st.leader2Name}
                 ${away ? `<div class="oc-sum-away">${away}</div>` : ''}`;
         }
         // อัปเดตสรุปยอดบนแผ่นแผนภาพตามวันที่ (ใช้ตอนส่งออก เลือกวันที่อื่นได้)
-        function orgApplySummaryDate(date) {
-            const S = orgSummary(date);
+        function orgApplySummaryDate(date, filter) {
+            const S = orgSummary(date, filter);
             const box = document.getElementById('orgSumBox');
             if (box) box.innerHTML = orgSummaryInnerHtml(S);
             S.groups.forEach(g => {
@@ -6486,7 +6545,7 @@ ${st.leader2Name}
         function openPersonPopup(rowKey, teamKey, nodeId) {
             ensureOrgHierarchy();
             const oh = db.orgHierarchy;
-            const arr = teamKey ? oh[rowKey][teamKey] : oh[rowKey];
+            const arr = orgArrOf(rowKey, teamKey);
             const node = (arr || []).find(x => x.id === nodeId);
             if (!node) return;
             const p = node.personnelId ? db.personnel.find(x => x.id === node.personnelId) : null;
@@ -6498,8 +6557,7 @@ ${st.leader2Name}
             const nick = p ? (p.nickname || '') : '';
             const note = p ? (p.note || '') : '';
             const photo = orgNodePhoto(node, 200);
-            const levelNames = { row1: 'ผู้กำกับการ (ผกก.)', row2: 'รองผู้กำกับการ (รอง ผกก.)', row3: 'สารวัตร', row4: 'รองสารวัตร', row5: 'กำลังพลประจำทีม' };
-            const levelText = levelNames[rowKey] + (teamKey ? ` • ทีม ${teamKey}` : '');
+            const levelText = teamKey ? `${(ORG_TEAM_LEVELS.find(l => l.key === rowKey) || {}).long || ''} • ทีม ${teamKey}` : ((orgSecOf(rowKey) || {}).label || '');
             const catText = p ? (p.category === 'officer' ? 'นายตำรวจ (สัญญาบัตร)' : 'ชั้นประทวน') : '';
 
             // สถานะเวรหนุมานของทีม ณ วันนี้
@@ -6578,7 +6636,24 @@ ${st.leader2Name}
                 db.orgHierarchy = JSON.parse(JSON.stringify(defaultDB.orgHierarchy));
             }
             const oh = db.orgHierarchy;
-            ['row1', 'row2'].forEach(k => { if (!Array.isArray(oh[k])) oh[k] = []; });
+            // v2.11.0: ส่วนบนของแผนภาพ (เหนือกรอบทีม) เพิ่ม / ลบ / เรียงลำดับได้ — ข้อมูลของแต่ละส่วนอยู่ที่ oh[key]
+            if (typeof oh.sections === 'string') { try { oh.sections = JSON.parse(oh.sections); } catch (e) { oh.sections = null; } }
+            if (!Array.isArray(oh.sections)) {
+                oh.sections = [
+                    { key: 'row1', label: 'ผู้กำกับการ (ผกก.)', short: 'ผกก.', role: 'cmd' },
+                    { key: 'row2', label: 'รองผู้กำกับการ (รอง ผกก.)', short: 'รอง ผกก.', role: 'dep' },
+                    { key: 'sec_insp', label: 'สารวัตร (สว.)', short: 'สว.', role: 'insp', fromTeams: false }
+                ];
+                if (!Array.isArray(oh.links)) oh.links = [];
+                if (!oh.links.some(l => l.to === 'sec:sec_insp')) oh.links.push({ id: 'lnk_sec_insp', from: 'sec:row2', to: 'sec:sec_insp', style: 'solid', label: '' });
+            }
+            oh.sections = oh.sections.filter(s => s && typeof s === 'object' && typeof s.key === 'string' && /^(row1|row2|sec_[a-z0-9_]+)$/.test(s.key));
+            oh.sections.forEach(s => {
+                if (!Array.isArray(oh[s.key])) oh[s.key] = [];
+                s.label = String(s.label || 'ส่วนใหม่');
+                s.short = String(s.short || s.label);
+                if (!ORG_SEC_ROLES[s.role]) s.role = '';
+            });
             ['row3', 'row4', 'row5'].forEach(k => {
                 if (!oh[k] || typeof oh[k] !== 'object' || Array.isArray(oh[k])) oh[k] = {};
                 ORG_TEAMS.forEach(t => { if (!Array.isArray(oh[k][t])) oh[k][t] = []; });
@@ -6885,7 +6960,7 @@ ${st.leader2Name}
                 return t.startsWith('ทีม') ? t : 'ทีม ' + t;
             };
 
-            const nodeCard = (node, rowKey, teamKey = null) => {
+            const nodeCard = (node, rowKey, teamKey = null, look = '') => {
                 const tk = teamKey ? `'${teamKey}'` : 'null';
                 const photo = orgNodePhoto(node);
                 const np = orgNameParts(node);
@@ -6893,7 +6968,7 @@ ${st.leader2Name}
                 const team = (np.p && np.p.team) || node.team;
                 const showBadge = !teamKey && team;
                 return `
-                    <div id="org-node-${node.id}" class="oc-card oc-card-${rowKey}" onclick="orgCardClick(event, '${rowKey}', ${tk}, '${node.id}')" title="คลิกเพื่อดูข้อมูลสรุป">
+                    <div id="org-node-${node.id}" class="oc-card oc-card-${look || rowKey}" onclick="orgCardClick(event, '${rowKey}', ${tk}, '${node.id}')" title="คลิกเพื่อดูข้อมูลสรุป">
                         <div class="no-export oc-actions">
                             <button type="button" class="oc-act edit" onclick="openHierarchyNodeModal('${rowKey}', ${tk}, '${node.id}')" title="แก้ไข"><i class="fa-solid fa-pen"></i></button>
                             <button type="button" class="oc-act del" onclick="deleteHierarchyNode('${rowKey}', ${tk}, '${node.id}')" title="ลบ"><i class="fa-solid fa-xmark"></i></button>
@@ -6908,18 +6983,27 @@ ${st.leader2Name}
                 `;
             };
 
-            // ผกก. / รอง ผกก. : ป้ายตำแหน่งอยู่บนขอบกรอบ
-            const topRow = (rowKey, chipText, emptyText) => `
-                <div class="oc-row">
-                    <div id="org-frame-${rowKey}" class="oc-frame oc-frame-${rowKey}">
-                        <span class="oc-frame-tag">${chipText}</span>
-                        <button type="button" class="oc-add oc-frame-add no-export" onclick="openHierarchyNodeModal('${rowKey}', null, null, 'horizontal')"><i class="fa-solid fa-plus"></i> เพิ่ม</button>
+            // v2.11.0: ส่วนบน (ผกก. / รอง ผกก. / สารวัตร / ส่วนที่เพิ่มเอง) : ป้ายชื่อส่วนอยู่บนขอบกรอบ เพิ่ม / แก้ไข / ลบส่วนได้
+            const topRow = (sec, idx) => {
+                const k = sec.key;
+                const look = sec.role === 'cmd' ? 'row1' : 'row2';
+                const n = oh[k].length;
+                return `
+                <div id="org-secrow-${k}" class="oc-row oc-secrow ${n ? '' : 'oc-sec-empty'}" data-sec="${k}">
+                    <div id="org-frame-${k}" class="oc-frame oc-frame-${look}">
+                        <span class="oc-frame-tag">${escHtml(sec.label)}</span>
+                        <span class="oc-frame-tools no-export">
+                            <button type="button" class="oc-add" onclick="openHierarchyNodeModal('${k}', null, null, 'horizontal')" title="เพิ่มรายชื่อใน${escHtml(sec.label)}"><i class="fa-solid fa-plus"></i> เพิ่ม</button>
+                            <button type="button" class="oc-add" onclick="openOrgSectionModal('${k}')" title="แก้ไขชื่อส่วน / ย้ายลำดับ"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" class="oc-add oc-add-del" onclick="deleteOrgSection('${k}')" title="ลบส่วนนี้"><i class="fa-solid fa-trash"></i></button>
+                        </span>
                         <div class="oc-row-body">
-                            ${oh[rowKey].map(n => nodeCard(n, rowKey, null)).join('') || `<div class="oc-empty">${emptyText}</div>`}
+                            ${oh[k].map(nd => nodeCard(nd, k, null, look)).join('') || `<div class="oc-empty">กดปุ่ม + เพิ่ม เพื่อใส่รายชื่อ${escHtml(sec.label)}</div>`}
                         </div>
                     </div>
-                </div>
-            `;
+                </div>`;
+            };
+
 
             const teamLevel = (rowKey, team, label, stack) => `
                 <div class="oc-level" data-row="${rowKey}">
@@ -6942,9 +7026,7 @@ ${st.leader2Name}
                         <div class="oc-team-title">ทีม ${team}</div>
                         <div class="oc-team-sub" data-team="${team}">${escHtml(orgTeamSubText(SUM.groups.find(g => g.key === team)))}</div>
                     </header>
-                    ${teamLevel('row3', team, 'สารวัตร', false)}
-                    ${teamLevel('row4', team, 'รองสารวัตร', false)}
-                    ${teamLevel('row5', team, 'กำลังพล', true)}
+                    ${ORG_TEAM_LEVELS.map(l => teamLevel(l.key, team, l.label, l.key === 'row5')).join('')}
                 </section>
             `;
 
@@ -6955,12 +7037,18 @@ ${st.leader2Name}
             container.innerHTML = `
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
                     <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-navy-900">แผนภาพสายการบังคับบัญชา (5 ระดับ)</h2>
+                        <h2 class="text-xl sm:text-2xl font-bold text-navy-900">แผนภาพสายการบังคับบัญชา</h2>
                         <p class="text-gray-500 text-xs sm:text-sm">คลิกที่กำลังพลเพื่อดูข้อมูลสรุป • จีบนิ้วหรือ Ctrl + ล้อเมาส์เพื่อย่อ-ขยาย ลากเพื่อเลื่อนดู • ส่งออก JPEG / PDF / พิมพ์</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="openOrgAutoPullModal()" class="btn-formal px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center">
                             <i class="fa-solid fa-sitemap mr-1.5"></i> ดึงสังกัดทีมอัตโนมัติ
+                        </button>
+                        <button type="button" onclick="openOrgSectionsManager()" class="btn-formal px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center" title="เพิ่ม / ลบ / เรียงลำดับส่วนบนของแผนภาพ เช่น ผกก. รอง ผกก. สารวัตร">
+                            <i class="fa-solid fa-layer-group mr-1.5"></i> จัดการส่วน (${oh.sections.length})
+                        </button>
+                        <button type="button" onclick="openOrgSectionModal()" class="btn-gold px-3.5 py-2 rounded-xl text-xs" title="เพิ่มส่วนใหม่ เช่น สารวัตร / รองสารวัตร / ฝ่ายอำนวยการ">
+                            <i class="fa-solid fa-plus mr-1"></i> เพิ่มส่วน
                         </button>
                         <button type="button" onclick="toggleOrgTeamChain()" class="btn-ghost px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm flex items-center" title="เส้นต่อจากสารวัตร → รองสารวัตร → กำลังพล ภายในกรอบทีม">
                             <i class="fa-solid ${oh.teamChain === false ? 'fa-toggle-off text-gray-400' : 'fa-toggle-on text-emerald-600'} mr-1.5"></i> เส้นสายในทีม
@@ -6993,9 +7081,9 @@ ${st.leader2Name}
                         <div class="text-lg font-bold text-navy-900">${SUM.total} <span class="text-xs font-medium">นาย</span></div>
                         <div class="text-[11px] text-gray-600">ลา <b class="text-amber-700">${SUM.leave}</b> • ภารกิจ <b class="text-blue-700">${SUM.duty}</b> • เหลือ <b class="text-emerald-700">${SUM.remain}</b></div>
                     </div>
-                    ${['HQ'].concat(teams).map(k => { const g = sumOf(k); return `
+                    ${SUM.groups.map(g => g.key).map(k => { const g = sumOf(k); return `
                         <div class="glass-card rounded-xl px-3 sm:px-3.5 py-2 sm:py-2.5">
-                            <div class="text-[11px] text-gray-500">${k === 'HQ' ? 'ผกก. / รอง ผกก.' : 'ทีม ' + k}</div>
+                            <div class="text-[11px] text-gray-500 truncate">${escHtml(g.top ? g.label : 'ทีม ' + k)}</div>
                             <div class="text-lg font-bold text-navy-900">${g.total} <span class="text-xs font-medium">นาย</span></div>
                             <div class="text-[11px] text-gray-600">เหลือ <b class="text-emerald-700">${g.remain}</b>${g.leave.length || g.duty.length ? ` • ไม่อยู่ ${g.leave.length + g.duty.length}` : ''}</div>
                         </div>`; }).join('')}
@@ -7039,8 +7127,7 @@ ${st.leader2Name}
                                     <div class="oc-orn"><i></i><b></b><i></i></div>
                                 </div>
 
-                                ${topRow('row1', 'ผู้กำกับการ (ผกก.)', 'กดปุ่มเพิ่มข้อมูลผู้กำกับการ')}
-                                ${topRow('row2', 'รองผู้กำกับการ (รอง ผกก.)', 'กดปุ่มเพิ่มข้อมูลรองผู้กำกับการ')}
+                                ${oh.sections.map(topRow).join('')}
 
                                 <div class="oc-teams">
                                     ${teams.map(teamFrame).join('')}
@@ -7104,9 +7191,14 @@ ${st.leader2Name}
                 const t = id.slice(5);
                 return { key: 'team:' + t, elId: 'org-team-' + t, label: `กรอบ ทีม ${t}` };
             }
-            for (const k of ['row1', 'row2']) {
-                const n = oh[k].find(x => x.id === id);
-                if (n) return { key: n.id, elId: 'org-frame-' + k, label: n.name };
+            // v2.11.0: 'sec:<key>' = กรอบส่วนบนโดยตรง (ใช้ได้แม้ส่วนยังว่าง) / การ์ดในส่วนบน => กรอบของส่วนนั้น
+            if (typeof id === 'string' && id.startsWith('sec:')) {
+                const s = oh.sections.find(x => x.key === id.slice(4));
+                return s ? { key: 'sec:' + s.key, elId: 'org-frame-' + s.key, label: `กรอบ ${s.label}` } : null;
+            }
+            for (const s of oh.sections) {
+                const n = oh[s.key].find(x => x.id === id);
+                if (n) return { key: 'sec:' + s.key, elId: 'org-frame-' + s.key, label: `${s.label}${oh[s.key].length > 1 ? '' : ' • ' + orgDisplayName(n)}` };
             }
             for (const k of ['row3', 'row4', 'row5']) {
                 for (const t of ORG_TEAMS) {
@@ -7116,6 +7208,25 @@ ${st.leader2Name}
                 }
             }
             return null;
+        }
+
+        // v2.11.0: เส้นที่จะวาดจริง — ถ้ากรอบใดถูกซ่อน (เช่น ไม่ได้เลือกส่วนนั้นตอนส่งออก) ให้ต่อเส้นข้ามกรอบนั้นไป
+        function orgVisibleLinks() {
+            let links = getResolvedOrgLinks().map(l => ({ ...l }));
+            const shown = (ep) => { const el = document.getElementById(ep.elId); return !!(el && el.offsetParent); };
+            const hidden = new Map();
+            links.forEach(l => [l.from, l.to].forEach(ep => { if (!shown(ep)) hidden.set(ep.key, ep); }));
+            hidden.forEach((ep, hk) => {
+                const ins = links.filter(l => l.to.key === hk && l.from.key !== hk);
+                const outs = links.filter(l => l.from.key === hk && l.to.key !== hk);
+                links = links.filter(l => l.from.key !== hk && l.to.key !== hk);
+                ins.forEach(a => outs.forEach(b => {
+                    if (a.from.key === b.to.key) return;
+                    const key = a.from.key + '>' + b.to.key;
+                    if (!links.some(l => l.key === key)) links.push({ key, from: a.from, to: b.to, style: b.style, label: b.label, ids: [] });
+                }));
+            });
+            return links;
         }
 
         function getResolvedOrgLinks() {
@@ -7188,12 +7299,13 @@ ${st.leader2Name}
                 </defs>
             `;
 
-            const teamBoxes = ORG_TEAMS.map(t => document.getElementById('org-team-' + t)).filter(Boolean).map(el => ({ el, ...boxOf(el) }));
+            const teamBoxes = ORG_TEAMS.map(t => document.getElementById('org-team-' + t)).filter(el => el && el.offsetParent).map(el => ({ el, ...boxOf(el) }));
+            const frameBoxes = Array.from(canvas.querySelectorAll('.oc-frame')).filter(el => el.offsetParent).map(el => ({ el, ...boxOf(el) }));
 
-            getResolvedOrgLinks().forEach(lnk => {
+            orgVisibleLinks().forEach(lnk => {
                 const fromEl = document.getElementById(lnk.from.elId);
                 const toEl = document.getElementById(lnk.to.elId);
-                if (!fromEl || !toEl) return;
+                if (!fromEl || !toEl || !fromEl.offsetParent || !toEl.offsetParent) return;
 
                 const A = boxOf(fromEl);
                 const B = boxOf(toEl);
@@ -7213,7 +7325,10 @@ ${st.leader2Name}
                         pts = [[x1, y1], [x1, yA], [gx, yA], [gx, yB], [x2, yB], [x2, y2]];
                         lx = gx; ly = (yA + yB) / 2; start = [x1, y1];
                     } else {
-                        const midY = y1 + (y2 - y1) / 2;
+                        // v2.11.0: มีกรอบส่วนบนคั่นกลาง => แยกเส้นใต้กรอบสุดท้ายที่คั่น (ไม่ลากเส้นแนวนอนทับกรอบ)
+                        const between = frameBoxes.filter(F => F.el !== fromEl && F.el !== toEl && F.t >= y1 - 1 && F.b <= y2 + 1);
+                        const yTop = between.length ? Math.max(...between.map(F => F.b)) : y1;
+                        const midY = yTop + (y2 - yTop) / 2;
                         pts = Math.abs(x1 - x2) < 1 ? [[x1, y1], [x2, y2]] : [[x1, y1], [x1, midY], [x2, midY], [x2, y2]];
                         lx = (x1 + x2) / 2; ly = midY; start = [x1, y1];
                     }
@@ -7274,9 +7389,9 @@ ${st.leader2Name}
                     return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight, w: el.offsetWidth, h: el.offsetHeight, cx: x + el.offsetWidth / 2 };
                 };
                 const color = (getComputedStyle(team).getPropertyValue('--tc') || '#b8913f').trim() || '#b8913f';
-                const levels = ['row3', 'row4', 'row5'].map(k => {
+                const levels = ORG_TEAM_LEVELS.map(l => l.key).map(k => {
                     const lv = team.querySelector(`.oc-level[data-row="${k}"]`);
-                    const cards = lv ? Array.from(lv.querySelectorAll('.oc-card')).map(boxOf) : [];
+                    const cards = lv && lv.offsetParent ? Array.from(lv.querySelectorAll('.oc-card')).map(boxOf) : [];
                     const stack = !!(lv && lv.querySelector('.oc-level-body.stack'));
                     return { cards, stack };
                 }).filter(l => l.cards.length);
@@ -7323,18 +7438,237 @@ ${st.leader2Name}
         }
 
         // ==========================================
+        // v2.11.0: จัดการส่วนบนของแผนภาพ — เพิ่ม / แก้ไข / เรียงลำดับ / ลบ
+        // (เช่น ลบส่วน ผกก. / รอง ผกก. หรือเพิ่มส่วน "สารวัตร" ต่อจาก รอง ผกก. แยกจากสารวัตรประจำทีม)
+        // ==========================================
+        function openOrgSectionsManager() {
+            const oh = (ensureOrgHierarchy(), db.orgHierarchy);
+            const secs = oh.sections;
+            const rows = secs.map((sec, i) => `
+                <div class="oc-sec-mgr">
+                    <span class="w-6 h-6 rounded-full bg-navy-900 text-gold-400 text-[11px] font-bold flex items-center justify-center shrink-0">${i + 1}</span>
+                    <div class="min-w-0 flex-grow">
+                        <div class="text-sm font-semibold text-navy-900 truncate">${escHtml(sec.label)}</div>
+                        <div class="text-[11px] text-gray-500">${oh[sec.key].length} นาย • ${sec.role ? 'ดึงตำแหน่ง ' + ORG_SEC_ROLES[sec.role] + (sec.fromTeams ? ' (รวมจากทุกทีม)' : ' (เฉพาะที่ไม่สังกัดทีม)') : 'เพิ่มรายชื่อเอง'}</div>
+                    </div>
+                    <button type="button" class="sm-btn" onclick="moveOrgSection('${sec.key}', -1)" ${i === 0 ? 'disabled' : ''} title="เลื่อนขึ้น"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button type="button" class="sm-btn" onclick="moveOrgSection('${sec.key}', 1)" ${i === secs.length - 1 ? 'disabled' : ''} title="เลื่อนลง"><i class="fa-solid fa-arrow-down"></i></button>
+                    <button type="button" class="sm-btn" onclick="openOrgSectionModal('${sec.key}')" title="แก้ไข"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="sm-btn del" onclick="deleteOrgSection('${sec.key}')" title="ลบส่วนนี้"><i class="fa-solid fa-trash"></i></button>
+                </div>`).join('');
+            const used = new Set(secs.map(x => x.role).filter(Boolean));
+            const quick = ORG_SEC_PRESETS.map(pr => `
+                <button type="button" onclick="openOrgSectionModal(null, '${pr.role}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold ${used.has(pr.role) ? 'border-gray-200 bg-gray-50 text-gray-500' : 'border-gold-500 bg-amber-50 text-navy-900'}"><i class="fa-solid fa-plus mr-1"></i>${escHtml(pr.label)}</button>`).join('');
+            openModal('จัดการส่วนของแผนภาพ', `
+                <div class="space-y-4">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-navy-900">
+                        <i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i>
+                        ส่วนบนเรียงจากบนลงล่างตามลำดับนี้ แล้วต่อด้วยกรอบทีม A–D • ลบส่วนได้ (กำลังพลที่มีสังกัดทีมจะกลับไปอยู่ในกรอบทีม) • ตอนส่งออกภาพ / สรุปรายงาน เลือกได้ว่าจะรายงานส่วนไหนบ้าง
+                    </div>
+                    <div class="space-y-2">${rows || '<div class="text-center py-6 text-gray-400 text-sm">ยังไม่มีส่วนบน — แผนภาพจะแสดงเฉพาะกรอบทีม</div>'}</div>
+                    <div>
+                        <div class="text-sm font-semibold text-navy-900 mb-2"><i class="fa-solid fa-layer-group text-gold-600 mr-1"></i>เพิ่มส่วน</div>
+                        <div class="flex flex-wrap gap-2">
+                            ${quick}
+                            <button type="button" onclick="openOrgSectionModal(null, '')" class="px-3 py-1.5 rounded-xl border border-navy-900 bg-navy-900 text-gold-400 text-xs font-semibold"><i class="fa-solid fa-plus mr-1"></i>ส่วนอื่น ๆ (ตั้งชื่อเอง)</button>
+                        </div>
+                    </div>
+                </div>
+            `, { type: 'orgSections' });
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+        }
+
+        // key = แก้ไขส่วนเดิม / ไม่มี key = เพิ่มส่วนใหม่ (presetRole = ประเภทตำแหน่งที่เลือกไว้ก่อน)
+        function openOrgSectionModal(key, presetRole) {
+            const oh = (ensureOrgHierarchy(), db.orgHierarchy);
+            const sec = key ? oh.sections.find(x => x.key === key) : null;
+            if (key && !sec) return;
+            const pr = !sec ? (ORG_SEC_PRESETS.find(x => x.role === (presetRole === undefined ? 'insp' : presetRole)) || null) : null;
+            const v = sec || { label: pr ? pr.label : '', short: pr ? pr.short : '', role: pr ? pr.role : '', fromTeams: false };
+            const idx = sec ? oh.sections.indexOf(sec) : -1;
+            // ค่าเริ่มต้นของตำแหน่งที่วาง: ส่วนใหม่ต่อจาก รอง ผกก. (ถ้ามี) ไม่งั้นต่อท้าย
+            let after = idx > 0 ? oh.sections[idx - 1].key : (idx === 0 ? '__top' : '');
+            if (!sec) {
+                const order = ['cmd', 'dep', 'insp', 'dinsp'];
+                const myRank = order.indexOf(v.role);
+                const before = oh.sections.filter(x => myRank >= 0 && order.indexOf(x.role) >= 0 && order.indexOf(x.role) < myRank);
+                after = before.length ? before[before.length - 1].key : (oh.sections.length ? oh.sections[oh.sections.length - 1].key : '__top');
+                if (myRank >= 0 && !before.length && oh.sections.some(x => order.indexOf(x.role) > myRank)) after = '__top';
+            }
+            const others = oh.sections.filter(x => x !== sec);
+            const posOpts = `<option value="__top" ${after === '__top' ? 'selected' : ''}>บนสุด (ก่อนทุกส่วน)</option>` +
+                others.map(x => `<option value="${x.key}" ${after === x.key ? 'selected' : ''}>ต่อลงมาจาก ${escHtml(x.label)}</option>`).join('');
+            const roleOpts = `<option value="">ไม่ดึงอัตโนมัติ (เพิ่มรายชื่อเอง)</option>` +
+                Object.keys(ORG_SEC_ROLES).map(r => `<option value="${r}" ${v.role === r ? 'selected' : ''}>ตำแหน่ง ${ORG_SEC_ROLES[r]}</option>`).join('');
+            openModal(sec ? `แก้ไขส่วน: ${sec.label}` : 'เพิ่มส่วนใหม่ในแผนภาพ', `
+                <div class="space-y-3">
+                    ${!sec ? `<div class="flex flex-wrap gap-1.5">${ORG_SEC_PRESETS.map(x => `<button type="button" onclick="orgSecFillPreset('${x.role}')" class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-[11px] font-semibold text-navy-900">${escHtml(x.label)}</button>`).join('')}</div>` : ''}
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ชื่อส่วน (แสดงบนกรอบ)</label>
+                        <input type="text" id="osec_label" value="${escHtml(v.label)}" maxlength="60" placeholder="เช่น สารวัตร (สว.) / ฝ่ายอำนวยการ" class="w-full border rounded-xl px-3.5 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ชื่อย่อ (ใช้ในตารางสรุปยอด / รายงาน)</label>
+                        <input type="text" id="osec_short" value="${escHtml(v.short)}" maxlength="24" placeholder="เช่น สว." class="w-full border rounded-xl px-3.5 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ตำแหน่งในแผนภาพ</label>
+                        <select id="osec_after" class="w-full border rounded-xl px-3 py-2 text-sm">${posOpts}</select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ดึงกำลังพลลงส่วนนี้อัตโนมัติ</label>
+                        <select id="osec_role" class="w-full border rounded-xl px-3 py-2 text-sm">${roleOpts}</select>
+                        <div class="text-[11px] text-gray-500 mt-1">ใช้กับปุ่ม "ดึงสังกัดทีมอัตโนมัติ" / อัปเดตอัตโนมัติ — คนที่ตำแหน่งตรงและ<b>ไม่มีสังกัดทีม A–D</b> จะขึ้นส่วนนี้</div>
+                    </div>
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+                        <input type="checkbox" id="osec_from" ${v.fromTeams ? 'checked' : ''} class="w-4 h-4 mt-0.5 accent-navy-900">
+                        <span class="text-xs text-navy-900"><b>รวมผู้ดำรงตำแหน่งนี้จากทุกทีมมาไว้ในส่วนนี้</b><br>เช่น ย้ายสารวัตรของทีม A–D ขึ้นมาอยู่ส่วน "สารวัตร" ด้านบน (ไม่แสดงซ้ำในกรอบทีม) • ไม่เลือก = แยกจากสารวัตรประจำทีม</span>
+                    </label>
+                    ${!sec ? `
+                    <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
+                        <input type="checkbox" id="osec_link" checked class="w-4 h-4 mt-0.5 accent-navy-900">
+                        <span class="text-xs text-navy-900"><b>ต่อเส้นสายบังคับบัญชาจากส่วนด้านบน</b><br>ลากเส้นจากส่วนที่อยู่เหนือขึ้นไปลงมาที่ส่วนนี้ให้อัตโนมัติ</span>
+                    </label>` : ''}
+                </div>
+            `, { type: 'orgSection', key: key || null });
+            document.getElementById('modalSaveBtn').innerHTML = `<i class="fa-solid fa-${sec ? 'save' : 'plus'} mr-1.5"></i> ${sec ? 'บันทึกส่วน' : 'เพิ่มส่วน'}`;
+        }
+        function orgSecFillPreset(role) {
+            const pr = ORG_SEC_PRESETS.find(x => x.role === role);
+            if (!pr) return;
+            document.getElementById('osec_label').value = pr.label;
+            document.getElementById('osec_short').value = pr.short;
+            document.getElementById('osec_role').value = pr.role;
+        }
+
+        // ย้ายการ์ดตามการตั้งค่า "รวมจากทุกทีม" ของส่วน (เปิด = ดึงขึ้นจากกรอบทีม / ปิด = คืนกลับกรอบทีมตามสังกัด)
+        function orgSecReflow(sec, wasFromTeams) {
+            const oh = db.orgHierarchy;
+            let n = 0;
+            if (sec.fromTeams && sec.role) {
+                ORG_TEAM_LEVELS.forEach(l => ORG_TEAMS.forEach(t => {
+                    oh[l.key][t] = oh[l.key][t].filter(nd => {
+                        const p = orgPersonOf(nd);
+                        if (nd.pinned || !p || orgPosRoleOf(p) !== sec.role) return true;
+                        oh[sec.key].push(nd); n++; return false;
+                    });
+                }));
+            } else if (wasFromTeams) {
+                oh[sec.key] = oh[sec.key].filter(nd => {
+                    const p = orgPersonOf(nd);
+                    const tk = p ? orgTeamKeyOf(p.team) : null;
+                    if (!tk) return true;
+                    oh[orgRoleOf(p)][tk].push(nd); n++; return false;
+                });
+            }
+            return n;
+        }
+
+        function submitOrgSection() {
+            const oh = (ensureOrgHierarchy(), db.orgHierarchy);
+            const key = currentModalContext && currentModalContext.key;
+            const label = document.getElementById('osec_label').value.trim();
+            if (!label) return showStatusPopup('กรุณาตั้งชื่อส่วน', 'เช่น สารวัตร (สว.) / รองสารวัตร / ฝ่ายอำนวยการ', 'edit', 2000);
+            const short = document.getElementById('osec_short').value.trim() || label.replace(/\s*\(.*\)\s*$/, '');
+            const role = document.getElementById('osec_role').value;
+            const fromTeams = !!document.getElementById('osec_from').checked && !!role;
+            const after = document.getElementById('osec_after').value;
+            let sec = key ? oh.sections.find(x => x.key === key) : null;
+            const isNew = !sec;
+            const wasFrom = !!(sec && sec.fromTeams);
+            if (isNew) {
+                sec = { key: 'sec_' + Date.now().toString(36), label, short, role: ORG_SEC_ROLES[role] ? role : '', fromTeams };
+                oh[sec.key] = [];
+            } else {
+                Object.assign(sec, { label, short, role: ORG_SEC_ROLES[role] ? role : '', fromTeams });
+                oh.sections = oh.sections.filter(x => x !== sec);
+            }
+            const pos = after === '__top' ? 0 : (oh.sections.findIndex(x => x.key === after) + 1 || oh.sections.length);
+            oh.sections.splice(pos, 0, sec);
+            if (isNew && document.getElementById('osec_link') && document.getElementById('osec_link').checked && pos > 0) {
+                const prev = oh.sections[pos - 1];
+                oh.links.push({ id: 'lnk_sec_' + Date.now(), from: 'sec:' + prev.key, to: 'sec:' + sec.key, style: 'solid', label: '' });
+            }
+            const moved = orgSecReflow(sec, wasFrom);
+            saveDB();
+            closeModal();
+            render();
+            showStatusPopup(isNew ? 'เพิ่มส่วนเรียบร้อย' : 'บันทึกส่วนเรียบร้อย', `${label}${moved ? ` • ย้ายการ์ด ${moved} ใบ` : ''}${isNew ? ' • กดปุ่ม + เพิ่ม บนกรอบเพื่อใส่รายชื่อ' : ''}`, 'success', 2400);
+        }
+
+        function moveOrgSection(key, dir) {
+            const oh = (ensureOrgHierarchy(), db.orgHierarchy);
+            const i = oh.sections.findIndex(x => x.key === key), j = i + dir;
+            if (i < 0 || j < 0 || j >= oh.sections.length) return;
+            const tmp = oh.sections[i]; oh.sections[i] = oh.sections[j]; oh.sections[j] = tmp;
+            saveDB();
+            render();
+            openOrgSectionsManager();
+        }
+
+        function deleteOrgSection(key) {
+            const oh = (ensureOrgHierarchy(), db.orgHierarchy);
+            const sec = oh.sections.find(x => x.key === key);
+            if (!sec) return;
+            const n = oh[key].length;
+            const fromMgr = isModalOpen('formModal') && currentModalContext && currentModalContext.type === 'orgSections';
+            showConfirmPopup(`ลบส่วน "${sec.label}"`, n
+                ? `ส่วนนี้มีการ์ด ${n} ใบ — กำลังพลที่มีสังกัดทีม A–D จะย้ายกลับไปอยู่ในกรอบทีม ที่เหลือจะถูกนำออกจากแผนภาพ (ข้อมูลกำลังพลไม่ถูกลบ) ยืนยันการลบส่วนนี้?`
+                : 'ยืนยันการลบส่วนนี้ออกจากแผนภาพ?', () => {
+                const tag = 'sec:' + key;
+                // ต่อเส้นข้ามส่วนที่ลบ (ส่วนบน → ส่วนที่ลบ → ส่วนล่าง  =>  ส่วนบน → ส่วนล่าง)
+                const ins = oh.links.filter(l => { const b = resolveOrgEndpoint(l.to), a = resolveOrgEndpoint(l.from); return b && b.key === tag && a && a.key !== tag; });
+                const outs = oh.links.filter(l => { const a = resolveOrgEndpoint(l.from), b = resolveOrgEndpoint(l.to); return a && a.key === tag && b && b.key !== tag; });
+                const bridges = [];
+                ins.forEach(a => outs.forEach(b => {
+                    const A = resolveOrgEndpoint(a.from), B = resolveOrgEndpoint(b.to);
+                    if (!A || !B || A.key === B.key) return;
+                    const dup = oh.links.concat(bridges).some(l => { const x = resolveOrgEndpoint(l.from), y = resolveOrgEndpoint(l.to); return x && y && x.key === A.key && y.key === B.key; });
+                    if (!dup) bridges.push({ id: 'lnk_br_' + Date.now() + '_' + bridges.length, from: a.from, to: b.to, style: b.style || 'solid', label: b.label || '' });
+                }));
+                // การ์ดที่มีสังกัดทีม => กลับกรอบทีม
+                let back = 0;
+                oh[key].forEach(nd => {
+                    const p = orgPersonOf(nd);
+                    const tk = p ? orgTeamKeyOf(p.team) : null;
+                    if (tk) { delete nd.pinned; oh[orgRoleOf(p)][tk].push(nd); back++; }
+                });
+                oh.sections = oh.sections.filter(x => x.key !== key);
+                delete oh[key];
+                oh.links = oh.links.concat(bridges);
+                orgCleanLinks();
+                saveDB();
+                render();
+                if (fromMgr) openOrgSectionsManager();
+                showStatusPopup('ลบส่วนเรียบร้อย', `ลบ "${sec.label}" ออกจากแผนภาพแล้ว${back ? ` • ย้ายกลับกรอบทีม ${back} นาย` : ''}`, 'delete', 2400);
+            });
+        }
+
+        // ==========================================
         // ดึงสังกัดทีมจากข้อมูลกำลังพลลงแผนภาพอัตโนมัติ
         // - สังกัด ทีม A–D => จัดลงกรอบทีม ตามตำแหน่ง (สารวัตร / รองสารวัตร / กำลังพล)
         // - ผู้กำกับการ / รองผู้กำกับการ => แถวบน
         // - สร้างเส้นสาย ผกก. → รอง ผกก. → ทุกทีม และเส้นสายภายในทีมต่อลงไปข้างล่าง
         // ==========================================
-        function orgRoleOf(p) {
+        // ประเภทตำแหน่ง: cmd = ผกก. / dep = รอง ผกก. / insp = สารวัตร / dinsp = รองสารวัตร / '' = กำลังพล
+        function orgPosRoleOf(p) {
             const pos = String(p.position || '').replace(/\s+/g, '');
-            if (/รองผู้กำกับ|รองผกก/.test(pos)) return 'row2';
-            if (/ผู้กำกับ|ผกก/.test(pos)) return 'row1';
-            if (/รองสารวัตร|รองสว\.|รองหัวหน้าชุด|รองหน\.?ชุด|รองผบ\.?ชุด/.test(pos)) return 'row4';
-            if (/สารวัตร|^สว\.|หัวหน้าชุด|หน\.?ชุด|ผบ\.?ชุด/.test(pos)) return 'row3';
-            return 'row5';
+            if (/รองผู้กำกับ|รองผกก/.test(pos)) return 'dep';
+            if (/ผู้กำกับ|ผกก/.test(pos)) return 'cmd';
+            if (/รองสารวัตร|รองสว\.|รองหัวหน้าชุด|รองหน\.?ชุด|รองผบ\.?ชุด/.test(pos)) return 'dinsp';
+            if (/สารวัตร|^สว\.|หัวหน้าชุด|หน\.?ชุด|ผบ\.?ชุด/.test(pos)) return 'insp';
+            return '';
+        }
+        // ระดับในกรอบทีมตามตำแหน่ง
+        function orgRoleOf(p) {
+            const r = orgPosRoleOf(p);
+            return r === 'dinsp' ? 'row4' : (r ? 'row3' : 'row5');
+        }
+        // ส่วนบนที่รับคนตำแหน่งนี้ (inTeam = คนนี้มีสังกัดทีม A–D: จะขึ้นส่วนบนก็ต่อเมื่อส่วนนั้นตั้ง "ดึงจากทุกทีม" ไว้)
+        function orgSecForPerson(p, inTeam) {
+            const r = orgPosRoleOf(p);
+            if (!r) return null;
+            return orgSections().find(s => s.role === r && (!inTeam || s.fromTeams)) || null;
         }
         function orgNodeFromPerson(p) {
             const name = `${p.rank || ''}${p.firstName || ''} ${p.lastName || ''}`.trim();
@@ -7353,13 +7687,14 @@ ${st.leader2Name}
         }
         // วางตำแหน่งกำลังพลตามสังกัด/ตำแหน่ง (ยังไม่บันทึก)
         function orgAutoPlan(promoteHead = true) {
-            const plan = { row1: [], row2: [], skipped: [] };
+            const plan = { skipped: [] };
+            orgSections().forEach(s => { plan[s.key] = []; });
             ['row3', 'row4', 'row5'].forEach(k => { plan[k] = {}; ORG_TEAMS.forEach(t => { plan[k][t] = []; }); });
             sortPersonnelByRank(db.personnel).forEach(p => {
-                const role = orgRoleOf(p);
                 const tk = orgTeamKeyOf(p.team);
-                if (tk) plan[role === 'row1' || role === 'row2' ? 'row3' : role][tk].push(p);
-                else if (role === 'row1' || role === 'row2') plan[role].push(p);
+                const sec = orgSecForPerson(p, !!tk);
+                if (sec) plan[sec.key].push(p);
+                else if (tk) plan[orgRoleOf(p)][tk].push(p);
                 else plan.skipped.push(p);
             });
             if (promoteHead) {
@@ -7382,10 +7717,13 @@ ${st.leader2Name}
                 return a && b && A && B && a.key === A.key && b.key === B.key;
             });
             const add = (from, to) => { if (!exists(from, to)) oh.links.push({ id: 'lnk_auto_' + Date.now() + '_' + oh.links.length, from, to, style: 'solid', label: '' }); };
-            const top = oh.row1[0], second = oh.row2[0];
-            if (top && second) add(top.id, second.id);
-            const parent = second || top;
-            if (parent) ORG_TEAMS.forEach(t => add(parent.id, 'team:' + t));
+            // v2.11.0: ต่อเส้นส่วนบนที่มีคน เรียงตามลำดับ แล้วส่วนสุดท้ายที่เป็น ผกก./รอง ผกก. → ทุกทีม
+            const filled = oh.sections.filter(s => oh[s.key].length);
+            for (let i = 1; i < filled.length; i++) add('sec:' + filled[i - 1].key, 'sec:' + filled[i].key);
+            const cmdSecs = filled.filter(s => s.role === 'cmd' || s.role === 'dep');
+            const parent = cmdSecs[cmdSecs.length - 1] || filled[filled.length - 1];
+            const linkedTeam = (t) => oh.links.some(l => { const b = resolveOrgEndpoint(l.to); return b && b.key === 'team:' + t; });
+            if (parent) ORG_TEAMS.forEach(t => { if (!linkedTeam(t)) add('sec:' + parent.key, 'team:' + t); });
         }
 
         function orgCleanLinks() {
@@ -7398,7 +7736,7 @@ ${st.leader2Name}
             ensureOrgHierarchy();
             const oh = db.orgHierarchy;
             const plan = orgAutoPlan(opts.promoteHead !== false);
-            const allRows = () => [['row1', null], ['row2', null], ...['row3', 'row4', 'row5'].flatMap(k => ORG_TEAMS.map(t => [k, t]))];
+            const allRows = () => orgAllRows();
             const arrOf = (k, t) => t ? oh[k][t] : oh[k];
             let added = 0, moved = 0, removed = 0;
 
@@ -7429,6 +7767,16 @@ ${st.leader2Name}
                         const p = n.personnelId && db.personnel.find(x => x.id === n.personnelId);
                         const nt = p ? orgTeamKeyOf(p.team) : null;
                         if (p && nt && nt !== t) { oh[k][nt].push(n); moved++; return false; }
+                        return true;
+                    });
+                }));
+                // v2.11.0: ส่วนบนที่ตั้ง "ดึงจากทุกทีม" — ย้ายผู้ดำรงตำแหน่งนั้นจากกรอบทีมขึ้นมาไว้ในส่วน
+                ['row3', 'row4', 'row5'].forEach(k => ORG_TEAMS.forEach(t => {
+                    oh[k][t] = oh[k][t].filter(n => {
+                        if (n.pinned) return true;
+                        const p = n.personnelId && db.personnel.find(x => x.id === n.personnelId);
+                        const sec = p ? orgSecForPerson(p, true) : null;
+                        if (sec && sec.fromTeams) { oh[sec.key].push(n); moved++; return false; }
                         return true;
                     });
                 }));
@@ -7465,14 +7813,13 @@ ${st.leader2Name}
             openModal('ดึงสังกัดทีมลงแผนภาพอัตโนมัติ', `
                 <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-navy-900">
                     <i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i>
-                    ระบบอ่าน <b>สังกัด (ทีม)</b> และ <b>ตำแหน่ง</b> ของกำลังพลทุกนาย แล้วจัดลงแผนภาพ: ผู้กำกับการ → รองผู้กำกับการ → กรอบทีม A–D (สารวัตร → รองสารวัตร → กำลังพล) พร้อมเส้นสายต่อๆ ลงไปข้างล่าง • ตำแหน่งที่มีคำว่า "สารวัตร / หัวหน้าชุด" ขึ้นแถวสารวัตร, "รองสารวัตร / รองหัวหน้าชุด" ขึ้นแถวรองสารวัตร
+                    ระบบอ่าน <b>สังกัด (ทีม)</b> และ <b>ตำแหน่ง</b> ของกำลังพลทุกนาย แล้วจัดลงแผนภาพ: ${orgSections().map(s => escHtml(s.short)).join(' → ') || 'ส่วนบน'} → กรอบทีม A–D (สารวัตร → รองสารวัตร → กำลังพล) พร้อมเส้นสายต่อๆ ลงไปข้างล่าง • ตำแหน่งที่มีคำว่า "สารวัตร / หัวหน้าชุด" ขึ้นแถวสารวัตร, "รองสารวัตร / รองหัวหน้าชุด" ขึ้นแถวรองสารวัตร
                 </div>
                 <div class="rounded-xl border-2 border-gold-500/50 p-3 space-y-2 bg-amber-50/30">
                     <div class="text-sm font-bold text-navy-900"><i class="fa-solid fa-eye text-gold-600 mr-1"></i>ตัวอย่างการจัด</div>
-                    ${top('row1', 'ผู้กำกับการ')}
-                    ${top('row2', 'รองผู้กำกับการ')}
+                    ${orgSections().map(s => top(s.key, escHtml(s.label))).join('')}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${teamCols}</div>
-                    ${plan.skipped.length ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ไม่ได้จัดลงแผนภาพ ${plan.skipped.length} นาย (ไม่มีสังกัดทีม A–D และไม่ใช่ ผกก./รอง ผกก.): ${plan.skipped.map(nm).join(', ')}</div>` : ''}
+                    ${plan.skipped.length ? `<div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ไม่ได้จัดลงแผนภาพ ${plan.skipped.length} นาย (ไม่มีสังกัดทีม A–D และไม่มีส่วนบนที่ตรงกับตำแหน่ง): ${plan.skipped.map(nm).join(', ')}</div>` : ''}
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1.5">วิธีดึงข้อมูล</label>
@@ -7530,7 +7877,7 @@ ${st.leader2Name}
             { k: 'pos', label: 'ตำแหน่ง', icon: 'fa-briefcase', def: true },
             { k: 'nick', label: 'ชื่อเล่น', icon: 'fa-id-badge', def: false },
             { k: 'phone', label: 'เบอร์โทรศัพท์', icon: 'fa-phone', def: false },
-            { k: 'badge', label: 'ป้ายสังกัด (ผกก./รอง)', icon: 'fa-tag', def: true },
+            { k: 'badge', label: 'ป้ายสังกัด (การ์ดส่วนบน)', icon: 'fa-tag', def: true },
             { k: 'teamsub', label: 'ยอดบนหัวกรอบทีม', icon: 'fa-users', def: true },
             { k: 'lines', label: 'เส้นสายบังคับบัญชา', icon: 'fa-diagram-project', def: true },
             { k: 'summary', label: 'ตารางสรุปยอดกำลังพล', icon: 'fa-calculator', def: true }
@@ -7540,7 +7887,27 @@ ${st.leader2Name}
             try { o = JSON.parse(localStorage.getItem('hanuman_org_xp') || '{}') || {}; } catch (e) {}
             const out = { mode: o.mode === 'brief' ? 'brief' : 'full', layout: ['4', '2', '1'].includes(String(o.layout)) ? String(o.layout) : '4', date: o.date || '' };
             ORG_XP_FIELDS.forEach(f => { out[f.k] = o[f.k] === undefined ? f.def : !!o[f.k]; });
+            // v2.11.0: ส่วนที่ไม่รายงาน (เก็บรายการที่ "ไม่เลือก" — ส่วนที่เพิ่มใหม่จึงถูกเลือกไว้เสมอ)
+            const arr = (v) => Array.isArray(v) ? v.map(String) : [];
+            out.secOff = arr(o.secOff); out.teamOff = arr(o.teamOff); out.lvOff = arr(o.lvOff);
             return out;
+        }
+        // ตัวกรองส่วนที่จะรายงานจากตัวเลือกส่งออก
+        function orgXpFilter(o) {
+            o = o || {};
+            const off = (list, all) => all.filter(k => !(list || []).includes(k));
+            return {
+                secs: off(o.secOff, orgSections().map(s => s.key)),
+                teams: off(o.teamOff, ORG_TEAMS.slice()),
+                levels: off(o.lvOff, ORG_TEAM_LEVELS.map(l => l.key))
+            };
+        }
+        function orgXpFilterText(o) {
+            const F = orgXpFilter(o);
+            const secs = orgSections().filter(s => F.secs.includes(s.key)).map(s => s.short);
+            const team = F.levels.length && F.teams.length
+                ? `${F.teams.length === ORG_TEAMS.length ? 'ทุกทีม' : 'ทีม ' + F.teams.join(' ')} (${ORG_TEAM_LEVELS.filter(l => F.levels.includes(l.key)).map(l => l.short).join(' / ')})` : '';
+            return secs.concat(team ? [team] : []).join(' • ') || '-';
         }
         function orgXpClasses(o) {
             const cls = [];
@@ -7565,6 +7932,31 @@ ${st.leader2Name}
                             <label class="oc-xp-mode"><input type="radio" name="oxp_mode" value="full" ${o.mode !== 'brief' ? 'checked' : ''} class="w-4 h-4 mt-0.5 accent-navy-900">
                                 <span class="text-xs"><b class="text-sm text-navy-900">แผนภาพเต็ม</b><br>ผังสายการบังคับบัญชาแบบการ์ด พร้อมเส้นโยงและกรอบทีม เหมือนบนหน้าจอ</span></label>
                         </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-sm font-semibold text-navy-900"><i class="fa-solid fa-layer-group text-gold-600 mr-1"></i>ส่วนที่จะรายงาน</label>
+                            <span class="flex gap-1.5">
+                                <button type="button" onclick="orgXpCheckParts(true)" class="px-2 py-1 rounded-lg border text-[11px] font-semibold text-navy-900 bg-white">เลือกทั้งหมด</button>
+                                <button type="button" onclick="orgXpCheckParts(false)" class="px-2 py-1 rounded-lg border text-[11px] font-semibold text-navy-900 bg-white">ล้าง</button>
+                            </span>
+                        </div>
+                        <div class="oc-xp-sub">ส่วนบน (ผู้บังคับบัญชา)</div>
+                        <div class="oc-xp-grid">
+                            ${orgSections().map(sec => `
+                                <label class="oc-xp-opt"><input type="checkbox" name="oxp_sec" value="${sec.key}" ${o.secOff.includes(sec.key) ? '' : 'checked'} class="w-4 h-4 accent-navy-900"><i class="fa-solid fa-user-tie text-gold-600 w-4 text-center"></i><span>${escHtml(sec.label)} <span class="text-gray-400">(${db.orgHierarchy[sec.key].length})</span></span></label>`).join('') || '<div class="text-xs text-gray-400">ยังไม่มีส่วนบน</div>'}
+                        </div>
+                        <div class="oc-xp-sub">ระดับในกรอบทีม</div>
+                        <div class="oc-xp-grid">
+                            ${ORG_TEAM_LEVELS.map(l => `
+                                <label class="oc-xp-opt"><input type="checkbox" name="oxp_lv" value="${l.key}" ${o.lvOff.includes(l.key) ? '' : 'checked'} class="w-4 h-4 accent-navy-900"><i class="fa-solid fa-user-shield text-gold-600 w-4 text-center"></i><span>${l.long}</span></label>`).join('')}
+                        </div>
+                        <div class="oc-xp-sub">ทีม</div>
+                        <div class="oc-xp-grid">
+                            ${ORG_TEAMS.map(t => `
+                                <label class="oc-xp-opt"><input type="checkbox" name="oxp_team" value="${t}" ${o.teamOff.includes(t) ? '' : 'checked'} class="w-4 h-4 accent-navy-900"><i class="fa-solid fa-people-group text-gold-600 w-4 text-center"></i><span>ทีม ${t}</span></label>`).join('')}
+                        </div>
+                        <div class="text-[11px] text-gray-500 mt-1.5">ส่วนที่ไม่เลือกจะไม่แสดงในภาพ ตารางสรุปยอด และข้อความรายงาน (เส้นสายต่อข้ามส่วนที่ซ่อนให้เอง)</div>
                     </div>
                     <div>
                         <div class="flex items-center justify-between mb-2">
@@ -7597,7 +7989,7 @@ ${st.leader2Name}
                     <div class="rounded-xl border border-gold-500/40 bg-amber-50/50 p-3 text-xs text-navy-900">
                         <div class="font-semibold mb-1"><i class="fa-solid fa-calculator text-gold-600 mr-1"></i>ยอดวันนี้ (ภาพรวม)</div>
                         ยอดเต็ม <b>${S.total}</b> นาย • ลา <b class="text-amber-700">${S.leave}</b> • ติดภารกิจ <b class="text-blue-700">${S.duty}</b> • เหลือ <b class="text-emerald-700">${S.remain}</b>
-                        <div class="text-gray-600 mt-0.5">${S.groups.map(g => `${escHtml(g.key === 'HQ' ? 'ผกก./รอง' : g.label)} ${g.total}/${g.remain}`).join(' • ')} <span class="text-gray-400">(ยอดเต็ม/เหลือ)</span></div>
+                        <div class="text-gray-600 mt-0.5">${S.groups.map(g => `${escHtml(g.short || g.label)} ${g.total}/${g.remain}`).join(' • ')} <span class="text-gray-400">(ยอดเต็ม/เหลือ)</span></div>
                     </div>
                 </div>
             `, { type: 'orgExportOpts' });
@@ -7605,6 +7997,7 @@ ${st.leader2Name}
             document.getElementById('modalSaveBtn').innerHTML = '<i class="fa-solid fa-image mr-1.5"></i> สร้างภาพ';
         }
         function orgXpCheckAll(on) { document.querySelectorAll('input[name="oxp_f"]').forEach(cb => { cb.checked = on; }); }
+        function orgXpCheckParts(on) { document.querySelectorAll('input[name="oxp_sec"], input[name="oxp_lv"], input[name="oxp_team"]').forEach(cb => { cb.checked = on; }); }
 
         function submitOrgExportOpts() {
             const o = { mode: (document.querySelector('input[name="oxp_mode"]:checked') || {}).value === 'brief' ? 'brief' : 'full', layout: (document.getElementById('oxp_layout') || {}).value || '4' };
@@ -7613,6 +8006,13 @@ ${st.leader2Name}
             const on = new Set(Array.from(document.querySelectorAll('input[name="oxp_f"]:checked')).map(cb => cb.value));
             ORG_XP_FIELDS.forEach(f => { o[f.k] = on.has(f.k); });
             if (!o.rank && !o.first && !o.last && !o.photo && !o.pos) return showStatusPopup('ยังไม่ได้เลือกข้อมูล', 'เลือกอย่างน้อย 1 อย่าง เช่น ภาพ ยศ ชื่อ สกุล หรือตำแหน่ง', 'edit', 2200);
+            // v2.11.0: ส่วนที่จะรายงาน
+            const offOf = (name, all) => { const on2 = new Set(Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value)); return all.filter(k => !on2.has(k)); };
+            o.secOff = offOf('oxp_sec', orgSections().map(s2 => s2.key));
+            o.lvOff = offOf('oxp_lv', ORG_TEAM_LEVELS.map(l => l.key));
+            o.teamOff = offOf('oxp_team', ORG_TEAMS.slice());
+            const F = orgXpFilter(o);
+            if (!F.secs.length && !(F.levels.length && F.teams.length)) return showStatusPopup('ยังไม่ได้เลือกส่วนที่จะรายงาน', 'เลือกอย่างน้อย 1 ส่วน เช่น ผู้กำกับการ / สารวัตร หรือทีม พร้อมระดับในทีม', 'edit', 2400);
             try { localStorage.setItem('hanuman_org_xp', JSON.stringify(o)); } catch (e) {}
             closeModal();
             generateOrgChartImage(o);
@@ -7653,14 +8053,30 @@ ${st.leader2Name}
             canvasEl.style.transform = 'none';
             orgForcedCols = cols;
             applyOrgColsClass(cols);
-            if (o.date) orgApplySummaryDate(o.date);
+            // v2.11.0: ซ่อนส่วน / ทีม / ระดับในทีม ที่ไม่ได้เลือกรายงาน
+            const F = orgXpFilter(o);
+            const hidEls = [];
+            const hide = (el) => { if (el && !el.classList.contains('xp-hide')) { el.classList.add('xp-hide'); hidEls.push(el); } };
+            orgSections().forEach(sec => { if (!F.secs.includes(sec.key)) hide(document.getElementById('org-secrow-' + sec.key)); });
+            const showTeams = F.levels.length ? F.teams : [];
+            ORG_TEAMS.forEach(t => { if (!showTeams.includes(t)) hide(document.getElementById('org-team-' + t)); });
+            ORG_TEAM_LEVELS.forEach(l => { if (!F.levels.includes(l.key)) canvasEl.querySelectorAll(`.oc-level[data-row="${l.key}"]`).forEach(hide); });
+            const teamsWrap = canvasEl.querySelector('.oc-teams');
+            const prevGrid = teamsWrap ? teamsWrap.style.gridTemplateColumns : '';
+            if (teamsWrap) {
+                if (!showTeams.length) hide(teamsWrap);
+                else if (showTeams.length < cols) teamsWrap.style.gridTemplateColumns = `repeat(${showTeams.length}, minmax(0, 1fr))`;
+            }
+            orgApplySummaryDate(o.date || null, F);
             drawOrgConnectorLines();
 
             const restore = () => {
                 canvasEl.classList.remove('oc-exporting', ...xpCls);
+                hidEls.forEach(el => el.classList.remove('xp-hide'));
+                if (teamsWrap) teamsWrap.style.gridTemplateColumns = prevGrid;
                 orgForcedCols = null;
                 applyOrgColsClass(orgEffectiveCols());
-                if (o.date) orgApplySummaryDate(orgSumDate);
+                orgApplySummaryDate(orgSumDate);
                 canvasEl.style.transform = prevTransform;
                 drawOrgConnectorLines();
                 if (!orgChartUserZoomed) fitOrgChartToViewport();
@@ -7708,7 +8124,7 @@ ${st.leader2Name}
             return st.cat === 'leave' ? String(st.label || 'ลา') : 'ติดภารกิจ';
         }
         function buildOrgBriefSheet(o) {
-            const S = orgSummary(o.date || null);
+            const S = orgSummary(o.date || null, orgXpFilter(o));
             const el = document.createElement('div');
             el.className = 'oc-brief' + (o.layout === '1' ? ' narrow' : '');
             const memberRow = (m) => {
@@ -7723,8 +8139,8 @@ ${st.leader2Name}
                 </div>`;
             };
             const teamBox = (g) => `
-                <div class="ob-team ${g.key === 'HQ' ? 'ob-hq' : 'oc-team-' + g.key}">
-                    <div class="ob-team-h">${escHtml(g.key === 'HQ' ? 'ผู้บังคับบัญชา (ผกก. / รอง ผกก.)' : g.label)}<span>ยอดเต็ม ${g.total} • ลา ${g.leave.length} • ภารกิจ ${g.duty.length} • เหลือ ${g.remain}</span></div>
+                <div class="ob-team ${g.top ? 'ob-hq' : 'oc-team-' + g.key}">
+                    <div class="ob-team-h">${escHtml(g.label)}<span>ยอดเต็ม ${g.total} • ลา ${g.leave.length} • ภารกิจ ${g.duty.length} • เหลือ ${g.remain}</span></div>
                     ${g.members.map(memberRow).join('') || '<div class="ob-empty">ไม่มีกำลังพลในแผนภาพ</div>'}
                 </div>`;
             el.innerHTML = `
@@ -7732,6 +8148,7 @@ ${st.leader2Name}
                     <div class="ob-eyebrow">กองบังคับการปราบปราม • หน่วยปฏิบัติการพิเศษหนุมาน</div>
                     <div class="ob-title">สรุปแผนภาพสายการบังคับบัญชา</div>
                     <div class="ob-sub">ยอดกำลังพล ประจำวันที่ ${escHtml(formatThaiDateFullYear(S.date))}</div>
+                    <div class="ob-parts">ส่วนที่รายงาน: ${escHtml(orgXpFilterText(o))}</div>
                 </div>
                 <section class="oc-sum">${orgSummaryInnerHtml(S)}</section>
                 <div class="ob-grid">${S.groups.map(teamBox).join('')}</div>
@@ -7740,14 +8157,15 @@ ${st.leader2Name}
         }
         function buildOrgReportText(o) {
             o = o || orgXpOpts();
-            const S = orgSummary(o.date || null);
+            const S = orgSummary(o.date || null, orgXpFilter(o));
             const names = orgXpTextNames();
             const dutyLbl = (st) => String(st.label || '').replace(/^ภารกิจ:\s*/, '');
             const L = ['เรียน ผู้บังคับบัญชา', '', `       สรุปยอดกำลังพลตามแผนภาพสายการบังคับบัญชา ประจำวันที่ ${formatThaiDateFullYear(S.date)}`,
                 `ยอดเต็ม ${S.total} นาย (นายตำรวจ ${S.officer} / ชั้นประทวน ${S.trooper})`,
                 `ลา ${S.leave} นาย • ติดภารกิจ ${S.duty} นาย • เหลือปฏิบัติงาน ${S.remain} นาย`, ''];
+            if ((o.secOff || []).length || (o.teamOff || []).length || (o.lvOff || []).length) L.splice(3, 0, `ส่วนที่รายงาน: ${orgXpFilterText(o)}`);
             S.groups.forEach((g, i) => {
-                L.push(`${i + 1}. ${g.key === 'HQ' ? 'ผู้บังคับบัญชา' : g.label} ยอดเต็ม ${g.total} ลา ${g.leave.length} ภารกิจ ${g.duty.length} เหลือ ${g.remain}`);
+                L.push(`${i + 1}. ${g.label} ยอดเต็ม ${g.total} ลา ${g.leave.length} ภารกิจ ${g.duty.length} เหลือ ${g.remain}`);
                 if (names) g.members.forEach(m => L.push(`   - ${m.level} ${orgXpName(m.node, o)}${m.st ? ` (${m.st.cat === 'leave' ? orgStatusText(m.st) : 'ภารกิจ: ' + dutyLbl(m.st)})` : ''}`));
                 else {
                     g.leave.forEach(x => L.push(`   - ลา: ${x.name} (${x.label})`));
@@ -7759,7 +8177,7 @@ ${st.leader2Name}
         }
 
         function openOrgExportPreview(o) {
-            const chosen = (o.mode === 'brief' ? 'สรุปแบบดูง่าย • ' : 'แผนภาพเต็ม • ') + ORG_XP_FIELDS.filter(f => o[f.k] && !(o.mode === 'brief' && ['badge', 'teamsub', 'lines', 'summary'].includes(f.k))).map(f => f.label).join(' • ');
+            const chosen = (o.mode === 'brief' ? 'สรุปแบบดูง่าย • ' : 'แผนภาพเต็ม • ') + 'ส่วน: ' + orgXpFilterText(o) + ' • ' + ORG_XP_FIELDS.filter(f => o[f.k] && !(o.mode === 'brief' && ['badge', 'teamsub', 'lines', 'summary'].includes(f.k))).map(f => f.label).join(' • ');
 
             openModal('ตัวอย่างแผนภาพก่อนส่งออก (JPEG / PDF / LINE)', `
                 <div class="space-y-4">
@@ -7844,8 +8262,8 @@ ${st.leader2Name}
         function getAllHierarchyNodes() {
             const oh = db.orgHierarchy;
             const all = [];
-            oh.row1.forEach(n => all.push({ ...n, rowLabel: 'แถว 1 (ผกก.)' }));
-            oh.row2.forEach(n => all.push({ ...n, rowLabel: 'แถว 2 (รอง ผกก.)' }));
+            ensureOrgHierarchy();
+            oh.sections.forEach(sec => oh[sec.key].forEach(n => all.push({ ...n, rowLabel: sec.label })));
             ORG_TEAMS.forEach(t => {
                 oh.row3[t].forEach(n => all.push({ ...n, rowLabel: `แถว 3 (สว. ทีม ${t})` }));
                 oh.row4[t].forEach(n => all.push({ ...n, rowLabel: `แถว 4 (รอง สว. ทีม ${t})` }));
@@ -7855,17 +8273,17 @@ ${st.leader2Name}
         }
 
         function openHierarchyNodeModal(rowKey, teamKey = null, nodeId = null, addDirection = 'horizontal') {
+            ensureOrgHierarchy();
             const oh = db.orgHierarchy;
-            const targetArr = teamKey ? oh[rowKey][teamKey] : oh[rowKey];
-            const node = nodeId ? targetArr.find(x => x.id === nodeId) : { team: teamKey || 'กองบัญชาการ' };
-
-            const rowNames = {
-                row1: 'แถวที่ 1 : ผู้กำกับการ',
-                row2: 'แถวที่ 2 : รองผู้กำกับการ',
-                row3: `แถวที่ 3 : สารวัตร (ทีม ${teamKey})`,
-                row4: `แถวที่ 4 : รองสารวัตร (ทีม ${teamKey})`,
-                row5: `แถวที่ 5 : กำลังพลประจำทีม (ทีม ${teamKey})`
-            };
+            const targetArr = orgArrOf(rowKey, teamKey);
+            if (!targetArr) return;
+            const node = (nodeId ? targetArr.find(x => x.id === nodeId) : null) || { team: teamKey || 'กองบัญชาการ' };
+            if (nodeId && !node.id) nodeId = null;
+            // v2.11.0: ย้ายการ์ดไปส่วนอื่นได้ (เช่น ย้ายสารวัตรจากกรอบทีมขึ้นไปส่วน "สารวัตร")
+            const curPlace = rowKey + '|' + (teamKey || '');
+            const placeOpts = `
+                <optgroup label="ส่วนบน">${oh.sections.map(sec => `<option value="${sec.key}|" ${curPlace === sec.key + '|' ? 'selected' : ''}>${escHtml(sec.label)}</option>`).join('')}</optgroup>
+                ${ORG_TEAMS.map(t => `<optgroup label="ทีม ${t}">${ORG_TEAM_LEVELS.map(l => `<option value="${l.key}|${t}" ${curPlace === l.key + '|' + t ? 'selected' : ''}>${l.long} — ทีม ${t}</option>`).join('')}</optgroup>`).join('')}`;
 
             const personnelOptions = sortPersonnelByRank(db.personnel).map(p => `
                 <option value="${p.id}" ${node.personnelId === p.id ? 'selected' : ''}>
@@ -7873,7 +8291,7 @@ ${st.leader2Name}
                 </option>
             `).join('');
 
-            openModal(`${nodeId ? 'แก้ไข' : 'เพิ่มข้อมูลใน '}${rowNames[rowKey]}`, `
+            openModal(`${nodeId ? 'แก้ไข' : 'เพิ่มข้อมูลใน '}${orgRowLabel(rowKey, teamKey)}`, `
                 <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white p-4 rounded-xl border border-gold-500/40 mb-4">
                     <div class="text-xs font-bold text-gold-400 uppercase tracking-wide mb-2"><i class="fa-solid fa-database mr-1.5"></i> ดึงข้อมูลจากฐานข้อมูลนายตำรวจ / กำลังพลทั้งหมด</div>
                     <div class="flex flex-col sm:flex-row gap-2">
@@ -7911,6 +8329,11 @@ ${st.leader2Name}
                         <label class="block text-sm font-medium mb-1">สังกัด / ทีม</label>
                         <input type="text" id="f_team" value="${node.team || (teamKey || 'กองบัญชาการ')}" class="w-full border rounded-xl px-3.5 py-2">
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1"><i class="fa-solid fa-layer-group text-gold-600 mr-1"></i>แสดงในส่วน</label>
+                        <select id="f_place" class="w-full border rounded-xl px-3 py-2 text-sm">${placeOpts}</select>
+                        <div class="text-[11px] text-gray-500 mt-1">เปลี่ยนเพื่อย้ายการ์ดไปส่วนอื่น เช่น ย้ายสารวัตรจากกรอบทีมขึ้นไปส่วน "สารวัตร" ด้านบน</div>
+                    </div>
                 </div>
             `, { type: 'hierarchyNode', rowKey, teamKey, nodeId, addDirection });
         }
@@ -7935,10 +8358,10 @@ ${st.leader2Name}
             showConfirmPopup('ลบตำแหน่งออกจากแผนผัง', 'ยืนยันการลบตำแหน่งนี้ออกจากแผนภาพสายการบังคับบัญชาใช่หรือไม่?', () => {
                 ensureOrgHierarchy();
                 const oh = db.orgHierarchy;
-                const arr = teamKey ? oh[rowKey][teamKey] : oh[rowKey];
+                const arr = orgArrOf(rowKey, teamKey) || [];
                 const node = arr.find(x => x.id === nodeId);
                 if (teamKey) oh[rowKey][teamKey] = arr.filter(x => x.id !== nodeId);
-                else oh[rowKey] = arr.filter(x => x.id !== nodeId);
+                else if (orgSecOf(rowKey)) oh[rowKey] = arr.filter(x => x.id !== nodeId);
                 oh.links = oh.links.filter(l => l.from !== nodeId && l.to !== nodeId);
                 // v2.10.0: จำไว้ว่าผู้ใช้ลบคนนี้ออกเอง — การอัปเดตอัตโนมัติจะไม่เพิ่มกลับมา
                 if (node && node.personnelId && !oh.hiddenPids.includes(node.personnelId)) oh.hiddenPids.push(node.personnelId);
@@ -7952,8 +8375,7 @@ ${st.leader2Name}
             ensureOrgHierarchy();
             const oh = db.orgHierarchy;
             const outer = [
-                ...oh.row1.map(n => ({ id: n.id, label: `[ผกก.] ${n.name}` })),
-                ...oh.row2.map(n => ({ id: n.id, label: `[รอง ผกก.] ${n.name}` })),
+                ...oh.sections.map(sec => ({ id: 'sec:' + sec.key, label: `[ส่วน] ${sec.label}${oh[sec.key].length ? ' — ' + oh[sec.key].map(orgDisplayName).join(', ') : ''}` })),
                 ...ORG_TEAMS.map(t => ({ id: 'team:' + t, label: `[กรอบทีม] ทีม ${t}` }))
             ];
             const opts = (selIdx) => outer.map((o, i) => `<option value="${escHtml(o.id)}" ${i === selIdx ? 'selected' : ''}>${escHtml(o.label)}</option>`).join('');
@@ -7961,7 +8383,7 @@ ${st.leader2Name}
                 <div class="space-y-4">
                     <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-xs text-navy-900">
                         <i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>
-                        เส้นโยงจะแตะระหว่าง <b>กรอบนอกกับกรอบนอก</b> เท่านั้น (กรอบผู้บังคับบัญชา และกรอบทีม A / B / C / D) ไม่ลากเข้าไปภายในกรอบทีม
+                        เส้นโยงจะแตะระหว่าง <b>กรอบนอกกับกรอบนอก</b> เท่านั้น (กรอบส่วนบน เช่น ผกก. / รอง ผกก. / สารวัตร และกรอบทีม A / B / C / D) ไม่ลากเข้าไปภายในกรอบทีม
                     </div>
                     <div>
                         <label class="block text-sm font-medium mb-1">จากผู้บังคับบัญชา (จุดเริ่มต้นเส้น)</label>
@@ -8998,6 +9420,7 @@ ${st.leader2Name}
             if (type === 'autoDutyHanuman') { runDutyHanumanAuto(); return; }
             if (type === 'orgAutoPull') { runOrgAutoPull(); return; }
             if (type === 'orgExportOpts') { submitOrgExportOpts(); return; }
+            if (type === 'orgSection') { submitOrgSection(); return; }
             if (type === 'w5ClearMonth') { submitW5ClearMonth(); return; }
             if (type === 'presetManage') { submitPresetManager(currentModalContext.key); return; }
             if (type === 'exportPreview') { closeModal(); return; }
@@ -9130,7 +9553,6 @@ ${st.leader2Name}
             } else if (type === 'hierarchyNode') {
                 const { rowKey, teamKey, nodeId } = currentModalContext;
                 const oh = db.orgHierarchy;
-                const targetArr = teamKey ? oh[rowKey][teamKey] : oh[rowKey];
                 const nameVal = document.getElementById('f_name').value.trim();
                 const pid = document.getElementById('f_personnelId').value || '';
                 const person = pid ? db.personnel.find(x => x.id === pid) : null;
@@ -9146,18 +9568,30 @@ ${st.leader2Name}
                     position: document.getElementById('f_pos').value,
                     team: document.getElementById('f_team').value
                 };
-                // v2.10.0: วางกำลังพลในทีมที่ไม่ตรงกับสังกัด -> ปักหมุดไว้ ไม่ให้การอัปเดตอัตโนมัติย้ายออก
-                if (person && teamKey && orgTeamKeyOf(person.team) !== teamKey) obj.pinned = true;
+                // v2.11.0: ส่วนปลายทาง (ย้ายการ์ดไปส่วนอื่นได้)
+                const [pRow, pTeam] = String((document.getElementById('f_place') || {}).value || (rowKey + '|' + (teamKey || ''))).split('|');
+                const dRow = orgArrOf(pRow, pTeam || null) ? pRow : rowKey;
+                const dTeam = orgArrOf(pRow, pTeam || null) ? (pTeam || null) : teamKey;
+                const movedPlace = dRow !== rowKey || (dTeam || null) !== (teamKey || null);
+                const srcArr = orgArrOf(rowKey, teamKey) || [];
+                const old = nodeId ? srcArr.find(x => x.id === nodeId) : null;
+                const oldIdx = old && !movedPlace ? srcArr.indexOf(old) : -1;
+                if (old && old.pinned && !movedPlace) obj.pinned = true;
+                // วางในทีมที่ไม่ตรงสังกัด หรือย้ายลงจากส่วนบนมาไว้ในทีมเอง => ปักหมุด ไม่ให้การอัปเดตอัตโนมัติย้ายออก
+                if (person && dTeam && (orgTeamKeyOf(person.team) !== dTeam || (movedPlace && !teamKey))) obj.pinned = true;
+                if (nodeId) {
+                    if (teamKey) oh[rowKey][teamKey] = oh[rowKey][teamKey].filter(x => x.id !== nodeId);
+                    else if (orgSecOf(rowKey)) oh[rowKey] = oh[rowKey].filter(x => x.id !== nodeId);
+                }
                 if (person) {
                     // คนเดียวกันอยู่ในแผนภาพได้ที่เดียว (ย้ายมาตำแหน่งใหม่) และนำออกจากรายชื่อที่เคยลบออก
                     const strip = (arr) => arr.filter(x => x.id === obj.id || x.personnelId !== pid);
-                    oh.row1 = strip(oh.row1); oh.row2 = strip(oh.row2);
+                    oh.sections.forEach(sec => { oh[sec.key] = strip(oh[sec.key]); });
                     ['row3', 'row4', 'row5'].forEach(k => ORG_TEAMS.forEach(t => { oh[k][t] = strip(oh[k][t]); }));
                     oh.hiddenPids = (oh.hiddenPids || []).filter(x => x !== pid);
                 }
-                const arrNow = teamKey ? oh[rowKey][teamKey] : oh[rowKey];
-                const idx = nodeId ? arrNow.findIndex(x => x.id === nodeId) : -1;
-                if (idx >= 0) arrNow[idx] = obj; else arrNow.push(obj);
+                const arrNow = orgArrOf(dRow, dTeam);
+                if (oldIdx >= 0) arrNow.splice(Math.min(oldIdx, arrNow.length), 0, obj); else arrNow.push(obj);
             } else if (type === 'addOrgLink') {
                 const fromId = document.getElementById('f_link_from').value;
                 const toId = document.getElementById('f_link_to').value;
@@ -11727,7 +12161,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.10.1';
+        const APP_VERSION = '2.11.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
