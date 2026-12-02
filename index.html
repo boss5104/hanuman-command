@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.19.0: ปุ่ม “ติดตั้งแอปลงเครื่อง” กดครั้งเดียวติดตั้งให้ทันที • รปจ. ตั้งเวลาเริ่ม = เวลาสิ้นสุด (เช่น 09.00 – 09.00 น.) บันทึกได้ หมายถึงครบ 24 ชม.">
+    <meta name="app-update-note" content="อัปเดต v2.20.0: รปจ. ลงหลายกิจกรรม หลายช่วงเวลาพร้อมกันได้ • วางข้อความ รปจ. จาก LINE แล้วระบบแยกเป็นตารางให้เอง (รวมกับของเดิมไม่สร้างซ้ำ)">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -9679,6 +9679,7 @@ ${st.leader2Name}
             if (type === 'cmdRestore') { submitCmdRestore(); return; }
             if (type === 'rsLeave') { rsSubmitLeave(); return; }
             if (type === 'rpjItem') { rpjSubmitItem(); return; }
+            if (type === 'rpjBulk') { rpjSubmitBulk(); return; }
             if (type === 'rpjCopy') { rpjSubmitCopy(); return; }
             if (type === 'rpjCfg') { rpjSubmitCfg(); return; }
             if (type === 'rpjClear') { rpjSubmitClear(); return; }
@@ -12418,7 +12419,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.19.0';
+        const APP_VERSION = '2.20.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -17985,6 +17986,7 @@ ${st.leader2Name}
             container.innerHTML = `
                 ${rsHeroHtml('fa-book-bookmark', 'ระเบียบปฏิบัติประจำ (รปจ.)', `กิจกรรมประจำวันของทีม High / Low / Rest วันจันทร์ – อาทิตย์${unit ? ' • ' + escHtml(unit) : ''}`,
                     `<button type="button" onclick="rpjOpenItem(null, { status: '${RPJ_ST.includes(tab) ? tab : 'High'}' })" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มกิจกรรม</button>
+                     <button type="button" onclick="rpjOpenBulk({ status: '${RPJ_ST.includes(tab) ? tab : 'High'}' })" class="${RS_BTN_GOLD}" title="ลงหลายกิจกรรม หลายช่วงเวลาในครั้งเดียว หรือวางข้อความจาก LINE"><i class="fa-solid fa-layer-group mr-1.5"></i>ลงหลายช่วงเวลา / วางจาก LINE</button>
                      <button type="button" onclick="rpjOpenExport()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i>สรุป / ส่งออก</button>
                      <button type="button" onclick="rpjOpenCfg()" class="${RS_BTN_GHOST}" title="ชื่อหน่วย คำอธิบายสถานะ และหมายเหตุท้ายรายงาน"><i class="fa-solid fa-sliders mr-1.5"></i>ตั้งค่ารายงาน</button>
                      ${rpjBackup() ? `<button type="button" onclick="rpjRestore()" class="${RS_BTN_GHOST}" title="กู้คืนข้อมูลที่ล้างไปล่าสุด (เก็บไว้ในเครื่องนี้)"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i>กู้คืนข้อมูลที่ล้าง</button>` : ''}
@@ -17999,9 +18001,10 @@ ${st.leader2Name}
             return `<div class="glass-card rounded-2xl p-5 mb-4 border-2 border-dashed border-gold-500/50 text-center">
                 <div class="w-14 h-14 mx-auto rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-book-open"></i></div>
                 <div class="text-base font-bold text-navy-900">ยังไม่มีระเบียบปฏิบัติประจำ</div>
-                <p class="text-sm text-gray-500 font-body mt-1 mb-4">กดปุ่ม <b>+</b> ในการ์ดแต่ละวันเพื่อกรอกกิจกรรม หรือโหลดตัวอย่าง รปจ. มาแก้ไขต่อ (แก้ / ลบได้ทั้งหมด)</p>
+                <p class="text-sm text-gray-500 font-body mt-1 mb-4">กดปุ่ม <b>+</b> ในการ์ดแต่ละวันเพื่อกรอกกิจกรรม วางข้อความ รปจ. จาก LINE ให้แยกเป็นตารางเอง หรือโหลดตัวอย่าง รปจ. มาแก้ไขต่อ (แก้ / ลบได้ทั้งหมด)</p>
                 <div class="flex flex-wrap justify-center gap-2">
                     <button type="button" onclick="rpjOpenItem(null, { status: 'High' })" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-sm font-semibold"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มกิจกรรมแรก</button>
+                    <button type="button" onclick="rpjOpenBulk({ status: 'High', paste: true })" class="px-4 py-2 rounded-xl bg-[#06c755] hover:bg-[#05b14c] text-white text-sm font-semibold"><i class="fa-brands fa-line mr-1.5"></i>วางข้อความจาก LINE</button>
                     <button type="button" onclick="rpjLoadSample()" class="btn-formal px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>โหลดตัวอย่าง รปจ.</button>
                     ${rpjBackup() ? `<button type="button" onclick="rpjRestore()" class="px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-sm font-semibold text-navy-900"><i class="fa-solid fa-clock-rotate-left mr-1.5 text-gold-600"></i>กู้คืนข้อมูลที่ล้าง (${rpjBackup().items.length})</button>` : ''}
                 </div>
@@ -18055,6 +18058,7 @@ ${st.leader2Name}
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="rpjOpenItem(null, { status: '${s}' })" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold"><i class="fa-solid fa-plus mr-1"></i>เพิ่มกิจกรรม</button>
+                        <button type="button" onclick="rpjOpenBulk({ status: '${s}' })" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-semibold"><i class="fa-solid fa-layer-group mr-1"></i>ลงหลายช่วงเวลา / วางจาก LINE</button>
                         <button type="button" onclick="rpjOpenCopy('${s}', 0)" class="btn-formal px-3 py-2 rounded-xl text-xs font-semibold" ${mine.length ? '' : 'disabled'}><i class="fa-regular fa-copy mr-1"></i>คัดลอกทั้งสัปดาห์ไปสถานะอื่น</button>
                         <button type="button" onclick="rpjOpenExport({ statuses: ['${s}'], layout: 'week', view: rpjView() })" class="btn-formal px-3 py-2 rounded-xl text-xs font-semibold"><i class="fa-solid fa-file-export mr-1"></i>ส่งออก ${M.label}</button>
                     </div>
@@ -18078,6 +18082,7 @@ ${st.leader2Name}
                     ${isToday ? '<span class="rpj-today">วันนี้</span>' : ''}
                     <span class="ml-auto text-[11px] text-gray-500 whitespace-nowrap">${list.length} รายการ${mins ? ` • ${rpjHrs(mins)} ชม.` : ''}</span>
                     ${list.length ? `<button type="button" onclick="rpjOpenCopy('${s}', ${d.k})" class="rpj-ib" title="คัดลอกกิจกรรมวัน${d.full}ไปวัน / สถานะอื่น"><i class="fa-regular fa-copy"></i></button>` : ''}
+                    <button type="button" onclick="rpjOpenBulk({ status: '${s}', day: ${d.k} })" class="rpj-ib" title="ลงหลายช่วงเวลาของวัน${d.full} / วางจาก LINE"><i class="fa-solid fa-layer-group"></i></button>
                     <button type="button" onclick="rpjOpenItem(null, { status: '${s}', day: ${d.k} })" class="rpj-ib" title="เพิ่มกิจกรรมวัน${d.full}"><i class="fa-solid fa-plus"></i></button>
                 </div>
                 <div class="flex-1">
@@ -18457,6 +18462,8 @@ ${st.leader2Name}
             const multi = !!(id && it && day && it.days.length > 1);
             const qk = (label, vals) => `<button type="button" onclick="rpjPickSet('rpjDayPick', [${vals.join(',')}])" class="rpj-qk">${label}</button>`;
             openModal(id ? 'แก้ไขกิจกรรม รปจ.' : (ctx.copyOf ? 'ทำสำเนากิจกรรม รปจ.' : 'เพิ่มกิจกรรม รปจ.'), `
+                ${id || ctx.copyOf ? '' : `<button type="button" onclick="rpjOpenBulk({ status: (rpjPicked('rpjStPick')[0] || '${sts[0]}'), day: ${day || 0} })" class="w-full p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-left hover:bg-amber-100">
+                    <i class="fa-solid fa-layer-group mr-1"></i>มีหลายช่วงเวลา? <b class="underline">ลงหลายช่วงเวลาพร้อมกัน / วางข้อความจาก LINE</b> ให้แยกเป็นตารางเอง</button>`}
                 ${multi ? `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900"><i class="fa-solid fa-link mr-1"></i>กิจกรรมนี้ใช้ร่วมกัน <b>${escHtml(rpjDaysLabel(it.days))}</b> — แก้ไขแล้วเปลี่ยนทุกวัน
                     <button type="button" onclick="rpjSplitEdit('${id}', ${day})" class="ml-1 font-bold text-sky-700 underline">แยกแก้เฉพาะวัน${rpjDay(day).full}</button></div>` : ''}
                 <div>
@@ -18782,6 +18789,536 @@ ${st.leader2Name}
             saveDB();
             render();
             showStatusPopup('โหลดตัวอย่าง รปจ. เรียบร้อย', `เพิ่ม ${S.length} กิจกรรม — แตะรายการเพื่อแก้ไขให้ตรงกับหน่วย`, 'success', 2600);
+        }
+
+        // =====================================================================
+        // v2.20.0: ลงหลายช่วงเวลาพร้อมกัน / วางข้อความจาก LINE แล้วแยกเป็นตาราง รปจ.
+        //  - กรอกเป็นตาราง: หลายกิจกรรม หลายช่วงเวลา ในครั้งเดียว (แต่ละแถวเลือกสถานะ / วันแยกได้)
+        //  - วางข้อความจาก LINE: ระบบอ่านเวลา (06.00-07.00 / 0600 / 6:00 น. ถึง 7:00 น.) ชื่อกิจกรรม
+        //    หัวข้อสถานะ (High / Low / Rest) หัวข้อวัน (จันทร์ – ศุกร์ / ส.-อา. / ทุกวัน) และบรรทัดรายละเอียด
+        //    (📍 สถานที่ 👤 ผู้รับผิดชอบ 👕 การแต่งกาย) — อ่านข้อความที่ส่งออกจากเมนูนี้กลับเข้ามาได้ด้วย
+        //  - บันทึกแบบรวม (merge): กิจกรรมเดียวกัน (สถานะ เวลา ชื่อ ตรงกัน) รวมวันเข้าด้วยกัน ไม่สร้างซ้ำ
+        //    เลือก "แทนที่ของเดิม" ได้ (สำรองไว้ กู้คืนได้ที่ปุ่ม “กู้คืนข้อมูลที่ล้าง”)
+        // =====================================================================
+        const RPJ_TP = '(?:[01]?\\d|2[0-4])\\s*[.:]\\s*[0-5]\\d|(?:[01]\\d|2[0-4])[0-5]\\d';
+        const RPJ_TU = '(?:\\s*(?:น\\.|นาฬิกา|hrs?\\.?|น(?=[\\s)\\]:,\\-–—~]|$)))?';
+        const RPJ_RANGE_RE = new RegExp(`(?:เวลา|ตั้งแต่(?:เวลา)?)?\\s*(${RPJ_TP})${RPJ_TU}\\s*(?:-+|–|—|~|ถึง(?:เวลา)?|to)\\s*(?:เวลา)?\\s*(${RPJ_TP})${RPJ_TU}`, 'gi');
+        const RPJ_ONE_RE = new RegExp(`(?:เวลา|ตั้งแต่(?:เวลา)?)?\\s*(${RPJ_TP})${RPJ_TU}`, 'gi');
+        const RPJ_DAY_WORDS = [
+            [1, /จันทร์/g], [2, /อังคาร/g], [3, /พุธ/g], [4, /พฤหัส(?:บดี)?/g], [5, /ศุกร์/g], [6, /เสาร์/g], [7, /อาทิตย์/g]
+        ];
+        const RPJ_DAY_ABBR = { 'จ': 1, 'อ': 2, 'พ': 3, 'พฤ': 4, 'ศ': 5, 'ส': 6, 'อา': 7 };
+        // เวลาเป็น 'HH:MM' (รับ 6 / 630 / 06.30 / 6:30 / 18.3) — คืน '' ถ้าอ่านไม่ได้
+        function rpjNormTime(t, isEnd) {
+            let s = String(t == null ? '' : t).trim().replace(/[๐-๙]/g, c => String(c.charCodeAt(0) - 0x0E50)).replace(/\s+/g, '').replace(/(น\.?|นาฬิกา)$/, '');
+            if (!s) return '';
+            let h, m;
+            let r = /^(\d{1,2})[.:](\d{1,2})$/.exec(s);
+            if (r) { h = +r[1]; m = r[2].length === 1 ? +r[2] * 10 : +r[2]; }
+            else if ((r = /^(\d{1,2})$/.exec(s))) { h = +r[1]; m = 0; }
+            else if ((r = /^(\d{1,2})(\d{2})$/.exec(s))) { h = +r[1]; m = +r[2]; }
+            else return '';
+            if (h > 24 || m > 59 || (h === 24 && m)) return '';
+            if (h === 24 && !isEnd) h = 0;
+            return `${pad2(h)}:${pad2(m)}`;
+        }
+        function rpjThaiNum(s) { return String(s || '').replace(/[๐-๙]/g, c => String(c.charCodeAt(0) - 0x0E50)); }
+        // หาวันจากข้อความ เช่น "จันทร์ – ศุกร์", "ส.-อา.", "วันจันทร์ พุธ ศุกร์", "ทุกวัน", "ยกเว้นวันพุธ" — คืน null ถ้าไม่พบ
+        function rpjParseDays(txt) {
+            const s = String(txt || '');
+            if (/ทุกวัน|ทั้งสัปดาห์|everyday|every\s*day|daily/i.test(s) && !/ยกเว้น|เว้น(?:วัน)?/.test(s)) return RPJ_ALL_DAYS.slice();
+            const toks = [];
+            RPJ_DAY_WORDS.forEach(([k, re]) => { re.lastIndex = 0; let m; while ((m = re.exec(s))) toks.push({ k, i: m.index, e: m.index + m[0].length }); });
+            // อักษรย่อใช้เมื่อเขียนเป็นช่วง/รายการวันชัดเจน เช่น จ.-ศ. / (ส.-อา.) / จ. พ. ศ.
+            const ab = /(^|[\s(\[,/:\-–—~])(พฤ|อา|จ|อ|พ|ศ|ส)\.(?=\s*(?:[-–—~,/)\]]|ถึง|และ|$|\s(?:พฤ|อา|จ|อ|พ|ศ|ส)\.))/g;
+            let m;
+            while ((m = ab.exec(s))) { const i = m.index + m[1].length; if (!toks.some(t => i >= t.i && i < t.e)) toks.push({ k: RPJ_DAY_ABBR[m[2]], i, e: i + m[2].length + 1 }); }
+            toks.sort((a, b) => a.i - b.i);
+            let days = [];
+            if (toks.length) {
+                for (let j = 0; j < toks.length; j++) {
+                    const a = toks[j], b = toks[j + 1];
+                    if (b && /^\s*(?:วัน)?\s*(?:-+|–|—|~|ถึง)\s*(?:วัน)?\s*$/.test(s.slice(a.e, b.i))) {
+                        for (let d = a.k, n = 0; n < 7; d = d % 7 + 1, n++) { days.push(d); if (d === b.k) break; }
+                        j++;
+                    } else days.push(a.k);
+                }
+            }
+            if (/วันธรรมดา|วันทำการ|วันราชการ/.test(s)) days.push(1, 2, 3, 4, 5);
+            if (/วันหยุด|สุดสัปดาห์|เสาร์อาทิตย์/.test(s)) days.push(6, 7);
+            // "ทุกวัน ยกเว้นวันพุธ" / "เว้นวันอาทิตย์" → ตัดวันหลังคำว่า ยกเว้น ออก
+            const ex = /(?:ยกเว้น|เว้น)(?:วัน)?/.exec(s);
+            if (ex) {
+                const cut = toks.filter(t => t.i >= ex.index).map(t => t.k);
+                const keep = toks.filter(t => t.i < ex.index).length || /วันธรรมดา|วันทำการ|วันราชการ|วันหยุด|สุดสัปดาห์/.test(s.slice(0, ex.index)) ? days : RPJ_ALL_DAYS.slice();
+                days = keep.filter(d => !cut.includes(d));
+            }
+            days = Array.from(new Set(days)).sort((a, b) => a - b);
+            return days.length ? days : null;
+        }
+        // หาสถานะจากข้อความ เช่น "🔴 HIGH", "ทีม Low", "พักเวร" — คืน null ถ้าไม่พบ
+        function rpjParseSts(txt) {
+            const s = String(txt || '');
+            if (/ทุกสถานะ|ทุกทีม(?:\s*\(?\s*high|$)|high\s*[/,&+]\s*low\s*[/,&+]\s*rest/i.test(s)) return RPJ_ST.slice();
+            const out = [];
+            if (/(^|[^a-z])high([^a-z]|$)|ไฮ(?!ไลท์)|เตรียมพร้อมสูงสุด|🔴/i.test(s)) out.push('High');
+            if (/(^|[^a-z])low([^a-z]|$)|โลว์|เวรสนับสนุน|🟡/i.test(s)) out.push('Low');
+            if (/(^|[^a-z])rest([^a-z]|$)|เรสท์|พักเวร|🟢/i.test(s)) out.push('Rest');
+            return out.length ? out : null;
+        }
+        // ประเภทกิจกรรมจากชื่อ
+        function rpjGuessCat(title) {
+            const s = String(title || '');
+            const R = [
+                ['pt', /ออกกำลัง|กายบริหาร|วิ่ง|กีฬา|ฟิตเนส|\bpt\b/i],
+                ['roll', /ตรวจยอด|เคารพธง|ประชุม|ชี้แจง|รายงานตัว|สรุปผล|ยอดกำลังพล|แถวรวม|เรียกแถว/],
+                ['rest', /ภารกิจส่วนตัว|ตื่นนอน|พักผ่อน|รับประทานอาหาร|เข้านอน/],
+                ['train', /ฝึก|ยิงปืน|บรรยาย|อบรม|ทบทวน/],
+                ['ops', /ลาดตระเวน|ภารกิจ|ปฏิบัติการ|ตรวจตรา|ตั้งด่าน|จุดตรวจ|ออกตรวจ|สายตรวจ|คุ้มกัน|อารักขา/],
+                ['ready', /เวร|เตรียมพร้อม|ยาม|รักษาการณ์|ส่งมอบ|รับมอบ|ความพร้อม/],
+                ['admin', /ธุรการ|บำรุง|ทำความสะอาด|ซ่อม|เอกสาร|พัสดุ|ล้างรถ|เก็บกวาด/],
+                ['rest', /พัก|นอน|อาหาร|ส่วนตัว|อิสระ|ตื่น|อาบน้ำ|ลำลอง/]
+            ];
+            const hit = R.find(([, re]) => re.test(s));
+            return hit ? hit[0] : 'other';
+        }
+        function rpjCleanTitle(t) {
+            return String(t || '')
+                .replace(/\((?:ข้ามวัน|\+1)\)/g, '')
+                .replace(/^[\s\-–—~:：=|>»►➤▶•·*_.,)\]]+/, '')
+                .replace(/[\s\-–—~:：=|,(\[]+$/, '')
+                .replace(/^(?:น\.|นาฬิกา)\s*/, '')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+        const RPJ_BULLET_RE = /^[\s​﻿]*(?:[-–—•·*▪️▫️◾◽►➤▶>»✅☑️✔️🔸🔹🔶🔷⭐️⭐👉]+\s*|\(?\d{1,2}[.)](?:\s+|$)|[๐-๙]{1,2}[.)](?:\s+|$))*/u;
+        // แยก "📍 ... 👤 ... 👕 ..." หรือ "สถานที่ ... / ผู้รับผิดชอบ ..." ออกเป็นช่อง
+        function rpjPickFields(txt) {
+            const out = {};
+            const s = String(txt || '');
+            const re = /(📍|👤|👮|👕|🧥|สถานที่\s*[:：]?|ผู้รับผิดชอบ\s*[:：]?|ผู้ควบคุม\s*[:：]?|ควบคุมโดย\s*[:：]?|การแต่งกาย\s*[:：]?|แต่งกาย\s*[:：]?|ชุดที่ใช้\s*[:：]?)/g;
+            const parts = [];
+            let m;
+            while ((m = re.exec(s))) parts.push({ i: m.index, e: m.index + m[0].length, k: m[1] });
+            if (!parts.length) return { rest: s.trim(), fields: out };
+            const rest = s.slice(0, parts[0].i).trim();
+            parts.forEach((p, j) => {
+                const v = rpjCleanTitle(s.slice(p.e, j + 1 < parts.length ? parts[j + 1].i : s.length));
+                if (!v) return;
+                const k = /📍|สถานที่/.test(p.k) ? 'place' : /👕|🧥|แต่งกาย|ชุด/.test(p.k) ? 'dress' : 'resp';
+                out[k] = out[k] ? out[k] + ' ' + v : v;
+            });
+            return { rest, fields: out };
+        }
+        // หาเวลาในบรรทัด (ไม่จับวันที่ เช่น 2.12.69 / 12/2569)
+        function rpjFindTime(line) {
+            const ok = (s, m) => {
+                const a = m.index + m[0].search(/\d/), b = m.index + m[0].length;
+                const pre = s[a - 1] || '', post = s.slice(b, b + 2);
+                return !/[\d./:]/.test(pre) && !/^[./:]?\d/.test(post) && !/^\//.test(post);
+            };
+            RPJ_RANGE_RE.lastIndex = 0;
+            let m;
+            while ((m = RPJ_RANGE_RE.exec(line))) {
+                if (!ok(line, m)) continue;
+                const a = rpjNormTime(m[1]), b = rpjNormTime(m[2], true);
+                if (a && b) return { start: a, end: b, i: m.index, e: m.index + m[0].length };
+            }
+            RPJ_ONE_RE.lastIndex = 0;
+            while ((m = RPJ_ONE_RE.exec(line))) {
+                if (!ok(line, m)) continue;
+                const preTxt = line.slice(0, m.index).replace(RPJ_BULLET_RE, '').replace(/[⏰🕐-🕧]/gu, '').trim();
+                const lead = !preTxt || (preTxt.length <= 14 && !!(rpjParseSts(preTxt) || rpjParseDays(preTxt)));
+                // เวลาเดี่ยว: ต้องขึ้นต้นบรรทัด หรือมีคำว่า เวลา / น. กำกับ (กันตัวเลขทั่วไป)
+                if (!lead && !/^(?:\s*)(?:เวลา|ตั้งแต่)/.test(m[0]) && !/(?:น\.|นาฬิกา)\s*$/.test(m[0])) continue;
+                const a = rpjNormTime(m[1]);
+                if (a) return { start: a, end: '', i: m.index, e: m.index + m[0].length };
+            }
+            return null;
+        }
+        // ข้อความ (จาก LINE) → แถวกิจกรรม [{ sts|null, days|null, start, end, title, detail, place, resp, dress, cat }]
+        //  sts / days = null หมายถึงใช้ค่าที่เลือกไว้ด้านบนของหน้าต่าง
+        function rpjParseText(text, opt = {}) {
+            const rows = [];
+            let ctxSts = null, ctxDays = null, innerDays = false, last = null, skipped = 0;
+            const lines = rpjThaiNum(String(text || '')).replace(/\r/g, '').replace(/[   ]/g, ' ').replace(/[–—−]/g, '–').split('\n');
+            for (let raw of lines) {
+                const line = raw.replace(/\s+$/, '');
+                const body = line.replace(RPJ_BULLET_RE, '').trim();
+                if (!body) { last = null; continue; }
+                if (/^(?:📌\s*)?คำอธิบาย\s*$|^จึงเรียนมา|^⏱️|^รวม(?:ทั้งสัปดาห์)?\s|^ชั่วโมงรวม/.test(body)) { if (/^(?:📌\s*)?คำอธิบาย|^จึงเรียนมา/.test(body)) break; last = null; continue; }
+                if (/^-?\s*ไม่มีกิจกรรม\s*-?$/.test(body)) { last = null; continue; }
+                const tm = rpjFindTime(line);
+                if (tm) {
+                    let before = line.slice(0, tm.i).replace(RPJ_BULLET_RE, '');
+                    let after = line.slice(tm.e);
+                    const row = { sts: ctxSts ? ctxSts.slice() : null, days: ctxDays ? ctxDays.slice() : null, start: tm.start, end: tm.end, title: '', detail: '', place: '', resp: '', dress: '', cat: '' };
+                    // สถานะ / วัน ที่เขียนนำหน้าเวลา (เช่น "High 06.00-07.00 ...") หรือในวงเล็บท้ายชื่อ (เช่น "... (จ.-ศ.)")
+                    const bSts = rpjParseSts(before), bDays = rpjParseDays(before);
+                    if (bSts || bDays) { if (bSts) row.sts = bSts; if (bDays) row.days = bDays; if (rpjCleanTitle(before.replace(/[🔴🟡🟢⏰📅]/gu, '')).length <= 24) before = ''; }
+                    after = after.replace(/\(([^()]{1,30})\)\s*$/, (all, inner) => {
+                        const d = /ข้ามวัน|\+1/.test(inner) ? null : rpjParseDays(inner), st = rpjParseSts(inner);
+                        if (d && rpjCleanTitle(inner.replace(/วัน|[-–~,.\sจอพฤศสา]|ถึง|ทุก|จันทร์|อังคาร|พุธ|พฤหัส(?:บดี)?|ศุกร์|เสาร์|อาทิตย์|ธรรมดา|ทำการ|หยุด/g, '')) === '') { row.days = d; return ''; }
+                        if (st && inner.replace(/high|low|rest|[\s/,&+]/gi, '') === '') { row.sts = st; return ''; }
+                        return all;
+                    });
+                    const f = rpjPickFields(after);
+                    let title = rpjCleanTitle(f.rest);
+                    const pre = rpjCleanTitle(before.replace(/[⏰🕐-🕧]/gu, ''));
+                    if (pre) title = title ? `${pre} ${title}` : pre;
+                    title = title.replace(/^[⏰🕐-🕧\s]+/u, '').replace(/^(?:น\.|นาฬิกา)\s*/, '').trim();
+                    Object.assign(row, f.fields);
+                    row.title = title;
+                    row.cat = rpjGuessCat(row.title);
+                    rows.push(row);
+                    last = row;
+                    continue;
+                }
+                // ไม่มีเวลา: หัวข้อสถานะ / วัน หรือรายละเอียดของกิจกรรมก่อนหน้า
+                const isDetail = last && /^\s*(?:[-•·*▪️]|📍|👤|👮|👕|🧥|\d{1,2}[.)]\s)/u.test(line) || (last && /^\s{2,}/.test(line));
+                const hSts = rpjParseSts(body), hDays = rpjParseDays(body);
+                const strongHead = /^[🔴🟡🟢📅]/u.test(body) || /^(?:ทีม|สถานะ|วัน|ประจำวัน|รปจ|ของทีม)/.test(body) || body.length <= 40;
+                if ((hSts || hDays) && (!isDetail || /^[🔴🟡🟢📅]/u.test(body)) && strongHead) {
+                    // หัวข้อสถานะใหม่: วันที่กำหนดไว้ใต้สถานะก่อนหน้าไม่ใช้ต่อ (วันที่กำหนดไว้ก่อนสถานะ เช่น "รปจ. ประจำวันจันทร์" ใช้ต่อ)
+                    if (hSts) { ctxSts = hSts; if (!hDays && innerDays) { ctxDays = null; innerDays = false; } }
+                    if (hDays) { ctxDays = hDays; innerDays = !!ctxSts; }
+                    last = null;
+                    continue;
+                }
+                if (last) {
+                    const f = rpjPickFields(body);
+                    ['place', 'resp', 'dress'].forEach(k => { if (f.fields[k]) last[k] = last[k] ? `${last[k]} ${f.fields[k]}` : f.fields[k]; });
+                    const rest = rpjCleanTitle(f.rest);
+                    if (rest) {
+                        if (!last.title) { last.title = rest; last.cat = rpjGuessCat(rest); }
+                        else last.detail = last.detail ? `${last.detail}\n${rest}` : rest;
+                    }
+                    continue;
+                }
+                skipped++;
+            }
+            const out = rows.filter(r => r.title || r.start);
+            // เติมเวลาสิ้นสุดจากเวลาเริ่มของรายการถัดไป (กลุ่มสถานะ / วันเดียวกัน)
+            if (opt.fillEnd !== false) {
+                out.forEach((r, i) => {
+                    if (r.end) return;
+                    const n = out[i + 1];
+                    if (n && n.start && String(n.sts) === String(r.sts) && String(n.days) === String(r.days) && n.start !== r.start) r.end = n.start;
+                });
+            }
+            return { rows: out, skipped };
+        }
+
+        // ---------- หน้าต่างลงหลายช่วงเวลา / วางจาก LINE ----------
+        let rpjBulk = null;
+        const RPJ_BULK_ST_OPTS = [['High'], ['Low'], ['Rest'], ['High', 'Low'], ['High', 'Rest'], ['Low', 'Rest'], ['High', 'Low', 'Rest']];
+        const RPJ_BULK_DAY_OPTS = [RPJ_ALL_DAYS, [1, 2, 3, 4, 5], [6, 7], [1], [2], [3], [4], [5], [6], [7]];
+        function rpjBulkRow(o = {}) {
+            return Object.assign({ sts: null, days: null, start: '', end: '', title: '', detail: '', place: '', resp: '', dress: '', cat: '', on: true, more: false }, o);
+        }
+        function rpjOpenBulk(ctx = {}) {
+            const sts = RPJ_ST.includes(ctx.status) ? [ctx.status] : ['High'];
+            const days = ctx.day ? [+ctx.day] : RPJ_ALL_DAYS.slice();
+            const all = rpjAll();
+            const st0 = rpjSuggestStart(sts[0], days[0], all);
+            rpjBulk = { rows: [rpjBulkRow({ start: st0 }), rpjBulkRow(), rpjBulkRow()], replace: false, fillEnd: true, mode: ctx.paste ? 'paste' : 'table' };
+            const qk = (label, vals) => `<button type="button" onclick="rpjPickSet('rpjBkDay', [${vals.join(',')}]); rpjBulkDraw()" class="rpj-qk">${label}</button>`;
+            openModal('ลงหลายช่วงเวลา / วางข้อความจาก LINE', `
+                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-body leading-relaxed">
+                    <i class="fa-solid fa-circle-info mr-1"></i>ลงได้หลายกิจกรรม หลายช่วงเวลาในครั้งเดียว — <b>กรอกในตาราง</b> หรือ <b>วางข้อความจาก LINE</b> แล้วกด “แยกเป็นตาราง”
+                    ระบบอ่านเวลา ชื่อกิจกรรม หัวข้อ High / Low / Rest และวัน (เช่น จันทร์ – ศุกร์) ให้เอง ตรวจ / แก้ในตารางก่อนบันทึกได้
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">สถานะ <span class="text-[11px] text-gray-500">(ค่าเริ่มต้นของทุกแถว • เลือกได้หลายสถานะ)</span></label>
+                    <div onclick="setTimeout(rpjBulkDraw)">${rpjPkHtml('rpjBkSt', RPJ_ST.map(s => ({ v: s, label: `${RPJ_META[s].label} <span class="font-medium text-[11px] opacity-80">${RPJ_META[s].th}</span>`, c: RPJ_META[s].color })), sts)}</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 flex flex-wrap items-center gap-1.5"><span class="mr-auto">วัน <span class="text-[11px] text-gray-500">(ค่าเริ่มต้นของทุกแถว)</span></span>${qk('ทุกวัน', RPJ_ALL_DAYS)}${qk('จันทร์ – ศุกร์', [1, 2, 3, 4, 5])}${qk('เสาร์ – อาทิตย์', [6, 7])}</label>
+                    <div onclick="setTimeout(rpjBulkDraw)">${rpjPkHtml('rpjBkDay', RPJ_DAYS.map(d => ({ v: String(d.k), label: d.full, c: d.color })), days.map(String))}</div>
+                </div>
+                <div class="rpj-seg w-full" style="display:flex">
+                    <button type="button" id="rpjBkTabT" onclick="rpjBulkMode('table')" class="flex-1"><i class="fa-solid fa-table-list mr-1"></i>กรอกเป็นตาราง</button>
+                    <button type="button" id="rpjBkTabP" onclick="rpjBulkMode('paste')" class="flex-1"><i class="fa-brands fa-line mr-1"></i>วางข้อความจาก LINE</button>
+                </div>
+                <div id="rpjBkPaste" class="space-y-2">
+                    <textarea id="rpjBkText" rows="8" class="w-full border rounded-xl px-3 py-2 text-sm font-body" placeholder="วางข้อความ รปจ. จาก LINE เช่น&#10;🔴 ทีม High วันจันทร์ – ศุกร์&#10;06.00-07.00 ออกกำลังกาย&#10;- สถานที่ สนามหน้าอาคาร&#10;08.00-08.30 น. เคารพธงชาติ ตรวจยอดกำลังพล&#10;08.30 – 12.00 เตรียมพร้อม ณ ที่ตั้ง&#10;18.00-06.00 เวรเตรียมพร้อมผลัดกลางคืน&#10;&#10;🟢 Rest เสาร์-อาทิตย์&#10;08.00 รายงานตัวทางกลุ่ม LINE"></textarea>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="rpjBulkParse()" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-sm font-semibold"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>แยกเป็นตาราง</button>
+                        <button type="button" onclick="rpjBulkClip()" class="btn-formal px-3 py-2 rounded-xl text-xs font-semibold"><i class="fa-regular fa-clipboard mr-1"></i>วางจากคลิปบอร์ด</button>
+                        <label class="flex items-center gap-1.5 text-xs text-navy-900 cursor-pointer"><input type="checkbox" id="rpjBkFill" class="w-4 h-4 accent-amber-600" checked>ไม่มีเวลาสิ้นสุด → ใช้เวลาเริ่มของรายการถัดไป</label>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <div class="text-sm font-bold text-navy-900 mr-auto"><i class="fa-solid fa-table-cells text-gold-600 mr-1.5"></i>ตารางกิจกรรม <span id="rpjBkCount" class="text-xs font-semibold text-gray-500"></span></div>
+                        <button type="button" onclick="rpjBulkSortRows()" class="rpj-qk" title="เรียงตามเวลาเริ่ม"><i class="fa-solid fa-arrow-down-1-9 mr-1"></i>เรียงเวลา</button>
+                        <button type="button" onclick="rpjBulkClearRows()" class="rpj-qk"><i class="fa-solid fa-eraser mr-1"></i>ล้างตาราง</button>
+                    </div>
+                    <div id="rpjBkRows" class="space-y-2"></div>
+                    <button type="button" onclick="rpjBulkAdd()" class="mt-2 w-full py-2.5 rounded-xl border-2 border-dashed border-gold-500/60 text-sm font-semibold text-gold-700 hover:bg-amber-50"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มช่วงเวลา</button>
+                </div>
+                <label class="flex items-start gap-2 p-2.5 rounded-xl border border-red-200 bg-red-50/60 cursor-pointer">
+                    <input type="checkbox" id="rpjBkReplace" class="w-4 h-4 mt-0.5 accent-red-600" onchange="rpjBulk.replace = this.checked; rpjBulkDraw()">
+                    <span class="text-xs text-red-900 font-body"><b>แทนที่ของเดิม</b> — ลบกิจกรรมเดิมของสถานะ / วันที่อยู่ในตารางนี้ก่อน แล้วใช้ตารางนี้แทน
+                    <span class="block text-[11px] text-red-700">ไม่เลือก = รวม (merge) กับของเดิม: กิจกรรมเดียวกันรวมวันเข้าด้วยกัน ไม่สร้างซ้ำ • สำรองไว้ กู้คืนได้</span></span>
+                </label>
+            `, { type: 'rpjBulk' });
+            setModalWide(true);
+            rpjBulkMode(rpjBulk.mode);
+            rpjBulkDraw();
+        }
+        function rpjBulkMode(m) {
+            if (!rpjBulk) return;
+            rpjBulk.mode = m;
+            const p = document.getElementById('rpjBkPaste');
+            if (p) p.classList.toggle('hidden', m !== 'paste');
+            const t = document.getElementById('rpjBkTabT'), q = document.getElementById('rpjBkTabP');
+            if (t) t.classList.toggle('on', m === 'table');
+            if (q) q.classList.toggle('on', m === 'paste');
+            if (m === 'paste') setTimeout(() => { const x = document.getElementById('rpjBkText'); if (x && !x.value) x.focus(); }, 50);
+        }
+        function rpjBulkDef() {
+            const sts = rpjPicked('rpjBkSt'), days = rpjPicked('rpjBkDay').map(Number).sort((a, b) => a - b);
+            return { sts: sts.length ? RPJ_ST.filter(s => sts.includes(s)) : [], days };
+        }
+        function rpjBulkEff(r, def) {
+            def = def || rpjBulkDef();
+            return { sts: r.sts && r.sts.length ? r.sts : def.sts, days: r.days && r.days.length ? r.days : def.days };
+        }
+        function rpjBulkStLabel(a) { return a.map(s => RPJ_META[s].label).join(' + '); }
+        function rpjBulkSel(i, k, val, opts, label, def) {
+            const cur = val && val.length ? val.join(',') : '';
+            const list = opts.map(o => o.join(','));
+            if (cur && !list.includes(cur)) list.push(cur);
+            return `<select onchange="rpjBulkSetArr(${i}, '${k}', this.value)" class="border rounded-lg px-1.5 py-1.5 text-xs bg-white text-navy-900 font-semibold max-w-full">
+                <option value="">${escHtml(`ตามด้านบน (${def || '-'})`)}</option>
+                ${list.map(v => `<option value="${v}" ${v === cur ? 'selected' : ''}>${escHtml(label(v.split(',')))}</option>`).join('')}
+            </select>`;
+        }
+        // ตรวจแถวเทียบกับของเดิม: ซ้ำ (เวลา + ชื่อเดียวกัน) / เวลาซ้อน
+        function rpjBulkCheck(r, def, all) {
+            const e = rpjBulkEff(r, def);
+            const out = { dup: 0, clash: [] };
+            if (!r.start || !r.title || rpjBulk.replace) return out;
+            const me = { id: '__me', start: r.start, end: r.end };
+            e.sts.forEach(s => e.days.forEach(d => rpjList(s, d, all).forEach(o => {
+                if (o.start === r.start && (o.end || '') === (r.end || '') && String(o.title).trim() === r.title.trim()) out.dup++;
+                else if (rpjConflicts([me, o]).size && !out.clash.includes(o.title)) out.clash.push(o.title);
+            })));
+            return out;
+        }
+        function rpjBulkDraw() {
+            const box = document.getElementById('rpjBkRows');
+            if (!box || !rpjBulk) return;
+            const def = rpjBulkDef(), all = rpjAll();
+            const dl = d => rpjDaysLabel(d.map(Number), true);
+            const tIn = (i, k, v, ph) => `<input type="text" inputmode="decimal" maxlength="5" value="${escHtml(rpjT(v))}" placeholder="${ph}" data-r="${i}" data-k="${k}" onchange="rpjBulkSetTime(${i}, '${k}', this)" class="w-[62px] border rounded-lg px-1.5 py-1.5 text-sm text-center font-semibold text-navy-900">`;
+            box.innerHTML = rpjBulk.rows.map((r, i) => {
+                const c = rpjCat(r.cat || rpjGuessCat(r.title));
+                const ck = rpjBulkCheck(r, def, all);
+                const e = rpjBulkEff(r, def);
+                const dur = r.start && r.end ? rpjDur(r) : 0;
+                const warn = [
+                    ck.dup ? `<span class="text-sky-700"><i class="fa-solid fa-code-merge mr-0.5"></i>มีอยู่แล้ว ${ck.dup} วัน — รวมกับของเดิม ไม่สร้างซ้ำ</span>` : '',
+                    ck.clash.length ? `<span class="text-amber-700"><i class="fa-solid fa-triangle-exclamation mr-0.5"></i>เวลาซ้อนกับ: ${escHtml(ck.clash.slice(0, 2).join(', '))}${ck.clash.length > 2 ? ` +${ck.clash.length - 2}` : ''}</span>` : '',
+                    r.title && !r.start ? '<span class="text-red-600"><i class="fa-solid fa-circle-exclamation mr-0.5"></i>ยังไม่มีเวลาเริ่ม</span>' : '',
+                    r.title && (!e.sts.length || !e.days.length) ? '<span class="text-red-600"><i class="fa-solid fa-circle-exclamation mr-0.5"></i>ยังไม่ได้เลือกสถานะ / วัน</span>' : ''
+                ].filter(Boolean).join(' • ');
+                return `<div class="rounded-xl border ${r.on ? 'border-gray-200 bg-white' : 'border-dashed border-gray-300 bg-gray-50 opacity-60'} p-2" style="border-left:4px solid ${c.color}">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <input type="checkbox" ${r.on ? 'checked' : ''} onchange="rpjBulk.rows[${i}].on = this.checked; rpjBulkDraw()" class="w-4 h-4 accent-amber-600" title="รวมแถวนี้ตอนบันทึก">
+                        <span class="text-[11px] font-bold text-gray-400 w-5 text-center">${i + 1}</span>
+                        ${tIn(i, 'start', r.start, 'เริ่ม')}<span class="text-gray-400">–</span>${tIn(i, 'end', r.end, 'ถึง')}
+                        <input type="text" data-r="${i}" data-k="title" value="${escHtml(r.title)}" list="rpjTitleList" placeholder="กิจกรรม / สิ่งที่ต้องปฏิบัติ" oninput="rpjBulk.rows[${i}].title = this.value" onchange="rpjBulkTitle(${i}, this.value)" class="flex-1 min-w-[150px] border rounded-lg px-2 py-1.5 text-sm">
+                        <button type="button" onclick="rpjBulkDup(${i})" class="rpj-ib" title="ทำซ้ำแถวนี้ (ใช้ลงกิจกรรมเดิมหลายช่วงเวลา)"><i class="fa-regular fa-clone"></i></button>
+                        <button type="button" onclick="rpjBulkDel(${i})" class="rpj-ib" style="color:#dc2626" title="ลบแถว"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5 pl-[46px]">
+                        ${rpjBulkSel(i, 'sts', r.sts, RPJ_BULK_ST_OPTS, rpjBulkStLabel, rpjBulkStLabel(def.sts))}
+                        ${rpjBulkSel(i, 'days', r.days, RPJ_BULK_DAY_OPTS, dl, def.days.length ? dl(def.days) : '')}
+                        <select onchange="rpjBulk.rows[${i}].cat = this.value; rpjBulk.rows[${i}].catSet = true; rpjBulkDraw()" class="border rounded-lg px-1.5 py-1.5 text-xs bg-white font-semibold" style="color:${c.color}">
+                            ${RPJ_CATS.map(x => `<option value="${x.k}" ${x.k === c.k ? 'selected' : ''}>${escHtml(x.label)}</option>`).join('')}
+                        </select>
+                        ${dur ? `<span class="text-[11px] text-gray-500">${rpjGapTxt(dur)}${rpjOvernight(r) ? ' <b class="text-amber-600">ข้ามวัน</b>' : ''}</span>` : ''}
+                        <button type="button" onclick="rpjBulk.rows[${i}].more = !rpjBulk.rows[${i}].more; rpjBulkDraw()" class="ml-auto text-[11px] font-semibold text-gold-700 hover:underline">${r.more ? 'ซ่อนรายละเอียด' : `รายละเอียด${[r.detail, r.place, r.resp, r.dress].filter(Boolean).length ? ` (${[r.detail, r.place, r.resp, r.dress].filter(Boolean).length})` : ''}`} <i class="fa-solid fa-chevron-${r.more ? 'up' : 'down'} text-[9px]"></i></button>
+                    </div>
+                    ${warn ? `<div class="text-[11px] mt-1 pl-[46px] font-semibold">${warn}</div>` : ''}
+                    ${r.more ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2 pl-[46px]">
+                        <textarea rows="2" placeholder="รายละเอียด / แนวทางปฏิบัติ" oninput="rpjBulk.rows[${i}].detail = this.value" class="sm:col-span-2 border rounded-lg px-2 py-1.5 text-xs font-body">${escHtml(r.detail)}</textarea>
+                        <input type="text" value="${escHtml(r.place)}" list="rpjPlaceList" placeholder="📍 สถานที่" oninput="rpjBulk.rows[${i}].place = this.value" class="border rounded-lg px-2 py-1.5 text-xs">
+                        <input type="text" value="${escHtml(r.resp)}" list="rpjRespList" placeholder="👤 ผู้รับผิดชอบ" oninput="rpjBulk.rows[${i}].resp = this.value" class="border rounded-lg px-2 py-1.5 text-xs">
+                        <input type="text" value="${escHtml(r.dress)}" list="rpjDressList" placeholder="👕 การแต่งกาย" oninput="rpjBulk.rows[${i}].dress = this.value" class="border rounded-lg px-2 py-1.5 text-xs">
+                    </div>` : ''}
+                </div>`;
+            }).join('') || '<div class="text-center text-xs text-gray-400 py-4">ยังไม่มีแถว — กด “เพิ่มช่วงเวลา” หรือวางข้อความจาก LINE</div>';
+            if (!document.getElementById('rpjTitleList')) {
+                box.insertAdjacentHTML('afterend', rpjDatalist('rpjTitleList', all.map(x => x.title).concat(['เคารพธงชาติ / ตรวจยอดกำลังพล', 'ตรวจความพร้อมอาวุธและยุทโธปกรณ์', 'เตรียมพร้อม ณ ที่ตั้ง', 'ฝึกทบทวนยุทธวิธี', 'ออกกำลังกาย', 'พักรับประทานอาหาร', 'บำรุงรักษายานพาหนะ', 'ส่งมอบเวร / รับมอบเวร']))
+                    + rpjDatalist('rpjPlaceList', all.map(x => x.place).concat(['ที่ตั้งหน่วย', 'สนามหน้าอาคาร', 'สนามฝึก', 'สนามยิงปืน', 'ห้องประชุม']))
+                    + rpjDatalist('rpjRespList', all.map(x => x.resp).concat(['หัวหน้าชุด', 'รองหัวหน้าชุด', 'สารวัตร', 'ครูฝึก', 'นายเวร']))
+                    + rpjDatalist('rpjDressList', all.map(x => x.dress).concat(['ชุดปฏิบัติการ', 'ชุดฝึก', 'เครื่องแบบปกติ', 'ชุดกีฬา', 'ชุดลำลอง'])));
+            }
+            const ready = rpjBulk.rows.filter(r => r.on && r.title.trim() && r.start).length;
+            const cnt = document.getElementById('rpjBkCount');
+            if (cnt) cnt.textContent = `(${rpjBulk.rows.length} แถว • พร้อมบันทึก ${ready})`;
+            const sb = document.getElementById('modalSaveBtn');
+            if (sb) sb.innerHTML = `<i class="fa-solid fa-save mr-1.5"></i> บันทึก ${ready} รายการ`;
+        }
+        // วาดตารางใหม่หลังช่องที่กำลังพิมพ์เสียโฟกัส แล้วคืนโฟกัสไปช่องที่ผู้ใช้แตะต่อ (ไม่ต้องแตะซ้ำ)
+        function rpjBulkDrawKeep() {
+            setTimeout(() => {
+                const a = document.activeElement;
+                const key = a && a.dataset && a.dataset.k && a.closest && a.closest('#rpjBkRows') ? [a.dataset.r, a.dataset.k] : null;
+                rpjBulkDraw();
+                if (key) { const n = document.querySelector(`#rpjBkRows [data-r="${key[0]}"][data-k="${key[1]}"]`); if (n) n.focus(); }
+            }, 0);
+        }
+        function rpjBulkSetTime(i, k, el) {
+            const r = rpjBulk && rpjBulk.rows[i];
+            if (!r) return;
+            const v = rpjNormTime(el.value, k === 'end');
+            if (el.value.trim() && !v) { el.value = rpjT(r[k]); return showStatusPopup('เวลาไม่ถูกต้อง', 'กรอกแบบ 24 ชม. เช่น 06.00 / 0630 / 18.30', 'edit', 2000); }
+            r[k] = v;
+            el.value = rpjT(v);
+            // แถวถัดไปยังไม่มีเวลาเริ่ม → ใช้เวลาสิ้นสุดของแถวนี้
+            const n = rpjBulk.rows[i + 1];
+            if (k === 'end' && v && n && !n.start) n.start = v;
+            rpjBulkDrawKeep();
+        }
+        function rpjBulkSetArr(i, k, v) {
+            const r = rpjBulk && rpjBulk.rows[i];
+            if (!r) return;
+            r[k] = v ? (k === 'days' ? v.split(',').map(Number) : v.split(',')) : null;
+            rpjBulkDraw();
+        }
+        function rpjBulkTitle(i, v) {
+            const r = rpjBulk && rpjBulk.rows[i];
+            if (!r) return;
+            r.title = v;
+            if (!r.catSet) r.cat = rpjGuessCat(v);
+            rpjBulkDrawKeep();
+        }
+        function rpjBulkAdd() {
+            const rows = rpjBulk.rows, p = rows[rows.length - 1];
+            rows.push(rpjBulkRow({ start: p ? (p.end || '') : '', sts: p && p.sts ? p.sts.slice() : null, days: p && p.days ? p.days.slice() : null }));
+            rpjBulkDraw();
+            const n = rows.length - 1;
+            setTimeout(() => { const x = document.querySelector(`#rpjBkRows [data-r="${n}"][data-k="${rows[n].start ? 'title' : 'start'}"]`); if (x) x.focus(); }, 30);
+        }
+        function rpjBulkDup(i) {
+            const r = rpjBulk.rows[i];
+            rpjBulk.rows.splice(i + 1, 0, rpjBulkRow(Object.assign(JSON.parse(JSON.stringify(r)), { start: r.end || '', end: '' })));
+            rpjBulkDraw();
+        }
+        function rpjBulkDel(i) { rpjBulk.rows.splice(i, 1); rpjBulkDraw(); }
+        function rpjBulkClearRows() { rpjBulk.rows = [rpjBulkRow()]; rpjBulkDraw(); }
+        function rpjBulkSortRows() {
+            const def = rpjBulkDef();
+            rpjBulk.rows = rpjBulk.rows.map((r, i) => ({ r, i })).sort((a, b) => {
+                const ea = rpjBulkEff(a.r, def), eb = rpjBulkEff(b.r, def);
+                const ka = RPJ_ST.indexOf(ea.sts[0]), kb = RPJ_ST.indexOf(eb.sts[0]);
+                const ma = rpjMin(a.r.start), mb = rpjMin(b.r.start);
+                return ka - kb || (ea.days[0] || 0) - (eb.days[0] || 0) || (ma === null ? 9999 : ma) - (mb === null ? 9999 : mb) || a.i - b.i;
+            }).map(x => x.r);
+            rpjBulkDraw();
+        }
+        async function rpjBulkClip() {
+            try {
+                const t = await navigator.clipboard.readText();
+                if (!t || !t.trim()) return showStatusPopup('คลิปบอร์ดว่าง', 'คัดลอกข้อความจาก LINE ก่อน แล้วกดอีกครั้ง', 'edit', 2000);
+                document.getElementById('rpjBkText').value = t;
+                rpjBulkParse();
+            } catch (e) {
+                const x = document.getElementById('rpjBkText');
+                if (x) x.focus();
+                showStatusPopup('วางข้อความเอง', 'เบราว์เซอร์ไม่อนุญาตให้อ่านคลิปบอร์ด — กดค้างในช่องแล้วเลือก “วาง”', 'edit', 2600);
+            }
+        }
+        function rpjBulkParse() {
+            const t = (document.getElementById('rpjBkText') || {}).value || '';
+            if (!t.trim()) return showStatusPopup('ยังไม่มีข้อความ', 'วางข้อความ รปจ. จาก LINE ลงในช่องก่อน', 'edit', 2000);
+            const fill = !!(document.getElementById('rpjBkFill') || {}).checked;
+            const res = rpjParseText(t, { fillEnd: fill });
+            if (!res.rows.length) return showStatusPopup('ไม่พบเวลาในข้อความ', 'แต่ละกิจกรรมต้องมีเวลา เช่น 06.00-07.00 ออกกำลังกาย', 'edit', 2600);
+            const rows = res.rows.map(r => rpjBulkRow(Object.assign(r, { catSet: false })));
+            // แทนแถวว่างที่มีอยู่ ต่อท้ายแถวที่กรอกไว้แล้ว
+            rpjBulk.rows = rpjBulk.rows.filter(r => r.title.trim()).concat(rows);
+            rpjBulkDraw();
+            const nSt = new Set(res.rows.map(r => String(r.sts))).size, nDay = new Set(res.rows.map(r => String(r.days))).size;
+            showStatusPopup('แยกเป็นตารางแล้ว', `พบ ${res.rows.length} กิจกรรม${nSt > 1 || nDay > 1 ? ` (${nSt} สถานะ / ${nDay} ชุดวัน)` : ''} — ตรวจแล้วกดบันทึก`, 'success', 2200);
+            setTimeout(() => { const b = document.getElementById('rpjBkRows'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+        }
+        function rpjSubmitBulk() {
+            if (!rpjBulk) return;
+            const def = rpjBulkDef(), all = rpjAll();
+            const rows = rpjBulk.rows.filter(r => r.on && (r.title.trim() || r.start));
+            const noStart = rows.findIndex(r => r.title.trim() && !r.start), noTitle = rows.findIndex(r => r.start && !r.title.trim());
+            if (!rows.length) return showStatusPopup('ยังไม่มีกิจกรรม', 'กรอกเวลาและกิจกรรมอย่างน้อย 1 แถว หรือวางข้อความจาก LINE', 'edit', 2200);
+            if (noStart >= 0) return showStatusPopup('กรุณาระบุเวลาเริ่ม', `แถวที่ ${rpjBulk.rows.indexOf(rows[noStart]) + 1}: ${rows[noStart].title}`, 'edit', 2400);
+            if (noTitle >= 0) return showStatusPopup('กรุณาระบุกิจกรรม', `แถวที่ ${rpjBulk.rows.indexOf(rows[noTitle]) + 1} (${rpjRange(rows[noTitle])})`, 'edit', 2400);
+            const bad = rows.findIndex(r => { const e = rpjBulkEff(r, def); return !e.sts.length || !e.days.length; });
+            if (bad >= 0) return showStatusPopup('กรุณาเลือกสถานะ / วัน', `แถวที่ ${rpjBulk.rows.indexOf(rows[bad]) + 1} ยังไม่มีสถานะหรือวัน — เลือกด้านบนหรือในแถว`, 'edit', 2600);
+            // รวมแถวที่เป็นกิจกรรมเดียวกัน (สถานะ + เนื้อหาเหมือนกัน) → กิจกรรมเดียวหลายวัน
+            const groups = new Map();
+            rows.forEach(r => {
+                const e = rpjBulkEff(r, def);
+                const base = { start: r.start, end: r.end, title: r.title.trim(), detail: String(r.detail || '').replace(/\s+$/, ''), place: String(r.place || '').trim(), resp: String(r.resp || '').trim(), dress: String(r.dress || '').trim(), cat: r.cat || rpjGuessCat(r.title) };
+                e.sts.forEach(s => {
+                    const k = s + '\u0004' + rpjSig(base);
+                    const g = groups.get(k);
+                    if (g) e.days.forEach(d => { if (!g.days.includes(d)) g.days.push(d); });
+                    else groups.set(k, Object.assign({ status: s, days: e.days.slice() }, base));
+                });
+            });
+            const list = Array.from(groups.values());
+            const replace = !!rpjBulk.replace;
+            const doSave = () => {
+                let nNew = 0, nMerged = 0, nSkip = 0, nCut = 0;
+                if (replace) {
+                    const cover = {};
+                    list.forEach(g => { cover[g.status] = cover[g.status] || new Set(); g.days.forEach(d => cover[g.status].add(d)); });
+                    const hit = all.filter(it => cover[it.status] && it.days.some(d => cover[it.status].has(d)));
+                    if (hit.length) { try { localStorage.setItem(RPJ_BACKUP, JSON.stringify({ at: Date.now(), items: hit.map(it => JSON.parse(JSON.stringify(it))), cfg: null })); } catch (e) {} }
+                    hit.forEach(it => {
+                        const left = it.days.filter(d => !cover[it.status].has(d));
+                        if (left.length) rpjPut(Object.assign({}, it, { days: left })); else rpjTomb(it);
+                        nCut++;
+                    });
+                }
+                const cur = rpjAll();
+                list.forEach(g => {
+                    g.days.sort((a, b) => a - b);
+                    // merge: กิจกรรมเดิมที่สถานะ / เวลา / ชื่อตรงกัน → รวมวันเข้าไป (เติมรายละเอียดที่ยังว่าง)
+                    const same = cur.find(it => it.status === g.status && it.start === g.start && (it.end || '') === (g.end || '') && String(it.title).trim() === g.title);
+                    if (same) {
+                        const add = g.days.filter(d => !same.days.includes(d));
+                        const fill = {};
+                        ['detail', 'place', 'resp', 'dress'].forEach(k => { if (!same[k] && g[k]) fill[k] = g[k]; });
+                        if (!add.length && !Object.keys(fill).length) { nSkip++; return; }
+                        Object.assign(same, fill, { days: same.days.concat(add).sort((a, b) => a - b) });
+                        rpjPut(Object.assign({}, same));
+                        nMerged++;
+                        return;
+                    }
+                    const it = rpjNew(g, g.status);
+                    rpjPut(it);
+                    cur.push(rpjNorm(Object.assign({}, it)));
+                    nNew++;
+                });
+                saveDB();
+                closeModal();
+                setModalWide(false);
+                const sts = Array.from(new Set(list.map(g => g.status)));
+                rpjBulk = null;
+                if (currentRoute.page === 'routine' && RPJ_ST.includes(rpjTab()) && !sts.includes(rpjTab())) rpjSetTab(sts[0]); else render();
+                const msg = [nNew ? `เพิ่มใหม่ ${nNew}` : '', nMerged ? `รวมกับของเดิม ${nMerged}` : '', nSkip ? `ซ้ำ (ข้าม) ${nSkip}` : '', nCut ? `แทนที่ของเดิม ${nCut}` : ''].filter(Boolean).join(' • ');
+                showStatusPopup('บันทึก รปจ. เรียบร้อย', `${msg || 'ไม่มีรายการใหม่'} (${sts.map(s => RPJ_META[s].label).join(', ')})`, 'success', 2800);
+            };
+            if (replace) {
+                const cover = new Set(list.map(g => g.status));
+                const n = all.filter(it => cover.has(it.status) && list.some(g => g.status === it.status && g.days.some(d => it.days.includes(d)))).length;
+                if (n) return showConfirmPopup('แทนที่กิจกรรมเดิม?', `ลบกิจกรรมเดิม ${n} รายการ ในสถานะ / วันที่ตรงกับตารางนี้ แล้วบันทึก ${list.length} รายการใหม่ (สำรองไว้ กู้คืนได้)`, doSave);
+            }
+            doSave();
         }
 
         // =====================================================================
