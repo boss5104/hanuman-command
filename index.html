@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.13.0: รปจ. — เลือกการแสดงผลแนวตั้ง / แนวนอน (ไทม์ไลน์) / แผนภาพ Flow chart ได้ทั้งบนจอและตอนส่งออก รายงานสวยและเป็นทางการขึ้น (การ์ดสรุป ช่องลงนาม) และปุ่มล้างข้อมูลทั้งหมด (กู้คืนได้) • หน้าเข้าสู่ระบบมีปุ่ม “ติดตั้งแอปลงเครื่อง”">
-    <meta name="app-version" content="2.13.0">
+    <meta name="app-update-note" content="อัปเดต v2.14.0: ตารางสถานะรถ — นำผลการตรวจสภาพยานพาหนะครั้งล่าสุดมาอัปเดตช่องสถานะอัตโนมัติ (แสดงวันที่ตรวจและผลใต้ช่องสถานะ พร้อมปุ่มอัปเดตสถานะจากผลการตรวจ) • เพิ่มสถานะ “ควรซ่อมบำรุง”">
+    <meta name="app-version" content="2.14.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -8604,7 +8604,9 @@ ${st.leader2Name}
         const VEH_STATUS = {
             'พร้อมใช้งาน': { badge: 'bg-emerald-600 text-white', soft: 'bg-emerald-100 text-emerald-800', icon: 'fa-circle-check', border: 'border-emerald-500', text: 'text-emerald-700', iconBg: 'bg-emerald-100 text-emerald-700' },
             'ปฏิบัติภารกิจ': { badge: 'bg-blue-600 text-white', soft: 'bg-blue-100 text-blue-800', icon: 'fa-route', border: 'border-blue-500', text: 'text-blue-700', iconBg: 'bg-blue-100 text-blue-700' },
-            'ซ่อมบำรุง': { badge: 'bg-amber-500 text-navy-900', soft: 'bg-amber-100 text-amber-800', icon: 'fa-wrench', border: 'border-amber-500', text: 'text-amber-700', iconBg: 'bg-amber-100 text-amber-700' },
+            // v2.14.0: สถานะ "ควรซ่อมบำรุง" — ผลการตรวจสภาพ "ใช้งานได้ (เฝ้าระวัง)" ยังใช้ได้แต่ควรนำเข้าซ่อมบำรุง
+            'ควรซ่อมบำรุง': { badge: 'bg-yellow-400 text-navy-900', soft: 'bg-yellow-100 text-yellow-800', icon: 'fa-screwdriver-wrench', border: 'border-yellow-400', text: 'text-yellow-700', iconBg: 'bg-yellow-100 text-yellow-700' },
+            'ซ่อมบำรุง': { badge: 'bg-orange-500 text-white', soft: 'bg-orange-100 text-orange-800', icon: 'fa-wrench', border: 'border-orange-500', text: 'text-orange-700', iconBg: 'bg-orange-100 text-orange-700' },
             'ไม่พร้อมใช้งาน': { badge: 'bg-red-600 text-white', soft: 'bg-red-100 text-red-800', icon: 'fa-ban', border: 'border-red-500', text: 'text-red-700', iconBg: 'bg-red-100 text-red-700' }
         };
         const VEH_STATUS_KEYS = Object.keys(VEH_STATUS);
@@ -8625,6 +8627,59 @@ ${st.leader2Name}
         function toggleVehSort(key) {
             const ui = getVehUi();
             setVehUi(ui.sort === key ? { dir: ui.dir === 'asc' ? 'desc' : 'asc' } : { sort: key, dir: 'asc' });
+        }
+        // v2.14.0: นำผลการตรวจสภาพยานพาหนะ (ครั้งล่าสุด) มาอัปเดตช่องสถานะ
+        //   พร้อมใช้งาน 100% → พร้อมใช้งาน (รถที่กำลังปฏิบัติภารกิจคงสถานะเดิม)
+        //   ใช้งานได้ (เฝ้าระวัง) → ควรซ่อมบำรุง
+        //   งดใช้งานชั่วคราว → ไม่พร้อมใช้งาน (รถที่ส่งซ่อมบำรุงอยู่แล้วคงสถานะเดิม)
+        const VC_TO_VEH_STATUS = { ready: 'พร้อมใช้งาน', usable: 'ควรซ่อมบำรุง', grounded: 'ไม่พร้อมใช้งาน' };
+        function vehStatusFromCheck(v, rec) {
+            const cur = vehStatusOf(v);
+            const want = rec && VC_TO_VEH_STATUS[rec.overall];
+            if (!want) return cur;
+            if (want === 'พร้อมใช้งาน' && cur === 'ปฏิบัติภารกิจ') return cur;
+            if (want === 'ไม่พร้อมใช้งาน' && cur === 'ซ่อมบำรุง') return cur;
+            return want;
+        }
+        // ใช้ผลการตรวจครั้งล่าสุดของรถแต่ละคัน — คืนค่ารายการรถที่สถานะเปลี่ยน (ยังไม่บันทึก)
+        function vehApplyLatestChecks(vehicles) {
+            const changed = [];
+            (vehicles || db.vehicles).forEach(v => {
+                const r = vehLastCheck(v);
+                if (!r) return;
+                const st = vehStatusFromCheck(v, r);
+                if (st !== vehStatusOf(v)) changed.push({ v, from: vehStatusOf(v), to: st });
+                v.status = st;
+            });
+            return changed;
+        }
+        function vehPendingCheckSync(vehicles) {
+            return (vehicles || db.vehicles).filter(v => { const r = vehLastCheck(v); return r && vehStatusFromCheck(v, r) !== vehStatusOf(v); });
+        }
+        function syncVehStatusFromChecks(onlyIds) {
+            const ids = onlyIds ? String(onlyIds).split(',') : null;
+            const scope = ids ? db.vehicles.filter(v => ids.includes(v.id)) : db.vehicles;
+            const pend = vehPendingCheckSync(scope);
+            if (!pend.length) { showStatusPopup('สถานะเป็นปัจจุบันแล้ว', 'สถานะรถทุกคันตรงกับผลการตรวจสภาพล่าสุด', 'success', 1600); return; }
+            const lines = pend.slice(0, 8).map(v => `• ${vcVehLabel(v)} (${v.plate || '-'}) : ${vehStatusOf(v)} → ${vehStatusFromCheck(v, vehLastCheck(v))}`).join('\n') + (pend.length > 8 ? `\n… และอีก ${pend.length - 8} คัน` : '');
+            showConfirmPopup('อัปเดตสถานะจากผลการตรวจสภาพ', `รถ ${pend.length} คัน จะเปลี่ยนสถานะตามผลการตรวจครั้งล่าสุด\n\n${lines}`, () => {
+                const ch = vehApplyLatestChecks(pend);
+                saveDB();
+                render();
+                showStatusPopup('อัปเดตสถานะรถแล้ว', `${ch.length} คัน ตามผลการตรวจสภาพล่าสุด`, 'success', 1800);
+            });
+        }
+        // ข้อความผลการตรวจล่าสุด (แสดงใต้ช่องสถานะ)
+        function vehCheckLineHtml(v, cls = '') {
+            const r = vehLastCheck(v);
+            if (!r) return `<div class="text-[10.5px] text-gray-400 mt-1 ${cls}"><i class="fa-regular fa-clipboard mr-1"></i>ยังไม่มีผลการตรวจสภาพ</div>`;
+            const o = VC_OVERALL[r.overall] || VC_OVERALL.usable;
+            const tone = { ready: 'text-emerald-700', usable: 'text-yellow-700', grounded: 'text-red-700' }[r.overall] || 'text-gray-600';
+            const off = vehStatusFromCheck(v, r) !== vehStatusOf(v);
+            return `<div class="text-[10.5px] text-gray-500 mt-1 leading-snug ${cls}" title="ผลการตรวจสภาพครั้งล่าสุด">
+                <i class="fa-solid fa-clipboard-check text-gold-600 mr-1"></i>ตรวจ ${escHtml(fmtThaiDMY(r.date))} • <b class="${tone}">${escHtml(o.short)}</b>
+                ${off ? `<button type="button" onclick="event.stopPropagation();syncVehStatusFromChecks('${v.id}')" class="ml-1 text-blue-700 hover:underline font-semibold" title="อัปเดตสถานะตามผลการตรวจ"><i class="fa-solid fa-rotate"></i> อัปเดต</button>` : ''}
+            </div>`;
         }
         function updateVehicleStatus(id, status) {
             const v = db.vehicles.find(x => x.id === id);
@@ -8715,6 +8770,7 @@ ${st.leader2Name}
                                         <div class="mt-2 inline-flex items-center px-3 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold text-sm tracking-wide">
                                             <i class="fa-solid fa-id-card mr-1.5 text-xs"></i> ทะเบียน: ${v.plate}
                                         </div>
+                                        ${vehCheckLineHtml(v, 'text-xs')}
                                         <div class="text-xs text-gray-600 mt-3 font-body">${v.note || '-'}</div>
                                     </div>
                                     <div class="mt-4 pt-3 border-t flex justify-end space-x-3">
@@ -8756,6 +8812,7 @@ ${st.leader2Name}
                                 </select>
                                 <i class="fa-solid fa-chevron-down veh-st-caret"></i>
                             </label>
+                            ${vehCheckLineHtml(v)}
                         </td>
                         <td class="px-3 py-2.5 text-xs text-gray-600 font-body">${escHtml(v.note || '-')}</td>
                         <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-2">
@@ -8827,7 +8884,16 @@ ${st.leader2Name}
 
                 ${vehTypeChipsHtml(ui.type, 'setVehType', db.vehicles)}
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+                ${(() => {
+                    const pend = vehPendingCheckSync(typeList);
+                    return pend.length ? `
+                    <div class="mb-5 rounded-2xl border border-yellow-300 bg-yellow-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="text-sm text-navy-900"><i class="fa-solid fa-clipboard-check text-gold-600 mr-1.5"></i>มีรถ <b>${pend.length} คัน</b> ที่สถานะยังไม่ตรงกับผลการตรวจสภาพครั้งล่าสุด</div>
+                        <button type="button" onclick="syncVehStatusFromChecks('${pend.map(v => v.id).join(',')}')" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-sm font-semibold shadow shrink-0"><i class="fa-solid fa-rotate mr-1.5"></i>อัปเดตสถานะจากผลการตรวจ</button>
+                    </div>` : '';
+                })()}
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-6">
                     ${sumCard('all', 'ยานพาหนะทั้งหมด', totalVehicles, 'fa-car-side', 'border-navy-900', 'text-navy-900', 'bg-navy-900/10 text-navy-900')}
                     ${VEH_STATUS_KEYS.map(k => sumCard(k, k, countOf(k), VEH_STATUS[k].icon, VEH_STATUS[k].border, VEH_STATUS[k].text, VEH_STATUS[k].iconBg)).join('')}
                 </div>
@@ -9542,10 +9608,7 @@ ${st.leader2Name}
                     <div>
                         <label class="block text-sm font-medium mb-1">สถานะรถ</label>
                         <select id="f_status" class="w-full border rounded-xl px-3 py-2">
-                            <option value="พร้อมใช้งาน" ${v.status==='พร้อมใช้งาน'?'selected':''}>พร้อมใช้งาน</option>
-                            <option value="ปฏิบัติภารกิจ" ${v.status==='ปฏิบัติภารกิจ'?'selected':''}>ปฏิบัติภารกิจ</option>
-                            <option value="ซ่อมบำรุง" ${v.status==='ซ่อมบำรุง'?'selected':''}>ซ่อมบำรุง</option>
-                            <option value="ไม่พร้อมใช้งาน" ${v.status==='ไม่พร้อมใช้งาน'?'selected':''}>ไม่พร้อมใช้งาน</option>
+                            ${VEH_STATUS_KEYS.map(k => `<option value="${k}" ${v.status === k ? 'selected' : ''}>${k}</option>`).join('')}
                         </select>
                     </div>
                 </div>
@@ -12309,7 +12372,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.13.0';
+        const APP_VERSION = '2.14.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -15174,12 +15237,19 @@ ${st.leader2Name}
                 };
                 db.vehicleChecks = (db.vehicleChecks || []).filter(r => r.id !== rec.id && !(r.date === rec.date && r.vehicleId === rec.vehicleId)); // แทนที่ทั้งผลเดิมและเครื่องหมายลบของรถคันนี้/วันนี้
                 db.vehicleChecks.push(rec);
+                // v2.14.0: ผลการตรวจครั้งล่าสุดของรถคันนี้ → อัปเดตช่องสถานะในตารางสถานะรถ
+                let stMsg = '';
+                if (vehLastCheck(v) === rec) {
+                    const before = vehStatusOf(v), after = vehStatusFromCheck(v, rec);
+                    v.status = after;
+                    stMsg = before !== after ? ` • สถานะรถ: ${before} → ${after}` : ` • สถานะรถ: ${after}`;
+                }
                 vcDraft.recId = rec.id;
                 vcDraft.dirty = false;
                 vcPersist();
                 saveDB();
                 vcReconcile();
-                showStatusPopup(existing ? 'อัปเดตผลการตรวจเรียบร้อย' : 'บันทึกผลการตรวจเรียบร้อย', `${vcVehLabel(v)} ทะเบียน ${v.plate || '-'} • ${VC_OVERALL[rec.overall].label}`, 'success', 1900);
+                showStatusPopup(existing ? 'อัปเดตผลการตรวจเรียบร้อย' : 'บันทึกผลการตรวจเรียบร้อย', `${vcVehLabel(v)} ทะเบียน ${v.plate || '-'} • ${VC_OVERALL[rec.overall].label}${stMsg}`, 'success', 1900);
                 if (typeof after === 'function') after(); else vcRerender();
             };
             if (missing > 0) vcConfirm('ยังตรวจไม่ครบทุกหัวข้อ', `เหลืออีก ${missing} หัวข้อที่ยังไม่ได้เลือกสถานะ ต้องการบันทึกผลการตรวจเท่าที่กรอกไว้หรือไม่?`, 'บันทึกเลย', doSave, 'fa-list-check');
@@ -15502,6 +15572,9 @@ ${st.leader2Name}
                 // v2.8.4: เก็บเครื่องหมายลบไว้ เพื่อไม่ให้เครื่องอื่นที่ยังมีผลเดิมส่งกลับขึ้นมาใหม่
                 db.vehicleChecks = db.vehicleChecks.filter(x => x.id !== id);
                 db.vehicleChecks.push({ id: r.id, date: r.date, vehicleId: r.vehicleId, deleted: true, updatedAt: new Date().toISOString() });
+                // v2.14.0: ลบผลล่าสุด → สถานะรถกลับไปตามผลการตรวจครั้งก่อนหน้า (ถ้ามี)
+                const v = vcVehicleById(r.vehicleId);
+                if (v) vehApplyLatestChecks([v]);
                 saveDB();
                 vcReconcile();
                 closeModal();
@@ -15810,7 +15883,7 @@ ${st.leader2Name}
         }
 
         // ---------- 8) ส่งออกรายงานสถานะยานพาหนะ (ตามประเภท/สถานะที่เลือก) ----------
-        const VEH_EMOJI = { 'พร้อมใช้งาน': '✅', 'ปฏิบัติภารกิจ': '🚓', 'ซ่อมบำรุง': '🔧', 'ไม่พร้อมใช้งาน': '❌' };
+        const VEH_EMOJI = { 'พร้อมใช้งาน': '✅', 'ปฏิบัติภารกิจ': '🚓', 'ควรซ่อมบำรุง': '⚠️', 'ซ่อมบำรุง': '🔧', 'ไม่พร้อมใช้งาน': '❌' };
         function vehExportList() {
             const ui = getVehUi();
             const typed = ui.type === 'all' ? db.vehicles : db.vehicles.filter(v => (v.type || '') === ui.type);
@@ -15863,7 +15936,7 @@ ${st.leader2Name}
         function buildVehStatusSheetHtml() {
             const o = xpOpts('vsx');
             const { ui, list } = vehExportList();
-            const col = { 'พร้อมใช้งาน': ['#d1fae5', '#065f46'], 'ปฏิบัติภารกิจ': ['#dbeafe', '#1e40af'], 'ซ่อมบำรุง': ['#fef3c7', '#92400e'], 'ไม่พร้อมใช้งาน': ['#fee2e2', '#991b1b'] };
+            const col = { 'พร้อมใช้งาน': ['#d1fae5', '#065f46'], 'ปฏิบัติภารกิจ': ['#dbeafe', '#1e40af'], 'ควรซ่อมบำรุง': ['#fef9c3', '#854d0e'], 'ซ่อมบำรุง': ['#ffedd5', '#9a3412'], 'ไม่พร้อมใช้งาน': ['#fee2e2', '#991b1b'] };
             const vcCol = { ready: '#059669', usable: '#d97706', grounded: '#dc2626' };
             const tile = (l, n, c) => `<div style="flex:1;border-radius:12px;padding:9px 12px;background:${c[0]};border:1px solid ${c[1]}22"><div style="font-size:12px;color:#475569;font-weight:600">${l}</div><div style="font:700 21px 'Prompt',sans-serif;color:${c[1]}">${n} <span style="font-size:12px;color:#64748b;font-weight:500">คัน</span></div></div>`;
             const rows = list.map((v, i) => {
