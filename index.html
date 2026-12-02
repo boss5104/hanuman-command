@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.11.0: แผนภาพสายการบังคับบัญชา — เพิ่ม / ลบ / เรียงลำดับส่วนได้ (เช่น ลบส่วน ผกก. / รอง ผกก.) เพิ่มส่วน “สารวัตร” ต่อจาก รอง ผกก. แยกจากสารวัตรประจำทีม และตอนส่งออกเลือกได้ว่าจะรายงานส่วนไหนบ้าง">
-    <meta name="app-version" content="2.11.0">
+    <meta name="app-update-note" content="อัปเดต v2.11.1: แผนภาพสายการบังคับบัญชา — เอาสารวัตรออกจากกรอบทีมแล้ว (รวมไว้ส่วน “สารวัตร” ด้านบน) • เลือกแสดง / ซ่อนระดับในกรอบทีมได้ที่ปุ่ม “จัดการส่วน”">
+    <meta name="app-version" content="2.11.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -548,6 +548,14 @@
         .oc-team .oc-card { width: 100%; max-width: 238px; }
         .oc-team > .oc-level { position: relative; z-index: 1; }
         .oc-team-svg { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+        /* v2.11.1: จัดระยะเท่ากันทุกทีม — ระดับเดียวกันอยู่แนวเดียวกัน การ์ดสูงเท่ากัน ช่องว่างสูงเท่าการ์ด */
+        .oc-team .oc-card { min-height: var(--oc-card-h, 0px); }
+        .oc-team .oc-empty { box-sizing: border-box; width: 100%; max-width: 238px; min-height: var(--oc-card-h, 0px); display: flex; align-items: center; justify-content: center; }
+        @supports (grid-template-rows: subgrid) {
+            .oc-team { display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 22px; justify-items: center; align-content: start; }
+            .oc-team > .oc-team-head { justify-self: stretch; }
+            .oc-team > .oc-level { justify-self: stretch; align-self: start; }
+        }
 
         .oc-foot {
             position: relative; z-index: 2; width: 100%; display: flex; justify-content: space-between; gap: 12px;
@@ -6402,6 +6410,15 @@ ${st.leader2Name}
 
         // ---- v2.11.0: ส่วนบนของแผนภาพ (เพิ่ม / ลบ / เรียงได้) ----
         function orgSections() { ensureOrgHierarchy(); return db.orgHierarchy.sections; }
+        // v2.11.1: ระดับในกรอบทีมที่แสดงอยู่
+        function orgTeamLevelOn(k) { const off = (db.orgHierarchy && db.orgHierarchy.teamLevelsOff) || []; return !off.includes(k); }
+        function orgTeamLevels() { return ORG_TEAM_LEVELS.filter(l => orgTeamLevelOn(l.key)); }
+        // ระดับที่ใช้วางการ์ดแทน ถ้าระดับนั้นถูกซ่อน (ระดับถัดลงไปก่อน แล้วค่อยระดับที่สูงกว่า)
+        function orgLevelFor(k) {
+            if (orgTeamLevelOn(k)) return k;
+            const keys = ORG_TEAM_LEVELS.map(l => l.key), i = keys.indexOf(k);
+            return keys.slice(i + 1).concat(keys.slice(0, i).reverse()).find(orgTeamLevelOn) || 'row5';
+        }
         function orgSecOf(key) { return orgSections().find(s => s.key === key) || null; }
         function orgArrOf(rowKey, teamKey) {
             const oh = db.orgHierarchy;
@@ -6410,7 +6427,7 @@ ${st.leader2Name}
         }
         // ทุกตำแหน่งในแผนภาพ: [rowKey, teamKey|null]
         function orgAllRows() {
-            return orgSections().map(s => [s.key, null]).concat(ORG_TEAM_LEVELS.flatMap(l => ORG_TEAMS.map(t => [l.key, t])));
+            return orgSections().map(s => [s.key, null]).concat(orgTeamLevels().flatMap(l => ORG_TEAMS.map(t => [l.key, t])));
         }
         function orgRowLabel(rowKey, teamKey) {
             if (!teamKey) { const s = orgSecOf(rowKey); return s ? s.label : ''; }
@@ -6452,7 +6469,7 @@ ${st.leader2Name}
                 g.top = true; g.short = s.short;
                 return g;
             }).filter(g => !F || g.total); // ตอนส่งออก: ส่วนที่ยังว่างไม่ต้องรายงาน (กรอบก็ถูกซ่อนในภาพ)
-            const teamLevels = ORG_TEAM_LEVELS.filter(l => orgFilterHas(F, 'levels', l.key));
+            const teamLevels = orgTeamLevels().filter(l => orgFilterHas(F, 'levels', l.key));
             const teamGroups = teamLevels.length ? ORG_TEAMS.filter(t => orgFilterHas(F, 'teams', t))
                 .map(t => { const g = tally(t, 'ทีม ' + t, teamLevels.map(l => [l.short, oh[l.key][t]])); g.short = 'ทีม ' + t; return g; }) : [];
             const groups = secGroups.concat(teamGroups);
@@ -6658,6 +6675,21 @@ ${st.leader2Name}
                 if (!oh[k] || typeof oh[k] !== 'object' || Array.isArray(oh[k])) oh[k] = {};
                 ORG_TEAMS.forEach(t => { if (!Array.isArray(oh[k][t])) oh[k][t] = []; });
             });
+            // v2.11.1: ซ่อนระดับในกรอบทีมได้ (เช่น เอาสารวัตรออกจากกรอบทีม เมื่อรวมสารวัตรไว้ส่วนบนแล้ว)
+            if (typeof oh.teamLevelsOff === 'string') { try { oh.teamLevelsOff = JSON.parse(oh.teamLevelsOff); } catch (e) { oh.teamLevelsOff = null; } }
+            if (!Array.isArray(oh.teamLevelsOff)) {
+                const insp = oh.sections.find(x => x.role === 'insp');
+                const row3Empty = ORG_TEAMS.every(t => !oh.row3[t].length);
+                oh.teamLevelsOff = insp && (insp.fromTeams || row3Empty) ? ['row3'] : [];
+            }
+            oh.teamLevelsOff = oh.teamLevelsOff.filter((k, i, a) => ORG_TEAM_LEVELS.some(l => l.key === k) && a.indexOf(k) === i);
+            if (oh.teamLevelsOff.length >= ORG_TEAM_LEVELS.length) oh.teamLevelsOff = oh.teamLevelsOff.filter(k => k !== 'row5');
+            // การ์ดที่ค้างอยู่ในระดับที่ซ่อน => ย้ายไประดับที่แสดงอยู่ (ไม่ให้หายจากแผนภาพ)
+            oh.teamLevelsOff.forEach(k => ORG_TEAMS.forEach(t => {
+                if (!oh[k][t].length) return;
+                const dest = orgLevelFor(k);
+                if (dest !== k) { oh[dest][t] = oh[k][t].concat(oh[dest][t]); oh[k][t] = []; }
+            }));
             if (typeof oh.links === 'string') {
                 try { oh.links = JSON.parse(oh.links); } catch (e) { oh.links = []; }
             }
@@ -7012,6 +7044,7 @@ ${st.leader2Name}
                         <span class="oc-level-count">${oh[rowKey][team].length}</span>
                         <span class="oc-level-rule"></span>
                         <button type="button" class="oc-add no-export" onclick="openHierarchyNodeModal('${rowKey}', '${team}', null, 'horizontal')" title="เพิ่ม${label}"><i class="fa-solid fa-plus"></i></button>
+                        <button type="button" class="oc-add no-export" onclick="setOrgTeamLevel('${rowKey}', false)" title="เอาระดับ ${label} ออกจากกรอบทีม (ทุกทีม)"><i class="fa-solid fa-eye-slash"></i></button>
                     </div>
                     <div class="oc-level-body ${stack ? 'stack' : ''}">
                         ${oh[rowKey][team].map(n => nodeCard(n, rowKey, team)).join('') || '<div class="oc-empty">ว่าง</div>'}
@@ -7020,13 +7053,13 @@ ${st.leader2Name}
             `;
 
             const teamFrame = (team) => `
-                <section id="org-team-${team}" class="oc-team oc-team-${team}">
+                <section id="org-team-${team}" class="oc-team oc-team-${team}" style="grid-row: span ${1 + orgTeamLevels().length};">
                     <svg class="oc-team-svg"></svg>
                     <header class="oc-team-head">
                         <div class="oc-team-title">ทีม ${team}</div>
                         <div class="oc-team-sub" data-team="${team}">${escHtml(orgTeamSubText(SUM.groups.find(g => g.key === team)))}</div>
                     </header>
-                    ${ORG_TEAM_LEVELS.map(l => teamLevel(l.key, team, l.label, l.key === 'row5')).join('')}
+                    ${orgTeamLevels().map(l => teamLevel(l.key, team, l.label, l.key === 'row5')).join('')}
                 </section>
             `;
 
@@ -7210,6 +7243,21 @@ ${st.leader2Name}
             return null;
         }
 
+        // v2.11.1: การ์ดในกรอบทีมสูงเท่ากันทั้งหมด (ช่องว่างก็สูงเท่าการ์ด) และระดับเดียวกันอยู่แนวเดียวกันทุกทีม
+        function orgEqualizeTeamCards(canvas) {
+            if (!canvas) return;
+            // จำนวนแถวที่กรอบทีมครอบ = หัวกรอบ + ระดับที่แสดงอยู่ (ตอนส่งออกอาจซ่อนบางระดับ)
+            canvas.querySelectorAll('.oc-team').forEach(team => {
+                const n = Array.from(team.querySelectorAll(':scope > .oc-level')).filter(el => getComputedStyle(el).display !== 'none').length;
+                const v = `span ${1 + n}`;
+                if (team.style.gridRow !== v) team.style.gridRow = v;
+            });
+            canvas.style.setProperty('--oc-card-h', '0px');
+            let h = 0;
+            canvas.querySelectorAll('.oc-team .oc-card').forEach(c => { if (c.offsetParent) h = Math.max(h, c.offsetHeight); });
+            canvas.style.setProperty('--oc-card-h', (h || 120) + 'px');
+        }
+
         // v2.11.0: เส้นที่จะวาดจริง — ถ้ากรอบใดถูกซ่อน (เช่น ไม่ได้เลือกส่วนนั้นตอนส่งออก) ให้ต่อเส้นข้ามกรอบนั้นไป
         function orgVisibleLinks() {
             let links = getResolvedOrgLinks().map(l => ({ ...l }));
@@ -7272,6 +7320,7 @@ ${st.leader2Name}
             const canvas = document.getElementById('orgChartCanvas');
             if (!svg || !canvas) return;
 
+            orgEqualizeTeamCards(canvas);
             const W = canvas.offsetWidth, H = canvas.offsetHeight;
             svg.setAttribute('width', W);
             svg.setAttribute('height', H);
@@ -7467,6 +7516,14 @@ ${st.leader2Name}
                     </div>
                     <div class="space-y-2">${rows || '<div class="text-center py-6 text-gray-400 text-sm">ยังไม่มีส่วนบน — แผนภาพจะแสดงเฉพาะกรอบทีม</div>'}</div>
                     <div>
+                        <div class="text-sm font-semibold text-navy-900 mb-1"><i class="fa-solid fa-people-group text-gold-600 mr-1"></i>ระดับที่แสดงในกรอบทีม A–D</div>
+                        <div class="text-[11px] text-gray-500 mb-2">เอาเครื่องหมายออก = ไม่แสดงระดับนั้นในกรอบทีม (เช่น เอาสารวัตรออกจากกรอบทีม เพราะรวมไว้ในส่วน "สารวัตร" ด้านบนแล้ว) — การ์ดที่อยู่ในระดับนั้นจะย้ายไประดับถัดไป ไม่หายจากแผนภาพ</div>
+                        <div class="oc-xp-grid">
+                            ${ORG_TEAM_LEVELS.map(l => `
+                                <label class="oc-xp-opt"><input type="checkbox" ${orgTeamLevelOn(l.key) ? 'checked' : ''} onchange="setOrgTeamLevel('${l.key}', this.checked, true)" class="w-4 h-4 accent-navy-900"><span>${l.long}</span></label>`).join('')}
+                        </div>
+                    </div>
+                    <div>
                         <div class="text-sm font-semibold text-navy-900 mb-2"><i class="fa-solid fa-layer-group text-gold-600 mr-1"></i>เพิ่มส่วน</div>
                         <div class="flex flex-wrap gap-2">
                             ${quick}
@@ -7558,7 +7615,7 @@ ${st.leader2Name}
                     const p = orgPersonOf(nd);
                     const tk = p ? orgTeamKeyOf(p.team) : null;
                     if (!tk) return true;
-                    oh[orgRoleOf(p)][tk].push(nd); n++; return false;
+                    oh[orgLevelFor(orgRoleOf(p))][tk].push(nd); n++; return false;
                 });
             }
             return n;
@@ -7589,11 +7646,42 @@ ${st.leader2Name}
                 const prev = oh.sections[pos - 1];
                 oh.links.push({ id: 'lnk_sec_' + Date.now(), from: 'sec:' + prev.key, to: 'sec:' + sec.key, style: 'solid', label: '' });
             }
+            // v2.11.1: รวมสารวัตรจากทุกทีมขึ้นส่วนบน => เอาระดับสารวัตรออกจากกรอบทีม (ปิดรวม => แสดงกลับ)
+            if (sec.role === 'insp' && fromTeams !== wasFrom) {
+                oh.teamLevelsOff = oh.teamLevelsOff.filter(x => x !== 'row3');
+                if (fromTeams) oh.teamLevelsOff.push('row3');
+            }
             const moved = orgSecReflow(sec, wasFrom);
             saveDB();
             closeModal();
             render();
             showStatusPopup(isNew ? 'เพิ่มส่วนเรียบร้อย' : 'บันทึกส่วนเรียบร้อย', `${label}${moved ? ` • ย้ายการ์ด ${moved} ใบ` : ''}${isNew ? ' • กดปุ่ม + เพิ่ม บนกรอบเพื่อใส่รายชื่อ' : ''}`, 'success', 2400);
+        }
+
+        // v2.11.1: แสดง / ซ่อนระดับในกรอบทีม (ทุกทีมพร้อมกัน)
+        function setOrgTeamLevel(k, show, fromMgr) {
+            const oh = (ensureOrgHierarchy(), db.orgHierarchy);
+            const lv = ORG_TEAM_LEVELS.find(l => l.key === k);
+            if (!lv) return;
+            const off = oh.teamLevelsOff.filter(x => x !== k);
+            if (!show) off.push(k);
+            if (off.length >= ORG_TEAM_LEVELS.length) {
+                showStatusPopup('ต้องเหลืออย่างน้อย 1 ระดับ', 'กรอบทีมต้องแสดงอย่างน้อย 1 ระดับ', 'edit', 2000);
+                if (fromMgr) openOrgSectionsManager();
+                return;
+            }
+            const n = ORG_TEAMS.reduce((a, t) => a + oh[k][t].length, 0);
+            const apply = () => {
+                oh.teamLevelsOff = off;
+                ensureOrgHierarchy(); // ย้ายการ์ดออกจากระดับที่ซ่อน
+                saveDB();
+                render();
+                if (fromMgr) openOrgSectionsManager();
+                showStatusPopup(show ? `แสดง${lv.long}แล้ว` : `เอา${lv.long}ออกจากกรอบทีมแล้ว`, show ? 'เปิดกลับได้ทุกเมื่อ' : `เปิดกลับได้ที่ปุ่ม "จัดการส่วน"${n ? ` • ย้ายการ์ด ${n} ใบไประดับ${(ORG_TEAM_LEVELS.find(l => l.key === orgLevelFor(k)) || {}).label || 'ถัดไป'}` : ''}`, 'success', 2600);
+            };
+            if (!show && n && !fromMgr) {
+                showConfirmPopup(`เอา${lv.long}ออกจากกรอบทีม`, `ระดับนี้มีการ์ด ${n} ใบในทุกทีม จะย้ายไปไว้ระดับถัดไปของทีมเดิม (ไม่หายจากแผนภาพ) ยืนยัน?`, apply);
+            } else apply();
         }
 
         function moveOrgSection(key, dir) {
@@ -7631,7 +7719,7 @@ ${st.leader2Name}
                 oh[key].forEach(nd => {
                     const p = orgPersonOf(nd);
                     const tk = p ? orgTeamKeyOf(p.team) : null;
-                    if (tk) { delete nd.pinned; oh[orgRoleOf(p)][tk].push(nd); back++; }
+                    if (tk) { delete nd.pinned; oh[orgLevelFor(orgRoleOf(p))][tk].push(nd); back++; }
                 });
                 oh.sections = oh.sections.filter(x => x.key !== key);
                 delete oh[key];
@@ -7694,10 +7782,10 @@ ${st.leader2Name}
                 const tk = orgTeamKeyOf(p.team);
                 const sec = orgSecForPerson(p, !!tk);
                 if (sec) plan[sec.key].push(p);
-                else if (tk) plan[orgRoleOf(p)][tk].push(p);
+                else if (tk) plan[orgLevelFor(orgRoleOf(p))][tk].push(p);
                 else plan.skipped.push(p);
             });
-            if (promoteHead) {
+            if (promoteHead && orgTeamLevelOn('row3')) {
                 ORG_TEAMS.forEach(t => {
                     // ไม่มีสารวัตร/หัวหน้าชุด => ใช้ผู้มียศสูงสุดในทีมเป็นหัวหน้า
                     if (!plan.row3[t].length) {
@@ -7806,8 +7894,8 @@ ${st.leader2Name}
                 <span class="text-gray-700">${plan[k].map(nm).join(', ') || '<span class="text-gray-400">-</span>'}</span></div>`;
             const teamCols = ORG_TEAMS.map(t => `
                 <div class="rounded-xl border p-2.5 bg-white">
-                    <div class="font-bold text-navy-900 text-sm mb-1">ทีม ${t} <span class="text-[11px] font-normal text-gray-500">(${plan.row3[t].length + plan.row4[t].length + plan.row5[t].length} นาย)</span></div>
-                    ${[['row3', 'สารวัตร'], ['row4', 'รองสารวัตร'], ['row5', 'กำลังพล']].map(([k, l]) => `
+                    <div class="font-bold text-navy-900 text-sm mb-1">ทีม ${t} <span class="text-[11px] font-normal text-gray-500">(${orgTeamLevels().reduce((a, x) => a + plan[x.key][t].length, 0)} นาย)</span></div>
+                    ${orgTeamLevels().map(x => [x.key, x.label]).map(([k, l]) => `
                         <div class="text-[11px] mt-1"><span class="text-gray-500">${l}:</span> ${plan[k][t].map(nm).join(', ') || '<span class="text-gray-400">-</span>'}</div>`).join('<div class="text-center text-gray-300 text-[10px] leading-none">│</div>')}
                 </div>`).join('');
             openModal('ดึงสังกัดทีมลงแผนภาพอัตโนมัติ', `
@@ -7899,7 +7987,7 @@ ${st.leader2Name}
             return {
                 secs: off(o.secOff, orgSections().map(s => s.key)),
                 teams: off(o.teamOff, ORG_TEAMS.slice()),
-                levels: off(o.lvOff, ORG_TEAM_LEVELS.map(l => l.key))
+                levels: off(o.lvOff, orgTeamLevels().map(l => l.key))
             };
         }
         function orgXpFilterText(o) {
@@ -7948,7 +8036,7 @@ ${st.leader2Name}
                         </div>
                         <div class="oc-xp-sub">ระดับในกรอบทีม</div>
                         <div class="oc-xp-grid">
-                            ${ORG_TEAM_LEVELS.map(l => `
+                            ${orgTeamLevels().map(l => `
                                 <label class="oc-xp-opt"><input type="checkbox" name="oxp_lv" value="${l.key}" ${o.lvOff.includes(l.key) ? '' : 'checked'} class="w-4 h-4 accent-navy-900"><i class="fa-solid fa-user-shield text-gold-600 w-4 text-center"></i><span>${l.long}</span></label>`).join('')}
                         </div>
                         <div class="oc-xp-sub">ทีม</div>
@@ -8009,7 +8097,7 @@ ${st.leader2Name}
             // v2.11.0: ส่วนที่จะรายงาน
             const offOf = (name, all) => { const on2 = new Set(Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(cb => cb.value)); return all.filter(k => !on2.has(k)); };
             o.secOff = offOf('oxp_sec', orgSections().map(s2 => s2.key));
-            o.lvOff = offOf('oxp_lv', ORG_TEAM_LEVELS.map(l => l.key));
+            o.lvOff = offOf('oxp_lv', orgTeamLevels().map(l => l.key));
             o.teamOff = offOf('oxp_team', ORG_TEAMS.slice());
             const F = orgXpFilter(o);
             if (!F.secs.length && !(F.levels.length && F.teams.length)) return showStatusPopup('ยังไม่ได้เลือกส่วนที่จะรายงาน', 'เลือกอย่างน้อย 1 ส่วน เช่น ผู้กำกับการ / สารวัตร หรือทีม พร้อมระดับในทีม', 'edit', 2400);
@@ -8283,7 +8371,7 @@ ${st.leader2Name}
             const curPlace = rowKey + '|' + (teamKey || '');
             const placeOpts = `
                 <optgroup label="ส่วนบน">${oh.sections.map(sec => `<option value="${sec.key}|" ${curPlace === sec.key + '|' ? 'selected' : ''}>${escHtml(sec.label)}</option>`).join('')}</optgroup>
-                ${ORG_TEAMS.map(t => `<optgroup label="ทีม ${t}">${ORG_TEAM_LEVELS.map(l => `<option value="${l.key}|${t}" ${curPlace === l.key + '|' + t ? 'selected' : ''}>${l.long} — ทีม ${t}</option>`).join('')}</optgroup>`).join('')}`;
+                ${ORG_TEAMS.map(t => `<optgroup label="ทีม ${t}">${orgTeamLevels().map(l => `<option value="${l.key}|${t}" ${curPlace === l.key + '|' + t ? 'selected' : ''}>${l.long} — ทีม ${t}</option>`).join('')}</optgroup>`).join('')}`;
 
             const personnelOptions = sortPersonnelByRank(db.personnel).map(p => `
                 <option value="${p.id}" ${node.personnelId === p.id ? 'selected' : ''}>
@@ -12161,7 +12249,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.11.0';
+        const APP_VERSION = '2.11.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
