@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.18.0: ระเบียบปฏิบัติประจำ (รปจ.) กรอกเวลาแบบ 24 ชม. เวลาเริ่ม = เวลาสิ้นสุด หมายถึงถึงวันถัดไป (เช่น 09.00 – 09.00 น.)">
+    <meta name="app-update-note" content="อัปเดต v2.19.0: ปุ่ม “ติดตั้งแอปลงเครื่อง” กดครั้งเดียวติดตั้งให้ทันที • รปจ. ตั้งเวลาเริ่ม = เวลาสิ้นสุด (เช่น 09.00 – 09.00 น.) บันทึกได้ หมายถึงครบ 24 ชม.">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -36,6 +36,14 @@
         })();
     </script>
     <link rel="manifest" href="manifest.webmanifest">
+    <script>
+        // v2.19.0: ติดตั้งแอปด้วยปุ่มเดียว — จับสัญญาณ "พร้อมติดตั้ง" ของเบราว์เซอร์ตั้งแต่เริ่มโหลดหน้า (ไม่พลาดแม้หน้ายังโหลดไม่เสร็จ)
+        window.__pwaPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__pwaPrompt = e; });
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            try { navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('sw', e); }); } catch (e) {}
+        }
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="HANUMAN">
@@ -844,6 +852,10 @@
         .pwa-key i { color: #2563eb; }
         .pwa-btn { display: block; width: 100%; margin-top: 10px; padding: 11px; border-radius: 14px; font: 700 14.5px 'Prompt', sans-serif; text-align: center; }
         .pwa-btn.gold { background: linear-gradient(135deg, #f3d98b, #c5a059); color: #0a1128; }
+        .pwa-btn.big { padding: 15px; font-size: 17px; margin-top: 14px; box-shadow: 0 14px 28px -14px rgba(230,194,91,.95); animation: pwaPulse 1.6s ease-in-out infinite; }
+        @keyframes pwaPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+        .pwa-wait { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 0 4px; color: #f3d98b; font: 600 15px 'Prompt', sans-serif; }
+        .pwa-note { font-size: 12px; color: #94a3b8; text-align: center; margin-top: 8px; line-height: 1.5; }
         .pwa-btn.ghost { background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,.15); }
         .pwa-point { position: fixed; z-index: 121; color: #e6c25b; font-size: 38px; text-shadow: 0 4px 14px rgba(0,0,0,.6); pointer-events: none; }
         .pwa-point.bottom { left: 50%; bottom: 8px; margin-left: -15px; animation: pwaDown 1.1s ease-in-out infinite; }
@@ -12406,7 +12418,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.18.0';
+        const APP_VERSION = '2.19.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -18576,7 +18588,7 @@ ${st.leader2Name}
             if (!sts.length) return showStatusPopup('กรุณาเลือกสถานะ', 'เลือกอย่างน้อย 1 สถานะ (High / Low / Rest)', 'edit', 2200);
             if (!days.length) return showStatusPopup('กรุณาเลือกวัน', 'เลือกอย่างน้อย 1 วัน', 'edit', 2200);
             if (!base.start) return showStatusPopup('กรุณาระบุเวลาเริ่ม', 'ระบุเวลาที่เริ่มกิจกรรม', 'edit', 2200);
-            if (base.end && base.end === base.start) return showStatusPopup('เวลาไม่ถูกต้อง', 'เวลาสิ้นสุดต้องไม่เท่ากับเวลาเริ่ม (เว้นว่างได้ถ้าไม่มีเวลาสิ้นสุด)', 'edit', 2600);
+            // v2.19.0: เวลาสิ้นสุด = เวลาเริ่ม หมายถึงครบ 24 ชม. (ถึงเวลาเดียวกันของวันถัดไป) — บันทึกได้ตามปกติ
             if (!base.title) return showStatusPopup('กรุณาระบุกิจกรรม', 'ระบุสิ่งที่ต้องปฏิบัติ', 'edit', 2200);
             let n = 0;
             if (ctx.id) {
@@ -19127,7 +19139,13 @@ ${st.leader2Name}
         //  - iPhone / iPad: Apple ไม่อนุญาตให้เว็บติดตั้งเอง → แสดงวิธีเพิ่มลงหน้าจอโฮม 3 ขั้นตอน พร้อมลูกศรชี้ปุ่มแชร์
         //  - เปิดผ่าน LINE: เปิดในเบราว์เซอร์ให้อัตโนมัติ แล้วกดติดตั้งอีกครั้ง
         // =====================================================================
-        let pwaPrompt = null;
+        // v2.19.0: กดปุ่มเดียวติดตั้งให้เลย
+        //  - Chrome / Edge / Samsung / Opera (Android, Windows, Mac, ChromeOS): เรียกหน้าต่างติดตั้งของระบบทันที
+        //    ถ้าเบราว์เซอร์ยังไม่พร้อม จะรอให้พร้อมแล้วติดตั้งต่อให้เอง ไม่ต้องทำตามขั้นตอน
+        //  - เปิดจาก LINE / Facebook / IG: เด้งไปเปิดใน Chrome / Safari ให้อัตโนมัติ แล้วขึ้นปุ่มติดตั้งต่อทันที
+        //  - iPhone / iPad / Mac Safari: Apple ไม่มีช่องทางให้เว็บติดตั้งเอง → แสดงวิธีเพิ่มลงหน้าจอโฮม
+        let pwaPrompt = window.__pwaPrompt || null;
+        let pwaWaitTimer = null;
         function pwaIsStandalone() {
             try { return window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch (e) { return false; }
         }
@@ -19139,9 +19157,10 @@ ${st.leader2Name}
                 ios, ipad,
                 android: /Android/i.test(ua),
                 line: /\bLine\//i.test(ua),
-                inApp: /FBAN|FBAV|Instagram|Messenger|TikTok|MicroMessenger/i.test(ua),
+                inApp: /FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|MicroMessenger/i.test(ua),
                 iosOther: ios && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua),
                 samsung: /SamsungBrowser/i.test(ua),
+                oneTap: !ios && 'onbeforeinstallprompt' in window, // เบราว์เซอร์ที่ติดตั้งด้วยปุ่มเดียวได้
                 macSafari: !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)
             };
         }
@@ -19153,21 +19172,26 @@ ${st.leader2Name}
             const sub = document.getElementById('pwaInstallSub');
             if (!sub || st) return;
             const E = pwaEnv();
-            sub.textContent = pwaPrompt ? 'กดครั้งเดียว ติดตั้งลงหน้าจอได้ทันที'
-                : E.line || E.inApp ? 'เปิดในเบราว์เซอร์ แล้วติดตั้งลงหน้าจอ'
+            sub.textContent = E.line || E.inApp ? 'กดครั้งเดียว เปิดในเบราว์เซอร์แล้วติดตั้งต่อให้'
+                : pwaPrompt || E.oneTap || typeof navigator.install === 'function' ? 'กดครั้งเดียว ติดตั้งลงเครื่องให้ทันที'
                 : E.ios ? `เพิ่มไอคอน HANUMAN ลงหน้าจอโฮม${E.ipad ? ' iPad' : ' iPhone'}`
                 : 'เพิ่มไอคอน HANUMAN บนหน้าจอโทรศัพท์ / iPad / คอมพิวเตอร์';
         }
-        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pwaPrompt = e; pwaUpdateBtn(); });
+        function pwaGuideMode() { const el = document.getElementById('pwaGuide'); return el && !el.classList.contains('hidden') ? (el.dataset.mode || '') : ''; }
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            pwaPrompt = window.__pwaPrompt = e;
+            pwaUpdateBtn();
+            // ผู้ใช้กดติดตั้งไว้แล้วระหว่างรอเบราว์เซอร์พร้อม → ติดตั้งต่อให้ทันที
+            const m = pwaGuideMode();
+            if (m === 'wait' || m === 'guide') pwaDoPrompt();
+        });
         window.addEventListener('appinstalled', () => {
-            pwaPrompt = null;
+            pwaPrompt = window.__pwaPrompt = null;
             pwaCloseGuide();
             pwaUpdateBtn();
             showStatusPopup('ติดตั้งแอปเรียบร้อย', 'ไอคอน HANUMAN อยู่บนหน้าจอแล้ว แตะเพื่อเปิดใช้งานได้ทันที', 'success', 3500);
         });
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-            window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e)); });
-        }
         document.addEventListener('DOMContentLoaded', pwaUpdateBtn);
         pwaUpdateBtn();
 
@@ -19200,6 +19224,7 @@ ${st.leader2Name}
             let el = document.getElementById('pwaGuide');
             if (!el) { el = document.createElement('div'); el.id = 'pwaGuide'; el.className = 'pwa-guide hidden'; document.body.appendChild(el); }
             el.onclick = e => { if (e.target === el) pwaCloseGuide(); };
+            el.dataset.mode = 'icon';
             el.innerHTML = `<div class="pwa-card" role="dialog" aria-modal="true" aria-label="ไอคอนแอปใหม่">
                 <h3><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>ไอคอนแอปใหม่ ตราหนุมาน</h3>
                 <div class="sub">${apple ? `${E.ipad ? 'iPad' : E.ios ? 'iPhone' : 'Mac'} ไม่เปลี่ยนไอคอนที่ติดตั้งไว้แล้วให้เอง — ทำตามนี้ครั้งเดียว` : 'เครื่องที่ติดตั้งแอปไว้แล้ว'}</div>
@@ -19216,28 +19241,108 @@ ${st.leader2Name}
         (function () { const m = document.getElementById('statusPopupModal'); if (m) m.style.zIndex = '130'; })();
         async function pwaInstall() {
             if (pwaIsStandalone()) { showStatusPopup('ติดตั้งแล้ว', 'กำลังใช้งานแอป HANUMAN จากหน้าจออยู่', 'success', 2200); return; }
-            if (pwaPrompt) {
-                const p = pwaPrompt;
-                pwaPrompt = null;
-                try {
-                    await p.prompt();
-                    const r = await p.userChoice;
-                    if (r && r.outcome === 'accepted') showStatusPopup('กำลังติดตั้งแอป', 'ไอคอน HANUMAN จะขึ้นบนหน้าจอในไม่กี่วินาที', 'success', 3000);
-                } catch (e) { pwaShowGuide(); }
-                pwaUpdateBtn();
-                return;
-            }
+            pwaPrompt = pwaPrompt || window.__pwaPrompt;
+            // 1) เบราว์เซอร์พร้อมแล้ว → หน้าต่างติดตั้งของระบบขึ้นทันที
+            if (pwaPrompt) { await pwaDoPrompt(); return; }
             const E = pwaEnv();
-            // เปิดจาก LINE → ให้ LINE เปิดหน้านี้ในเบราว์เซอร์หลัก (Safari / Chrome) ทันที
-            if (E.line) {
-                const u = new URL(location.href);
-                u.searchParams.set('openExternalBrowser', '1');
-                location.href = u.toString();
-                setTimeout(() => pwaShowGuide(), 1200);
-                return;
+            // 2) เปิดอยู่ใน LINE / Facebook / IG → เปิดในเบราว์เซอร์หลักให้อัตโนมัติ แล้วติดตั้งต่อที่นั่น
+            if (E.line || E.inApp) { pwaOpenInBrowser(E); return; }
+            // 3) Web Install API (Chrome / Edge รุ่นใหม่)
+            if (typeof navigator.install === 'function') {
+                try { await navigator.install(); showStatusPopup('กำลังติดตั้งแอป', 'ไอคอน HANUMAN จะขึ้นบนหน้าจอในไม่กี่วินาที', 'success', 3000); return; }
+                catch (e) { if (e && e.name === 'AbortError') return; }
             }
+            // 4) Chrome / Edge / Samsung ที่ยังไม่ส่งสัญญาณพร้อม → รอแล้วติดตั้งต่อให้เอง
+            if (E.oneTap) { pwaWaitAndInstall(); return; }
+            // 5) iPhone / iPad / Safari → วิธีเพิ่มลงหน้าจอโฮม
             pwaShowGuide();
         }
+        async function pwaDoPrompt() {
+            const p = pwaPrompt || window.__pwaPrompt;
+            if (!p) return;
+            clearTimeout(pwaWaitTimer);
+            try { await p.prompt(); }
+            catch (e) {
+                // เบราว์เซอร์บังคับให้แตะอีกครั้ง → ขึ้นปุ่ม "ติดตั้งเลย" ปุ่มเดียว
+                if (e && e.name === 'NotAllowedError') { pwaShowReady(); return; }
+                pwaPrompt = window.__pwaPrompt = null;
+                pwaShowGuide();
+                return;
+            }
+            pwaPrompt = window.__pwaPrompt = null;
+            pwaCloseGuide();
+            let r = null;
+            try { r = await p.userChoice; } catch (e) {}
+            if (r && r.outcome === 'accepted') showStatusPopup('กำลังติดตั้งแอป', 'ไอคอน HANUMAN จะขึ้นบนหน้าจอในไม่กี่วินาที', 'success', 3000);
+            pwaUpdateBtn();
+        }
+        function pwaAppCard() {
+            return `<div class="pwa-app"><img src="icons/icon-192.png?v=2.16.0" alt=""><div><div style="font:700 15px 'Prompt',sans-serif">HANUMAN</div><div style="font-size:12px;color:#94a3b8">HANUMAN TACTICAL COMMAND • ${escHtml(location.host || 'แอปหน่วย')}</div></div></div>`;
+        }
+        function pwaModal(html, mode) {
+            let el = document.getElementById('pwaGuide');
+            if (!el) { el = document.createElement('div'); el.id = 'pwaGuide'; el.className = 'pwa-guide hidden'; document.body.appendChild(el); }
+            el.onclick = e => { if (e.target === el) pwaCloseGuide(); };
+            el.dataset.mode = mode || '';
+            el.innerHTML = html;
+            el.classList.remove('hidden');
+        }
+        function pwaShowReady() {
+            pwaModal(`<div class="pwa-card" role="dialog" aria-modal="true" aria-label="ติดตั้งแอป HANUMAN">
+                <h3><i class="fa-solid fa-circle-check mr-1.5"></i>พร้อมติดตั้งแล้ว</h3>
+                <div class="sub">แตะปุ่มด้านล่าง แล้วกด “ติดตั้ง” ในหน้าต่างที่ขึ้นมา</div>
+                ${pwaAppCard()}
+                <button type="button" onclick="pwaDoPrompt()" class="pwa-btn gold big"><i class="fa-solid fa-download mr-1.5"></i>ติดตั้งเลย</button>
+                <button type="button" onclick="pwaCloseGuide()" class="pwa-btn ghost">ไว้ทีหลัง</button>
+            </div>`, 'ready');
+        }
+        function pwaWaitAndInstall() {
+            pwaModal(`<div class="pwa-card" role="dialog" aria-modal="true" aria-label="กำลังติดตั้งแอป HANUMAN">
+                <h3><i class="fa-solid fa-mobile-screen-button mr-1.5"></i>กำลังติดตั้งแอป HANUMAN</h3>
+                <div class="sub">รอสักครู่ หน้าต่างติดตั้งจะขึ้นมาเอง — กด “ติดตั้ง” ได้เลย</div>
+                ${pwaAppCard()}
+                <div class="pwa-wait"><i class="fa-solid fa-spinner fa-spin"></i>กำลังเตรียมติดตั้ง…</div>
+                <div class="pwa-note">ถ้าเครื่องนี้ติดตั้งแอปไว้แล้ว ให้เปิดจากไอคอน HANUMAN บนหน้าจอได้เลย</div>
+                <button type="button" onclick="pwaCloseGuide()" class="pwa-btn ghost">ยกเลิก</button>
+            </div>`, 'wait');
+            clearTimeout(pwaWaitTimer);
+            // เบราว์เซอร์ยังไม่ส่งสัญญาณภายในเวลาที่รอ → แสดงทางเลือกผ่านเมนู (ถ้าพร้อมทีหลัง จะติดตั้งต่อให้เองอัตโนมัติ)
+            pwaWaitTimer = setTimeout(() => { if (pwaGuideMode() === 'wait') pwaShowGuide(); }, 12000);
+        }
+        // เปิดหน้านี้ในเบราว์เซอร์หลัก (ออกจาก LINE / Facebook / IG) แล้วขึ้นหน้าติดตั้งต่อให้ทันที
+        function pwaOpenInBrowser(E) {
+            const u = new URL(location.href);
+            u.hash = '';
+            u.searchParams.set('install', '1');
+            if (E.line) {
+                u.searchParams.set('openExternalBrowser', '1');
+                location.href = u.toString();
+            } else if (E.android) {
+                const fb = u.toString();
+                location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.replace(':', '')};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(fb)};end`;
+            } else if (E.ios) {
+                location.href = 'x-safari-' + u.toString();
+            }
+            setTimeout(() => { if (!document.hidden) pwaShowGuide(); }, 1500);
+        }
+        // เปิดมาจากปุ่มติดตั้งในแอปอื่น (?install=1) → ขึ้นหน้าติดตั้งต่อให้เลย
+        window.addEventListener('load', () => {
+            let u;
+            try { u = new URL(location.href); } catch (e) { return; }
+            if (u.searchParams.get('install') !== '1') return;
+            u.searchParams.delete('install');
+            u.searchParams.delete('openExternalBrowser');
+            try { history.replaceState(history.state, '', u.toString()); } catch (e) {}
+            if (pwaIsStandalone()) return;
+            const E = pwaEnv();
+            if (E.line || E.inApp) return;
+            setTimeout(() => {
+                pwaPrompt = pwaPrompt || window.__pwaPrompt;
+                if (pwaPrompt) pwaShowReady(); // ต้องแตะ 1 ครั้งตามกฎของเบราว์เซอร์
+                else if (E.oneTap) pwaWaitAndInstall();
+                else pwaShowGuide();
+            }, 600);
+        });
         function pwaKey(icon, label) { return `<span class="pwa-key"><i class="${icon}"></i>${label}</span>`; }
         function pwaShowGuide() {
             const E = pwaEnv();
@@ -19270,7 +19375,7 @@ ${st.leader2Name}
                 ];
                 extra = `<button type="button" onclick="pwaCopyLink()" class="pwa-btn ghost"><i class="fa-solid fa-link mr-1.5"></i>คัดลอกลิงก์ไปเปิดใน Safari</button>`;
             } else if (E.android) {
-                sub = 'เบราว์เซอร์นี้ยังไม่เปิดให้ติดตั้งด้วยปุ่มเดียว — ทำตามนี้ได้เลย';
+                sub = E.oneTap ? 'เบราว์เซอร์ยังไม่พร้อมติดตั้งอัตโนมัติ — ติดตั้งผ่านเมนูได้เลย' : 'เบราว์เซอร์นี้ยังไม่เปิดให้ติดตั้งด้วยปุ่มเดียว — ทำตามนี้ได้เลย';
                 steps = E.samsung ? [
                     [`แตะ ${pwaKey('fa-solid fa-bars', 'เมนู')} ด้านล่าง`, ''],
                     [`เลือก <b>เพิ่มหน้าลงใน</b> → ${pwaKey('fa-solid fa-mobile-screen', 'หน้าจอหลัก')}`, ''],
@@ -19285,19 +19390,21 @@ ${st.leader2Name}
             } else {
                 steps = [[`คลิกไอคอน ${pwaKey('fa-solid fa-display', 'ติดตั้ง')} ท้ายช่องที่อยู่เว็บ หรือเมนู ${pwaKey('fa-solid fa-ellipsis-vertical', '')}`, 'เลือก “ติดตั้ง HANUMAN” / Install app'], [`คลิก ${pwaKey('fa-solid fa-check', 'ติดตั้ง')}`, '']];
             }
-            let el = document.getElementById('pwaGuide');
-            if (!el) { el = document.createElement('div'); el.id = 'pwaGuide'; el.className = 'pwa-guide hidden'; el.onclick = e => { if (e.target === el) pwaCloseGuide(); }; document.body.appendChild(el); }
-            el.innerHTML = `<div class="pwa-card" role="dialog" aria-modal="true" aria-label="${title}">
+            if (E.oneTap && !E.line && !E.inApp) extra += `<div class="pwa-note"><i class="fa-solid fa-circle-info mr-1"></i>ถ้าเครื่องติดตั้งแอปไว้แล้ว ให้เปิดจากไอคอน HANUMAN บนหน้าจอ — เมื่อเบราว์เซอร์พร้อม หน้าต่างติดตั้งจะขึ้นให้เอง</div>`;
+            pwaModal(`<div class="pwa-card" role="dialog" aria-modal="true" aria-label="${title}">
                 <h3><i class="fa-solid fa-mobile-screen-button mr-1.5"></i>${title}</h3>
                 <div class="sub">${sub}</div>
-                <div class="pwa-app"><img src="icons/icon-192.png?v=2.16.0" alt=""><div><div style="font:700 15px 'Prompt',sans-serif">HANUMAN</div><div style="font-size:12px;color:#94a3b8">HANUMAN TACTICAL COMMAND • ${escHtml(location.host || 'แอปหน่วย')}</div></div></div>
+                ${pwaAppCard()}
                 ${steps.map((st, i) => `<div class="pwa-step"><span class="pwa-no">${i + 1}</span><div class="t">${st[0]}${st[1] ? `<small>${st[1]}</small>` : ''}</div></div>`).join('')}
                 ${extra}
                 <button type="button" onclick="pwaCloseGuide()" class="pwa-btn ghost">เข้าใจแล้ว</button>
-            </div>${point ? `<div class="pwa-point ${point}"><i class="fa-solid fa-arrow-${point === 'top' ? 'up' : 'down'}"></i></div>` : ''}`;
-            el.classList.remove('hidden');
+            </div>${point ? `<div class="pwa-point ${point}"><i class="fa-solid fa-arrow-${point === 'top' ? 'up' : 'down'}"></i></div>` : ''}`, 'guide');
         }
-        function pwaCloseGuide() { const el = document.getElementById('pwaGuide'); if (el) el.classList.add('hidden'); }
+        function pwaCloseGuide() {
+            clearTimeout(pwaWaitTimer);
+            const el = document.getElementById('pwaGuide');
+            if (el) { el.classList.add('hidden'); el.dataset.mode = ''; }
+        }
         function pwaCopyLink() {
             const u = new URL(location.href);
             u.searchParams.delete('openExternalBrowser');
