@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.9.3: กดรีเฟรชแล้วอยู่หน้าเดิม ไม่กลับไปหน้าแรก (จำหน้าปัจจุบัน ปุ่มย้อนกลับ และตำแหน่งเลื่อนจอ)">
-    <meta name="app-version" content="2.9.3">
+    <meta name="app-update-note" content="อัปเดต v2.9.4: นายตำรวจยศ ร.ต.ต. ขึ้นไป ย้ายไปอยู่ในข้อมูลนายตำรวจและข้อมูลกำลังพลทั้งหมด — ไม่แสดงในข้อมูลกำลังพลทีม A B C D และสถานะกำลังพลรายทีม">
+    <meta name="app-version" content="2.9.4">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1392,6 +1392,17 @@
                 return nameA.localeCompare(nameB, 'th');
             });
         }
+
+        // v2.9.4: นายตำรวจ = ยศ ร.ต.ต. ขึ้นไป (ถ้ายศไม่อยู่ในลำดับ ใช้หมวดหมู่ที่บันทึกไว้แทน)
+        //  - แสดงใน "ข้อมูลนายตำรวจ" และ "ข้อมูลกำลังพลทั้งหมด"
+        //  - ไม่นับเป็นกำลังพลทีม A B C D (รายชื่อทีม / ยอดทีม / สถานะกำลังพลรายทีม) แม้ข้อมูลสังกัดจะระบุทีมไว้
+        function isOfficerRank(p) {
+            if (!p) return false;
+            const o = getRankOrder(p.rank);
+            if (o === 999) return p.category === 'officer';
+            return o < getRankOrder('ด.ต.');
+        }
+        function isTeamTrooper(p, team) { return !!p && p.team === team && !isOfficerRank(p); }
 
         // ==========================================
         // 0.2 THEME MANAGEMENT (LIGHT / DARK / EYECARE)
@@ -5938,20 +5949,20 @@ ${st.leader2Name}
                 { label: '3. ตารางสถานะกำลังพล' }
             ]);
 
-            const officerCount = db.personnel.filter(p => p.category === 'officer').length;
+            const officerCount = db.personnel.filter(isOfficerRank).length;
             const totalCount = db.personnel.length;
-            const teamACount = db.personnel.filter(p => p.team === 'A').length;
-            const teamBCount = db.personnel.filter(p => p.team === 'B').length;
-            const teamCCount = db.personnel.filter(p => p.team === 'C').length;
-            const teamDCount = db.personnel.filter(p => p.team === 'D').length;
+            const teamACount = db.personnel.filter(p => isTeamTrooper(p, 'A')).length;
+            const teamBCount = db.personnel.filter(p => isTeamTrooper(p, 'B')).length;
+            const teamCCount = db.personnel.filter(p => isTeamTrooper(p, 'C')).length;
+            const teamDCount = db.personnel.filter(p => isTeamTrooper(p, 'D')).length;
 
             const menus = [
                 { id: '4.1', title: 'ข้อมูลนายตำรวจ', count: `${officerCount} นาย`, desc: 'ทำเนียบชั้นสัญญาบัตร เรียงลำดับยศ พ.ต.อ. ถึง ร.ต.ต.', icon: 'fa-user-tie', action: "navigate('personnel_list', { filter: 'officer', title: 'ข้อมูลนายตำรวจ' })" },
                 { id: '4.2', title: 'ข้อมูลกำลังพลทั้งหมด', count: `${totalCount} นาย`, desc: 'รายชื่อกำลังพลทุกนาย เรียงลำดับยศจากบนลงล่าง พร้อมค้นหาเฉพาะบุคคล', icon: 'fa-users', action: "navigate('personnel_list', { filter: 'all', title: 'ข้อมูลกำลังพลทั้งหมด' })" },
-                { id: '4.3', title: 'ข้อมูลกำลังพล ทีม A', count: `${teamACount} นาย`, desc: 'ทำเนียบกำลังพลประจำชุดปฏิบัติการ A', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'A', title: 'ข้อมูลกำลังพล ทีม A' })" },
-                { id: '4.4', title: 'ข้อมูลกำลังพล ทีม B', count: `${teamBCount} นาย`, desc: 'ทำเนียบกำลังพลประจำชุดปฏิบัติการ B', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'B', title: 'ข้อมูลกำลังพล ทีม B' })" },
-                { id: '4.5', title: 'ข้อมูลกำลังพล ทีม C', count: `${teamCCount} นาย`, desc: 'ทำเนียบกำลังพลประจำชุดปฏิบัติการ C', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'C', title: 'ข้อมูลกำลังพล ทีม C' })" },
-                { id: '4.6', title: 'ข้อมูลกำลังพล ทีม D', count: `${teamDCount} นาย`, desc: 'ทำเนียบกำลังพลประจำชุดปฏิบัติการ D', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'D', title: 'ข้อมูลกำลังพล ทีม D' })" },
+                { id: '4.3', title: 'ข้อมูลกำลังพล ทีม A', count: `${teamACount} นาย`, desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ A (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'A', title: 'ข้อมูลกำลังพล ทีม A' })" },
+                { id: '4.4', title: 'ข้อมูลกำลังพล ทีม B', count: `${teamBCount} นาย`, desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ B (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'B', title: 'ข้อมูลกำลังพล ทีม B' })" },
+                { id: '4.5', title: 'ข้อมูลกำลังพล ทีม C', count: `${teamCCount} นาย`, desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ C (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'C', title: 'ข้อมูลกำลังพล ทีม C' })" },
+                { id: '4.6', title: 'ข้อมูลกำลังพล ทีม D', count: `${teamDCount} นาย`, desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ D (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'D', title: 'ข้อมูลกำลังพล ทีม D' })" },
                 { id: '4.7', title: 'แผนภาพสายการบังคับบัญชา', count: '5 ระดับ', desc: 'ผังโครงสร้าง 5 ระดับ ย่อ-ขยายอิสระ ส่งออก JPEG / PDF และแชร์ทาง LINE', icon: 'fa-sitemap', action: "navigate('personnel_chart')" },
                 { id: '4.8', title: 'เช็คยอดกำลังพล', count: 'ทีม A B C D', desc: 'สถานะกำลังพล (ภารกิจ / ลา) • เช็คยอดประจำวัน • สถิติการลารายเดือน / รายปี', icon: 'fa-users-between-lines', action: "navigate('roster_menu')" }
             ];
@@ -5984,8 +5995,8 @@ ${st.leader2Name}
         // สร้างแถวตารางกำลังพล + รองรับเงื่อนไขค้นหา ยศ ชื่อ สกุล แสดงแค่คนเดียว (ข้อ 1, 2, 3)
         function getFilteredSortedPersonnel(filter, queryStr) {
             let baseList = db.personnel;
-            if (filter === 'officer') baseList = baseList.filter(p => p.category === 'officer');
-            else if (ORG_TEAMS.includes(filter)) baseList = baseList.filter(p => p.team === filter);
+            if (filter === 'officer') baseList = baseList.filter(isOfficerRank);
+            else if (ORG_TEAMS.includes(filter)) baseList = baseList.filter(p => isTeamTrooper(p, filter));
 
             // เรียงลำดับยศจากบนลงล่างเสมอ (พ.ต.อ. -> ร.ต.ต. และ ด.ต. -> ส.ต.ต.)
             const sortedList = sortPersonnelByRank(baseList);
@@ -6180,7 +6191,7 @@ ${st.leader2Name}
         }
 
         function openPullPersonnelToTeamModal(targetTeam) {
-            const available = sortPersonnelByRank(db.personnel.filter(p => p.team !== targetTeam));
+            const available = sortPersonnelByRank(db.personnel.filter(p => p.team !== targetTeam && !isOfficerRank(p)));
             const listHtml = available.map(p => `
                 <label class="flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-gold-500 hover:bg-amber-50/40 cursor-pointer transition">
                     <div class="flex items-center space-x-3 min-w-0">
@@ -11229,7 +11240,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.9.3';
+        const APP_VERSION = '2.9.4';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -15085,11 +15096,12 @@ ${st.leader2Name}
         function rsFmtNum(n) { n = Number(n) || 0; return Number.isInteger(n) ? String(n) : n.toFixed(1); }
         function rsMonthEnd(y, m) { return `${y}-${pad2(m)}-${pad2(new Date(y, m, 0).getDate())}`; }
         function rsTeamKey(p) {
+            if (isOfficerRank(p)) return 'HQ'; // v2.9.4: นายตำรวจ (ร.ต.ต. ขึ้นไป) ไม่นับในทีม A B C D
             const t = String((p && p.team) || '').replace(/^ทีม\s*/, '').trim().toUpperCase();
             return ORG_TEAMS.includes(t) ? t : 'HQ';
         }
-        function rsTeamLabel(k) { return k === 'HQ' ? 'กองบัญชาการ / ไม่สังกัดทีม' : 'ทีม ' + k; }
-        function rsTeamShort(k) { return k === 'HQ' ? 'บก.' : k; }
+        function rsTeamLabel(k) { return k === 'HQ' ? 'นายตำรวจ / กองบัญชาการ / ไม่สังกัดทีม' : 'ทีม ' + k; }
+        function rsTeamShort(k) { return k === 'HQ' ? 'นตร./บก.' : k; }
         function rsLeaveTypes() {
             const a = db.presets && Array.isArray(db.presets.leaveTypes) ? db.presets.leaveTypes : [];
             return a.length ? a : DEFAULT_PRESETS.leaveTypes.slice();
@@ -15216,8 +15228,8 @@ ${st.leader2Name}
         function rsHqToggleHtml() {
             const { hqCount } = rsGroups(false);
             if (!hqCount) return '';
-            return `<label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-navy-900 cursor-pointer" title="กำลังพลที่ไม่ได้อยู่ทีม A B C D">
-                <input type="checkbox" ${rsIncludeHQ() ? 'checked' : ''} onchange="rsToggleHQ(this.checked)" class="w-4 h-4 accent-navy-900">นับรวมกองบัญชาการ / ไม่สังกัดทีม (${hqCount} นาย)</label>`;
+            return `<label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-semibold text-navy-900 cursor-pointer" title="นายตำรวจ (ร.ต.ต. ขึ้นไป) และกำลังพลที่ไม่ได้อยู่ทีม A B C D">
+                <input type="checkbox" ${rsIncludeHQ() ? 'checked' : ''} onchange="rsToggleHQ(this.checked)" class="w-4 h-4 accent-navy-900">นับรวมนายตำรวจ / กองบัญชาการ / ไม่สังกัดทีม (${hqCount} นาย)</label>`;
         }
         function rsDateBarHtml(date, pickedFn, navFn) {
             return `<div class="flex items-center gap-1.5">
@@ -15265,7 +15277,7 @@ ${st.leader2Name}
             const types = rsLeaveTypes();
             const curType = l ? l.type : (preset.type || types[0]);
             const typeOpts = types.concat(curType && !types.includes(curType) ? [curType] : []).map(t => `<option value="${escHtml(t)}" ${t === curType ? 'selected' : ''}>${escHtml(t)}</option>`).join('');
-            const teamBtns = ORG_TEAMS.concat(['HQ']).map(k => `<button type="button" onclick="rsLvPickTeam('${k}')" class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white hover:bg-amber-50 text-xs font-semibold text-navy-900">${k === 'HQ' ? 'บก.' : 'ทีม ' + k}</button>`).join('');
+            const teamBtns = ORG_TEAMS.concat(['HQ']).map(k => `<button type="button" onclick="rsLvPickTeam('${k}')" class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white hover:bg-amber-50 text-xs font-semibold text-navy-900">${k === 'HQ' ? 'นายตำรวจ / บก.' : 'ทีม ' + k}</button>`).join('');
             const peopleHtml = l
                 ? `<select id="f_lv_pid" class="w-full border rounded-xl px-3 py-2">${people.map(p => `<option value="${p.id}" ${p.id === l.personnelId ? 'selected' : ''}>${escHtml(personFullName(p))}${p.nickname ? ' (' + escHtml(p.nickname) + ')' : ''} — ${escHtml(rsTeamShort(rsTeamKey(p)))}</option>`).join('')}</select>`
                 : `<input type="text" id="lvSearch" oninput="rsLvFilter()" placeholder="ค้นหา ยศ ชื่อ ชื่อเล่น ทีม..." class="w-full border rounded-xl px-3 py-2 text-sm mb-2">
@@ -15660,7 +15672,7 @@ ${st.leader2Name}
             rsTeamSel.forEach(id => { if (!ids.has(id)) rsTeamSel.delete(id); });
             const entries = rsEntriesOn(tp.date);
             const T = rsTally([{ key: tp.team, label, members }], entries).teams[0];
-            const teamTabs = ORG_TEAMS.concat(rsGroups(true).hqCount ? ['HQ'] : []).map(k => `<button type="button" onclick="rsOpenTeam('${k}', '${tp.date}')" class="${k === tp.team ? 'on' : ''}">${k === 'HQ' ? 'บก.' : 'ทีม ' + k}</button>`).join('');
+            const teamTabs = ORG_TEAMS.concat(rsGroups(true).hqCount ? ['HQ'] : []).map(k => `<button type="button" onclick="rsOpenTeam('${k}', '${tp.date}')" class="${k === tp.team ? 'on' : ''}">${k === 'HQ' ? 'นายตำรวจ / บก.' : 'ทีม ' + k}</button>`).join('');
             const row = (p) => {
                 const now = entries.get(p.id) || [];
                 const up = rsUpcomingFor(p.id, tp.date);
