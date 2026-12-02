@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.24.0: รปจ. Flow chart วันพุธ – อังคารเรียงแนวนอน กิจกรรมเรียงลงใต้วัน (เวลาเดียวกันอยู่แถวเดียวกัน) • ปรับขนาดตัวอักษรได้ A− / A+ • จัดหน้าใหม่ให้เป็นระเบียบ ทันสมัย">
+    <meta name="app-update-note" content="อัปเดต v2.25.0: ตารางสรุป รปจ. มีเส้นแบ่งแถว / คอลัมน์ / ช่วงเวลา ชัดเจน อ่านง่ายขึ้น ทั้งบนจอและภาพส่งออก">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -12419,7 +12419,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.24.0';
+        const APP_VERSION = '2.25.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -17854,6 +17854,46 @@ ${st.leader2Name}
         body.theme-dark .rpj-lay small { color: #94a3b8; }
         body.theme-dark .rpj-hbar { background: #1e293b; }
         body.theme-dark .rpj-qk { background: rgba(197,160,89,.12); border-color: rgba(197,160,89,.35); color: #e6c25b; }
+        /* v2.25.0: ตารางสรุป รปจ. — เส้นแบ่งแถว / คอลัมน์ / ช่วงเวลา ให้ชัดเจน (เฉพาะ .rpj-sum ทั้งบนจอและภาพส่งออก) */
+        .rpj-sum .rs-tbl { border: 1.5px solid #94a3b8; border-radius: 12px; }
+        .rpj-sum .rs-tbl th + th { box-shadow: inset 1px 0 0 rgba(255,255,255,.45); }
+        .rpj-sum .rs-tbl td { border-bottom: 1px solid #cbd5e1; }
+        .rpj-sum .rs-tbl td + td { border-left: 1px solid #cbd5e1; }
+        .rpj-sum .rs-tbl tbody tr:last-child td { border-bottom: 0; }
+        .rpj-sum .rpj-mx tbody td { border-bottom: 2px solid #a3b1c2; }
+        .rpj-sum .rpj-mx td.d { background: #f1f4f8 !important; border-right: 2px solid #a3b1c2; }
+        .rpj-sum .rpj-mx td.d + td { border-left: 0; }
+        .rpj-sum .rpj-mi + .rpj-mi, .rpj-xmi + .rpj-xmi { border-top: 1px dashed #cbd5e1; margin-top: 6px; padding-top: 6px; }
+        .rpj-xmi { padding: 2px 0 2px 8px; margin: 5px 0; }
+        .rpj-sum .xp-table td { border-color: #b8c3d1; }
+        .rpj-sum .xp-table th + th { box-shadow: inset 1px 0 0 rgba(255,255,255,.5); }
+        .rpj-sum .xp-table td.xp-merge { background: #f1f4f8 !important; border-right: 2px solid #94a3b8; }
+        .rpj-sum .rpj-xmx tbody tr + tr td { border-top: 2px solid #94a3b8; }
+        .rpj-sum .rpx-vflow { border: 1.5px solid #94a3b8; }
+        .rpj-sum .rpx-v-hd { border-left-color: rgba(255,255,255,.4); }
+        .rpj-sum .rpx-v-hd.corner { border-left: 0; }
+        .rpj-sum .rpx-v-t { border-top: 1px solid #b8c3d1; border-right: 2px solid #94a3b8; }
+        .rpj-sum .rpx-v-c { border-top: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1; }
+        .rpj-sum .rpx-v-t + .rpx-v-c { border-left: 0; }
+        .rpj-sum .rpx-v-f { border-top: 2px solid #94a3b8; border-left-color: #cbd5e1; }
+        .rpj-sum .rpx-v-f.corner { border-right: 2px solid #94a3b8; }
+        .rpj-sum .rpx-v-f.corner + .rpx-v-f { border-left: 0; }
+        .rpj-sum .rpx-gantt { border: 1.5px solid #94a3b8; }
+        .rpj-sum .rpx-g-row { border-top: 1px solid #b8c3d1; }
+        .rpj-sum .rpx-g-row:first-child { border-top: 0; }
+        .rpj-sum .rpx-g-lab { border-right: 2px solid #94a3b8; }
+        .rpj-sum .rpx-g-tick { border-left-color: #dde3ea; }
+        .rpj-sum .rpx-g-axis .rpx-g-tick { border-left-color: rgba(243,217,139,.4); }
+        body.theme-dark .rpj-sum .rs-tbl { border-color: #475569; }
+        body.theme-dark .rpj-sum .rs-tbl td { border-color: #334155; }
+        body.theme-dark .rpj-sum .rpj-mx tbody td { border-bottom-color: #475569; }
+        body.theme-dark .rpj-sum .rpj-mx td.d { background: #111c33 !important; border-right-color: #475569; }
+        body.theme-dark .rpj-sum .rpj-mi + .rpj-mi { border-top-color: #334155; }
+        body.theme-dark .rpj-sum .rpj-screen .rpx-vflow, body.theme-dark .rpj-sum .rpj-screen .rpx-gantt { border-color: #475569; }
+        body.theme-dark .rpj-sum .rpj-screen .rpx-v-t, body.theme-dark .rpj-sum .rpj-screen .rpx-v-f, body.theme-dark .rpj-sum .rpj-screen .rpx-g-lab { border-right-color: #475569; }
+        body.theme-dark .rpj-sum .rpj-screen .rpx-v-c, body.theme-dark .rpj-sum .rpj-screen .rpx-g-row { border-color: #334155; }
+        body.theme-dark .rpj-sum .rpj-screen .rpx-v-f { border-top-color: #475569; }
+        body.theme-dark .rpj-sum .rpj-screen .rpx-g-tick { border-left-color: #1e293b; }
     </style>
     <script>
         // =====================================================================
@@ -18232,12 +18272,13 @@ ${st.leader2Name}
                 return `<div class="rpj-mi" style="--cc:${c.color}"><div class="t">${escHtml(rpjRange(it, false))}${rpjOvernight(it) ? ' <span class="text-amber-600">(ข้ามวัน)</span>' : ''}</div><div class="text-[14.5px] text-navy-900 font-body leading-snug">${escHtml(it.title)}${it.place ? ` <span class="text-gray-500">• ${escHtml(it.place)}</span>` : ''}</div></div>`;
             }).join('') || '<div class="text-center text-gray-300">-</div>';
             const usedCats = RPJ_CATS.filter(c => all.some(it => it.cat === c.k));
-            return `
+            // v2.25.0: .rpj-sum = เส้นแบ่งชัดเจนเฉพาะตารางสรุป รปจ.
+            return `<div class="rpj-sum">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="min-w-0"><div class="text-xl font-bold text-navy-900"><i class="fa-solid fa-table-cells text-gold-600 mr-1.5"></i>ตารางสรุป รปจ. (High / Low / Rest)</div>
                         <div class="text-[13px] text-gray-500">${rpjView() === 'flow' ? 'Flow chart เทียบหลายทีมพร้อมกัน — เลือกทีมและวันที่ต้องการดูได้' : 'รวมวันที่กิจกรรมเหมือนกันไว้แถวเดียวกัน • แตะช่องเพื่อแก้ไขสถานะนั้น'}</div></div>
                     <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="rpjOpenExport({ layout: 'matrix', view: rpjView() })" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-[13px] font-semibold"><i class="fa-solid fa-file-export mr-1"></i>ส่งออกตารางสรุป</button></div>
+                    <button type="button" onclick="rpjOpenExport({ layout: 'matrix', view: rpjView(), sum: true })" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-[13px] font-semibold"><i class="fa-solid fa-file-export mr-1"></i>ส่งออกตารางสรุป</button></div>
                 </div>
                 ${rpjView() !== 'vertical' ? rpjOverviewAltHtml(groups, all, rpjView()) : `<div class="glass-card rounded-2xl p-2 sm:p-3 mb-4 overflow-x-auto">
                     <table class="rs-tbl rpj-mx" style="min-width:760px">
@@ -18262,7 +18303,7 @@ ${st.leader2Name}
                         ${usedCats.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${usedCats.map(c => `<span class="rpj-chip" style="background:${c.color}18;color:${c.color}"><span class="w-2 h-2 rounded-sm inline-block" style="background:${c.color}"></span>${escHtml(c.label)}</span>`).join('')}</div>` : ''}
                         <button type="button" onclick="rpjOpenCfg()" class="mt-3 text-[13px] font-semibold text-gold-600 hover:underline"><i class="fa-solid fa-pen mr-1"></i>แก้ไขคำอธิบาย / หมายเหตุ</button>
                     </div>
-                </div>`;
+                </div></div>`;
         }
 
         // ---------- v2.13.0: มุมมอง แนวตั้ง / แนวนอน (ไทม์ไลน์) / แผนภาพ Flow chart ----------
@@ -18427,7 +18468,7 @@ ${st.leader2Name}
         function rpjCompareFlowHtml(all) {
             const sel = rpjFSel(), iso = todayIso(), teams = rpjTeamsOn(iso);
             const tg = s => { const M = RPJ_META[s], on = sel.includes(s); return `<button type="button" onclick="rpjFTog('${s}')" class="rpj-tg ${on ? 'on' : ''}" style="--c:${M.color}" aria-pressed="${on}"><span class="bx">${on ? '<i class="fa-solid fa-check"></i>' : ''}</span>${M.label} <small>${M.th}</small></button>`; };
-            const preset = `{ layout: 'week', view: 'flow', statuses: ${JSON.stringify(sel).replace(/"/g, "'")}, days: RPJ_ALL_DAYS.slice() }`;
+            const preset = `{ layout: 'week', view: 'flow', statuses: ${JSON.stringify(sel).replace(/"/g, "'")}, days: RPJ_ALL_DAYS.slice(), sum: true }`;
             return `<div class="rpj-fbar">
                     <div class="grp"><span class="lb"><i class="fa-solid fa-people-group text-gold-600 mr-1"></i>เลือกทีมที่จะแสดง</span>${RPJ_ST.map(tg).join('')}
                         ${sel.length < RPJ_ST.length ? `<button type="button" onclick="rpjFOnly(RPJ_ST.slice())" class="rpj-dk">ทั้ง 3 ทีม</button>` : ''}</div>
@@ -19757,14 +19798,14 @@ ${st.leader2Name}
                 const mini = it => {
                     usedItems.push(it);
                     const ex = rpjXsExtra(it, o);
-                    return `<div style="border-left:3px solid ${o.cat ? rpjCat(it.cat).color : '#cbd5e1'};padding:2px 0 2px 8px;margin:5px 0">
+                    return `<div class="rpj-xmi" style="border-left:3px solid ${o.cat ? rpjCat(it.cat).color : '#cbd5e1'}">
                         <div style="font:700 14.5px 'Prompt',sans-serif;color:#334155">${escHtml(rpjRange(it))}${rpjOvernight(it) ? ' <span style="color:#b45309;font-weight:600">(ข้ามวัน)</span>' : ''}</div>
                         <div style="font-size:15.5px;font-weight:600;line-height:1.4">${escHtml(it.title)}</div>
                         ${o.detail && it.detail ? `<div style="font-size:14px;color:#475569;white-space:pre-line;line-height:1.45">${escHtml(it.detail)}</div>` : ''}
                         ${ex.length ? `<div style="font-size:13px;color:#64748b;line-height:1.5">${ex.join(' &nbsp; ')}</div>` : ''}
                     </div>`;
                 };
-                body = `<table class="xp-table" style="margin-top:14px">
+                body = `<table class="xp-table rpj-xmx" style="margin-top:14px">
                     <thead><tr><th class="ctr" style="width:118px">วัน</th>${sts.map(s => `<th class="ctr" style="background:${RPJ_META[s].color};border-color:${RPJ_META[s].color};color:#fff">${RPJ_META[s].label}<div style="font:500 13px 'Prompt',sans-serif">${RPJ_META[s].th}${o.teams && teams[s].length ? ' • ' + escHtml(rpjTeamsTxt(teams[s])) : ''}</div></th>`).join('')}</tr></thead>
                     <tbody>${groups.map(g => `<tr><td class="ctr xp-merge">${rpjXsDayCell(g.days)}</td>${sts.map(s => `<td style="vertical-align:top">${g.lists[s].map(mini).join('') || '<div style="text-align:center;color:#94a3b8">-</div>'}</td>`).join('')}</tr>`).join('')}
                     ${o.hours ? `<tr class="tot"><td class="ctr">ชั่วโมงรวม</td>${sts.map(s => `<td class="ctr">${rpjHrs(rpjHours(s, days, all).tot)} ชม./สัปดาห์</td>`).join('')}</tr>` : ''}</tbody>
@@ -19786,7 +19827,7 @@ ${st.leader2Name}
             const descHtml = o.desc ? `<div class="xp-sec">คำอธิบาย</div>
                 <div style="display:flex;flex-direction:column;gap:6px">${sts.filter(s => rpjDesc(s)).map(s => `<div style="display:flex;gap:10px;align-items:flex-start;font-size:15.5px"><span style="flex-shrink:0;min-width:58px;text-align:center;padding:2px 8px;border-radius:999px;background:${RPJ_META[s].color};color:#fff;font:700 14px/1.6 'Prompt',sans-serif">${RPJ_META[s].label}</span><span>${escHtml(rpjDesc(s))}</span></div>`).join('')}</div>
                 ${rpjNote() ? `<div style="margin-top:10px;padding:8px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:15px;white-space:pre-line"><b>หมายเหตุ:</b> ${escHtml(rpjNote())}</div>` : ''}` : '';
-            return `<div class="xp-sheet rpj-sheet" style="--rpj-fz:${rpjFz()}">
+            return `<div class="xp-sheet rpj-sheet${x.sum || x.layout === 'matrix' ? ' rpj-sum' : ''}" style="--rpj-fz:${rpjFz()}">
                 ${xpHeadHtml('STANDING OPERATING PROCEDURE', 'ระเบียบปฏิบัติประจำ (รปจ.)', sub)}
                 ${teamStrip}
                 ${body}
