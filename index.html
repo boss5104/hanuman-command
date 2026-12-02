@@ -18,14 +18,23 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.15.0: ส่งออกรายงานสถานะยานพาหนะ — ตรวจสอบสถานะกับผลการตรวจสภาพครั้งล่าสุดก่อนส่งออก (เช่น ผลตรวจ “ใช้งานได้ (เฝ้าระวัง)” จะไม่ขึ้นว่าพร้อมใช้งาน) • หน้าผลการตรวจสภาพยานพาหนะ เพิ่มตัวกรองตามประเภทรถและผลการตรวจ (ใช้ตอนส่งออกด้วย)">
-    <meta name="app-version" content="2.15.0">
-    <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
-    <link rel="icon" href="icons/favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-    <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
-    <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png">
+    <meta name="app-update-note" content="อัปเดต v2.16.0: เปลี่ยนไอคอนแอปบนหน้าจอเป็นตรากองปราบปราม หนุมาน (iPhone / iPad / Android / คอมพิวเตอร์) — เครื่องที่ติดตั้งไว้แล้ว Android/คอมพิวเตอร์จะเปลี่ยนเอง ส่วน iPhone/iPad ให้ลบไอคอนเดิมแล้วเพิ่มลงหน้าจอโฮมใหม่ (มีขั้นตอนแนะนำในแอป)">
+    <meta name="app-version" content="2.16.0">
+    <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
+         v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
+    <link rel="icon" href="icons/favicon.ico?v=2.16.0" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.16.0">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.16.0">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2.16.0">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png?v=2.16.0">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152.png?v=2.16.0">
+    <script>
+        // v2.16.0: จำไว้ก่อนโค้ดแอปทำงานว่าเครื่องนี้เคยใช้งานแอปมาก่อนหรือไม่ (ใช้แยก "ไอคอนเดิมที่ติดตั้งไว้" กับ "ติดตั้งใหม่")
+        window.HANUMAN_HAD_DATA = (function () {
+            try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('hanuman_') === 0 && k !== 'hanuman_icon_ver') return true; } } catch (e) {}
+            return false;
+        })();
+    </script>
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -12388,7 +12397,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.15.0';
+        const APP_VERSION = '2.16.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -19105,6 +19114,47 @@ ${st.leader2Name}
         document.addEventListener('DOMContentLoaded', pwaUpdateBtn);
         pwaUpdateBtn();
 
+        // ===== v2.16.0: เปลี่ยนไอคอนแอปเป็นตรากองปราบปราม หนุมาน — แจ้งเครื่องที่ติดตั้งไอคอนเดิมไว้บนหน้าจอแล้ว (แจ้งครั้งเดียว)
+        // iPhone/iPad/Mac (Safari): Apple เก็บรูปไอคอนไว้ตอนกด "เพิ่มไปยังหน้าจอโฮม" เว็บเปลี่ยนให้ไม่ได้ → แนะนำให้ลบแล้วเพิ่มใหม่
+        // Android/Chrome/คอมพิวเตอร์: ระบบตรวจไฟล์ manifest แล้วเปลี่ยนไอคอนให้เองเมื่อเปิดแอป (อาจขึ้นกล่องให้กดยืนยัน)
+        const PWA_ICON_VER = '2';
+        function pwaIconSeen() { try { localStorage.setItem('hanuman_icon_ver', PWA_ICON_VER); } catch (e) {} }
+        function pwaIconNotice() {
+            if (!pwaIsStandalone()) return;
+            let seen = null;
+            try { seen = localStorage.getItem('hanuman_icon_ver'); } catch (e) { return; }
+            if (seen === PWA_ICON_VER) return;
+            if (!window.HANUMAN_HAD_DATA) { pwaIconSeen(); return; } // ติดตั้งใหม่ด้วยไอคอนใหม่แล้ว ไม่ต้องแจ้ง
+            const E = pwaEnv();
+            const apple = E.ios || E.macSafari;
+            const share = pwaKey('fa-solid fa-arrow-up-from-bracket', 'แชร์');
+            const url = (() => { const u = new URL(location.href); u.search = ''; u.hash = ''; return u.toString(); })();
+            const steps = apple ? (E.ios ? [
+                [`กดค้างที่ไอคอน HANUMAN เดิมบนหน้าจอโฮม → ${pwaKey('fa-solid fa-minus', 'ลบแอป')} / <b>ลบบุ๊กมาร์ก</b>`, 'ข้อมูลในระบบไม่หาย (เก็บอยู่บนเซิร์ฟเวอร์)'],
+                [`เปิด <b>Safari</b> ไปที่ลิงก์ของระบบ`, escHtml(url)],
+                [`แตะ ${share} → ${pwaKey('fa-regular fa-square-plus', 'เพิ่มไปยังหน้าจอโฮม')} → ${pwaKey('fa-solid fa-check', 'เพิ่ม')}`, 'ไอคอนตราหนุมานใหม่จะขึ้นบนหน้าจอทันที']
+            ] : [
+                [`คลิกขวาที่ไอคอน HANUMAN ใน Dock → <b>ตัวเลือก</b> → <b>เอาออกจาก Dock</b> และลบแอปในโฟลเดอร์ แอปพลิเคชัน`, ''],
+                [`เปิด <b>Safari</b> ไปที่ลิงก์ของระบบ แล้วเมนู <b>ไฟล์</b> → ${pwaKey('fa-regular fa-square-plus', 'เพิ่มไปยัง Dock')}`, escHtml(url)]
+            ]) : [
+                ['ไอคอนบนหน้าจอจะเปลี่ยนเป็นตราใหม่ให้เองภายใน 1–2 วัน หลังเปิดแอป', 'ถ้าเครื่องถามว่า “อัปเดตไอคอนแอป” ให้กด <b>อัปเดต</b> / ยอมรับ'],
+                ['ถ้ายังเป็นไอคอนเดิม ให้ลบไอคอนออกจากหน้าจอ แล้วกด “ติดตั้งแอปลงเครื่อง” ใหม่อีกครั้ง', 'ข้อมูลในระบบไม่หาย (เก็บอยู่บนเซิร์ฟเวอร์)']
+            ];
+            let el = document.getElementById('pwaGuide');
+            if (!el) { el = document.createElement('div'); el.id = 'pwaGuide'; el.className = 'pwa-guide hidden'; document.body.appendChild(el); }
+            el.onclick = e => { if (e.target === el) pwaCloseGuide(); };
+            el.innerHTML = `<div class="pwa-card" role="dialog" aria-modal="true" aria-label="ไอคอนแอปใหม่">
+                <h3><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>ไอคอนแอปใหม่ ตราหนุมาน</h3>
+                <div class="sub">${apple ? `${E.ipad ? 'iPad' : E.ios ? 'iPhone' : 'Mac'} ไม่เปลี่ยนไอคอนที่ติดตั้งไว้แล้วให้เอง — ทำตามนี้ครั้งเดียว` : 'เครื่องที่ติดตั้งแอปไว้แล้ว'}</div>
+                <div class="pwa-app"><img src="icons/icon-192.png?v=2.16.0" alt="" style="width:58px;height:58px"><div><div style="font:700 15px 'Prompt',sans-serif">HANUMAN</div><div style="font-size:12px;color:#94a3b8">กองปราบปราม • หนุมาน</div></div></div>
+                ${steps.map((st, i) => `<div class="pwa-step"><span class="pwa-no">${i + 1}</span><div class="t">${st[0]}${st[1] ? `<small>${st[1]}</small>` : ''}</div></div>`).join('')}
+                ${apple ? `<button type="button" onclick="pwaCopyLink()" class="pwa-btn gold"><i class="fa-solid fa-link mr-1.5"></i>คัดลอกลิงก์ไปเปิดใน Safari</button>` : ''}
+                <button type="button" onclick="pwaIconSeen(); pwaCloseGuide()" class="pwa-btn ghost">เข้าใจแล้ว ไม่ต้องแจ้งอีก</button>
+            </div>`;
+            el.classList.remove('hidden');
+        }
+        window.addEventListener('load', () => setTimeout(pwaIconNotice, 1500));
+
         // ป๊อปอัพแจ้งผลต้องอยู่เหนือหน้าเข้าสู่ระบบ
         (function () { const m = document.getElementById('statusPopupModal'); if (m) m.style.zIndex = '130'; })();
         async function pwaInstall() {
@@ -19183,7 +19233,7 @@ ${st.leader2Name}
             el.innerHTML = `<div class="pwa-card" role="dialog" aria-modal="true" aria-label="${title}">
                 <h3><i class="fa-solid fa-mobile-screen-button mr-1.5"></i>${title}</h3>
                 <div class="sub">${sub}</div>
-                <div class="pwa-app"><img src="icons/icon-192.png" alt=""><div><div style="font:700 15px 'Prompt',sans-serif">HANUMAN</div><div style="font-size:12px;color:#94a3b8">HANUMAN TACTICAL COMMAND • ${escHtml(location.host || 'แอปหน่วย')}</div></div></div>
+                <div class="pwa-app"><img src="icons/icon-192.png?v=2.16.0" alt=""><div><div style="font:700 15px 'Prompt',sans-serif">HANUMAN</div><div style="font-size:12px;color:#94a3b8">HANUMAN TACTICAL COMMAND • ${escHtml(location.host || 'แอปหน่วย')}</div></div></div>
                 ${steps.map((st, i) => `<div class="pwa-step"><span class="pwa-no">${i + 1}</span><div class="t">${st[0]}${st[1] ? `<small>${st[1]}</small>` : ''}</div></div>`).join('')}
                 ${extra}
                 <button type="button" onclick="pwaCloseGuide()" class="pwa-btn ghost">เข้าใจแล้ว</button>
