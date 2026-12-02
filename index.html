@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.17.0: ปรับขนาดรูปรถในหน้ายานพาหนะให้แสดงครบทั้งคัน พอดีจอ iPhone / iPad / คอมพิวเตอร์">
+    <meta name="app-update-note" content="อัปเดต v2.18.0: ระเบียบปฏิบัติประจำ (รปจ.) กรอกเวลาแบบ 24 ชม. เวลาเริ่ม = เวลาสิ้นสุด หมายถึงถึงวันถัดไป (เช่น 09.00 – 09.00 น.)">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -12406,7 +12406,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.17.0';
+        const APP_VERSION = '2.18.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -18456,8 +18456,8 @@ ${st.leader2Name}
                     ${rpjPkHtml('rpjDayPick', RPJ_DAYS.map(d => ({ v: String(d.k), label: d.full, c: d.color })), days.map(String))}
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div><label class="block text-sm font-medium mb-1">ตั้งแต่เวลา</label><input type="time" id="rpj_start" value="${v('start') || (ctx.copyOf ? '' : rpjSuggestStart(sts[0], days[0], all))}" oninput="rpjFormHint()" class="w-full border rounded-xl px-3 py-2"></div>
-                    <div><label class="block text-sm font-medium mb-1">ถึงเวลา</label><input type="time" id="rpj_end" value="${v('end')}" oninput="rpjFormHint()" class="w-full border rounded-xl px-3 py-2"></div>
+                    <div><label class="block text-sm font-medium mb-1">ตั้งแต่เวลา <span class="text-[11px] text-gray-500">(24 ชม.)</span></label>${rpjTimeHtml('rpj_start', v('start') || (ctx.copyOf ? '' : rpjSuggestStart(sts[0], days[0], all)), 'เวลาเริ่ม')}</div>
+                    <div><label class="block text-sm font-medium mb-1 flex flex-wrap items-center gap-1"><span class="mr-auto">ถึงเวลา <span class="text-[11px] text-gray-500">(24 ชม.)</span></span><button type="button" onclick="rpjTimeSame()" class="rpj-qk" title="เวลาสิ้นสุดเท่ากับเวลาเริ่ม = ถึงเวลาเดียวกันของวันถัดไป">ครบ 24 ชม.</button></label>${rpjTimeHtml('rpj_end', v('end'), 'ไม่ระบุ')}</div>
                 </div>
                 <div id="rpjHint" class="text-[11px] text-gray-500 -mt-1"></div>
                 <div>
@@ -18492,14 +18492,62 @@ ${st.leader2Name}
             const list = rpjList(s, day, all).filter(it => it.end && !rpjOvernight(it));
             return list.length ? list[list.length - 1].end : '';
         }
+        // v2.18.0: ช่องเวลาแบบ 24 ชม. (ชั่วโมง 00–23 / นาที) ไม่ขึ้นกับการตั้งค่า AM/PM ของเครื่อง
+        //  ค่าเก็บใน input ซ่อน id เดิม รูปแบบ 'HH:MM' (ว่าง = ไม่ระบุ)
+        function rpjTimeHtml(id, value, ph) {
+            const m = /^(\d{1,2})[:.](\d{2})$/.exec(String(value || '').trim());
+            const h = m ? pad2(+m[1] % 24) : '', mi = m ? pad2(Math.min(59, +m[2])) : '';
+            const mins = [];
+            for (let i = 0; i < 60; i += 5) mins.push(pad2(i));
+            if (mi && !mins.includes(mi)) mins.push(mi), mins.sort();
+            const hrs = [];
+            for (let i = 0; i < 24; i++) hrs.push(pad2(i));
+            const cls = 'rpj-tsel border rounded-xl px-2 py-2 bg-white text-navy-900 font-semibold text-center';
+            return `<input type="hidden" id="${id}" value="${h ? `${h}:${mi || '00'}` : ''}">
+                <div class="flex items-center gap-1">
+                    <select id="${id}_h" onchange="rpjTimeSet('${id}')" class="${cls} flex-1 min-w-0" aria-label="ชั่วโมง">
+                        <option value="">${escHtml(ph || '--')}</option>${hrs.map(x => `<option value="${x}" ${x === h ? 'selected' : ''}>${x}</option>`).join('')}
+                    </select>
+                    <span class="font-bold text-navy-900">.</span>
+                    <select id="${id}_m" onchange="rpjTimeSet('${id}')" class="${cls} flex-1 min-w-0" aria-label="นาที" ${h ? '' : 'disabled'}>
+                        ${mins.map(x => `<option value="${x}" ${x === (mi || '00') ? 'selected' : ''}>${x}</option>`).join('')}
+                    </select>
+                    <span class="text-sm text-gray-500 shrink-0">น.</span>
+                </div>`;
+        }
+        function rpjTimeSet(id) {
+            const hid = document.getElementById(id), hs = document.getElementById(id + '_h'), ms = document.getElementById(id + '_m');
+            if (!hid || !hs || !ms) return;
+            ms.disabled = !hs.value;
+            hid.value = hs.value ? `${hs.value}:${ms.value || '00'}` : '';
+            rpjFormHint();
+        }
+        function rpjTimeFill(id, value) {
+            const hs = document.getElementById(id + '_h'), ms = document.getElementById(id + '_m');
+            const m = /^(\d{1,2})[:.](\d{2})$/.exec(String(value || '').trim());
+            if (!hs || !ms) return;
+            hs.value = m ? pad2(+m[1] % 24) : '';
+            if (m) {
+                const mi = pad2(+m[2]);
+                if (![...ms.options].some(o => o.value === mi)) ms.add(new Option(mi, mi));
+                ms.value = mi;
+            }
+            rpjTimeSet(id);
+        }
+        // เวลาสิ้นสุด = เวลาเริ่ม → ครบ 24 ชม. (ถึงเวลาเดียวกันของวันถัดไป)
+        function rpjTimeSame() {
+            const st = (document.getElementById('rpj_start') || {}).value;
+            if (!st) return showStatusPopup('กรุณาระบุเวลาเริ่ม', 'เลือกเวลาเริ่มก่อน แล้วกด "ครบ 24 ชม."', 'edit', 2200);
+            rpjTimeFill('rpj_end', st);
+        }
         function rpjFormHint() {
             const el = document.getElementById('rpjHint');
             if (!el) return;
             const it = { start: (document.getElementById('rpj_start') || {}).value, end: (document.getElementById('rpj_end') || {}).value };
             const parts = [];
             const d = rpjDur(it);
-            if (it.start && it.end) parts.push(`<i class="fa-regular fa-clock text-gold-600 mr-1"></i>ระยะเวลา ${rpjHrs(d)} ชม.${rpjOvernight(it) ? ' <b class="text-amber-600">(ข้ามวัน — สิ้นสุดวันถัดไป)</b>' : ''}`);
-            else parts.push('<i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>ถ้าเวลาสิ้นสุดน้อยกว่าเวลาเริ่ม ระบบนับเป็นข้ามวัน (เช่น 18.00 – 06.00 น.)');
+            if (it.start && it.end) parts.push(`<i class="fa-regular fa-clock text-gold-600 mr-1"></i>ระยะเวลา ${rpjHrs(d)} ชม.${rpjOvernight(it) ? ` <b class="text-amber-600">(ข้ามวัน — ${rpjT(it.start)} น. วันนี้ ถึง ${rpjT(it.end)} น. วันถัดไป)</b>` : ''}`);
+            else parts.push('<i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>ใช้เวลาแบบ 24 ชม. • ถ้าเวลาสิ้นสุดน้อยกว่าหรือเท่ากับเวลาเริ่ม ระบบนับเป็นถึงวันถัดไป (เช่น 18.00 – 06.00 น. หรือ 09.00 – 09.00 น. = 09.00 วันนี้ ถึง 09.00 วันถัดไป)');
             const sts = rpjPicked('rpjStPick'), days = rpjPicked('rpjDayPick').map(Number);
             if (sts.length && days.length) {
                 const ctx = currentModalContext || {};
