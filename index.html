@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.11.1: แผนภาพสายการบังคับบัญชา — เอาสารวัตรออกจากกรอบทีมแล้ว (รวมไว้ส่วน “สารวัตร” ด้านบน) • เลือกแสดง / ซ่อนระดับในกรอบทีมได้ที่ปุ่ม “จัดการส่วน”">
-    <meta name="app-version" content="2.11.1">
+    <meta name="app-update-note" content="อัปเดต v2.12.0: เมนูใหม่ “ระเบียบปฏิบัติประจำ (รปจ.)” — กรอกกิจกรรมของทีม High / Low / Rest แต่ละวัน (จันทร์ – อาทิตย์) ตั้งแต่เวลาใดถึงเวลาใด สรุปเป็นตาราง ส่งออกภาพ / ข้อความ เลือกได้ว่าจะแสดงอะไรบ้าง และดู รปจ. วันนี้ตามตารางเวร">
+    <meta name="app-version" content="2.12.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) ===== -->
     <link rel="icon" href="icons/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1808,6 +1808,11 @@
                 m.gcal = parse(m.gcal, null); if (!m.gcal || typeof m.gcal !== 'object' || Array.isArray(m.gcal)) m.gcal = null;
                 if (m.gcal) { if (!Array.isArray(m.gcal.targets)) m.gcal.targets = []; if (!m.gcal.events || typeof m.gcal.events !== 'object') m.gcal.events = {}; }
             });
+            // v2.12.0: ระเบียบปฏิบัติประจำ (รปจ.)
+            db.routine = parse(db.routine, []); if (!Array.isArray(db.routine)) db.routine = [];
+            db.routine = db.routine.filter(x => x && typeof x === 'object' && x.id);
+            db.routineCfg = parse(db.routineCfg, {});
+            if (!db.routineCfg || typeof db.routineCfg !== 'object' || Array.isArray(db.routineCfg)) db.routineCfg = {};
             db.appConfig = parse(db.appConfig, {});
             if (!db.appConfig || typeof db.appConfig !== 'object' || Array.isArray(db.appConfig)) db.appConfig = {};
         }
@@ -2035,7 +2040,7 @@
                     });
                 });
             }
-            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll'].forEach(k => {
+            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll', 'routine', 'routineCfg'].forEach(k => {
                 const rv = remoteData[k];
                 if (rv === undefined || rv === null || rv === '') remoteData[k] = db[k];
             });
@@ -2053,10 +2058,15 @@
             // v2.10.0: แผนภาพสายการบังคับบัญชา — ใช้ฉบับที่แก้ไขล่าสุด / Sheet ส่งข้อมูลเสีย (ตัดเกินช่อง) มา ให้คงของในเครื่อง
             const ohMerge = mergeOrgHierarchy(db.orgHierarchy, remoteData.orgHierarchy);
             remoteData.orgHierarchy = ohMerge.value;
+            // v2.12.0: รปจ. — กิจกรรมรวมทีละรายการ (ฉบับที่แก้ไขล่าสุด ลบแล้วไม่ฟื้น) / ตั้งค่ารายงานใช้ฉบับล่าสุด
+            const rpjMerge = mergeLeaves(db.routine, remoteData.routine);
+            remoteData.routine = rpjMerge.list;
+            const rpjCfgMerge = mergeOrgHierarchy(db.routineCfg, remoteData.routineCfg);
+            remoteData.routineCfg = rpjCfgMerge.value;
             db = remoteData;
             ensureOrgHierarchy();
             ensureExtraCollections();
-            if (cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins || ohMerge.localWins) {
+            if (cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins || ohMerge.localWins || rpjMerge.localWins || rpjCfgMerge.localWins) {
                 if (cmdMerge.localWins) { try { cmdRechain(); } catch (e) { console.warn('cmd rechain', e); } }
                 setDirty(true);
                 clearTimeout(syncTimer);
@@ -2349,6 +2359,7 @@
                 case 'roster_team': renderRosterTeam(app); break;
                 case 'roster_daily': renderRosterDaily(app); break;
                 case 'roster_stats': renderRosterStats(app); break;
+                case 'routine': renderRoutine(app); break;
                 default: renderHome(app);
             }
         }
@@ -2367,7 +2378,8 @@
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'เช็คยอดสถานะกำลังพล', subtitle: 'ใครติดภารกิจ ใครลา ตั้งแต่วันที่ถึงวันที่ สรุปยอดคงเหลือแต่ละทีม', keywords: 'สถานะกำลังพล ยอดคงเหลือ ติดภารกิจ ลา', action: () => navigate('roster_status') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'เช็คยอดสถานะประจำวัน (เช็คลิสต์)', subtitle: 'ติ๊กเช็คชื่อกำลังพลแต่ละทีม คำนวณยอดมา/ไม่มา', keywords: 'เช็คชื่อ ยอดประจำวัน เช็คลิสต์ มา ไม่มา', action: () => navigate('roster_daily') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'สถิติการลา (รายเดือน / รายปี / ปีงบประมาณ)', subtitle: 'สถิติการลารายบุคคล ดูย้อนหลังได้', keywords: 'สถิติการลา ลาป่วย ลากิจ ลาพักผ่อน วันลา', action: () => navigate('roster_stats') },
-                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '4.7 แผนภาพสายการบังคับบัญชา (5 ระดับ)', subtitle: 'ผังโครงสร้างสายการบังคับบัญชา ทีม A, B, C, D', keywords: 'แผนผัง แผนภาพ สายการบังคับบัญชา โครงสร้าง ทีม A B C D', action: () => navigate('personnel_chart') }
+                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '4.7 แผนภาพสายการบังคับบัญชา (5 ระดับ)', subtitle: 'ผังโครงสร้างสายการบังคับบัญชา ทีม A, B, C, D', keywords: 'แผนผัง แผนภาพ สายการบังคับบัญชา โครงสร้าง ทีม A B C D', action: () => navigate('personnel_chart') },
+                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '5. ระเบียบปฏิบัติประจำ (รปจ.)', subtitle: 'กิจกรรมประจำวันของทีม High / Low / Rest วันจันทร์ – อาทิตย์', keywords: 'รปจ ระเบียบปฏิบัติประจำ high low rest กิจกรรม ตารางเวลา ประจำวัน', action: () => navigate('routine') }
             );
 
             db.dutyHanuman.forEach(d => {
@@ -2467,6 +2479,8 @@
                     action: () => navigate('vehicles', { highlightId: `vehicle-card-${v.id}` })
                 });
             });
+
+            if (typeof rpjSearchItems === 'function') items.push(...rpjSearchItems());
 
             return items;
         }
@@ -2670,6 +2684,7 @@
                             <i class="fa-solid fa-arrow-right text-gold-500"></i>
                         </div>
                     </div>
+                    ${typeof rpjHomeCardHtml === 'function' ? rpjHomeCardHtml() : ''}
                 </div>
                 ${typeof homeUpcomingHtml === 'function' ? homeUpcomingHtml() : ''}
             `;
@@ -2707,6 +2722,7 @@
                             <p class="text-gray-500 text-xs sm:text-sm mt-1">ตารางเวรประจำวัน พร้อมระบบจัดทำรายงาน ทม. และรายงานผลการปฏิบัติส่ง LINE</p>
                         </div>
                     </div>
+                    ${typeof rpjDutyMenuCardHtml === 'function' ? rpjDutyMenuCardHtml() : ''}
                 </div>
             `;
         }
@@ -9517,6 +9533,9 @@ ${st.leader2Name}
             if (type === 'aiSettings') { submitAiSettings(); return; }
             if (type === 'cmdRestore') { submitCmdRestore(); return; }
             if (type === 'rsLeave') { rsSubmitLeave(); return; }
+            if (type === 'rpjItem') { rpjSubmitItem(); return; }
+            if (type === 'rpjCopy') { rpjSubmitCopy(); return; }
+            if (type === 'rpjCfg') { rpjSubmitCfg(); return; }
             if (String(type).startsWith('vc') && typeof vcHandleModalSubmit === 'function') { vcHandleModalSubmit(currentModalContext); return; }
             let afterSaveNav = null;
             let afterMission = null;
@@ -12249,7 +12268,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.11.1';
+        const APP_VERSION = '2.12.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -17417,6 +17436,1039 @@ ${st.leader2Name}
 
         // ออกจากหน้ายอดประจำวัน / ปิดแอป → บันทึกที่ค้างทันที
         window.addEventListener('pagehide', () => { try { rsFlushDraft(); } catch (e) {} });
+    </script>
+    <style id="rpjStyles">
+        /* v2.12.0: ระเบียบปฏิบัติประจำ (รปจ.) */
+        .rpj-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 5px; border-radius: 16px; background: #eef1f6; border: 1px solid #e2e8f0; }
+        .rpj-tab { padding: 9px 6px; border-radius: 12px; font-weight: 700; font-size: 13px; color: #0a1128; text-align: center; line-height: 1.25; transition: all .15s; }
+        .rpj-tab:hover { background: rgba(255,255,255,.75); }
+        .rpj-tab .n { display: block; font-size: 10.5px; font-weight: 500; opacity: .75; }
+        .rpj-tab.on { color: #fff; background: var(--c, #0a1128); box-shadow: 0 6px 16px -8px var(--c, #0a1128); }
+        .rpj-st { border-radius: 18px; border: 1.5px solid var(--bd); background: var(--soft); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+        .rpj-st:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -16px var(--c); }
+        .rpj-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; color: #fff; font: 700 12px 'Prompt', sans-serif; letter-spacing: .04em; }
+        .rpj-live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: 6px; box-shadow: 0 0 0 0 rgba(16,185,129,.6); animation: rpjPulse 1.6s infinite; vertical-align: middle; }
+        @keyframes rpjPulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+        .rpj-day { border-radius: 18px; border: 1px solid #e2e8f0; background: #fff; overflow: hidden; display: flex; flex-direction: column; }
+        .rpj-day.today { box-shadow: 0 0 0 2px var(--dc), 0 12px 24px -18px rgba(10,17,40,.6); }
+        .rpj-day-head { display: flex; align-items: center; gap: 7px; padding: 9px 10px 9px 12px; border-bottom: 1px solid #eef1f6; border-top: 4px solid var(--dc); }
+        .rpj-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dc); flex-shrink: 0; }
+        .rpj-today { padding: 1px 7px; border-radius: 999px; background: #0a1128; color: #e6c25b; font-size: 10.5px; font-weight: 700; }
+        .rpj-ib { width: 28px; height: 28px; border-radius: 9px; border: 1px solid #e2e8f0; background: #fff; color: #0a1128; font-size: 12px; flex-shrink: 0; }
+        .rpj-ib:hover { border-color: #c5a059; color: #a3803b; }
+        .rpj-item { display: flex; gap: 9px; padding: 9px 12px; border-bottom: 1px dashed #eef1f6; cursor: pointer; transition: background .15s; }
+        .rpj-item:last-child { border-bottom: 0; }
+        .rpj-item:hover { background: #fffbeb; }
+        .rpj-time { width: 46px; flex-shrink: 0; font: 700 13px/1.25 'Prompt', sans-serif; color: #0a1128; text-align: center; padding-top: 1px; }
+        .rpj-time .e { font-weight: 500; color: #64748b; font-size: 12px; }
+        .rpj-time sup { color: #b45309; font-weight: 700; }
+        .rpj-bar { width: 4px; border-radius: 4px; background: var(--cc); flex-shrink: 0; }
+        .rpj-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 11px; font-weight: 600; line-height: 1.6; }
+        .rpj-chip i { font-size: 10px; opacity: .8; }
+        .rpj-warn { color: #d97706; }
+        .rpj-pk { padding: 6px 11px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #fff; font-weight: 700; font-size: 13px; color: #0a1128; transition: all .12s; }
+        .rpj-pk:hover { border-color: var(--c, #c5a059); }
+        .rpj-pk.on { background: var(--c, #0a1128); border-color: var(--c, #0a1128); color: #fff; }
+        .rpj-qk { padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: #a3803b; background: #fdf8eb; border: 1px solid #f3e3b5; }
+        .rpj-qk:hover { background: #fbefcd; }
+        .rpj-lay { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 11px; border-radius: 14px; border: 2px solid #e2e8f0; background: #fff; color: #0a1128; }
+        .rpj-lay i { font-size: 18px; color: #a3803b; width: 22px; text-align: center; }
+        .rpj-lay b { display: block; font-size: 13px; }
+        .rpj-lay small { display: block; font-size: 11px; color: #64748b; line-height: 1.3; }
+        .rpj-lay.on { border-color: #c5a059; background: #fffbeb; box-shadow: 0 6px 16px -12px rgba(163,128,59,.9); }
+        .rpj-mx td { vertical-align: top; text-align: left; }
+        .rpj-mx td.d { text-align: center; vertical-align: middle; font-weight: 700; white-space: nowrap; }
+        .rpj-mi { border-left: 3px solid var(--cc); padding: 2px 0 2px 8px; margin: 4px 0; }
+        .rpj-mi .t { font: 700 12px 'Prompt', sans-serif; color: #475569; }
+        .rpj-hbar { height: 8px; border-radius: 999px; background: #eef1f6; overflow: hidden; }
+        .rpj-hbar > span { display: block; height: 100%; border-radius: 999px; }
+        body.theme-dark .rpj-tabs { background: #1e293b; border-color: #334155; }
+        body.theme-dark .rpj-tab { color: #e2e8f0; }
+        body.theme-dark .rpj-st { background: rgba(15,23,42,.85); border-color: var(--c); }
+        body.theme-dark .rpj-day, body.theme-dark .rpj-ib, body.theme-dark .rpj-pk:not(.on), body.theme-dark .rpj-lay { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .rpj-day-head, body.theme-dark .rpj-item { border-color: #334155; }
+        body.theme-dark .rpj-item:hover { background: rgba(197,160,89,.08); }
+        body.theme-dark .rpj-time { color: #f8fafc; }
+        body.theme-dark .rpj-chip { background: #1e293b; color: #cbd5e1; }
+        body.theme-dark .rpj-lay.on { background: rgba(197,160,89,.14); border-color: #c5a059; }
+        body.theme-dark .rpj-lay small { color: #94a3b8; }
+        body.theme-dark .rpj-hbar { background: #1e293b; }
+        body.theme-dark .rpj-qk { background: rgba(197,160,89,.12); border-color: rgba(197,160,89,.35); color: #e6c25b; }
+    </style>
+    <script>
+        // =====================================================================
+        // v2.12.0: ระเบียบปฏิบัติประจำ (รปจ.)
+        //  - กรอกกิจกรรมของทีม High / Low / Rest แต่ละวัน (จันทร์ – อาทิตย์) ตั้งแต่เวลาใด ถึงเวลาใด
+        //  - db.routine    : [{ id, status: 'High'|'Low'|'Rest', days: [1..7] (1 = จันทร์ ... 7 = อาทิตย์),
+        //                       start: 'HH:MM', end: 'HH:MM', title, detail, place, resp, dress, cat,
+        //                       createdAt, updatedAt, deleted? }]
+        //                    กิจกรรมเดียวใช้ได้หลายวัน (แก้ครั้งเดียวเปลี่ยนทุกวัน หรือแยกแก้เฉพาะวันได้)
+        //  - db.routineCfg : { unit, note, desc: { High, Low, Rest }, updatedAt } — หัวรายงาน / คำอธิบายสถานะ / หมายเหตุ
+        //  - ซิงค์ Google Sheet: รวมทีละรายการตามเวลาที่แก้ไขล่าสุด (เหมือนบันทึกการลา) ลบแล้วไม่ฟื้นกลับ
+        //  - ทีมที่อยู่ High / Low / Rest ในแต่ละวัน อ้างอิงจากตารางเวรหนุมาน (db.dutyHanuman)
+        // =====================================================================
+        const RPJ_ST = ['High', 'Low', 'Rest'];
+        const RPJ_META = {
+            High: { label: 'HIGH', th: 'เตรียมพร้อมสูงสุด', color: '#dc2626', soft: '#fef2f2', bd: '#fecaca', emoji: '🔴', icon: 'fa-bolt' },
+            Low: { label: 'LOW', th: 'เวรสนับสนุน', color: '#d97706', soft: '#fffbeb', bd: '#fde68a', emoji: '🟡', icon: 'fa-shield-halved' },
+            Rest: { label: 'REST', th: 'พักเวร', color: '#059669', soft: '#ecfdf5', bd: '#a7f3d0', emoji: '🟢', icon: 'fa-mug-hot' }
+        };
+        // สีประจำวันแบบไทย
+        const RPJ_DAYS = [
+            { k: 1, full: 'จันทร์', short: 'จ.', color: '#eab308' },
+            { k: 2, full: 'อังคาร', short: 'อ.', color: '#ec4899' },
+            { k: 3, full: 'พุธ', short: 'พ.', color: '#16a34a' },
+            { k: 4, full: 'พฤหัสบดี', short: 'พฤ.', color: '#f97316' },
+            { k: 5, full: 'ศุกร์', short: 'ศ.', color: '#3b82f6' },
+            { k: 6, full: 'เสาร์', short: 'ส.', color: '#8b5cf6' },
+            { k: 7, full: 'อาทิตย์', short: 'อา.', color: '#ef4444' }
+        ];
+        const RPJ_ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
+        const RPJ_CATS = [
+            { k: 'roll', label: 'ตรวจยอด / ประชุม', color: '#1d4ed8' },
+            { k: 'ready', label: 'เวรยาม / เตรียมพร้อม', color: '#dc2626' },
+            { k: 'ops', label: 'ภารกิจ / ลาดตระเวน', color: '#0891b2' },
+            { k: 'train', label: 'การฝึก', color: '#7c3aed' },
+            { k: 'pt', label: 'ออกกำลังกาย', color: '#ea580c' },
+            { k: 'admin', label: 'ธุรการ / บำรุงรักษา', color: '#64748b' },
+            { k: 'rest', label: 'พักผ่อน / ภารกิจส่วนตัว', color: '#059669' },
+            { k: 'other', label: 'อื่น ๆ', color: '#a3803b' }
+        ];
+        const RPJ_DEFAULT_DESC = {
+            High: 'เตรียมพร้อมสูงสุด 100% ประจำที่ตั้ง พร้อมออกปฏิบัติได้ทันทีเมื่อได้รับคำสั่ง',
+            Low: 'เวรสนับสนุน / สำรอง สนับสนุนภารกิจรอง และพร้อมเสริมกำลังทีม High เมื่อได้รับคำสั่ง',
+            Rest: 'พักเวร ฟื้นฟูร่างกาย ฝึกทบทวนตามแผน และต้องติดต่อได้ตลอดเวลา'
+        };
+
+        // ---------- ตัวช่วยทั่วไป ----------
+        function rpjDay(k) { return RPJ_DAYS.find(d => d.k === +k) || RPJ_DAYS[0]; }
+        function rpjCat(k) { return RPJ_CATS.find(c => c.k === k) || RPJ_CATS[RPJ_CATS.length - 1]; }
+        function rpjCfg() {
+            if (!db.routineCfg || typeof db.routineCfg !== 'object' || Array.isArray(db.routineCfg)) db.routineCfg = {};
+            const c = db.routineCfg;
+            if (!c.desc || typeof c.desc !== 'object' || Array.isArray(c.desc)) c.desc = {};
+            return c;
+        }
+        function rpjDesc(s) { const d = rpjCfg().desc[s]; return typeof d === 'string' ? d.trim() : RPJ_DEFAULT_DESC[s]; }
+        function rpjUnit() { return String(rpjCfg().unit || '').trim(); }
+        function rpjNote() { return String(rpjCfg().note || '').trim(); }
+        function rpjNorm(it) {
+            if (!RPJ_ST.includes(it.status)) it.status = 'High';
+            let d = it.days;
+            if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { d = d.split(','); } }
+            if (!Array.isArray(d)) d = [];
+            it.days = Array.from(new Set(d.map(Number).filter(n => n >= 1 && n <= 7))).sort((a, b) => a - b);
+            if (!it.cat) it.cat = 'other';
+            return it;
+        }
+        function rpjAll() {
+            if (!Array.isArray(db.routine)) db.routine = [];
+            return db.routine.filter(x => x && typeof x === 'object' && x.id && !x.deleted).map(rpjNorm);
+        }
+        function rpjMin(t) {
+            const m = /^(\d{1,2})[:.](\d{2})$/.exec(String(t || '').trim());
+            if (!m) return null;
+            const v = (+m[1]) * 60 + (+m[2]);
+            return v >= 0 && v <= 1440 ? v : null;
+        }
+        function rpjDur(it) { const a = rpjMin(it.start), b = rpjMin(it.end); if (a === null || b === null) return 0; return b > a ? b - a : b + 1440 - a; }
+        function rpjOvernight(it) { const a = rpjMin(it.start), b = rpjMin(it.end); return a !== null && b !== null && b <= a; }
+        function rpjT(t) { return t ? String(t).replace(':', '.') : ''; }
+        function rpjRange(it, unit = true) {
+            if (!it.start) return 'ไม่ระบุเวลา';
+            return (it.end ? `${rpjT(it.start)} – ${rpjT(it.end)}` : rpjT(it.start)) + (unit ? ' น.' : '');
+        }
+        function rpjHrs(min) { const h = (Number(min) || 0) / 60; return Number.isInteger(h) ? String(h) : h.toFixed(1); }
+        function rpjSortFn(a, b) {
+            const ka = rpjMin(a.start), kb = rpjMin(b.start);
+            return (ka === null ? 9999 : ka) - (kb === null ? 9999 : kb) || rpjDur(a) - rpjDur(b) || String(a.title || '').localeCompare(String(b.title || ''), 'th');
+        }
+        function rpjList(st, day, all) { return (all || rpjAll()).filter(it => it.status === st && it.days.includes(+day)).sort(rpjSortFn); }
+        // กิจกรรมที่เวลาซ้อนกัน (สถานะ/วันเดียวกัน)
+        function rpjConflicts(list) {
+            const bad = new Set();
+            for (let i = 0; i < list.length; i++) {
+                for (let j = i + 1; j < list.length; j++) {
+                    const a = list[i], b = list[j], as = rpjMin(a.start), bs = rpjMin(b.start);
+                    if (as === null || bs === null) continue;
+                    const ae = as + rpjDur(a), be = bs + rpjDur(b);
+                    if (as < be && bs < ae) { bad.add(a.id); bad.add(b.id); }
+                }
+            }
+            return bad;
+        }
+        function rpjSig(it) { return [it.start, it.end, it.title, it.detail, it.place, it.resp, it.dress, it.cat].map(v => String(v || '').trim()).join('\u0001'); }
+        function rpjDaysLabel(days, short) {
+            const ds = days.slice().sort((a, b) => a - b);
+            if (ds.length === 7) return short ? 'ทุกวัน' : 'ทุกวัน (จันทร์ – อาทิตย์)';
+            const name = k => short ? rpjDay(k).short : rpjDay(k).full;
+            const runs = [];
+            ds.forEach(d => { const r = runs[runs.length - 1]; if (r && d === r[r.length - 1] + 1) r.push(d); else runs.push([d]); });
+            return runs.map(r => r.length >= 3 ? `${name(r[0])} – ${name(r[r.length - 1])}` : r.map(name).join(', ')).join(', ');
+        }
+        function rpjDaysPhrase(days) { return days.length === 7 ? 'ทุกวัน (จันทร์ – อาทิตย์)' : 'วัน' + rpjDaysLabel(days); }
+        // รวมวันที่มีกิจกรรมเหมือนกันทุกสถานะที่เลือก => [{ days: [1..5], lists: { High: [...] } }]
+        function rpjGroupDays(days, statuses, group, all) {
+            const out = [];
+            days.forEach(d => {
+                const lists = {};
+                statuses.forEach(s => { lists[s] = rpjList(s, d, all); });
+                const sig = statuses.map(s => lists[s].map(rpjSig).join('\u0002')).join('\u0003');
+                const g = group ? out.find(x => x.sig === sig) : null;
+                if (g) g.days.push(d); else out.push({ sig, days: [d], lists });
+            });
+            return out;
+        }
+        function rpjHours(s, days, all) {
+            const byCat = {};
+            let tot = 0;
+            days.forEach(d => rpjList(s, d, all).forEach(it => { const m = rpjDur(it); tot += m; byCat[it.cat] = (byCat[it.cat] || 0) + m; }));
+            return { tot, byCat };
+        }
+        function rpjDow(iso) { const p = String(iso).split('-'); const g = new Date(+p[0], +p[1] - 1, +p[2]).getDay(); return g === 0 ? 7 : g; }
+        // ทีมที่อยู่ High / Low / Rest ในวันที่ระบุ (จากตารางเวรหนุมาน)
+        function rpjTeamsOn(iso) {
+            const out = { High: [], Low: [], Rest: [] };
+            (db.dutyHanuman || []).forEach(d => {
+                if (!d || !out[d.status] || !d.startDate) return;
+                if (d.startDate <= iso && (d.endDate || d.startDate) >= iso && !out[d.status].includes(d.team)) out[d.status].push(d.team);
+            });
+            RPJ_ST.forEach(s => out[s].sort());
+            return out;
+        }
+        function rpjTeamsTxt(arr) { return arr && arr.length ? arr.map(t => 'ทีม ' + t).join(', ') : ''; }
+        function rpjNowIso() { return new Date().toISOString(); }
+        function rpjNewId() { return 'rpj_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+        function rpjPut(it) {
+            if (!Array.isArray(db.routine)) db.routine = [];
+            it.updatedAt = rpjNowIso();
+            const i = db.routine.findIndex(x => x && x.id === it.id);
+            if (i >= 0) db.routine[i] = it; else db.routine.push(it);
+        }
+        function rpjNew(base, status) {
+            return Object.assign({}, base, { id: rpjNewId(), status, days: base.days.slice(), createdAt: rpjNowIso() });
+        }
+        function rpjTomb(it) { rpjPut({ id: it.id, deleted: true, createdAt: it.createdAt || '' }); }
+        function rpjTab() {
+            const t = currentRoute.params && currentRoute.params.tab;
+            if (RPJ_ST.includes(t) || t === 'overview') return t;
+            const s = (typeof rsLs === 'function') ? rsLs('hanuman_rpj_tab', 'High') : 'High';
+            return RPJ_ST.includes(s) || s === 'overview' ? s : 'High';
+        }
+        function rpjSetTab(t) { try { localStorage.setItem('hanuman_rpj_tab', t); } catch (e) {} navigate('routine', { tab: t }, false); }
+        function rpjStStyle(s) { const M = RPJ_META[s]; return `--c:${M.color};--soft:${M.soft};--bd:${M.bd}`; }
+
+        // ---------- กิจกรรมที่กำลังดำเนินการ / ถัดไป ----------
+        function rpjNowInfo(s, iso, all) {
+            const dow = rpjDow(iso), list = rpjList(s, dow, all);
+            const n = new Date(), now = n.getHours() * 60 + n.getMinutes();
+            const isToday = iso === todayIso();
+            let cur = null, next = null;
+            if (isToday) {
+                cur = list.find(it => { const a = rpjMin(it.start), d = rpjDur(it); return a !== null && d && now >= a && now < Math.min(a + d, 1440); })
+                    || rpjList(s, dow === 1 ? 7 : dow - 1, all).find(it => rpjOvernight(it) && now < rpjMin(it.end)) || null;
+                next = list.find(it => { const a = rpjMin(it.start); return a !== null && a > now; }) || null;
+            }
+            return { list, cur, next };
+        }
+
+        // ---------- หน้าเมนู รปจ. ----------
+        function renderRoutine(container) {
+            updateBreadcrumbs([
+                { label: 'หน้าหลัก', action: "navigate('home')" },
+                { label: '5. ระเบียบปฏิบัติประจำ (รปจ.)' }
+            ]);
+            const all = rpjAll();
+            const tab = rpjTab();
+            const unit = rpjUnit();
+            container.innerHTML = `
+                ${rsHeroHtml('fa-book-bookmark', 'ระเบียบปฏิบัติประจำ (รปจ.)', `กิจกรรมประจำวันของทีม High / Low / Rest วันจันทร์ – อาทิตย์${unit ? ' • ' + escHtml(unit) : ''}`,
+                    `<button type="button" onclick="rpjOpenItem(null, { status: '${RPJ_ST.includes(tab) ? tab : 'High'}' })" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มกิจกรรม</button>
+                     <button type="button" onclick="rpjOpenExport()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i>สรุป / ส่งออก</button>
+                     <button type="button" onclick="rpjOpenCfg()" class="${RS_BTN_GHOST}" title="ชื่อหน่วย คำอธิบายสถานะ และหมายเหตุท้ายรายงาน"><i class="fa-solid fa-sliders mr-1.5"></i>ตั้งค่ารายงาน</button>`)}
+                ${rpjTodayHtml(all)}
+                ${rpjTabsHtml(tab, all)}
+                ${all.length ? '' : rpjEmptyHtml()}
+                ${tab === 'overview' ? rpjOverviewHtml(all) : rpjStatusHtml(tab, all)}
+            `;
+        }
+        function rpjEmptyHtml() {
+            return `<div class="glass-card rounded-2xl p-5 mb-4 border-2 border-dashed border-gold-500/50 text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl mb-3"><i class="fa-solid fa-book-open"></i></div>
+                <div class="text-base font-bold text-navy-900">ยังไม่มีระเบียบปฏิบัติประจำ</div>
+                <p class="text-sm text-gray-500 font-body mt-1 mb-4">กดปุ่ม <b>+</b> ในการ์ดแต่ละวันเพื่อกรอกกิจกรรม หรือโหลดตัวอย่าง รปจ. มาแก้ไขต่อ (แก้ / ลบได้ทั้งหมด)</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button type="button" onclick="rpjOpenItem(null, { status: 'High' })" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-sm font-semibold"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มกิจกรรมแรก</button>
+                    <button type="button" onclick="rpjLoadSample()" class="btn-formal px-4 py-2 rounded-xl text-sm font-semibold"><i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>โหลดตัวอย่าง รปจ.</button>
+                </div>
+            </div>`;
+        }
+        function rpjTodayHtml(all) {
+            const iso = todayIso(), dow = rpjDow(iso), teams = rpjTeamsOn(iso);
+            const col = s => {
+                const M = RPJ_META[s], I = rpjNowInfo(s, iso, all);
+                return `<div class="rpj-st" style="${rpjStStyle(s)}" onclick="rpjSetTab('${s}')" title="ดู รปจ. ${M.label}">
+                    <div class="flex items-center justify-between gap-2 px-3 pt-3">
+                        <span class="rpj-badge" style="background:${M.color}"><i class="fa-solid ${M.icon}"></i>${M.label}</span>
+                        <span class="text-xs font-bold text-right" style="color:${M.color}">${teams[s].length ? escHtml(rpjTeamsTxt(teams[s])) : '<span class="text-gray-400 font-semibold">ยังไม่ได้จัดทีม</span>'}</span>
+                    </div>
+                    <div class="px-3 pb-3 pt-2 text-sm min-h-[64px]">
+                        ${I.cur ? `<div class="font-semibold text-navy-900 leading-snug"><span class="rpj-live"></span>ตอนนี้ ${escHtml(rpjRange(I.cur))}<div class="font-body font-normal">${escHtml(I.cur.title)}</div></div>` : ''}
+                        ${I.next ? `<div class="text-xs text-gray-600 mt-1"><i class="fa-regular fa-clock mr-1"></i>ถัดไป ${escHtml(rpjRange(I.next))} ${escHtml(I.next.title)}</div>` : ''}
+                        ${!I.cur && !I.next ? `<div class="text-xs text-gray-500 pt-1">${I.list.length ? 'หมดกิจกรรมของวันนี้แล้ว' : 'ไม่มีกิจกรรมวันนี้'}</div>` : ''}
+                        <div class="text-[11px] text-gray-500 mt-1.5">วันนี้ ${I.list.length} กิจกรรม • ${rpjHrs(I.list.reduce((a, it) => a + rpjDur(it), 0))} ชม.</div>
+                    </div>
+                </div>`;
+            };
+            return `<div class="glass-card rounded-2xl p-3 sm:p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="text-sm font-bold text-navy-900"><i class="fa-solid fa-calendar-day text-gold-600 mr-1.5"></i>รปจ. วันนี้ — วัน${rpjDay(dow).full} ${escHtml(formatThaiDateFullYear(iso))}</div>
+                    <button type="button" onclick="rpjOpenExport({ layout: 'date', date: todayIso() })" class="btn-formal px-3 py-1.5 rounded-lg text-xs font-semibold"><i class="fa-solid fa-paper-plane mr-1"></i>ส่งออก รปจ. วันนี้</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">${RPJ_ST.map(col).join('')}</div>
+                <div class="text-[11px] text-gray-500 mt-2"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>ทีมที่เข้าเวรอ้างอิงจาก <a href="javascript:void(0)" onclick="navigate('duty_hanuman')" class="font-semibold text-gold-600 hover:underline">ตารางเวรหนุมาน (High / Low / Rest)</a> • แตะการ์ดเพื่อดู รปจ. ของสถานะนั้น</div>
+            </div>`;
+        }
+        function rpjTabsHtml(tab, all) {
+            const t = (k, label, sub, color) => `<button type="button" onclick="rpjSetTab('${k}')" class="rpj-tab ${tab === k ? 'on' : ''}" style="--c:${color}">${label}<span class="n">${sub}</span></button>`;
+            const cnt = s => all.filter(it => it.status === s).length;
+            return `<div class="rpj-tabs mb-4">
+                ${RPJ_ST.map(s => t(s, `<i class="fa-solid ${RPJ_META[s].icon} mr-1"></i>${RPJ_META[s].label}`, `${RPJ_META[s].th} • ${cnt(s)}`, RPJ_META[s].color)).join('')}
+                ${t('overview', '<i class="fa-solid fa-table-cells mr-1"></i>ตารางสรุป', 'เทียบ High / Low / Rest', '#0a1128')}
+            </div>`;
+        }
+        function rpjStatusHtml(s, all) {
+            const M = RPJ_META[s];
+            const H = rpjHours(s, RPJ_ALL_DAYS, all);
+            const mine = all.filter(it => it.status === s);
+            const today = rpjDow(todayIso());
+            return `
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div class="min-w-0">
+                        <div class="text-lg font-bold" style="color:${M.color}"><i class="fa-solid ${M.icon} mr-1.5"></i>${M.label} — ${M.th}</div>
+                        <div class="text-xs sm:text-sm text-gray-500 font-body">${escHtml(rpjDesc(s))}</div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="rpjOpenItem(null, { status: '${s}' })" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold"><i class="fa-solid fa-plus mr-1"></i>เพิ่มกิจกรรม</button>
+                        <button type="button" onclick="rpjOpenCopy('${s}', 0)" class="btn-formal px-3 py-2 rounded-xl text-xs font-semibold" ${mine.length ? '' : 'disabled'}><i class="fa-regular fa-copy mr-1"></i>คัดลอกทั้งสัปดาห์ไปสถานะอื่น</button>
+                        <button type="button" onclick="rpjOpenExport({ statuses: ['${s}'], layout: 'week' })" class="btn-formal px-3 py-2 rounded-xl text-xs font-semibold"><i class="fa-solid fa-file-export mr-1"></i>ส่งออก ${M.label}</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+                    ${RPJ_DAYS.map(d => rpjDayCardHtml(s, d, all, d.k === today)).join('')}
+                    ${rpjWeekCardHtml(s, H, mine.length)}
+                </div>`;
+        }
+        function rpjDayCardHtml(s, d, all, isToday) {
+            const list = rpjList(s, d.k, all), bad = rpjConflicts(list);
+            const mins = list.reduce((a, it) => a + rpjDur(it), 0);
+            return `<div class="rpj-day ${isToday ? 'today' : ''}" style="--dc:${d.color}">
+                <div class="rpj-day-head">
+                    <span class="rpj-dot"></span>
+                    <span class="font-bold text-navy-900">${d.full}</span>
+                    ${isToday ? '<span class="rpj-today">วันนี้</span>' : ''}
+                    <span class="ml-auto text-[11px] text-gray-500 whitespace-nowrap">${list.length} รายการ${mins ? ` • ${rpjHrs(mins)} ชม.` : ''}</span>
+                    ${list.length ? `<button type="button" onclick="rpjOpenCopy('${s}', ${d.k})" class="rpj-ib" title="คัดลอกกิจกรรมวัน${d.full}ไปวัน / สถานะอื่น"><i class="fa-regular fa-copy"></i></button>` : ''}
+                    <button type="button" onclick="rpjOpenItem(null, { status: '${s}', day: ${d.k} })" class="rpj-ib" title="เพิ่มกิจกรรมวัน${d.full}"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="flex-1">
+                    ${list.map(it => rpjItemRowHtml(it, d.k, bad.has(it.id))).join('') || `<button type="button" onclick="rpjOpenItem(null, { status: '${s}', day: ${d.k} })" class="w-full py-7 text-xs text-gray-400 hover:text-gold-600"><i class="fa-solid fa-plus mr-1"></i>เพิ่มกิจกรรม</button>`}
+                </div>
+            </div>`;
+        }
+        function rpjItemRowHtml(it, day, warn) {
+            const c = rpjCat(it.cat);
+            const chips = [
+                it.place ? `<span class="rpj-chip"><i class="fa-solid fa-location-dot"></i>${escHtml(it.place)}</span>` : '',
+                it.resp ? `<span class="rpj-chip"><i class="fa-solid fa-user-shield"></i>${escHtml(it.resp)}</span>` : '',
+                it.dress ? `<span class="rpj-chip"><i class="fa-solid fa-shirt"></i>${escHtml(it.dress)}</span>` : '',
+                it.days.length > 1 ? `<span class="rpj-chip" title="กิจกรรมเดียวกันใช้ร่วมหลายวัน — แก้ไขครั้งเดียวเปลี่ยนทุกวัน"><i class="fa-solid fa-link"></i>${escHtml(rpjDaysLabel(it.days, true))}</span>` : ''
+            ].join('');
+            return `<div id="rpj-it-${it.id}-${day}" class="rpj-item" onclick="rpjOpenItem('${it.id}', { day: ${day} })" title="แตะเพื่อแก้ไข">
+                <div class="rpj-time">${it.start ? rpjT(it.start) : '-'}${it.end ? `<div class="e">${rpjT(it.end)}${rpjOvernight(it) ? '<sup title="ข้ามวัน">+1</sup>' : ''}</div>` : ''}</div>
+                <div class="rpj-bar" style="--cc:${c.color}"></div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-sm font-semibold text-navy-900 leading-snug">${escHtml(it.title)}${warn ? ' <i class="fa-solid fa-triangle-exclamation rpj-warn" title="เวลาซ้อนกับกิจกรรมอื่นในวันเดียวกัน"></i>' : ''}</div>
+                    ${it.detail ? `<div class="text-xs text-gray-600 font-body leading-snug mt-0.5 whitespace-pre-line line-clamp-2">${escHtml(it.detail)}</div>` : ''}
+                    <div class="flex flex-wrap gap-1 mt-1"><span class="rpj-chip" style="background:${c.color}18;color:${c.color}">${escHtml(c.label)}</span>${chips}</div>
+                </div>
+            </div>`;
+        }
+        function rpjWeekCardHtml(s, H, n) {
+            const M = RPJ_META[s];
+            const cats = RPJ_CATS.filter(c => H.byCat[c.k]);
+            return `<div class="rpj-day" style="--dc:${M.color}">
+                <div class="rpj-day-head"><i class="fa-solid fa-chart-simple" style="color:${M.color}"></i><span class="font-bold text-navy-900">สรุปทั้งสัปดาห์</span><span class="ml-auto text-[11px] text-gray-500">${n} กิจกรรม</span></div>
+                <div class="p-3 space-y-2.5 flex-1">
+                    <div class="text-center"><div class="text-xs text-gray-500 font-semibold">เวลาตาม รปจ. รวม</div><div class="text-2xl font-bold" style="color:${M.color}">${rpjHrs(H.tot)} <span class="text-xs text-gray-500 font-medium">ชม./สัปดาห์</span></div></div>
+                    ${cats.map(c => `<div><div class="flex justify-between text-[11px] font-semibold text-navy-900"><span>${escHtml(c.label)}</span><span>${rpjHrs(H.byCat[c.k])} ชม.</span></div>
+                        <div class="rpj-hbar"><span style="width:${Math.max(4, Math.round(H.byCat[c.k] / H.tot * 100))}%;background:${c.color}"></span></div></div>`).join('') || '<div class="text-xs text-gray-400 text-center py-4">ยังไม่มีกิจกรรมที่ระบุเวลาสิ้นสุด</div>'}
+                </div>
+            </div>`;
+        }
+        function rpjOverviewHtml(all) {
+            const groups = rpjGroupDays(RPJ_ALL_DAYS, RPJ_ST, true, all);
+            const today = rpjDow(todayIso());
+            const cell = list => list.map(it => {
+                const c = rpjCat(it.cat);
+                return `<div class="rpj-mi" style="--cc:${c.color}"><div class="t">${escHtml(rpjRange(it, false))}${rpjOvernight(it) ? ' <span class="text-amber-600">(ข้ามวัน)</span>' : ''}</div><div class="text-[13px] text-navy-900 font-body leading-snug">${escHtml(it.title)}${it.place ? ` <span class="text-gray-500">• ${escHtml(it.place)}</span>` : ''}</div></div>`;
+            }).join('') || '<div class="text-center text-gray-300">-</div>';
+            const usedCats = RPJ_CATS.filter(c => all.some(it => it.cat === c.k));
+            return `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="min-w-0"><div class="text-lg font-bold text-navy-900"><i class="fa-solid fa-table-cells text-gold-600 mr-1.5"></i>ตารางสรุป รปจ. (High / Low / Rest)</div>
+                        <div class="text-xs text-gray-500">รวมวันที่กิจกรรมเหมือนกันไว้แถวเดียวกัน • แตะช่องเพื่อแก้ไขสถานะนั้น</div></div>
+                    <button type="button" onclick="rpjOpenExport({ layout: 'matrix' })" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold"><i class="fa-solid fa-file-export mr-1"></i>ส่งออกตารางสรุป</button>
+                </div>
+                <div class="glass-card rounded-2xl p-2 sm:p-3 mb-4 overflow-x-auto">
+                    <table class="rs-tbl rpj-mx" style="min-width:760px">
+                        <thead><tr><th style="width:120px">วัน</th>${RPJ_ST.map(s => `<th style="background:${RPJ_META[s].color};color:#fff">${RPJ_META[s].label}<div class="text-[11px] font-medium opacity-90">${RPJ_META[s].th}</div></th>`).join('')}</tr></thead>
+                        <tbody>${groups.map(g => `<tr>
+                            <td class="d"><div class="flex flex-col items-center gap-1"><span class="flex gap-0.5">${g.days.map(k => `<span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${rpjDay(k).color}"></span>`).join('')}</span><span class="text-navy-900">${escHtml(rpjDaysLabel(g.days))}</span>${g.days.includes(today) ? '<span class="rpj-today">วันนี้</span>' : ''}</div></td>
+                            ${RPJ_ST.map(s => `<td class="cursor-pointer hover:bg-amber-50/60" onclick="rpjSetTab('${s}')">${cell(g.lists[s])}</td>`).join('')}
+                        </tr>`).join('')}</tbody>
+                    </table>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-2xl p-3 sm:p-4 overflow-x-auto">
+                        <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-clock text-gold-600 mr-1.5"></i>ชั่วโมงตาม รปจ. รายวัน</div>
+                        <table class="rs-tbl"><thead><tr><th>สถานะ</th>${RPJ_DAYS.map(d => `<th>${d.short}</th>`).join('')}<th>รวม</th></tr></thead>
+                            <tbody>${RPJ_ST.map(s => { const H = rpjHours(s, RPJ_ALL_DAYS, all); return `<tr><td class="font-bold" style="color:${RPJ_META[s].color}">${RPJ_META[s].label}</td>${RPJ_DAYS.map(d => `<td>${rpjHrs(rpjHours(s, [d.k], all).tot)}</td>`).join('')}<td class="font-bold">${rpjHrs(H.tot)}</td></tr>`; }).join('')}</tbody></table>
+                        <div class="text-[11px] text-gray-500 mt-2">นับเฉพาะกิจกรรมที่ระบุเวลาสิ้นสุด • หน่วย: ชั่วโมง</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 sm:p-4">
+                        <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-circle-info text-gold-600 mr-1.5"></i>คำอธิบาย</div>
+                        <div class="space-y-2">${RPJ_ST.map(s => `<div class="flex gap-2 text-sm"><span class="rpj-badge shrink-0 self-start" style="background:${RPJ_META[s].color}">${RPJ_META[s].label}</span><span class="font-body text-navy-900">${escHtml(rpjDesc(s))}</span></div>`).join('')}</div>
+                        ${rpjNote() ? `<div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-navy-900 font-body whitespace-pre-line"><b>หมายเหตุ:</b> ${escHtml(rpjNote())}</div>` : ''}
+                        ${usedCats.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${usedCats.map(c => `<span class="rpj-chip" style="background:${c.color}18;color:${c.color}"><span class="w-2 h-2 rounded-sm inline-block" style="background:${c.color}"></span>${escHtml(c.label)}</span>`).join('')}</div>` : ''}
+                        <button type="button" onclick="rpjOpenCfg()" class="mt-3 text-xs font-semibold text-gold-600 hover:underline"><i class="fa-solid fa-pen mr-1"></i>แก้ไขคำอธิบาย / หมายเหตุ</button>
+                    </div>
+                </div>`;
+        }
+
+        // ---------- เพิ่ม / แก้ไขกิจกรรม ----------
+        function rpjPkHtml(id, items, sel) {
+            return `<div id="${id}" class="flex flex-wrap gap-1.5">${items.map(x => `<button type="button" data-v="${x.v}" onclick="this.classList.toggle('on'); rpjFormHint()" class="rpj-pk ${sel.includes(x.v) ? 'on' : ''}" style="--c:${x.c}">${x.label}</button>`).join('')}</div>`;
+        }
+        function rpjPicked(id) { return Array.from(document.querySelectorAll(`#${id} .rpj-pk.on`)).map(b => b.dataset.v); }
+        function rpjPickSet(id, vals) { document.querySelectorAll(`#${id} .rpj-pk`).forEach(b => b.classList.toggle('on', vals.map(String).includes(b.dataset.v))); rpjFormHint(); }
+        function rpjDatalist(id, vals) { return `<datalist id="${id}">${Array.from(new Set(vals.map(v => String(v || '').trim()).filter(Boolean))).slice(0, 60).map(v => `<option value="${escHtml(v)}"></option>`).join('')}</datalist>`; }
+        function rpjOpenItem(id, ctx = {}) {
+            const src = id ? (db.routine || []).find(x => x && x.id === id && !x.deleted) : (ctx.copyOf ? (db.routine || []).find(x => x && x.id === ctx.copyOf && !x.deleted) : null);
+            if (id && !src) { showStatusPopup('ไม่พบกิจกรรม', 'กิจกรรมนี้อาจถูกลบจากเครื่องอื่นแล้ว', 'edit', 2000); return; }
+            const it = src ? rpjNorm(Object.assign({}, src)) : null;
+            const sts = it ? [it.status] : [RPJ_ST.includes(ctx.status) ? ctx.status : 'High'];
+            const days = it ? it.days : (ctx.day ? [ctx.day] : RPJ_ALL_DAYS.slice());
+            const v = k => escHtml(it ? (it[k] || '') : '');
+            const all = rpjAll();
+            const day = +ctx.day || 0;
+            const multi = !!(id && it && day && it.days.length > 1);
+            const qk = (label, vals) => `<button type="button" onclick="rpjPickSet('rpjDayPick', [${vals.join(',')}])" class="rpj-qk">${label}</button>`;
+            openModal(id ? 'แก้ไขกิจกรรม รปจ.' : (ctx.copyOf ? 'ทำสำเนากิจกรรม รปจ.' : 'เพิ่มกิจกรรม รปจ.'), `
+                ${multi ? `<div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900"><i class="fa-solid fa-link mr-1"></i>กิจกรรมนี้ใช้ร่วมกัน <b>${escHtml(rpjDaysLabel(it.days))}</b> — แก้ไขแล้วเปลี่ยนทุกวัน
+                    <button type="button" onclick="rpjSplitEdit('${id}', ${day})" class="ml-1 font-bold text-sky-700 underline">แยกแก้เฉพาะวัน${rpjDay(day).full}</button></div>` : ''}
+                <div>
+                    <label class="block text-sm font-medium mb-1">สถานะ ${id ? '' : '<span class="text-[11px] text-gray-500">(เลือกได้หลายสถานะ)</span>'}</label>
+                    ${rpjPkHtml('rpjStPick', RPJ_ST.map(s => ({ v: s, label: `${RPJ_META[s].label} <span class="font-medium text-[11px] opacity-80">${RPJ_META[s].th}</span>`, c: RPJ_META[s].color })), sts)}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1 flex flex-wrap items-center gap-1.5"><span class="mr-auto">วัน</span>${qk('ทุกวัน', RPJ_ALL_DAYS)}${qk('จันทร์ – ศุกร์', [1, 2, 3, 4, 5])}${qk('เสาร์ – อาทิตย์', [6, 7])}</label>
+                    ${rpjPkHtml('rpjDayPick', RPJ_DAYS.map(d => ({ v: String(d.k), label: d.full, c: d.color })), days.map(String))}
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label class="block text-sm font-medium mb-1">ตั้งแต่เวลา</label><input type="time" id="rpj_start" value="${v('start') || (ctx.copyOf ? '' : rpjSuggestStart(sts[0], days[0], all))}" oninput="rpjFormHint()" class="w-full border rounded-xl px-3 py-2"></div>
+                    <div><label class="block text-sm font-medium mb-1">ถึงเวลา</label><input type="time" id="rpj_end" value="${v('end')}" oninput="rpjFormHint()" class="w-full border rounded-xl px-3 py-2"></div>
+                </div>
+                <div id="rpjHint" class="text-[11px] text-gray-500 -mt-1"></div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">กิจกรรม / สิ่งที่ต้องปฏิบัติ <span class="text-red-500">*</span></label>
+                    <input type="text" id="rpj_title" list="rpjTitleList" value="${v('title')}" placeholder="เช่น เคารพธงชาติ ตรวจยอดกำลังพล ชี้แจงภารกิจ" class="w-full border rounded-xl px-3 py-2">
+                    ${rpjDatalist('rpjTitleList', all.map(x => x.title).concat(['เคารพธงชาติ / ตรวจยอดกำลังพล', 'ตรวจความพร้อมอาวุธและยุทโธปกรณ์', 'เตรียมพร้อม ณ ที่ตั้ง', 'ฝึกทบทวนยุทธวิธี', 'ออกกำลังกาย', 'พักรับประทานอาหาร', 'บำรุงรักษายานพาหนะ', 'ส่งมอบเวร / รับมอบเวร']))}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">ประเภทกิจกรรม</label>
+                    <div id="rpjCatPick" class="flex flex-wrap gap-1.5">${RPJ_CATS.map(c => `<button type="button" data-v="${c.k}" onclick="document.querySelectorAll('#rpjCatPick .rpj-pk').forEach(b => b.classList.toggle('on', b === this))" class="rpj-pk ${(it ? it.cat : 'other') === c.k ? 'on' : ''}" style="--c:${c.color};font-size:12px;padding:5px 9px">${escHtml(c.label)}</button>`).join('')}</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">รายละเอียด / แนวทางปฏิบัติ</label>
+                    <textarea id="rpj_detail" rows="3" placeholder="ขึ้นบรรทัดใหม่เพื่อแยกเป็นข้อ ๆ" class="w-full border rounded-xl px-3 py-2 text-sm font-body">${v('detail')}</textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div><label class="block text-sm font-medium mb-1">สถานที่</label><input type="text" id="rpj_place" list="rpjPlaceList" value="${v('place')}" placeholder="เช่น ที่ตั้งหน่วย" class="w-full border rounded-xl px-3 py-2 text-sm">${rpjDatalist('rpjPlaceList', all.map(x => x.place).concat(['ที่ตั้งหน่วย', 'สนามหน้าอาคาร', 'สนามฝึก', 'สนามยิงปืน', 'ห้องประชุม']))}</div>
+                    <div><label class="block text-sm font-medium mb-1">ผู้รับผิดชอบ / ผู้ควบคุม</label><input type="text" id="rpj_resp" list="rpjRespList" value="${v('resp')}" placeholder="เช่น หัวหน้าชุด" class="w-full border rounded-xl px-3 py-2 text-sm">${rpjDatalist('rpjRespList', all.map(x => x.resp).concat(['หัวหน้าชุด', 'รองหัวหน้าชุด', 'สารวัตร', 'ครูฝึก', 'นายเวร']))}</div>
+                    <div><label class="block text-sm font-medium mb-1">การแต่งกาย</label><input type="text" id="rpj_dress" list="rpjDressList" value="${v('dress')}" placeholder="เช่น ชุดปฏิบัติการ" class="w-full border rounded-xl px-3 py-2 text-sm">${rpjDatalist('rpjDressList', all.map(x => x.dress).concat(['ชุดปฏิบัติการ', 'ชุดฝึก', 'เครื่องแบบปกติ', 'ชุดกีฬา', 'ชุดลำลอง']))}</div>
+                </div>
+                ${id ? `<div class="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
+                    <button type="button" onclick="rpjOpenItem(null, { copyOf: '${id}' })" class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-navy-900"><i class="fa-regular fa-clone mr-1"></i>ทำสำเนา</button>
+                    ${multi ? `<button type="button" onclick="rpjDeleteDay('${id}', ${day})" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold"><i class="fa-solid fa-calendar-xmark mr-1"></i>ลบเฉพาะวัน${rpjDay(day).full}</button>` : ''}
+                    <button type="button" onclick="rpjDeleteItem('${id}')" class="ml-auto px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold"><i class="fa-solid fa-trash-can mr-1"></i>ลบกิจกรรม${it.days.length > 1 ? 'ทุกวัน' : ''}</button>
+                </div>` : ''}
+            `, { type: 'rpjItem', id: id || null, day });
+            rpjFormHint();
+        }
+        // เวลาเริ่มที่แนะนำ = เวลาสิ้นสุดของกิจกรรมสุดท้ายในวันนั้น
+        function rpjSuggestStart(s, day, all) {
+            if (!day) return '';
+            const list = rpjList(s, day, all).filter(it => it.end && !rpjOvernight(it));
+            return list.length ? list[list.length - 1].end : '';
+        }
+        function rpjFormHint() {
+            const el = document.getElementById('rpjHint');
+            if (!el) return;
+            const it = { start: (document.getElementById('rpj_start') || {}).value, end: (document.getElementById('rpj_end') || {}).value };
+            const parts = [];
+            const d = rpjDur(it);
+            if (it.start && it.end) parts.push(`<i class="fa-regular fa-clock text-gold-600 mr-1"></i>ระยะเวลา ${rpjHrs(d)} ชม.${rpjOvernight(it) ? ' <b class="text-amber-600">(ข้ามวัน — สิ้นสุดวันถัดไป)</b>' : ''}`);
+            else parts.push('<i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>ถ้าเวลาสิ้นสุดน้อยกว่าเวลาเริ่ม ระบบนับเป็นข้ามวัน (เช่น 18.00 – 06.00 น.)');
+            const sts = rpjPicked('rpjStPick'), days = rpjPicked('rpjDayPick').map(Number);
+            if (sts.length && days.length) {
+                const ctx = currentModalContext || {};
+                const all = rpjAll().filter(x => x.id !== ctx.id);
+                const a = rpjMin(it.start);
+                if (a !== null) {
+                    const me = { id: '__me', start: it.start, end: it.end };
+                    const hits = [];
+                    sts.forEach(s => days.forEach(k => rpjList(s, k, all).forEach(o => { if (rpjConflicts([me, o]).size && !hits.some(h => h.o.id === o.id)) hits.push({ o, s, k }); })));
+                    if (hits.length) parts.push(`<span class="text-amber-700 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>เวลาซ้อนกับ: ${hits.slice(0, 3).map(h => `${escHtml(RPJ_META[h.s].label)} ${escHtml(rpjDaysLabel(h.o.days, true))} ${escHtml(rpjRange(h.o))} ${escHtml(h.o.title)}`).join(' • ')}${hits.length > 3 ? ` และอีก ${hits.length - 3} รายการ` : ''}</span>`);
+                }
+            }
+            el.innerHTML = parts.join('<br>');
+        }
+        function rpjSubmitItem() {
+            const ctx = currentModalContext || {};
+            const val = id => String((document.getElementById(id) || {}).value || '').trim();
+            const sts = rpjPicked('rpjStPick');
+            const days = rpjPicked('rpjDayPick').map(Number).sort((a, b) => a - b);
+            const catBtn = document.querySelector('#rpjCatPick .rpj-pk.on');
+            const base = {
+                days, start: val('rpj_start'), end: val('rpj_end'), title: val('rpj_title'),
+                detail: String((document.getElementById('rpj_detail') || {}).value || '').replace(/\s+$/, ''),
+                place: val('rpj_place'), resp: val('rpj_resp'), dress: val('rpj_dress'), cat: catBtn ? catBtn.dataset.v : 'other'
+            };
+            if (!sts.length) return showStatusPopup('กรุณาเลือกสถานะ', 'เลือกอย่างน้อย 1 สถานะ (High / Low / Rest)', 'edit', 2200);
+            if (!days.length) return showStatusPopup('กรุณาเลือกวัน', 'เลือกอย่างน้อย 1 วัน', 'edit', 2200);
+            if (!base.start) return showStatusPopup('กรุณาระบุเวลาเริ่ม', 'ระบุเวลาที่เริ่มกิจกรรม', 'edit', 2200);
+            if (base.end && base.end === base.start) return showStatusPopup('เวลาไม่ถูกต้อง', 'เวลาสิ้นสุดต้องไม่เท่ากับเวลาเริ่ม (เว้นว่างได้ถ้าไม่มีเวลาสิ้นสุด)', 'edit', 2600);
+            if (!base.title) return showStatusPopup('กรุณาระบุกิจกรรม', 'ระบุสิ่งที่ต้องปฏิบัติ', 'edit', 2200);
+            let n = 0;
+            if (ctx.id) {
+                const old = (db.routine || []).find(x => x && x.id === ctx.id && !x.deleted);
+                if (!old) { closeModal(); return showStatusPopup('ไม่พบกิจกรรม', 'กิจกรรมนี้อาจถูกลบจากเครื่องอื่นแล้ว', 'edit', 2000); }
+                const keep = sts.includes(old.status) ? old.status : sts[0];
+                rpjPut(Object.assign({}, old, base, { status: keep }));
+                sts.filter(s => s !== keep).forEach(s => { rpjPut(rpjNew(base, s)); n++; });
+            } else {
+                sts.forEach(s => { rpjPut(rpjNew(base, s)); n++; });
+            }
+            saveDB();
+            closeModal();
+            if (currentRoute.page === 'routine' && RPJ_ST.includes(rpjTab()) && !sts.includes(rpjTab())) rpjSetTab(sts[0]); else render();
+            showStatusPopup(ctx.id ? 'แก้ไขกิจกรรมเรียบร้อย' : 'เพิ่มกิจกรรมเรียบร้อย', `${base.title} • ${rpjRange(base)} • ${rpjDaysLabel(days)}${n > 1 || (ctx.id && n) ? ` (${sts.map(s => RPJ_META[s].label).join(', ')})` : ''}`, 'success', 2000);
+        }
+        function rpjSplitDay(id, day) {
+            const it = (db.routine || []).find(x => x && x.id === id && !x.deleted);
+            if (!it) return null;
+            rpjNorm(it);
+            if (it.days.length < 2 || !it.days.includes(day)) return it;
+            rpjPut(Object.assign({}, it, { days: it.days.filter(d => d !== day) }));
+            const n = rpjNew(Object.assign({}, it, { days: [day] }), it.status);
+            rpjPut(n);
+            return n;
+        }
+        function rpjSplitEdit(id, day) {
+            const n = rpjSplitDay(id, day);
+            if (!n) return;
+            saveDB();
+            render();
+            rpjOpenItem(n.id, { day });
+            showStatusPopup('แยกกิจกรรมแล้ว', `แก้ไขเฉพาะวัน${rpjDay(day).full}ได้เลย วันอื่นไม่เปลี่ยน`, 'success', 1800);
+        }
+        function rpjDeleteDay(id, day) {
+            const it = (db.routine || []).find(x => x && x.id === id && !x.deleted);
+            if (!it) return;
+            showConfirmPopup('ลบเฉพาะวันนี้?', `ลบ "${it.title}" ออกจากวัน${rpjDay(day).full} (วันอื่นยังอยู่)`, () => {
+                rpjNorm(it);
+                const left = it.days.filter(d => d !== day);
+                if (left.length) rpjPut(Object.assign({}, it, { days: left })); else rpjTomb(it);
+                saveDB(); closeModal(); render();
+                showStatusPopup('ลบเรียบร้อย', `ลบออกจากวัน${rpjDay(day).full}แล้ว`, 'delete', 1800);
+            });
+        }
+        function rpjDeleteItem(id) {
+            const it = (db.routine || []).find(x => x && x.id === id && !x.deleted);
+            if (!it) return;
+            rpjNorm(it);
+            showConfirmPopup('ยืนยันการลบกิจกรรม?', `ลบ "${it.title}" (${RPJ_META[it.status].label} • ${rpjDaysLabel(it.days)})`, () => {
+                rpjTomb(it);
+                saveDB(); closeModal(); render();
+                showStatusPopup('ลบกิจกรรมเรียบร้อย', it.title, 'delete', 1800);
+            });
+        }
+
+        // ---------- คัดลอกกิจกรรม (วัน → วันอื่น / สถานะอื่น) ----------
+        function rpjOpenCopy(s, day) {
+            const all = rpjAll();
+            const src = day ? rpjList(s, day, all) : all.filter(it => it.status === s);
+            if (!src.length) return showStatusPopup('ไม่มีกิจกรรมให้คัดลอก', '', 'edit', 1800);
+            const M = RPJ_META[s];
+            const qk = (label, vals) => `<button type="button" onclick="rpjPickSet('rpjCpDays', [${vals.join(',')}])" class="rpj-qk">${label}</button>`;
+            openModal(day ? `คัดลอก รปจ. ${M.label} วัน${rpjDay(day).full}` : `คัดลอก รปจ. ${M.label} ทั้งสัปดาห์`, `
+                <div class="p-3 rounded-xl border" style="background:${M.soft};border-color:${M.bd}">
+                    <div class="text-sm font-bold" style="color:${M.color}">ต้นฉบับ: ${M.label}${day ? ' วัน' + rpjDay(day).full : ' ทุกวัน'} (${src.length} กิจกรรม)</div>
+                    <div class="text-xs text-navy-900 font-body mt-1 max-h-28 overflow-y-auto">${(day ? src : src.slice().sort(rpjSortFn)).map(it => `• ${escHtml(rpjRange(it))} ${escHtml(it.title)}${day ? '' : ` <span class="text-gray-500">(${escHtml(rpjDaysLabel(it.days, true))})</span>`}`).join('<br>')}</div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">คัดลอกไปสถานะ</label>
+                    ${rpjPkHtml('rpjCpSt', RPJ_ST.filter(x => day || x !== s).map(x => ({ v: x, label: RPJ_META[x].label, c: RPJ_META[x].color })), day ? [s] : RPJ_ST.filter(x => x !== s).slice(0, 1))}
+                </div>
+                ${day ? `<div>
+                    <label class="block text-sm font-medium mb-1 flex flex-wrap items-center gap-1.5"><span class="mr-auto">ไปยังวัน</span>${qk('จันทร์ – ศุกร์', [1, 2, 3, 4, 5])}${qk('เสาร์ – อาทิตย์', [6, 7])}${qk('ทุกวัน', RPJ_ALL_DAYS)}</label>
+                    ${rpjPkHtml('rpjCpDays', RPJ_DAYS.map(d => ({ v: String(d.k), label: d.full, c: d.color })), [])}
+                </div>` : '<div class="text-xs text-gray-500"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>คัดลอกทุกวันตามเดิม (จันทร์ไปจันทร์ อังคารไปอังคาร ...)</div>'}
+                <div class="space-y-1.5">
+                    <label class="flex items-start gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer"><input type="radio" name="rpjCpMode" value="append" checked class="mt-1 accent-navy-900"><span class="text-sm"><b>เพิ่มต่อจากของเดิม</b><span class="block text-[11px] text-gray-500">ข้ามกิจกรรมที่มีอยู่แล้ว (เหมือนกันทุกช่อง)</span></span></label>
+                    <label class="flex items-start gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer"><input type="radio" name="rpjCpMode" value="replace" class="mt-1 accent-red-600"><span class="text-sm"><b class="text-red-600">แทนที่ของเดิม</b><span class="block text-[11px] text-gray-500">ล้างกิจกรรมเดิมของวัน / สถานะปลายทางก่อน แล้วคัดลอกไปใหม่</span></span></label>
+                </div>
+            `, { type: 'rpjCopy', s, day });
+            document.getElementById('modalSaveBtn').innerHTML = '<i class="fa-regular fa-copy mr-1.5"></i> คัดลอก';
+        }
+        function rpjSubmitCopy() {
+            const { s, day } = currentModalContext || {};
+            const tSts = rpjPicked('rpjCpSt');
+            const tDays = day ? rpjPicked('rpjCpDays').map(Number) : RPJ_ALL_DAYS.slice();
+            const mode = (document.querySelector('input[name="rpjCpMode"]:checked') || {}).value || 'append';
+            if (!tSts.length) return showStatusPopup('กรุณาเลือกสถานะปลายทาง', '', 'edit', 1800);
+            if (!tDays.length) return showStatusPopup('กรุณาเลือกวันปลายทาง', '', 'edit', 1800);
+            const all = rpjAll();
+            const src = (day ? rpjList(s, day, all) : all.filter(it => it.status === s)).map(it => JSON.parse(JSON.stringify(it)));
+            // ปลายทาง: [สถานะ, วัน] ไม่รวมต้นฉบับเอง
+            const targets = [];
+            tSts.forEach(t => tDays.forEach(d => { if (!(t === s && (day ? d === day : true))) targets.push([t, d]); }));
+            if (!targets.length) return showStatusPopup('ปลายทางซ้ำกับต้นฉบับ', 'เลือกวันหรือสถานะอื่น', 'edit', 2000);
+            if (mode === 'replace') {
+                tSts.forEach(t => {
+                    const ds = targets.filter(x => x[0] === t).map(x => x[1]);
+                    if (!ds.length) return;
+                    rpjAll().filter(it => it.status === t && it.days.some(d => ds.includes(d))).forEach(it => {
+                        const left = it.days.filter(d => !ds.includes(d));
+                        if (left.length) rpjPut(Object.assign({}, it, { days: left })); else rpjTomb(it);
+                    });
+                });
+            }
+            let added = 0, skipped = 0;
+            tSts.forEach(t => {
+                src.forEach(it => {
+                    const want = (day ? tDays : it.days).filter(d => targets.some(x => x[0] === t && x[1] === d));
+                    const sig = rpjSig(it);
+                    const ds = mode === 'append' ? want.filter(d => !rpjList(t, d).some(o => rpjSig(o) === sig)) : want;
+                    skipped += want.length - ds.length;
+                    if (!ds.length) return;
+                    rpjPut(rpjNew(Object.assign({}, it, { days: ds }), t));
+                    added++;
+                });
+            });
+            saveDB();
+            closeModal();
+            render();
+            showStatusPopup('คัดลอกเรียบร้อย', `เพิ่ม ${added} กิจกรรม${skipped ? ` • ข้ามที่มีอยู่แล้ว ${skipped} รายการ` : ''}`, 'success', 2200);
+        }
+
+        // ---------- ตั้งค่ารายงาน (ชื่อหน่วย / คำอธิบายสถานะ / หมายเหตุ) ----------
+        function rpjOpenCfg() {
+            const c = rpjCfg();
+            openModal('ตั้งค่ารายงาน รปจ.', `
+                <div>
+                    <label class="block text-sm font-medium mb-1">ชื่อหน่วย / หัวรายงาน</label>
+                    <input type="text" id="rpj_cfg_unit" value="${escHtml(c.unit || '')}" placeholder="เช่น หน่วยปฏิบัติการพิเศษหนุมาน" class="w-full border rounded-xl px-3 py-2">
+                </div>
+                <div class="space-y-2">
+                    <div class="text-sm font-medium flex items-center justify-between"><span>คำอธิบายสถานะ (แสดงในหน้าเมนูและท้ายรายงาน)</span><button type="button" onclick="RPJ_ST.forEach(s => { document.getElementById('rpj_cfg_' + s).value = RPJ_DEFAULT_DESC[s]; })" class="text-[11px] font-semibold text-gold-600 hover:underline">ใช้ค่าเริ่มต้น</button></div>
+                    ${RPJ_ST.map(s => `<div class="flex gap-2 items-start"><span class="rpj-badge mt-2 shrink-0" style="background:${RPJ_META[s].color};min-width:62px;justify-content:center">${RPJ_META[s].label}</span>
+                        <textarea id="rpj_cfg_${s}" rows="2" class="w-full border rounded-xl px-3 py-2 text-sm font-body">${escHtml(rpjDesc(s))}</textarea></div>`).join('')}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">หมายเหตุท้ายรายงาน</label>
+                    <textarea id="rpj_cfg_note" rows="3" placeholder="เช่น ห้ามออกนอกพื้นที่โดยไม่ได้รับอนุญาต / ต้องเปิดโทรศัพท์ตลอดเวลา" class="w-full border rounded-xl px-3 py-2 text-sm font-body">${escHtml(c.note || '')}</textarea>
+                </div>
+                ${rpjAll().length ? '' : `<button type="button" onclick="closeModal(); rpjLoadSample()" class="btn-formal px-3 py-2 rounded-xl text-xs font-semibold"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>โหลดตัวอย่าง รปจ.</button>`}
+            `, { type: 'rpjCfg' });
+        }
+        function rpjSubmitCfg() {
+            const g = id => String((document.getElementById(id) || {}).value || '').trim();
+            const desc = {};
+            RPJ_ST.forEach(s => { desc[s] = g('rpj_cfg_' + s); });
+            db.routineCfg = { unit: g('rpj_cfg_unit'), note: g('rpj_cfg_note'), desc, updatedAt: Date.now() };
+            saveDB();
+            closeModal();
+            render();
+            showStatusPopup('บันทึกการตั้งค่าเรียบร้อย', 'ใช้กับหน้าเมนูและรายงาน รปจ. ทุกเครื่อง', 'success', 1800);
+        }
+
+        // ---------- ตัวอย่าง รปจ. (เริ่มต้นใช้งาน) ----------
+        function rpjLoadSample() {
+            const WD = [1, 2, 3, 4, 5], WE = [6, 7];
+            const S = [
+                ['High', RPJ_ALL_DAYS, '06:00', '07:00', 'ออกกำลังกาย / กายบริหาร', 'pt', '', 'สนามหน้าอาคาร', '', 'ชุดกีฬา'],
+                ['High', RPJ_ALL_DAYS, '07:30', '08:30', 'เคารพธงชาติ ตรวจยอดกำลังพล รับมอบเวร', 'roll', 'ชี้แจงข้อสั่งการ / ภารกิจประจำวัน\nตรวจการแต่งกายและสุขภาพกำลังพล', 'หน้าอาคารที่ตั้ง', 'หัวหน้าชุด', 'ชุดปฏิบัติการ'],
+                ['High', RPJ_ALL_DAYS, '08:30', '09:30', 'ตรวจความพร้อมอาวุธ ยุทโธปกรณ์ และยานพาหนะ', 'ready', 'ตรวจอาวุธปืน กระสุน วิทยุสื่อสาร เสื้อเกราะ\nติดเครื่องยนต์ ตรวจน้ำมัน / ลมยาง', 'ที่ตั้งหน่วย', 'รองหัวหน้าชุด', 'ชุดปฏิบัติการ'],
+                ['High', RPJ_ALL_DAYS, '09:30', '12:00', 'เตรียมพร้อม ณ ที่ตั้ง', 'ready', 'พร้อมออกปฏิบัติภายใน 15 นาทีเมื่อได้รับคำสั่ง', 'ที่ตั้งหน่วย', 'หัวหน้าชุด', 'ชุดปฏิบัติการ'],
+                ['High', RPJ_ALL_DAYS, '12:00', '13:00', 'พักรับประทานอาหาร (ผลัดละครึ่งชุด)', 'rest', '', 'ที่ตั้งหน่วย', '', ''],
+                ['High', WD, '13:00', '16:00', 'ฝึกทบทวนยุทธวิธี / เตรียมพร้อม ณ ที่ตั้ง', 'train', 'ฝึกการเข้าตรวจค้น การคุ้มกัน และการปฐมพยาบาล', 'สนามฝึก', 'ครูฝึก', 'ชุดฝึก'],
+                ['High', WE, '13:00', '16:00', 'เตรียมพร้อม ณ ที่ตั้ง', 'ready', '', 'ที่ตั้งหน่วย', 'หัวหน้าชุด', 'ชุดปฏิบัติการ'],
+                ['High', RPJ_ALL_DAYS, '16:00', '17:00', 'ออกกำลังกาย / บำรุงรักษาอาวุธ', 'pt', '', 'สนามหน้าอาคาร', '', 'ชุดกีฬา'],
+                ['High', RPJ_ALL_DAYS, '18:00', '06:00', 'เวรเตรียมพร้อมผลัดกลางคืน', 'ready', 'จัดเวรยามรักษาการณ์ผลัดละ 2 ชม.\nรายงานเหตุการณ์ทุก 2 ชม. ทางกลุ่ม LINE', 'ที่ตั้งหน่วย', 'นายเวร', 'ชุดปฏิบัติการ'],
+                ['Low', WD, '08:00', '08:30', 'เคารพธงชาติ ตรวจยอดกำลังพล', 'roll', '', 'หน้าอาคารที่ตั้ง', 'หัวหน้าชุด', 'เครื่องแบบปกติ'],
+                ['Low', WD, '08:30', '12:00', 'สนับสนุนภารกิจ / ปฏิบัติงานธุรการ', 'admin', 'สนับสนุนทีม High และงานธุรการของหน่วย', 'ที่ตั้งหน่วย', 'รองหัวหน้าชุด', 'เครื่องแบบปกติ'],
+                ['Low', WD, '12:00', '13:00', 'พักรับประทานอาหาร', 'rest', '', '', '', ''],
+                ['Low', WD, '13:00', '15:00', 'ฝึกทบทวน / ฝึกยิงปืน', 'train', '', 'สนามยิงปืน', 'ครูฝึก', 'ชุดฝึก'],
+                ['Low', WD, '15:00', '16:30', 'บำรุงรักษาอาวุธ ยุทโธปกรณ์ และยานพาหนะ', 'admin', '', 'ที่ตั้งหน่วย', 'รองหัวหน้าชุด', 'ชุดฝึก'],
+                ['Low', WD, '16:30', '17:30', 'ออกกำลังกาย', 'pt', '', 'สนามหน้าอาคาร', '', 'ชุดกีฬา'],
+                ['Low', WE, '08:00', '16:00', 'เตรียมพร้อมสำรอง (ติดต่อได้ตลอดเวลา)', 'ready', 'พร้อมเข้าที่ตั้งภายใน 1 ชม. เมื่อได้รับคำสั่ง', 'ที่พัก', 'หัวหน้าชุด', ''],
+                ['Rest', RPJ_ALL_DAYS, '08:00', '08:30', 'รายงานตัวทางกลุ่ม LINE', 'roll', 'แจ้งสถานะและสถานที่อยู่', '', 'หัวหน้าชุด', ''],
+                ['Rest', [1, 2, 4, 5, 6, 7], '08:30', '16:30', 'พักผ่อน / ภารกิจส่วนตัว', 'rest', 'ต้องเปิดโทรศัพท์และติดต่อได้ตลอดเวลา', '', '', 'ชุดลำลอง'],
+                ['Rest', [3], '09:00', '12:00', 'ฝึกทบทวนตามแผน', 'train', 'ฝึกทบทวนประจำสัปดาห์', 'สนามฝึก', 'ครูฝึก', 'ชุดฝึก'],
+                ['Rest', [3], '13:00', '16:30', 'พักผ่อน / ภารกิจส่วนตัว', 'rest', 'ต้องเปิดโทรศัพท์และติดต่อได้ตลอดเวลา', '', '', 'ชุดลำลอง']
+            ];
+            S.forEach(r => rpjPut(rpjNew({ days: r[1], start: r[2], end: r[3], title: r[4], cat: r[5], detail: r[6], place: r[7], resp: r[8], dress: r[9] }, r[0])));
+            saveDB();
+            render();
+            showStatusPopup('โหลดตัวอย่าง รปจ. เรียบร้อย', `เพิ่ม ${S.length} กิจกรรม — แตะรายการเพื่อแก้ไขให้ตรงกับหน่วย`, 'success', 2600);
+        }
+
+        // =====================================================================
+        // สรุปและส่งออก (ดูตัวอย่างก่อน • ภาพ JPEG / ส่ง LINE / ข้อความ)
+        // =====================================================================
+        Object.assign(XP_OPT_DEFS, {
+            rpx: [
+                { k: 'group', label: 'รวมวันที่กิจกรรมเหมือนกัน', hint: 'เช่น จันทร์ – ศุกร์ แสดงครั้งเดียว', scope: 'both', def: true, min: true },
+                { k: 'teams', label: 'ทีมที่เข้าเวร', hint: 'ทีม A B C D อยู่ High / Low / Rest ตามตารางเวร', scope: 'both', def: true, min: true },
+                { k: 'detail', label: 'รายละเอียด / แนวทางปฏิบัติ', hint: 'รายละเอียดใต้ชื่อกิจกรรม', scope: 'both', def: true },
+                { k: 'place', label: 'สถานที่', hint: 'สถานที่ปฏิบัติ', scope: 'both', def: true },
+                { k: 'resp', label: 'ผู้รับผิดชอบ / ผู้ควบคุม', hint: 'ผู้รับผิดชอบกิจกรรม', scope: 'both', def: true },
+                { k: 'dress', label: 'การแต่งกาย', hint: 'ชุดที่ใช้ในแต่ละกิจกรรม', scope: 'both', def: false },
+                { k: 'cat', label: 'ประเภทกิจกรรม (แถบสี)', hint: 'แถบสีหน้ากิจกรรม พร้อมคำอธิบายสี', scope: 'img', def: true },
+                { k: 'hours', label: 'สรุปชั่วโมง', hint: 'ชั่วโมงรวมแยกตามประเภทกิจกรรม', scope: 'both', def: false },
+                { k: 'desc', label: 'คำอธิบายสถานะ / หมายเหตุ', hint: 'ความหมาย High Low Rest และหมายเหตุท้ายรายงาน', scope: 'both', def: true }
+            ]
+        });
+        const RPJ_XP_STORE = 'hanuman_rpj_xp';
+        const RPJ_LAYOUTS = {
+            week: { label: 'ตารางรายสัปดาห์', sub: 'แยกตามสถานะ High / Low / Rest', icon: 'fa-table-list' },
+            matrix: { label: 'ตารางเปรียบเทียบ', sub: 'แถวละวัน เทียบ High / Low / Rest', icon: 'fa-table-columns' },
+            date: { label: 'ประจำวัน', sub: 'เลือกวันที่ + ทีมตามตารางเวร', icon: 'fa-calendar-day' }
+        };
+        let rpjXp = null;
+        function rpjXpLoad() {
+            let s = {};
+            try { s = JSON.parse(localStorage.getItem(RPJ_XP_STORE) || '{}') || {}; } catch (e) {}
+            const out = {
+                layout: RPJ_LAYOUTS[s.layout] ? s.layout : 'week',
+                statuses: Array.isArray(s.statuses) ? s.statuses.filter(x => RPJ_ST.includes(x)) : RPJ_ST.slice(),
+                days: Array.isArray(s.days) ? s.days.map(Number).filter(d => d >= 1 && d <= 7) : RPJ_ALL_DAYS.slice()
+            };
+            if (!out.statuses.length) out.statuses = RPJ_ST.slice();
+            if (!out.days.length) out.days = RPJ_ALL_DAYS.slice();
+            return out;
+        }
+        function rpjXpSave() { try { localStorage.setItem(RPJ_XP_STORE, JSON.stringify({ layout: rpjXp.layout, statuses: rpjXp.statuses, days: rpjXp.days })); } catch (e) {} }
+        function rpjXpW() { return rpjXp.layout === 'matrix' && rpjXp.statuses.length >= 3 ? 1120 : 920; }
+        function rpjXpSts() { return RPJ_ST.filter(s => rpjXp.statuses.includes(s)); }
+        function rpjXpDays() { return RPJ_ALL_DAYS.filter(d => rpjXp.days.includes(d)); }
+        function rpjOpenExport(preset = {}) {
+            if (!rpjAll().length) return showStatusPopup('ยังไม่มีข้อมูล รปจ.', 'กรุณาเพิ่มกิจกรรมก่อนส่งออก', 'edit', 2200);
+            rpjXp = Object.assign(rpjXpLoad(), preset);
+            if (!rpjXp.date) rpjXp.date = todayIso();
+            xpPreviewFns.rpx = () => mountScaledPreview('rpxPreview', rpjSheet(), rpjXpW());
+            xpTextFns.rpx = rpjText;
+            openModal('สรุปและส่งออก รปจ. (ดูตัวอย่างก่อนส่ง)', `<div id="rpjXpPanel">${rpjXpPanelHtml()}</div>` + xpOptsHtml('rpx') + xpTabsHtml('rpx', 'ข้อความรายงานระเบียบปฏิบัติประจำ (รปจ.)', rpjText(), 'rpjExportImage'), { type: 'exportPreview' });
+            setModalWide(true);
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+            xpSwitchTab('rpx', 'img');
+        }
+        function rpjXpPanelHtml() {
+            const x = rpjXp;
+            const lay = k => `<button type="button" onclick="rpjXpSet('layout', '${k}')" class="rpj-lay ${x.layout === k ? 'on' : ''}"><i class="fa-solid ${RPJ_LAYOUTS[k].icon}"></i><span><b>${RPJ_LAYOUTS[k].label}</b><small>${RPJ_LAYOUTS[k].sub}</small></span></button>`;
+            const pk = (on, c, label, js) => `<button type="button" onclick="${js}" class="rpj-pk ${on ? 'on' : ''}" style="--c:${c}">${label}</button>`;
+            const qk = (label, vals) => `<button type="button" onclick="rpjXpSet('days', [${vals.join(',')}])" class="rpj-qk">${label}</button>`;
+            return `<div class="rounded-2xl border border-gold-500/40 bg-white p-3 space-y-3">
+                <div>
+                    <div class="text-sm font-bold text-navy-900 mb-1.5"><i class="fa-solid fa-table text-gold-600 mr-1.5"></i>รูปแบบรายงาน</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${Object.keys(RPJ_LAYOUTS).map(lay).join('')}</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-bold text-navy-900 w-16 shrink-0">สถานะ</span>
+                    ${RPJ_ST.map(s => pk(x.statuses.includes(s), RPJ_META[s].color, `${RPJ_META[s].label} <span class="font-medium text-[11px] opacity-80">${RPJ_META[s].th}</span>`, `rpjXpSet('st', '${s}')`)).join('')}
+                </div>
+                ${x.layout === 'date' ? `<div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-bold text-navy-900 w-16 shrink-0">วันที่</span>
+                    <button type="button" onclick="rpjXpShiftDate(-1)" class="rpj-ib" title="วันก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="w-40 shrink-0">${thaiDateBtnHtml('rpj_xp_date', x.date, 'rpjXpDatePicked', 'เลือกวันที่', { noClear: true })}</div>
+                    <button type="button" onclick="rpjXpShiftDate(1)" class="rpj-ib" title="วันถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+                    <span class="text-sm font-semibold" style="color:${rpjDay(rpjDow(x.date)).color}">วัน${rpjDay(rpjDow(x.date)).full}</span>
+                    ${x.date !== todayIso() ? `<button type="button" onclick="rpjXpDatePicked(todayIso())" class="rpj-qk">วันนี้</button>` : ''}
+                </div>` : `<div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-sm font-bold text-navy-900 w-16 shrink-0">วัน</span>
+                    ${RPJ_DAYS.map(d => pk(x.days.includes(d.k), d.color, d.short, `rpjXpSet('day', ${d.k})`)).join('')}
+                    ${qk('ทุกวัน', RPJ_ALL_DAYS)}${qk('จ. – ศ.', [1, 2, 3, 4, 5])}${qk('ส. – อา.', [6, 7])}
+                </div>`}
+            </div>`;
+        }
+        function rpjXpSet(k, v) {
+            if (!rpjXp) return;
+            const tog = (arr, val) => arr.includes(val) ? (arr.length > 1 ? arr.filter(a => a !== val) : arr) : arr.concat([val]);
+            if (k === 'layout') rpjXp.layout = v;
+            else if (k === 'st') rpjXp.statuses = tog(rpjXp.statuses, v);
+            else if (k === 'day') rpjXp.days = tog(rpjXp.days, +v);
+            else if (k === 'days') rpjXp.days = v.slice();
+            rpjXpSave();
+            rpjXpRefresh();
+        }
+        function rpjXpRefresh() {
+            const p = document.getElementById('rpjXpPanel');
+            if (p) p.innerHTML = rpjXpPanelHtml();
+            xpOptsChanged('rpx');
+        }
+        function rpjXpDatePicked(d) { if (rpjXp && d) { rpjXp.date = d; rpjXpRefresh(); } }
+        function rpjXpShiftDate(n) { if (rpjXp) { rpjXp.date = cmdIsoAddDays(rpjXp.date, n); rpjXpRefresh(); } }
+        function rpjXpName() {
+            const x = rpjXp;
+            return x.layout === 'date' ? `รปจ. ประจำวันที่ ${fmtThaiDMY(x.date)}` : `รปจ. ${RPJ_LAYOUTS[x.layout].label} ${rpjXpSts().map(s => RPJ_META[s].label).join('-')}`;
+        }
+        async function rpjExportImage(mode) {
+            const url = await renderHtmlToJpeg(rpjSheet(), rpjXpW());
+            const name = rpjXpName();
+            if (mode === 'download') downloadDataUrl(url, safeFileName(name) + '.jpg');
+            else await shareImagesToLine([url], name, rpjText());
+        }
+
+        // ----- ข้อความ -----
+        function rpjItemLines(it, o, ind) {
+            const L = [`${ind}⏰ ${rpjRange(it)}${rpjOvernight(it) ? ' (ข้ามวัน)' : ''} : ${it.title}`];
+            if (o.detail && it.detail) String(it.detail).split('\n').map(t => t.trim()).filter(Boolean).forEach(t => L.push(`${ind}      - ${t}`));
+            const ex = [o.place && it.place ? `📍 ${it.place}` : '', o.resp && it.resp ? `👤 ${it.resp}` : '', o.dress && it.dress ? `👕 ${it.dress}` : ''].filter(Boolean);
+            if (ex.length) L.push(`${ind}      ${ex.join('  ')}`);
+            return L;
+        }
+        function rpjHoursTxt(s, days, all) {
+            const H = rpjHours(s, days, all);
+            const cats = RPJ_CATS.filter(c => H.byCat[c.k]).map(c => `${c.label} ${rpjHrs(H.byCat[c.k])}`);
+            return `${rpjHrs(H.tot)} ชม.${cats.length ? ` (${cats.join(', ')})` : ''}`;
+        }
+        function rpjText() {
+            const o = xpOpts('rpx'), x = rpjXp, all = rpjAll();
+            const sts = rpjXpSts(), days = rpjXpDays();
+            const unit = rpjUnit();
+            const L = ['เรียน ผู้บังคับบัญชา', ''];
+            if (x.layout === 'date') {
+                const dow = rpjDow(x.date), teams = rpjTeamsOn(x.date);
+                L.push(`       ขอรายงานระเบียบปฏิบัติประจำ (รปจ.)${unit ? ' ' + unit : ''}`, `ประจำวัน${rpjDay(dow).full}ที่ ${formatThaiDateFullYear(x.date)}`, '');
+                sts.forEach(s => {
+                    const M = RPJ_META[s], list = rpjList(s, dow, all);
+                    L.push(`${M.emoji} ${M.label} (${M.th})${o.teams ? ` : ${rpjTeamsTxt(teams[s]) || 'ยังไม่ได้จัดทีม'}` : ''}`);
+                    list.forEach(it => L.push(...rpjItemLines(it, o, '    ')));
+                    if (!list.length) L.push('    - ไม่มีกิจกรรม -');
+                    if (o.hours && list.length) L.push(`    ⏱️ รวม ${rpjHoursTxt(s, [dow], all)}`);
+                    L.push('');
+                });
+            } else {
+                L.push(`       ขอรายงานระเบียบปฏิบัติประจำ (รปจ.)${unit ? ' ' + unit : ''}`, `ของทีม ${sts.map(s => RPJ_META[s].label).join(' / ')} ${rpjDaysPhrase(days)}`, '');
+                if (o.teams) {
+                    const teams = rpjTeamsOn(todayIso());
+                    L.push(`👥 ทีมที่เข้าเวร ณ วันที่ ${fmtThaiDMY(todayIso())}`);
+                    sts.forEach(s => L.push(`    ${RPJ_META[s].emoji} ${RPJ_META[s].label} : ${rpjTeamsTxt(teams[s]) || 'ยังไม่ได้จัดทีม'}`));
+                    L.push('');
+                }
+                if (x.layout === 'week') {
+                    sts.forEach(s => {
+                        const M = RPJ_META[s];
+                        L.push(`${M.emoji} ${M.label} (${M.th})`);
+                        rpjGroupDays(days, [s], o.group, all).forEach(g => {
+                            L.push(`📅 ${rpjDaysLabel(g.days)}`);
+                            g.lists[s].forEach(it => L.push(...rpjItemLines(it, o, '    ')));
+                            if (!g.lists[s].length) L.push('    - ไม่มีกิจกรรม -');
+                        });
+                        if (o.hours) L.push(`⏱️ รวมทั้งสัปดาห์ ${rpjHoursTxt(s, days, all)}`);
+                        L.push('');
+                    });
+                } else {
+                    rpjGroupDays(days, sts, o.group, all).forEach(g => {
+                        L.push(`📅 ${rpjDaysLabel(g.days)}`);
+                        sts.forEach(s => {
+                            L.push(`  ${RPJ_META[s].emoji} ${RPJ_META[s].label}`);
+                            g.lists[s].forEach(it => L.push(...rpjItemLines(it, o, '      ')));
+                            if (!g.lists[s].length) L.push('      - ไม่มีกิจกรรม -');
+                        });
+                        L.push('');
+                    });
+                    if (o.hours) { L.push('⏱️ ชั่วโมงรวมทั้งสัปดาห์'); sts.forEach(s => L.push(`    ${RPJ_META[s].emoji} ${RPJ_META[s].label} : ${rpjHoursTxt(s, days, all)}`)); L.push(''); }
+                }
+            }
+            if (o.desc) {
+                L.push('📌 คำอธิบาย');
+                sts.forEach(s => { if (rpjDesc(s)) L.push(`    ${RPJ_META[s].emoji} ${RPJ_META[s].label} : ${rpjDesc(s)}`); });
+                if (rpjNote()) L.push(`    หมายเหตุ : ${rpjNote()}`);
+                L.push('');
+            }
+            L.push('        จึงเรียนมาเพื่อโปรดทราบ');
+            return L.join('\n');
+        }
+
+        // ----- ภาพ -----
+        function rpjXsExtra(it, o) {
+            return [o.place && it.place ? `📍 ${escHtml(it.place)}` : '', o.resp && it.resp ? `👤 ${escHtml(it.resp)}` : '', o.dress && it.dress ? `👕 ${escHtml(it.dress)}` : ''].filter(Boolean);
+        }
+        function rpjXsAct(it, o) {
+            return `<div style="font-weight:700">${escHtml(it.title)}</div>${o.detail && it.detail ? `<div style="font-size:12.5px;color:#475569;white-space:pre-line;line-height:1.5">${escHtml(it.detail)}</div>` : ''}`;
+        }
+        function rpjXsTime(it) {
+            return `<span style="white-space:nowrap;font-weight:700">${escHtml(rpjRange(it))}</span>${rpjOvernight(it) ? '<div style="font-size:11px;color:#b45309">(ข้ามวัน)</div>' : ''}`;
+        }
+        function rpjXsDayCell(days) {
+            return `<div style="display:flex;justify-content:center;gap:3px;margin-bottom:3px">${days.map(k => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${rpjDay(k).color}"></span>`).join('')}</div><div style="font-weight:700">${escHtml(rpjDaysLabel(days))}</div>`;
+        }
+        function rpjXsStHead(s, sub, right) {
+            const M = RPJ_META[s];
+            return `<div style="margin:16px 0 0;padding:8px 12px;border-radius:10px 10px 0 0;background:${M.color};color:#fff;display:flex;align-items:center;gap:10px">
+                <span style="font:700 16px 'Prompt',sans-serif;letter-spacing:.05em">${M.label}</span>
+                <span style="font:600 13.5px 'Prompt',sans-serif;opacity:.95">${M.th}${sub ? ' • ' + sub : ''}</span>
+                ${right ? `<span style="margin-left:auto;font:600 12.5px 'Prompt',sans-serif;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:999px">${right}</span>` : ''}
+            </div>`;
+        }
+        // ตารางกิจกรรมของสถานะเดียว: rows = [{ days?, list }]
+        function rpjXsTable(groups, o, showDay) {
+            const extraCols = [o.place ? ['สถานที่', 'place'] : null, o.resp ? ['ผู้รับผิดชอบ', 'resp'] : null, o.dress ? ['การแต่งกาย', 'dress'] : null].filter(Boolean);
+            const nCol = (showDay ? 1 : 0) + 2 + extraCols.length;
+            const body = groups.map(g => {
+                const rows = g.list.length ? g.list : [null];
+                return rows.map((it, i) => `<tr>
+                    ${showDay && i === 0 ? `<td class="ctr xp-merge" rowspan="${rows.length}" style="width:120px">${rpjXsDayCell(g.days)}</td>` : ''}
+                    ${it ? `<td class="ctr" style="width:128px">${rpjXsTime(it)}</td>
+                    <td style="${o.cat ? `border-left:4px solid ${rpjCat(it.cat).color};` : ''}">${rpjXsAct(it, o)}</td>
+                    ${extraCols.map(c => `<td class="ctr" style="font-size:13px">${escHtml(it[c[1]] || '-')}</td>`).join('')}` : `<td class="ctr" colspan="${nCol - (showDay ? 1 : 0)}" style="color:#94a3b8">- ไม่มีกิจกรรม -</td>`}
+                </tr>`).join('');
+            }).join('');
+            return `<table class="xp-table" style="border-radius:0">
+                <thead><tr>${showDay ? '<th class="ctr">วัน</th>' : ''}<th class="ctr">เวลา</th><th>กิจกรรม / สิ่งที่ต้องปฏิบัติ</th>${extraCols.map(c => `<th class="ctr" style="width:${c[1] === 'dress' ? 110 : 130}px">${c[0]}</th>`).join('')}</tr></thead>
+                <tbody>${body}</tbody></table>`;
+        }
+        function rpjSheet() {
+            const o = xpOpts('rpx'), x = rpjXp, all = rpjAll();
+            const sts = rpjXpSts(), days = rpjXpDays();
+            const unit = rpjUnit();
+            const isDate = x.layout === 'date';
+            const tDate = isDate ? x.date : todayIso();
+            const teams = rpjTeamsOn(tDate);
+            const sub = [unit ? escHtml(unit) : '', isDate ? `ประจำวัน${rpjDay(rpjDow(x.date)).full}ที่ ${escHtml(formatThaiDateFullYear(x.date))}` : escHtml(rpjDaysPhrase(days)), `ทีม ${sts.map(s => RPJ_META[s].label).join(' / ')}`].filter(Boolean).join(' • ');
+            const usedItems = [];
+            let body = '';
+            if (isDate) {
+                const dow = rpjDow(x.date);
+                body = sts.map(s => {
+                    const list = rpjList(s, dow, all);
+                    usedItems.push(...list);
+                    return rpjXsStHead(s, o.teams ? escHtml(rpjTeamsTxt(teams[s]) || 'ยังไม่ได้จัดทีม') : '', o.hours && list.length ? `${rpjHrs(rpjHours(s, [dow], all).tot)} ชม.` : '') + rpjXsTable([{ days: [dow], list }], o, false);
+                }).join('');
+            } else if (x.layout === 'week') {
+                body = sts.map(s => {
+                    const groups = rpjGroupDays(days, [s], o.group, all).map(g => ({ days: g.days, list: g.lists[s] }));
+                    groups.forEach(g => usedItems.push(...g.list));
+                    return rpjXsStHead(s, o.teams && teams[s].length ? `ปัจจุบัน ${escHtml(rpjTeamsTxt(teams[s]))}` : '', o.hours ? `${rpjHrs(rpjHours(s, days, all).tot)} ชม./สัปดาห์` : '') + rpjXsTable(groups, o, true);
+                }).join('');
+            } else {
+                const groups = rpjGroupDays(days, sts, o.group, all);
+                const mini = it => {
+                    usedItems.push(it);
+                    const ex = rpjXsExtra(it, o);
+                    return `<div style="border-left:3px solid ${o.cat ? rpjCat(it.cat).color : '#cbd5e1'};padding:2px 0 2px 8px;margin:5px 0">
+                        <div style="font:700 12.5px 'Prompt',sans-serif;color:#334155">${escHtml(rpjRange(it))}${rpjOvernight(it) ? ' <span style="color:#b45309;font-weight:600">(ข้ามวัน)</span>' : ''}</div>
+                        <div style="font-size:13.5px;font-weight:600;line-height:1.4">${escHtml(it.title)}</div>
+                        ${o.detail && it.detail ? `<div style="font-size:12px;color:#475569;white-space:pre-line;line-height:1.45">${escHtml(it.detail)}</div>` : ''}
+                        ${ex.length ? `<div style="font-size:11.5px;color:#64748b;line-height:1.5">${ex.join(' &nbsp; ')}</div>` : ''}
+                    </div>`;
+                };
+                body = `<table class="xp-table" style="margin-top:14px">
+                    <thead><tr><th class="ctr" style="width:118px">วัน</th>${sts.map(s => `<th class="ctr" style="background:${RPJ_META[s].color};border-color:${RPJ_META[s].color};color:#fff">${RPJ_META[s].label}<div style="font:500 11.5px 'Prompt',sans-serif">${RPJ_META[s].th}${o.teams && teams[s].length ? ' • ' + escHtml(rpjTeamsTxt(teams[s])) : ''}</div></th>`).join('')}</tr></thead>
+                    <tbody>${groups.map(g => `<tr><td class="ctr xp-merge">${rpjXsDayCell(g.days)}</td>${sts.map(s => `<td style="vertical-align:top">${g.lists[s].map(mini).join('') || '<div style="text-align:center;color:#94a3b8">-</div>'}</td>`).join('')}</tr>`).join('')}
+                    ${o.hours ? `<tr class="tot"><td class="ctr">ชั่วโมงรวม</td>${sts.map(s => `<td class="ctr">${rpjHrs(rpjHours(s, days, all).tot)} ชม./สัปดาห์</td>`).join('')}</tr>` : ''}</tbody>
+                </table>`;
+            }
+            const teamStrip = o.teams ? `<div style="display:flex;gap:10px;margin-bottom:4px">${sts.map(s => {
+                const M = RPJ_META[s];
+                return `<div style="flex:1;border-radius:12px;padding:8px 10px;background:${M.soft};border:1px solid ${M.bd};text-align:center">
+                    <div style="font:700 13px 'Prompt',sans-serif;color:${M.color};letter-spacing:.04em">${M.label} <span style="font-weight:500;color:#475569">${M.th}</span></div>
+                    ${teams[s].length ? `<div style="font:700 18px/1.35 'Prompt',sans-serif;color:#0a1128">${escHtml(rpjTeamsTxt(teams[s]))}</div>` : `<div style="font:600 13.5px/1.9 'Prompt',sans-serif;color:#94a3b8">ยังไม่ได้จัดทีม</div>`}
+                </div>`;
+            }).join('')}</div><div style="font-size:11.5px;color:#64748b">ทีมที่เข้าเวรตามตารางเวรหนุมาน ณ วันที่ ${escHtml(formatThaiDateFullYear(tDate))}</div>` : '';
+            let hoursHtml = '';
+            if (o.hours) {
+                const hd = isDate ? [rpjDow(x.date)] : days;
+                const Hs = sts.map(s => ({ s, H: rpjHours(s, hd, all) }));
+                const cats = RPJ_CATS.filter(c => Hs.some(h => h.H.byCat[c.k]));
+                if (cats.length) hoursHtml = `<div class="xp-sec">สรุปชั่วโมงตามประเภทกิจกรรม${isDate ? '' : ' (ต่อสัปดาห์)'}</div>
+                    <table class="xp-table"><thead><tr><th class="ctr">สถานะ</th>${cats.map(c => `<th class="ctr">${escHtml(c.label)}</th>`).join('')}<th class="ctr">รวม</th></tr></thead>
+                    <tbody>${Hs.map(h => `<tr><td class="ctr" style="font-weight:700;color:${RPJ_META[h.s].color}">${RPJ_META[h.s].label}</td>${cats.map(c => `<td class="ctr">${h.H.byCat[c.k] ? rpjHrs(h.H.byCat[c.k]) : '<span style="color:#cbd5e1">-</span>'}</td>`).join('')}<td class="ctr" style="font-weight:700">${rpjHrs(h.H.tot)}</td></tr>`).join('')}</tbody></table>
+                    <div style="font-size:11px;color:#64748b;margin-top:4px">หน่วย: ชั่วโมง • นับเฉพาะกิจกรรมที่ระบุเวลาสิ้นสุด</div>`;
+            }
+            const usedCats = RPJ_CATS.filter(c => usedItems.some(it => it.cat === c.k));
+            const legend = o.cat && usedCats.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#475569;margin-top:10px">${usedCats.map(c => `<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c.color};margin-right:5px"></span>${escHtml(c.label)}</span>`).join('')}</div>` : '';
+            const descHtml = o.desc ? `<div class="xp-sec">คำอธิบาย</div>
+                <div style="display:flex;flex-direction:column;gap:6px">${sts.filter(s => rpjDesc(s)).map(s => `<div style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px"><span style="flex-shrink:0;min-width:58px;text-align:center;padding:2px 8px;border-radius:999px;background:${RPJ_META[s].color};color:#fff;font:700 12px/1.6 'Prompt',sans-serif">${RPJ_META[s].label}</span><span>${escHtml(rpjDesc(s))}</span></div>`).join('')}</div>
+                ${rpjNote() ? `<div style="margin-top:10px;padding:8px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:13px;white-space:pre-line"><b>หมายเหตุ:</b> ${escHtml(rpjNote())}</div>` : ''}` : '';
+            return `<div class="xp-sheet">
+                ${xpHeadHtml('STANDING OPERATING PROCEDURE', 'ระเบียบปฏิบัติประจำ (รปจ.)', sub)}
+                ${teamStrip}
+                ${body}
+                ${legend}
+                ${hoursHtml}
+                ${descHtml}
+                ${xpFootHtml()}
+            </div>`;
+        }
+
+        // ---------- การ์ดบนหน้าแรก / เมนูตารางเวร ----------
+        function rpjHomeCardHtml() {
+            const iso = todayIso(), all = rpjAll(), teams = rpjTeamsOn(iso);
+            const chip = s => {
+                const M = RPJ_META[s], I = rpjNowInfo(s, iso, all);
+                const cur = I.cur || I.next;
+                return `<div class="min-w-0 rounded-xl px-3 py-2 border" style="background:${M.soft};border-color:${M.bd}">
+                    <div class="flex items-center gap-1.5 text-xs font-bold" style="color:${M.color}"><i class="fa-solid ${M.icon}"></i>${M.label}<span class="ml-auto font-semibold truncate">${escHtml(rpjTeamsTxt(teams[s]) || '-')}</span></div>
+                    <div class="text-[11.5px] text-navy-900 font-body truncate mt-0.5">${cur ? `${I.cur ? '<span class="rpj-live"></span>' : '<i class="fa-regular fa-clock mr-1 text-gray-400"></i>'}${escHtml(rpjT(cur.start))} ${escHtml(cur.title)}` : `<span class="text-gray-400">${I.list.length ? 'หมดกิจกรรมวันนี้' : 'ไม่มีกิจกรรม'}</span>`}</div>
+                </div>`;
+            };
+            return `<div onclick="navigate('routine')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-5 sm:p-6 cursor-pointer sm:col-span-2 lg:col-span-4 flex flex-col lg:flex-row lg:items-center gap-4">
+                <div class="flex items-center gap-4 lg:w-[38%] shrink-0">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl shadow-md border border-gold-500/20 shrink-0"><i class="fa-solid fa-book-bookmark"></i></div>
+                    <div class="min-w-0">
+                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">5. ระเบียบปฏิบัติประจำ (รปจ.)</h3>
+                        <p class="text-gray-500 text-sm font-body leading-relaxed">กิจกรรมประจำวันของทีม High / Low / Rest วันจันทร์ – อาทิตย์ สรุปเป็นตาราง ส่งออกภาพ / ข้อความ</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1 min-w-0">${all.length ? RPJ_ST.map(chip).join('') : '<div class="sm:col-span-3 text-sm text-gray-500 font-body">ยังไม่มีข้อมูล — แตะเพื่อกรอก รปจ. หรือโหลดตัวอย่าง</div>'}</div>
+                <i class="fa-solid fa-arrow-right text-gold-500 shrink-0 hidden lg:block"></i>
+            </div>`;
+        }
+        function rpjDutyMenuCardHtml() {
+            return `<div onclick="navigate('routine')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 sm:p-8 cursor-pointer flex items-center space-x-5 md:col-span-2">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl sm:text-3xl shrink-0"><i class="fa-solid fa-book-bookmark"></i></div>
+                <div>
+                    <span class="text-xs font-semibold text-gold-600 uppercase">หัวข้อ 2.3</span>
+                    <h3 class="text-lg sm:text-xl font-bold text-navy-900 mt-1">ระเบียบปฏิบัติประจำ (รปจ.) High / Low / Rest</h3>
+                    <p class="text-gray-500 text-xs sm:text-sm mt-1">แต่ละวันทีม High / Low / Rest ต้องทำอะไร ช่วงเวลาไหน สรุปเป็นตาราง ส่งออกภาพ / ข้อความ</p>
+                </div>
+            </div>`;
+        }
+        // ค้นหาทั่วระบบ
+        function rpjSearchItems() {
+            return rpjAll().map(it => ({
+                category: 'ระเบียบปฏิบัติประจำ (รปจ.)',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                title: `${RPJ_META[it.status].label} • ${rpjRange(it)} ${it.title}`,
+                subtitle: `${rpjDaysPhrase(it.days)}${it.place ? ' • ' + it.place : ''}${it.resp ? ' • ' + it.resp : ''}`,
+                keywords: `รปจ ระเบียบปฏิบัติประจำ ${it.status} ${it.title} ${it.detail || ''} ${it.place || ''} ${it.resp || ''} ${it.dress || ''} ${rpjCat(it.cat).label} ${rpjDaysLabel(it.days)}`,
+                action: () => navigate('routine', { tab: it.status, highlightId: `rpj-it-${it.id}-${it.days[0]}` })
+            }));
+        }
     </script>
 </body>
 </html>
