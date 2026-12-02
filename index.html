@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.20.0: รปจ. ลงหลายกิจกรรม หลายช่วงเวลาพร้อมกันได้ • วางข้อความ รปจ. จาก LINE แล้วระบบแยกเป็นตารางให้เอง (รวมกับของเดิมไม่สร้างซ้ำ)">
+    <meta name="app-update-note" content="อัปเดต v2.21.0: ปุ่มติดตั้งแอปกดครั้งเดียวติดตั้งให้เลย ไม่ต้องทำตามขั้นตอน (Samsung Internet เปิด Chrome ติดตั้งให้อัตโนมัติ)">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -19697,6 +19697,8 @@ ${st.leader2Name}
                 inApp: /FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|MicroMessenger/i.test(ua),
                 iosOther: ios && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua),
                 samsung: /SamsungBrowser/i.test(ua),
+                // v2.21.0: Chrome ตัวจริงบน Android (ติดตั้งแอปด้วยปุ่มเดียวได้แน่นอน) — เบราว์เซอร์อื่นจะส่งต่อให้ Chrome ติดตั้ง
+                androidChrome: /Android/i.test(ua) && /Chrome\/\d/.test(ua) && !/SamsungBrowser|EdgA|OPR\/|OPT\/|Firefox|YaBrowser|UCBrowser|MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser|DuckDuckGo|; wv\)/i.test(ua),
                 oneTap: !ios && 'onbeforeinstallprompt' in window, // เบราว์เซอร์ที่ติดตั้งด้วยปุ่มเดียวได้
                 macSafari: !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua)
             };
@@ -19722,6 +19724,7 @@ ${st.leader2Name}
             // ผู้ใช้กดติดตั้งไว้แล้วระหว่างรอเบราว์เซอร์พร้อม → ติดตั้งต่อให้ทันที
             const m = pwaGuideMode();
             if (m === 'wait' || m === 'guide') pwaDoPrompt();
+            else if (m === 'chrome') pwaShowReady();
         });
         window.addEventListener('appinstalled', () => {
             pwaPrompt = window.__pwaPrompt = null;
@@ -19789,10 +19792,73 @@ ${st.leader2Name}
                 try { await navigator.install(); showStatusPopup('กำลังติดตั้งแอป', 'ไอคอน HANUMAN จะขึ้นบนหน้าจอในไม่กี่วินาที', 'success', 3000); return; }
                 catch (e) { if (e && e.name === 'AbortError') return; }
             }
-            // 4) Chrome / Edge / Samsung ที่ยังไม่ส่งสัญญาณพร้อม → รอแล้วติดตั้งต่อให้เอง
+            // 4) Android: ติดตั้งให้เลย ไม่ต้องทำตามขั้นตอน (Samsung / เบราว์เซอร์อื่น → ส่งต่อให้ Chrome ติดตั้ง)
+            if (E.android) { pwaAndroidInstall(E); return; }
+            // 5) Chrome / Edge บนคอมพิวเตอร์ที่ยังไม่ส่งสัญญาณพร้อม → รอแล้วติดตั้งต่อให้เอง
             if (E.oneTap) { pwaWaitAndInstall(); return; }
-            // 5) iPhone / iPad / Safari → วิธีเพิ่มลงหน้าจอโฮม
+            // 6) iPhone / iPad / Safari → วิธีเพิ่มลงหน้าจอโฮม (Apple ไม่มีช่องทางให้เว็บติดตั้งเอง)
             pwaShowGuide();
+        }
+        // v2.21.0: เครื่องนี้ติดตั้งแอป HANUMAN ไว้แล้วหรือยัง (Chrome / Edge — ใช้ related_applications ใน manifest)
+        async function pwaAlreadyInstalled() {
+            try {
+                if (typeof navigator.getInstalledRelatedApps !== 'function') return false;
+                const apps = await Promise.race([navigator.getInstalledRelatedApps(), new Promise(r => setTimeout(() => r([]), 1500))]);
+                return !!(apps && apps.length);
+            } catch (e) { return false; }
+        }
+        function pwaShowInstalled() {
+            pwaModal(`<div class="pwa-card" role="dialog" aria-modal="true" aria-label="ติดตั้งแอปแล้ว">
+                <h3><i class="fa-solid fa-circle-check mr-1.5"></i>เครื่องนี้ติดตั้งแอปแล้ว</h3>
+                <div class="sub">ไอคอน HANUMAN อยู่บนหน้าจอโทรศัพท์แล้ว แตะไอคอนเพื่อเปิดใช้งานได้เลย</div>
+                ${pwaAppCard()}
+                <button type="button" onclick="pwaCloseGuide()" class="pwa-btn gold big">ตกลง</button>
+            </div>`, 'installed');
+        }
+        // v2.21.0: Android กดปุ่มเดียวติดตั้งให้เลย
+        //  - Chrome: หน้าต่างติดตั้งขึ้นเอง (ถ้ายังไม่พร้อม รอจนพร้อมแล้วติดตั้งต่อให้)
+        //  - Samsung Internet / เบราว์เซอร์อื่นที่ไม่ส่งสัญญาณติดตั้ง: เปิดหน้านี้ใน Chrome ให้อัตโนมัติ แล้วติดตั้งต่อทันที
+        function pwaAndroidInstall(E) {
+            if (E.androidChrome || pwaNoChrome()) {
+                pwaWaitAndInstall();
+                pwaAlreadyInstalled().then(x => { if (x && pwaGuideMode() === 'wait' && !(pwaPrompt || window.__pwaPrompt)) pwaShowInstalled(); });
+                return;
+            }
+            // Samsung / เบราว์เซอร์อื่น: เปิดหน้านี้ใน Chrome ภายในการแตะครั้งนี้เลย (เบราว์เซอร์อนุญาตให้เปิดแอปอื่นได้เฉพาะตอนผู้ใช้แตะ)
+            pwaWaitAndInstall();
+            const left = 4000 - performance.now(); // หน้าเพิ่งเปิด → ให้เวลาเบราว์เซอร์ปัจจุบันส่งสัญญาณพร้อมติดตั้งก่อน
+            if (left <= 0) { pwaOpenInChrome(); return; }
+            clearTimeout(pwaChromeTimer);
+            pwaChromeTimer = setTimeout(() => {
+                if (pwaGuideMode() !== 'wait' || pwaPrompt || window.__pwaPrompt) return;
+                pwaShowChromeBtn();
+            }, left);
+        }
+        function pwaShowChromeBtn() {
+            pwaModal(`<div class="pwa-card" role="dialog" aria-modal="true" aria-label="ติดตั้งแอป HANUMAN">
+                <h3><i class="fa-solid fa-circle-check mr-1.5"></i>พร้อมติดตั้งแล้ว</h3>
+                <div class="sub">แตะปุ่มด้านล่าง ระบบจะติดตั้งแอปให้ทันที</div>
+                ${pwaAppCard()}
+                <button type="button" onclick="pwaOpenInChrome()" class="pwa-btn gold big"><i class="fa-solid fa-download mr-1.5"></i>ติดตั้งเลย</button>
+                <button type="button" onclick="pwaCloseGuide()" class="pwa-btn ghost">ไว้ทีหลัง</button>
+            </div>`, 'chrome');
+        }
+        let pwaChromeTimer = null;
+        function pwaNoChrome() {
+            try { if (sessionStorage.getItem('hanuman_nochrome') === '1') return true; } catch (e) {}
+            return false;
+        }
+        function pwaOpenInChrome() {
+            const u = new URL(location.href);
+            u.hash = '';
+            u.searchParams.set('install', '1');
+            const fb = new URL(u.toString());
+            fb.searchParams.set('nochrome', '1'); // เครื่องไม่มี Chrome → กลับมาติดตั้งในเบราว์เซอร์เดิม ไม่วนเปิดซ้ำ
+            if (pwaGuideMode() !== 'wait') pwaWaitAndInstall();
+            const st = document.querySelector('#pwaGuide .pwa-wait');
+            if (st) st.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>กำลังเปิด Chrome เพื่อติดตั้ง…';
+            location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=${u.protocol.replace(':', '')};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(fb.toString())};end`;
+            setTimeout(() => { if (document.hidden) pwaCloseGuide(); }, 2500);
         }
         async function pwaDoPrompt() {
             const p = pwaPrompt || window.__pwaPrompt;
@@ -19803,7 +19869,7 @@ ${st.leader2Name}
                 // เบราว์เซอร์บังคับให้แตะอีกครั้ง → ขึ้นปุ่ม "ติดตั้งเลย" ปุ่มเดียว
                 if (e && e.name === 'NotAllowedError') { pwaShowReady(); return; }
                 pwaPrompt = window.__pwaPrompt = null;
-                pwaShowGuide();
+                if (pwaEnv().android) pwaWaitAndInstall(); else pwaShowGuide();
                 return;
             }
             pwaPrompt = window.__pwaPrompt = null;
@@ -19839,12 +19905,16 @@ ${st.leader2Name}
                 <div class="sub">รอสักครู่ หน้าต่างติดตั้งจะขึ้นมาเอง — กด “ติดตั้ง” ได้เลย</div>
                 ${pwaAppCard()}
                 <div class="pwa-wait"><i class="fa-solid fa-spinner fa-spin"></i>กำลังเตรียมติดตั้ง…</div>
-                <div class="pwa-note">ถ้าเครื่องนี้ติดตั้งแอปไว้แล้ว ให้เปิดจากไอคอน HANUMAN บนหน้าจอได้เลย</div>
+                <div class="pwa-note" id="pwaWaitNote">ถ้าเครื่องนี้ติดตั้งแอปไว้แล้ว ให้เปิดจากไอคอน HANUMAN บนหน้าจอได้เลย</div>
                 <button type="button" onclick="pwaCloseGuide()" class="pwa-btn ghost">ยกเลิก</button>
             </div>`, 'wait');
             clearTimeout(pwaWaitTimer);
-            // เบราว์เซอร์ยังไม่ส่งสัญญาณภายในเวลาที่รอ → แสดงทางเลือกผ่านเมนู (ถ้าพร้อมทีหลัง จะติดตั้งต่อให้เองอัตโนมัติ)
-            pwaWaitTimer = setTimeout(() => { if (pwaGuideMode() === 'wait') pwaShowGuide(); }, 12000);
+            // v2.21.0: ไม่สลับไปหน้าบอกวิธีติดตั้งเองแล้ว — รอจนเบราว์เซอร์พร้อม แล้วขึ้นหน้าต่างติดตั้งให้ทันที
+            // (Chrome อาจขอให้ผู้ใช้อยู่บนหน้าเว็บสักครู่ก่อนเปิดให้ติดตั้ง)
+            pwaWaitTimer = setTimeout(() => {
+                const n = document.getElementById('pwaWaitNote');
+                if (pwaGuideMode() === 'wait' && n) n.innerHTML = 'เบราว์เซอร์กำลังตรวจความพร้อม — แตะหน้าจอ 1 ครั้งแล้วรอสักครู่ หน้าต่างติดตั้งจะขึ้นให้เอง<br><a href="javascript:void(0)" onclick="pwaShowGuide()" style="color:#e6c25b;text-decoration:underline">ติดตั้งผ่านเมนูของเบราว์เซอร์แทน</a>';
+            }, 15000);
         }
         // เปิดหน้านี้ในเบราว์เซอร์หลัก (ออกจาก LINE / Facebook / IG) แล้วขึ้นหน้าติดตั้งต่อให้ทันที
         function pwaOpenInBrowser(E) {
@@ -19867,7 +19937,9 @@ ${st.leader2Name}
             let u;
             try { u = new URL(location.href); } catch (e) { return; }
             if (u.searchParams.get('install') !== '1') return;
+            if (u.searchParams.get('nochrome') === '1') { try { sessionStorage.setItem('hanuman_nochrome', '1'); } catch (e) {} }
             u.searchParams.delete('install');
+            u.searchParams.delete('nochrome');
             u.searchParams.delete('openExternalBrowser');
             try { history.replaceState(history.state, '', u.toString()); } catch (e) {}
             if (pwaIsStandalone()) return;
@@ -19876,7 +19948,7 @@ ${st.leader2Name}
             setTimeout(() => {
                 pwaPrompt = pwaPrompt || window.__pwaPrompt;
                 if (pwaPrompt) pwaShowReady(); // ต้องแตะ 1 ครั้งตามกฎของเบราว์เซอร์
-                else if (E.oneTap) pwaWaitAndInstall();
+                else if (E.oneTap || E.android) pwaWaitAndInstall();
                 else pwaShowGuide();
             }, 600);
         });
@@ -19939,6 +20011,7 @@ ${st.leader2Name}
         }
         function pwaCloseGuide() {
             clearTimeout(pwaWaitTimer);
+            clearTimeout(pwaChromeTimer);
             const el = document.getElementById('pwaGuide');
             if (el) { el.classList.add('hidden'); el.dataset.mode = ''; }
         }
