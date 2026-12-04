@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.30.0: เมนู นำเสนอ — แก้ไข สไลด์ที่บันทึกไว้ในเครื่องนี้ ลบไม่ได้ (ชุดสุดท้ายที่เหลือลบไม่ออก) • เพิ่มปุ่ม เลือก / รวม / ลบ: เลือกหลายชุดแล้ว รวมเป็นชุดเดียว (เรียงลำดับได้ ปกเดียว ปิดท้ายสไลด์เดียว เลือกลบชุดเดิมได้) หรือ ลบที่เลือกพร้อมกัน">
+    <meta name="app-update-note" content="อัปเดต v2.31.0: แผนภาพและตารางสถานะยานพาหนะ — กดที่รถแต่ละคันเพื่อดูรายละเอียด: ข้อมูลรถ เลขไมล์ล่าสุด รายละเอียดเพิ่มเติม (ปีรถ เลขตัวถัง พลขับ ภาษี / พ.ร.บ. / ประกัน / เช็คระยะ พร้อมแจ้งเตือนใกล้ครบกำหนด) • ประวัติการซ่อม: บันทึก / แก้ไข / ลบ ว่าเคยซ่อมอะไร เมื่อไร ที่ไหน อะไหล่ ค่าใช้จ่าย ดึงรายการจากผลตรวจสภาพได้ และปรับสถานะรถอัตโนมัติ • ผลการตรวจสภาพย้อนหลัง • ภารกิจที่ใช้รถ • คัดลอกข้อความส่ง LINE">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -694,6 +694,22 @@
         .veh-photo.vp-dim .vp-img { filter: grayscale(1); }
         .veh-photo.vp-dim .vp-bg { filter: blur(16px) brightness(.7) grayscale(1); }
         @supports not (aspect-ratio: 1 / 1) { .veh-photo { height: 0; padding-top: 62.5%; } }
+        /* v2.31.0: รายละเอียดยานพาหนะ — แท็บ / รายการประวัติการซ่อม */
+        .veh-click { cursor: pointer; }
+        .vd-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; border-bottom: 2px solid #e5e7eb; -webkit-overflow-scrolling: touch; }
+        .vd-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px 12px 0 0; font-size: 13px; font-weight: 600; color: #475569; white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+        .vd-tab:hover { color: #0a1128; background: #f8fafc; }
+        .vd-tab.on { color: #0a1128; border-bottom-color: #c5a059; background: #fffbeb; }
+        .vd-tab .vd-n { min-width: 20px; padding: 0 6px; border-radius: 999px; background: #0a1128; color: #e6c25b; font-size: 11px; line-height: 18px; text-align: center; }
+        .vd-rp { border: 1px solid #e5e7eb; border-left: 4px solid #10b981; border-radius: 14px; padding: 12px 14px; background: #fff; }
+        .vd-rp.open { border-left-color: #f97316; background: #fff7ed; }
+        body.theme-dark .vd-tabs { border-bottom-color: #334155; }
+        body.theme-dark .vd-tab { color: #cbd5e1; }
+        body.theme-dark .vd-tab:hover, body.theme-dark .vd-tab.on { color: #f8fafc; background: #1e293b; }
+        body.theme-dark .vd-rp { background: #1e293b; border-color: #334155; border-left-color: #10b981; }
+        body.theme-dark .vd-rp.open { background: #2a1f17; border-left-color: #f97316; }
+        body.theme-eyecare .vd-rp { background: #fcf7ed; border-color: #dfd1b8; border-left-color: #10b981; }
+        body.theme-eyecare .vd-rp.open { border-left-color: #f97316; }
         .veh-st-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 26px 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.3; white-space: nowrap; cursor: pointer; }
         .veh-st-pill > .veh-st-ico { flex-shrink: 0; font-size: 12px; }
         body .veh-st-pill select.veh-st-sel {
@@ -1483,6 +1499,11 @@
         <div id="personPopupBody" class="bg-white rounded-3xl max-w-md w-full shadow-2xl border-2 border-gold-500/50 overflow-hidden animate-pop-in my-4"></div>
     </div>
 
+    <!-- v2.31.0: รายละเอียดยานพาหนะ + ประวัติการซ่อม (อยู่ใต้หน้าต่างฟอร์ม เพื่อเปิดฟอร์มบันทึกการซ่อมซ้อนด้านบนได้) -->
+    <div id="vehDetailModal" class="fixed inset-0 bg-navy-950/75 backdrop-blur-sm hidden z-[45] flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeVehDetail()">
+        <div id="vehDetailBody" class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-gold-500/40 overflow-hidden animate-pop-in my-4 font-body"></div>
+    </div>
+
     <!-- ปฏิทินไทยแบบป๊อปอัพ (เลือก วัน เดือน ปี) -->
     <div id="thaiDatePickerPop" class="fixed inset-0 bg-navy-950/50 backdrop-blur-xs hidden z-[75] flex items-center justify-center p-4" onclick="if(event.target===this) closeThaiDatePicker()">
         <div class="bg-white rounded-3xl p-4 shadow-2xl border-2 border-gold-500/40 w-full max-w-xs animate-pop-in">
@@ -1945,6 +1966,11 @@
             db.missionBills = parse(db.missionBills, []); if (!Array.isArray(db.missionBills)) db.missionBills = [];
             // v2.4: ผลการตรวจเช็คสภาพรถ (กรอกโดยเจ้าหน้าที่)
             db.vehicleChecks = parse(db.vehicleChecks, []); if (!Array.isArray(db.vehicleChecks)) db.vehicleChecks = [];
+            // v2.31.0: ประวัติการซ่อม / รายละเอียดเพิ่มเติมของยานพาหนะ
+            ['vehicleRepairs', 'vehicleProfiles'].forEach(k => {
+                db[k] = parse(db[k], []); if (!Array.isArray(db[k])) db[k] = [];
+                db[k] = db[k].filter(x => x && typeof x === 'object' && x.id);
+            });
             // v2.9.0: บันทึกการลา / ยอดประจำวัน (เช็คยอดกำลังพล)
             db.leaves = parse(db.leaves, []); if (!Array.isArray(db.leaves)) db.leaves = [];
             db.leaves = db.leaves.filter(l => l && typeof l === 'object');
@@ -2202,7 +2228,7 @@
                     });
                 });
             }
-            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll', 'routine', 'routineCfg'].forEach(k => {
+            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll', 'routine', 'routineCfg', 'vehicleRepairs', 'vehicleProfiles'].forEach(k => {
                 const rv = remoteData[k];
                 if (rv === undefined || rv === null || rv === '') remoteData[k] = db[k];
             });
@@ -2225,10 +2251,15 @@
             remoteData.routine = rpjMerge.list;
             const rpjCfgMerge = mergeOrgHierarchy(db.routineCfg, remoteData.routineCfg);
             remoteData.routineCfg = rpjCfgMerge.value;
+            // v2.31.0: ประวัติการซ่อม / รายละเอียดรถ — รวมทีละรายการ (ฉบับที่แก้ไขล่าสุด ลบแล้วไม่ฟื้น)
+            const vrMerge = mergeLeaves(db.vehicleRepairs, remoteData.vehicleRepairs);
+            remoteData.vehicleRepairs = vrMerge.list;
+            const vpMerge = mergeLeaves(db.vehicleProfiles, remoteData.vehicleProfiles);
+            remoteData.vehicleProfiles = vpMerge.list;
             db = remoteData;
             ensureOrgHierarchy();
             ensureExtraCollections();
-            if (cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins || ohMerge.localWins || rpjMerge.localWins || rpjCfgMerge.localWins) {
+            if (cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins || ohMerge.localWins || rpjMerge.localWins || rpjCfgMerge.localWins || vrMerge.localWins || vpMerge.localWins) {
                 if (cmdMerge.localWins) { try { cmdRechain(); } catch (e) { console.warn('cmd rechain', e); } }
                 setDirty(true);
                 clearTimeout(syncTimer);
@@ -2238,6 +2269,7 @@
             _ohSig = orgSigNow();
             try { localStorage.setItem('hanuman_db', JSON.stringify(db)); } catch (err) {}
             render();
+            if (typeof vehDetailRefresh === 'function') vehDetailRefresh();
         }
 
         function mergeOrgHierarchy(localOh, remoteOh) {
@@ -9119,6 +9151,7 @@ ${st.leader2Name}
                 const ch = vehApplyLatestChecks(pend);
                 saveDB();
                 render();
+                vehDetailRefresh();
                 showStatusPopup('อัปเดตสถานะรถแล้ว', `${ch.length} คัน ตามผลการตรวจสภาพล่าสุด`, 'success', 1800);
             });
         }
@@ -9142,6 +9175,7 @@ ${st.leader2Name}
             saveDB();
             showStatusPopup('อัปเดตสถานะรถแล้ว', `${v.brand || ''} ${v.plate || ''} → ${status}`, 'success', 1500);
             render();
+            vehDetailRefresh();
         }
 
         function renderVehicles(container) {
@@ -9206,7 +9240,7 @@ ${st.leader2Name}
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6">
                         ${grouped[type].map(v => `
-                            <div id="vehicle-card-${v.id}" class="glass-card rounded-2xl overflow-hidden border border-gray-200 hover:border-gold-500 transition flex flex-col ${vehStatusOf(v) === 'ไม่พร้อมใช้งาน' ? 'ring-2 ring-red-300' : ''}">
+                            <div id="vehicle-card-${v.id}" onclick="vehItemClick(event, '${v.id}')" title="กดเพื่อดูรายละเอียดและประวัติการซ่อม" class="veh-click glass-card rounded-2xl overflow-hidden border border-gray-200 hover:border-gold-500 hover:shadow-lg transition flex flex-col ${vehStatusOf(v) === 'ไม่พร้อมใช้งาน' ? 'ring-2 ring-red-300' : ''}">
                                 <div class="veh-photo ${vehStatusOf(v) === 'ไม่พร้อมใช้งาน' ? 'vp-dim' : ''}">
                                     <img class="vp-bg" src="${escHtml(v.photo || 'https://placehold.co/600x400/0a1128/c5a059?text=Vehicle')}" alt="" aria-hidden="true" loading="lazy" onerror="this.style.visibility='hidden'">
                                     <img class="vp-img" src="${escHtml(v.photo || 'https://placehold.co/600x400/0a1128/c5a059?text=Vehicle')}" alt="${escHtml(v.brand || '')}" loading="lazy" onerror="this.style.visibility='hidden'">
@@ -9226,9 +9260,11 @@ ${st.leader2Name}
                                             <i class="fa-solid fa-id-card mr-1.5 text-xs"></i> ทะเบียน: ${v.plate}
                                         </div>
                                         ${vehCheckLineHtml(v, 'text-xs')}
-                                        <div class="text-xs text-gray-600 mt-3 font-body">${v.note || '-'}</div>
+                                        ${vehRepairLineHtml(v, 'text-xs')}
+                                        <div class="text-xs text-gray-600 mt-3 font-body">${escHtml(v.note || '-')}</div>
                                     </div>
                                     <div class="mt-4 pt-3 border-t flex justify-end space-x-3">
+                                        <button onclick="openVehDetail('${v.id}')" class="text-xs font-semibold text-navy-900 hover:text-gold-700 mr-auto"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i> รายละเอียด / ประวัติซ่อม</button>
                                         <button onclick="openVehicleModal('${v.id}')" class="text-xs font-medium text-amber-600 hover:text-amber-800"><i class="fa-solid fa-pen-to-square mr-1"></i> แก้ไข</button>
                                         <button onclick="deleteItem('vehicles', '${v.id}')" class="text-xs font-medium text-red-600 hover:text-red-800"><i class="fa-solid fa-trash mr-1"></i> ลบ</button>
                                     </div>
@@ -9250,7 +9286,7 @@ ${st.leader2Name}
             const listRows = list.map((v, i) => {
                 const k = vehStatusOf(v), c = VEH_STATUS[k];
                 return `
-                    <tr id="vehicle-row-${v.id}" class="border-b hover:bg-gray-50 transition ${k === 'ไม่พร้อมใช้งาน' ? 'bg-red-50/40' : ''}">
+                    <tr id="vehicle-row-${v.id}" onclick="vehItemClick(event, '${v.id}')" title="กดเพื่อดูรายละเอียดและประวัติการซ่อม" class="veh-click border-b hover:bg-gray-50 transition ${k === 'ไม่พร้อมใช้งาน' ? 'bg-red-50/40' : ''}">
                         ${isBulk('vehicles') ? `<td class="pl-3 py-2.5 w-8">${bulkCbHtml('vehicles', v.id)}</td>` : ''}
                         <td class="px-3 py-2.5 text-xs text-gray-500">${i + 1}</td>
                         <td class="px-3 py-2.5">
@@ -9268,9 +9304,11 @@ ${st.leader2Name}
                                 <i class="fa-solid fa-chevron-down veh-st-caret"></i>
                             </label>
                             ${vehCheckLineHtml(v)}
+                            ${vehRepairLineHtml(v)}
                         </td>
                         <td class="px-3 py-2.5 text-xs text-gray-600 font-body">${escHtml(v.note || '-')}</td>
                         <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-2">
+                            <button onclick="openVehDetail('${v.id}')" class="text-navy-900 hover:text-gold-700" title="รายละเอียด / ประวัติการซ่อม"><i class="fa-solid fa-circle-info"></i></button>
                             <button onclick="openVehicleModal('${v.id}')" class="text-amber-600 hover:text-amber-800" title="แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
                             <button onclick="deleteItem('vehicles', '${v.id}')" class="text-red-600 hover:text-red-800" title="ลบ"><i class="fa-solid fa-trash"></i></button>
                         </td>
@@ -9323,7 +9361,7 @@ ${st.leader2Name}
                         </div>
                         <div>
                             <h2 class="text-xl sm:text-2xl font-bold text-navy-900">แผนภาพและตารางสถานะยานพาหนะ</h2>
-                            <p class="text-gray-500 text-xs sm:text-sm">แสดงภาพถ่ายยานพาหนะ แยกตามประเภทรถ ยี่ห้อ และหมายเลขทะเบียน • สลับเป็นแบบรายการเพื่อจัดเรียงและเปลี่ยนสถานะได้เร็ว</p>
+                            <p class="text-gray-500 text-xs sm:text-sm">แสดงภาพถ่ายยานพาหนะ แยกตามประเภทรถ ยี่ห้อ และหมายเลขทะเบียน • สลับเป็นแบบรายการเพื่อจัดเรียงและเปลี่ยนสถานะได้เร็ว • <b class="text-navy-900">กดที่รถแต่ละคันเพื่อดูรายละเอียดและประวัติการซ่อม</b></p>
                         </div>
                     </div>
                     <div class="m-actions flex flex-wrap items-center gap-2 self-start">
@@ -9383,6 +9421,633 @@ ${st.leader2Name}
                     ? listHtml
                     : (groupsHtml || `<div class="text-center py-12 text-gray-400">${db.vehicles.length ? 'ไม่มีรถในสถานะ/ประเภทนี้' : 'ยังไม่มีข้อมูลยานพาหนะ'}</div>`)}
             `;
+        }
+
+
+        // ==========================================
+        // v2.31.0: รายละเอียดยานพาหนะ + ประวัติการซ่อม (กดที่รถแต่ละคันในแผนภาพ / ตารางสถานะ)
+        //   • db.vehicleRepairs  — ประวัติการซ่อม / บำรุงรักษา (รวมทีละรายการตาม id ใช้ฉบับที่แก้ไขล่าสุด • ลบแล้วมีเครื่องหมายลบ จึงไม่ฟื้นกลับ)
+        //   • db.vehicleProfiles — รายละเอียดเพิ่มเติมของรถ (id = รหัสรถ) เช่น ปีรถ เลขตัวถัง ผู้รับผิดชอบ วันครบกำหนดภาษี / พ.ร.บ. / ประกัน
+        // ==========================================
+        const VR_KINDS = [
+            { k: 'repair', label: 'ซ่อมแซม / แก้ไขอาการชำรุด', short: 'ซ่อมแซม', icon: 'fa-wrench', cls: 'bg-orange-100 text-orange-800' },
+            { k: 'service', label: 'บำรุงรักษาตามระยะ (เช็คระยะ)', short: 'เช็คระยะ', icon: 'fa-oil-can', cls: 'bg-sky-100 text-sky-800' },
+            { k: 'parts', label: 'เปลี่ยนอะไหล่ / ยาง / แบตเตอรี่', short: 'เปลี่ยนอะไหล่', icon: 'fa-gears', cls: 'bg-violet-100 text-violet-800' },
+            { k: 'body', label: 'อุบัติเหตุ / ซ่อมตัวถัง-สี', short: 'ตัวถัง / อุบัติเหตุ', icon: 'fa-car-burst', cls: 'bg-red-100 text-red-800' },
+            { k: 'inspect', label: 'ตรวจเช็คทั่วไป', short: 'ตรวจเช็ค', icon: 'fa-stethoscope', cls: 'bg-emerald-100 text-emerald-800' },
+            { k: 'other', label: 'อื่น ๆ', short: 'อื่น ๆ', icon: 'fa-ellipsis', cls: 'bg-gray-100 text-gray-700' }
+        ];
+        const VR_STATUS = {
+            open: { label: 'ส่งซ่อม / กำลังซ่อม', icon: 'fa-hourglass-half', cls: 'bg-orange-100 text-orange-800' },
+            done: { label: 'ซ่อมเสร็จแล้ว', icon: 'fa-circle-check', cls: 'bg-emerald-100 text-emerald-800' }
+        };
+        const VP_FIELDS = [
+            { k: 'year', label: 'ปีที่ผลิต / ปีจดทะเบียน', icon: 'fa-calendar', ph: 'เช่น 2565' },
+            { k: 'color', label: 'สีรถ', icon: 'fa-palette', ph: 'เช่น ขาว / ดำ / บรอนซ์เงิน' },
+            { k: 'chassis', label: 'หมายเลขตัวถัง (VIN)', icon: 'fa-barcode', ph: '' },
+            { k: 'engine', label: 'หมายเลขเครื่องยนต์', icon: 'fa-gear', ph: '' },
+            { k: 'fuel', label: 'เชื้อเพลิง', icon: 'fa-gas-pump', ph: 'เช่น ดีเซล', list: ['ดีเซล', 'เบนซิน 91', 'เบนซิน 95', 'แก๊สโซฮอล์ E20', 'ไฟฟ้า (EV)', 'ไฮบริด'] },
+            { k: 'seats', label: 'จำนวนที่นั่ง', icon: 'fa-chair', ph: 'เช่น 12' },
+            { k: 'unit', label: 'สังกัด / ทีมที่ใช้ประจำ', icon: 'fa-people-group', ph: '' },
+            { k: 'driver', label: 'พลขับ / ผู้รับผิดชอบประจำรถ', icon: 'fa-id-card-clip', ph: 'ยศ ชื่อ - สกุล / เบอร์โทร' },
+            { k: 'acquired', label: 'วันที่ได้รับรถ', icon: 'fa-calendar-plus', date: true },
+            { k: 'taxDue', label: 'ภาษีรถยนต์ครบกำหนด', icon: 'fa-file-invoice', date: true, due: true },
+            { k: 'actDue', label: 'พ.ร.บ. ครบกำหนด', icon: 'fa-shield-halved', date: true, due: true },
+            { k: 'insDue', label: 'ประกันภัยครบกำหนด', icon: 'fa-shield', date: true, due: true },
+            { k: 'insCo', label: 'บริษัทประกันภัย / เลขกรมธรรม์', icon: 'fa-building-shield', ph: '' },
+            { k: 'nextServiceKm', label: 'เช็คระยะครั้งถัดไป (กม.)', icon: 'fa-gauge-high', ph: 'เช่น 60000', num: true },
+            { k: 'nextServiceDate', label: 'เช็คระยะครั้งถัดไป (วันที่)', icon: 'fa-calendar-check', date: true, due: true },
+            { k: 'detail', label: 'รายละเอียดอื่น ๆ / อุปกรณ์ติดรถ', icon: 'fa-note-sticky', area: true, ph: 'เช่น ติดตั้งวิทยุสื่อสาร ไฟวับวาบ กล้องหน้ารถ' }
+        ];
+        const VR_REPAIR_ST = ['ซ่อมบำรุง', 'ควรซ่อมบำรุง', 'ไม่พร้อมใช้งาน']; // สถานะที่กลับเป็น "พร้อมใช้งาน" ได้เมื่อซ่อมเสร็จ
+        let vehDetail = { id: null, tab: 'overview' };
+
+        function vrNum(x) { const n = parseFloat(String(x == null ? '' : x).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
+        function vrKm(n) { return Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 0 }); }
+        function vrKind(k) { return VR_KINDS.find(x => x.k === k) || VR_KINDS[VR_KINDS.length - 1]; }
+        function vrLive() { return (db.vehicleRepairs || []).filter(r => r && !r.deleted); }
+        function vrIsOpen(r) { return r && r.status !== 'done'; }
+        function vrOf(vid) {
+            return vrLive().filter(r => r.vehicleId === vid)
+                .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+        }
+        function vpOf(vid) { return (db.vehicleProfiles || []).find(p => p && p.id === vid && !p.deleted) || {}; }
+        function vehChecksOf(v) {
+            return vcLive().filter(r => r.vehicleId === v.id).sort((a, b) => `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`));
+        }
+        function vehMissionsOf(v) {
+            const plate = String(v.plate || '').trim();
+            return (db.missions || []).filter(m => m && ((m.ops && Array.isArray(m.ops.vehicleIds) && m.ops.vehicleIds.includes(v.id))
+                || (plate.length >= 3 && String(m.vehiclesUsed || '').includes(plate))))
+                .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        }
+        // เลขไมล์ล่าสุด = ค่าสูงสุดจากผลการตรวจสภาพ / ประวัติการซ่อม
+        function vehLatestMileage(v) {
+            let best = null;
+            const take = (km, date, src) => { if (km > 0 && (!best || km > best.km)) best = { km, date: date || '', src }; };
+            vehChecksOf(v).forEach(r => take(vrNum(r.mileage), r.date, 'ผลการตรวจสภาพ'));
+            vrOf(v.id).forEach(r => take(vrNum(r.mileage), r.date, 'ประวัติการซ่อม'));
+            return best;
+        }
+        function vpDaysTo(iso) {
+            if (!iso) return null;
+            const d = Date.parse(iso + 'T00:00:00'), t = Date.parse(todayIso() + 'T00:00:00');
+            return isFinite(d) ? Math.round((d - t) / 86400000) : null;
+        }
+        function vpDueTag(iso) {
+            const days = vpDaysTo(iso);
+            if (days === null) return '';
+            if (days < 0) return `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-red-100 text-red-700 whitespace-nowrap">เลยกำหนด ${-days} วัน</span>`;
+            if (days <= 30) return `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-yellow-100 text-yellow-800 whitespace-nowrap">${days === 0 ? 'ครบกำหนดวันนี้' : `อีก ${days} วัน`}</span>`;
+            return '';
+        }
+        // รายการที่ต้องติดตาม (ครบกำหนด / งานซ่อมค้าง / ผลตรวจล่าสุด)
+        function vehAlerts(v) {
+            const out = [];
+            const p = vpOf(v.id);
+            VP_FIELDS.filter(f => f.due && p[f.k]).forEach(f => {
+                const d = vpDaysTo(p[f.k]);
+                if (d !== null && d <= 30) out.push({ lv: d < 0 ? 2 : 1, icon: f.icon, text: `${f.label} ${fmtThaiDMY(p[f.k])} — ${d < 0 ? `เลยกำหนด ${-d} วัน` : d === 0 ? 'ครบกำหนดวันนี้' : `อีก ${d} วัน`}` });
+            });
+            const km = vehLatestMileage(v), due = vrNum(p.nextServiceKm);
+            if (km && due) {
+                const left = due - km.km;
+                if (left <= 1000) out.push({ lv: left < 0 ? 2 : 1, icon: 'fa-gauge-high', text: `เช็คระยะที่ ${vrKm(due)} กม. — ${left < 0 ? `เกินมาแล้ว ${vrKm(-left)} กม.` : `เหลืออีก ${vrKm(left)} กม.`} (ไมล์ล่าสุด ${vrKm(km.km)} กม.)` });
+            }
+            vrOf(v.id).filter(vrIsOpen).forEach(r => out.push({ lv: 1, icon: 'fa-wrench', text: `อยู่ระหว่างซ่อม: ${r.title}${r.shop ? ` (${r.shop})` : ''} ตั้งแต่ ${fmtThaiDMY(r.date)}` }));
+            const rec = vehLastCheck(v);
+            if (rec && rec.overall !== 'ready') {
+                const note = vcRecNote(rec);
+                out.push({ lv: rec.overall === 'grounded' ? 2 : 1, icon: 'fa-clipboard-check', text: `ผลตรวจสภาพ ${fmtThaiDMY(rec.date)}: ${(VC_OVERALL[rec.overall] || VC_OVERALL.usable).short}${note ? ` — ${note}` : ''}` });
+            }
+            return out;
+        }
+        // บรรทัดสรุปประวัติการซ่อม (แสดงในการ์ด / ตาราง)
+        function vehRepairLineHtml(v, cls = '') {
+            const list = vrOf(v.id);
+            if (!list.length) return `<div class="text-[10.5px] text-gray-400 mt-1 ${cls}"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>ยังไม่มีประวัติการซ่อม</div>`;
+            const open = list.filter(vrIsOpen).length;
+            return `<div class="text-[10.5px] text-gray-500 mt-1 leading-snug ${cls}">
+                <i class="fa-solid fa-screwdriver-wrench text-gold-600 mr-1"></i>ซ่อม/บำรุงรักษา <b class="text-navy-900">${list.length} ครั้ง</b> • ล่าสุด ${escHtml(fmtThaiDMY(list[0].date))}
+                ${open ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-semibold">กำลังซ่อม ${open}</span>` : ''}
+            </div>`;
+        }
+        // กดที่การ์ด / แถว เพื่อดูรายละเอียด (ยกเว้นปุ่ม / ช่องเลือก / ช่องติ๊ก)
+        function vehItemClick(ev, id) {
+            if (ev && ev.target && ev.target.closest && ev.target.closest('button, a, input, select, label, textarea')) return;
+            openVehDetail(id);
+        }
+
+        function openVehDetail(id, tab) {
+            if (!db.vehicles.some(x => x.id === id)) return;
+            const same = vehDetail.id === id && isModalOpen('vehDetailModal');
+            vehDetail = { id, tab: tab || (same ? vehDetail.tab : 'overview') };
+            vehDetailRender();
+            const m = document.getElementById('vehDetailModal');
+            m.classList.remove('hidden');
+            if (!same) m.scrollTop = 0;
+        }
+        function closeVehDetail() {
+            vehDetail.id = null;
+            const m = document.getElementById('vehDetailModal');
+            if (m) m.classList.add('hidden');
+        }
+        function setVehDetailTab(t) { vehDetail.tab = t; vehDetailRender(); }
+        function vehDetailRefresh() {
+            if (!vehDetail.id || !isModalOpen('vehDetailModal')) return;
+            if (!db.vehicles.some(x => x.id === vehDetail.id)) { closeVehDetail(); return; }
+            vehDetailRender();
+        }
+        function vehDetailStatusChange(id, st) { updateVehicleStatus(id, st); vehDetailRefresh(); }
+
+        function vehDetailRender() {
+            const v = db.vehicles.find(x => x.id === vehDetail.id);
+            const body = document.getElementById('vehDetailBody');
+            if (!v || !body) return;
+            const k = vehStatusOf(v), c = VEH_STATUS[k];
+            const repairs = vrOf(v.id), checks = vehChecksOf(v), missions = vehMissionsOf(v);
+            const km = vehLatestMileage(v);
+            const cost = repairs.reduce((s, r) => s + vrNum(r.cost), 0);
+            const last = checks[0] || null;
+            const photo = escHtml(v.photo || 'https://placehold.co/600x400/0a1128/c5a059?text=Vehicle');
+            const stat = (icon, label, val, sub = '') => `
+                <div class="rounded-xl border bg-gray-50 px-3 py-2.5 min-w-0">
+                    <div class="text-[10.5px] text-gray-500 truncate"><i class="fa-solid ${icon} text-gold-600 mr-1"></i>${label}</div>
+                    <div class="text-sm sm:text-base font-bold text-navy-900 truncate">${val}</div>
+                    ${sub ? `<div class="text-[10.5px] text-gray-500 truncate">${sub}</div>` : ''}
+                </div>`;
+            const tabs = [
+                ['overview', 'fa-circle-info', 'ข้อมูลรถ', ''],
+                ['repairs', 'fa-screwdriver-wrench', 'ประวัติการซ่อม', repairs.length],
+                ['checks', 'fa-clipboard-check', 'ผลการตรวจสภาพ', checks.length],
+                ['missions', 'fa-route', 'การใช้งานภารกิจ', missions.length]
+            ];
+            const tab = tabs.some(t => t[0] === vehDetail.tab) ? vehDetail.tab : 'overview';
+            const content = tab === 'repairs' ? vehDetailRepairsHtml(v, repairs)
+                : tab === 'checks' ? vehDetailChecksHtml(v, checks)
+                : tab === 'missions' ? vehDetailMissionsHtml(v, missions)
+                : vehDetailOverviewHtml(v);
+            body.innerHTML = `
+                <div class="luxury-header px-4 sm:px-5 py-3.5 flex items-center justify-between border-b-2 border-gold-500">
+                    <h3 class="text-white font-semibold text-base sm:text-lg truncate pr-3"><i class="fa-solid ${getVehicleTypeIcon(v.type)} text-gold-400 mr-2"></i>รายละเอียดยานพาหนะ</h3>
+                    <button type="button" onclick="closeVehDetail()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center shrink-0" title="ปิด"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="sm:w-64 shrink-0 rounded-xl overflow-hidden border border-gold-500/40 shadow-sm">
+                            <div class="veh-photo ${k === 'ไม่พร้อมใช้งาน' ? 'vp-dim' : ''}">
+                                <img class="vp-bg" src="${photo}" alt="" aria-hidden="true" onerror="this.style.visibility='hidden'">
+                                <img class="vp-img" src="${photo}" alt="${escHtml(v.brand || '')}" onerror="this.style.visibility='hidden'">
+                                <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-xs font-semibold shadow inline-flex items-center gap-1 ${c.badge}"><i class="fa-solid ${c.icon}"></i>${k}</span>
+                            </div>
+                        </div>
+                        <div class="min-w-0 flex-grow">
+                            <div class="text-xs text-gray-500"><i class="fa-solid ${getVehicleTypeIcon(v.type)} text-gold-600 mr-1"></i>${escHtml(v.type || '-')}</div>
+                            <div class="text-xl font-bold text-navy-900 leading-snug">${escHtml(v.brand || '-')}</div>
+                            <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center px-3 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold text-sm tracking-wide"><i class="fa-solid fa-id-card mr-1.5 text-xs"></i>${escHtml(v.plate || '-')}</span>
+                                <label class="veh-st-pill ${c.soft}" title="แตะเพื่อเปลี่ยนสถานะ">
+                                    <i class="fa-solid ${c.icon} veh-st-ico ${c.text}"></i>
+                                    <select class="veh-st-sel" onchange="vehDetailStatusChange('${v.id}', this.value)" aria-label="สถานะการใช้งาน">
+                                        ${VEH_STATUS_KEYS.map(s2 => `<option value="${s2}" ${s2 === k ? 'selected' : ''}>${s2}</option>`).join('')}
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down veh-st-caret"></i>
+                                </label>
+                            </div>
+                            ${v.note ? `<div class="text-xs text-gray-600 mt-2 font-body"><i class="fa-solid fa-note-sticky text-gold-600 mr-1"></i>${escHtml(v.note)}</div>` : ''}
+                            <div class="grid grid-cols-2 gap-2 mt-3">
+                                ${stat('fa-gauge-high', 'เลขไมล์ล่าสุด', km ? `${vrKm(km.km)} กม.` : '-', km ? `${escHtml(km.src)} ${escHtml(fmtThaiDMY(km.date))}` : 'ยังไม่มีข้อมูล')}
+                                ${stat('fa-screwdriver-wrench', 'ซ่อม / บำรุงรักษา', `${repairs.length} ครั้ง`, repairs.length ? `ล่าสุด ${escHtml(fmtThaiDMY(repairs[0].date))}` : 'ยังไม่มีประวัติ')}
+                                ${stat('fa-coins', 'ค่าซ่อมรวม', cost ? `${fmtMoney(cost)} บาท` : '-', repairs.filter(vrIsOpen).length ? `กำลังซ่อม ${repairs.filter(vrIsOpen).length} รายการ` : '')}
+                                ${stat('fa-clipboard-check', 'ตรวจสภาพล่าสุด', last ? escHtml((VC_OVERALL[last.overall] || VC_OVERALL.usable).short) : 'ยังไม่ได้ตรวจ', last ? `${escHtml(fmtThaiDMY(last.date))}${last.inspectorName ? ' • ' + escHtml(last.inspectorName) : ''}` : '')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="vd-tabs mt-4">
+                        ${tabs.map(([key, icon, label, n]) => `<button type="button" class="vd-tab ${tab === key ? 'on' : ''}" onclick="setVehDetailTab('${key}')"><i class="fa-solid ${icon}"></i><span>${label}</span>${n !== '' ? `<span class="vd-n">${n}</span>` : ''}</button>`).join('')}
+                    </div>
+                    <div class="mt-4">${content}</div>
+                </div>
+                <div class="bg-gray-50 px-4 sm:px-5 py-3 flex flex-wrap justify-end gap-2 border-t">
+                    <button type="button" onclick="copyVehDetailText('${v.id}')" class="px-3.5 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-100 text-navy-900 text-sm font-medium"><i class="fa-regular fa-copy mr-1.5 text-gold-600"></i>คัดลอกข้อความ</button>
+                    <button type="button" onclick="openVehicleModal('${v.id}')" class="px-3.5 py-2 rounded-xl border border-gold-500 bg-white hover:bg-amber-50 text-navy-900 text-sm font-semibold"><i class="fa-solid fa-pen-to-square mr-1.5 text-gold-600"></i>แก้ไขข้อมูลรถ</button>
+                    <button type="button" onclick="openVehRepairModal('${v.id}')" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-sm font-semibold shadow"><i class="fa-solid fa-plus mr-1.5"></i>บันทึกการซ่อม</button>
+                </div>`;
+        }
+
+        function vehDetailOverviewHtml(v) {
+            const p = vpOf(v.id);
+            const alerts = vehAlerts(v);
+            const km = vehLatestMileage(v);
+            const valOf = f => {
+                const x = p[f.k];
+                if (x === undefined || x === null || String(x).trim() === '') return '<span class="text-gray-400 font-normal">ไม่ระบุ</span>';
+                if (f.date) return escHtml(fmtThaiDMY(x)) + (f.due ? vpDueTag(x) : '');
+                if (f.num) {
+                    const n = vrNum(x);
+                    let tag = '';
+                    if (f.k === 'nextServiceKm' && km && n) {
+                        const left = n - km.km;
+                        tag = left < 0 ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-red-100 text-red-700 whitespace-nowrap">เกิน ${vrKm(-left)} กม.</span>`
+                            : `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold ${left <= 1000 ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-600'} whitespace-nowrap">อีก ${vrKm(left)} กม.</span>`;
+                    }
+                    return `${vrKm(n)} กม.${tag}`;
+                }
+                return escHtml(x).replace(/\n/g, '<br>');
+            };
+            const row = f => `
+                <div class="pp-row ${f.area ? 'sm:col-span-2' : ''}">
+                    <div class="pp-ico"><i class="fa-solid ${f.icon}"></i></div>
+                    <div class="min-w-0 flex-grow">
+                        <div class="text-[11px] text-gray-500">${f.label}</div>
+                        <div class="text-sm font-semibold text-navy-900 break-words">${valOf(f)}</div>
+                    </div>
+                </div>`;
+            const base = [
+                { label: 'ประเภทรถ', icon: getVehicleTypeIcon(v.type), val: escHtml(v.type || '-') },
+                { label: 'ยี่ห้อ / รุ่น', icon: 'fa-car', val: escHtml(v.brand || '-') },
+                { label: 'หมายเลขทะเบียน', icon: 'fa-id-card', val: escHtml(v.plate || '-') },
+                { label: 'สถานะปัจจุบัน', icon: VEH_STATUS[vehStatusOf(v)].icon, val: escHtml(vehStatusOf(v)) + (v.statusAt ? `<span class="text-[11px] font-normal text-gray-500 ml-1.5">(เปลี่ยนเมื่อ ${escHtml(fmtThaiDMY(String(v.statusAt).slice(0, 10)))})</span>` : '') }
+            ];
+            const filled = VP_FIELDS.filter(f => p[f.k] !== undefined && p[f.k] !== null && String(p[f.k]).trim() !== '').length;
+            return `
+                ${alerts.length ? `
+                <div class="rounded-xl border border-yellow-300 bg-yellow-50 px-3.5 py-3 mb-4">
+                    <div class="text-sm font-bold text-navy-900 mb-1.5"><i class="fa-solid fa-bell text-gold-600 mr-1.5"></i>รายการที่ต้องติดตาม (${alerts.length})</div>
+                    <div class="space-y-1">${alerts.map(a => `<div class="text-xs ${a.lv === 2 ? 'text-red-700 font-semibold' : 'text-navy-900'}"><i class="fa-solid ${a.icon} w-4 mr-1 ${a.lv === 2 ? 'text-red-600' : 'text-yellow-600'}"></i>${escHtml(a.text)}</div>`).join('')}</div>
+                </div>` : ''}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${base.map(b => `
+                        <div class="pp-row">
+                            <div class="pp-ico"><i class="fa-solid ${b.icon}"></i></div>
+                            <div class="min-w-0 flex-grow"><div class="text-[11px] text-gray-500">${b.label}</div><div class="text-sm font-semibold text-navy-900 break-words">${b.val}</div></div>
+                        </div>`).join('')}
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-5 mb-2">
+                    <div class="text-sm font-bold text-navy-900"><i class="fa-solid fa-list-ul text-gold-600 mr-1.5"></i>รายละเอียดเพิ่มเติม <span class="text-xs font-normal text-gray-500">(กรอกแล้ว ${filled}/${VP_FIELDS.length} หัวข้อ)</span></div>
+                    <button type="button" onclick="openVehProfileModal('${v.id}')" class="px-3 py-1.5 rounded-lg border border-gold-500 bg-white hover:bg-amber-50 text-navy-900 text-xs font-semibold"><i class="fa-solid fa-pen-to-square text-gold-600 mr-1"></i>แก้ไขรายละเอียด</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${VP_FIELDS.map(row).join('')}</div>
+                ${p.updatedAt ? `<div class="text-[10.5px] text-gray-400 mt-2 text-right">ปรับปรุงรายละเอียดล่าสุด ${escHtml(fmtThaiDMY(String(p.updatedAt).slice(0, 10)))}</div>` : ''}`;
+        }
+
+        function vehDetailRepairsHtml(v, repairs) {
+            const cost = repairs.reduce((s, r) => s + vrNum(r.cost), 0);
+            const open = repairs.filter(vrIsOpen).length;
+            const byKind = VR_KINDS.map(kd => ({ kd, n: repairs.filter(r => vrKind(r.kind).k === kd.k).length })).filter(x => x.n);
+            const item = r => {
+                const kd = vrKind(r.kind), st = VR_STATUS[vrIsOpen(r) ? 'open' : 'done'];
+                const meta = [
+                    `<i class="fa-regular fa-calendar mr-1"></i>${escHtml(fmtThaiDMY(r.date))}${!vrIsOpen(r) && r.doneDate && r.doneDate !== r.date ? ` – เสร็จ ${escHtml(fmtThaiDMY(r.doneDate))}` : ''}`,
+                    vrNum(r.mileage) ? `<i class="fa-solid fa-gauge-high mr-1"></i>${vrKm(vrNum(r.mileage))} กม.` : '',
+                    r.shop ? `<i class="fa-solid fa-warehouse mr-1"></i>${escHtml(r.shop)}` : ''
+                ].filter(Boolean).join('<span class="mx-1.5 text-gray-300">•</span>');
+                const line = (icon, label, val) => val ? `<div class="text-xs text-gray-600 mt-1 font-body"><i class="fa-solid ${icon} text-gold-600 w-4 mr-1"></i><b class="text-navy-900">${label}:</b> ${escHtml(val).replace(/\n/g, '<br>')}</div>` : '';
+                return `
+                    <div class="vd-rp ${vrIsOpen(r) ? 'open' : ''}">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${kd.cls}"><i class="fa-solid ${kd.icon} mr-1"></i>${kd.short}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${st.cls}"><i class="fa-solid ${st.icon} mr-1"></i>${st.label}</span>
+                                </div>
+                                <div class="font-bold text-navy-900 mt-1 leading-snug break-words">${escHtml(r.title || '-')}</div>
+                                <div class="text-[11px] text-gray-500 mt-0.5">${meta}</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-sm font-bold text-navy-900 whitespace-nowrap">${vrNum(r.cost) ? `${fmtMoney(vrNum(r.cost))} ฿` : '<span class="text-gray-400 font-normal text-xs">ไม่ระบุค่าใช้จ่าย</span>'}</div>
+                                <div class="flex justify-end gap-2.5 mt-1.5 text-sm">
+                                    ${vrIsOpen(r) ? `<button type="button" onclick="vrMarkDone('${r.id}')" class="text-emerald-700 hover:text-emerald-900 text-xs font-semibold" title="ซ่อมเสร็จแล้ว"><i class="fa-solid fa-check-double mr-0.5"></i>ซ่อมเสร็จ</button>` : ''}
+                                    <button type="button" onclick="openVehRepairModal('${v.id}', '${r.id}')" class="text-amber-600 hover:text-amber-800" title="แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
+                                    <button type="button" onclick="vrDelete('${r.id}')" class="text-red-600 hover:text-red-800" title="ลบ"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        ${line('fa-align-left', 'อาการ / รายละเอียด', r.detail)}
+                        ${line('fa-gears', 'อะไหล่ / วัสดุที่เปลี่ยน', r.parts)}
+                        ${line('fa-user-gear', 'ผู้ดำเนินการ', r.by)}
+                        ${line('fa-file-lines', 'เลขที่เอกสาร / ใบเสร็จ', r.doc)}
+                    </div>`;
+            };
+            // จัดกลุ่มตามปี (พ.ศ.)
+            const years = [];
+            repairs.forEach(r => {
+                const y = /^\d{4}/.test(String(r.date || '')) ? (parseInt(String(r.date).slice(0, 4), 10) + 543) : 'ไม่ระบุปี';
+                let g = years.find(x => x.y === y);
+                if (!g) { g = { y, list: [] }; years.push(g); }
+                g.list.push(r);
+            });
+            return `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="text-xs text-gray-600">
+                        ทั้งหมด <b class="text-navy-900">${repairs.length} ครั้ง</b>${cost ? ` • ค่าใช้จ่ายรวม <b class="text-navy-900">${fmtMoney(cost)} บาท</b>` : ''}${open ? ` • <b class="text-orange-700">กำลังซ่อม ${open} รายการ</b>` : ''}
+                    </div>
+                    <button type="button" onclick="openVehRepairModal('${v.id}')" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold shadow"><i class="fa-solid fa-plus mr-1"></i>เพิ่มประวัติการซ่อม</button>
+                </div>
+                ${byKind.length > 1 ? `<div class="flex flex-wrap gap-1.5 mb-3">${byKind.map(x => `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${x.kd.cls}"><i class="fa-solid ${x.kd.icon} mr-1"></i>${x.kd.short} ${x.n}</span>`).join('')}</div>` : ''}
+                ${repairs.length ? years.map(g => `
+                    <div class="mb-4">
+                        <div class="text-xs font-bold text-gray-500 mb-2 flex items-center gap-2"><span>ปี ${g.y}</span><span class="flex-grow border-t"></span><span class="font-normal">${g.list.length} ครั้ง${g.list.some(r => vrNum(r.cost)) ? ` • ${fmtMoney(g.list.reduce((s, r) => s + vrNum(r.cost), 0))} บาท` : ''}</span></div>
+                        <div class="space-y-2.5">${g.list.map(item).join('')}</div>
+                    </div>`).join('') : `
+                    <div class="text-center py-10 text-gray-400">
+                        <i class="fa-solid fa-screwdriver-wrench text-3xl mb-2"></i>
+                        <div class="text-sm">ยังไม่มีประวัติการซ่อมของรถคันนี้</div>
+                        <div class="text-xs mt-1">กด “เพิ่มประวัติการซ่อม” เพื่อบันทึกว่าเคยซ่อมอะไรมาแล้วบ้าง</div>
+                    </div>`}`;
+        }
+
+        function vehDetailChecksHtml(v, checks) {
+            if (!checks.length) return `<div class="text-center py-10 text-gray-400"><i class="fa-regular fa-clipboard text-3xl mb-2"></i><div class="text-sm">ยังไม่มีผลการตรวจสภาพของรถคันนี้</div></div>`;
+            const cnt = k => checks.filter(r => r.overall === k).length;
+            return `
+                <div class="text-xs text-gray-600 mb-3">ตรวจทั้งหมด <b class="text-navy-900">${checks.length} ครั้ง</b> • พร้อมใช้งาน ${cnt('ready')} • เฝ้าระวัง ${cnt('usable')} • งดใช้งาน ${cnt('grounded')}</div>
+                <div class="space-y-2.5">${checks.map(r => {
+                    const fl = vcFlaggedDetail(r);
+                    return `
+                    <div class="rounded-xl border bg-white px-3.5 py-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="min-w-0 text-sm">
+                                <div class="font-bold text-navy-900"><i class="fa-solid fa-clipboard-check text-gold-600 mr-1"></i>${escHtml(fmtThaiDMY(r.date))}${r.time ? ` <span class="font-normal text-gray-500">${escHtml(fmtTime(r.time))}</span>` : ''}</div>
+                                <div class="text-[11px] text-gray-500 mt-0.5">${[r.inspectorName ? `ผู้ตรวจ ${escHtml(r.inspectorName)}` : '', r.team ? `ทีม ${escHtml(r.team)}` : '', vrNum(r.mileage) ? `ไมล์ ${vrKm(vrNum(r.mileage))} กม.` : ''].filter(Boolean).join(' • ') || '-'}</div>
+                            </div>
+                            ${vcPillHtml(r)}
+                        </div>
+                        ${fl.length ? `<div class="mt-2 space-y-1">${fl.map(f => `<div class="text-xs ${f.s === 2 ? 'text-red-700' : 'text-yellow-800'}"><i class="fa-solid ${f.s === 2 ? 'fa-circle-xmark' : 'fa-triangle-exclamation'} mr-1"></i><b>${escHtml(f.head)}</b> — ${escHtml(f.lv)}${f.n ? ` : ${escHtml(f.n)}` : ''}</div>`).join('')}</div>` : ''}
+                        ${r.watch ? `<div class="text-xs text-gray-600 mt-1.5"><b class="text-navy-900">เฝ้าระวัง:</b> ${escHtml(r.watch)}</div>` : ''}
+                        ${r.action ? `<div class="text-xs text-gray-600 mt-1"><b class="text-navy-900">การดำเนินการ:</b> ${escHtml(r.action)}</div>` : ''}
+                        ${r.overall !== 'ready' ? `<div class="mt-2 text-right"><button type="button" onclick="openVehRepairModal('${v.id}', '', '${r.id}')" class="text-xs font-semibold text-blue-700 hover:underline"><i class="fa-solid fa-screwdriver-wrench mr-1"></i>บันทึกการซ่อมจากผลตรวจนี้</button></div>` : ''}
+                    </div>`;
+                }).join('')}</div>`;
+        }
+
+        function vehDetailMissionsHtml(v, missions) {
+            if (!missions.length) return `<div class="text-center py-10 text-gray-400"><i class="fa-solid fa-route text-3xl mb-2"></i><div class="text-sm">ยังไม่มีภารกิจที่ระบุรถคันนี้</div><div class="text-xs mt-1">เลือกรถในแผนการปฏิบัติของภารกิจ (หัวข้อ 3.2 ยานพาหนะ)</div></div>`;
+            return `
+                <div class="text-xs text-gray-600 mb-3">ใช้ในภารกิจทั้งหมด <b class="text-navy-900">${missions.length} ภารกิจ</b></div>
+                <div class="space-y-2">${missions.map(m => `
+                    <button type="button" onclick="closeVehDetail(); navigate('mission_detail', { id: '${m.id}' })" class="w-full text-left rounded-xl border bg-white hover:border-gold-500 hover:bg-amber-50/40 px-3.5 py-2.5 flex items-center gap-3 transition">
+                        <div class="w-9 h-9 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-route"></i></div>
+                        <div class="min-w-0 flex-grow">
+                            <div class="text-sm font-semibold text-navy-900 truncate ${m.status === 'cancelled' ? 'line-through text-gray-500' : ''}">${escHtml(m.name || '-')}</div>
+                            <div class="text-[11px] text-gray-500">${escHtml(fmtThaiDMY(m.date))}${m.status === 'cancelled' ? ' • ยกเลิก' : ''}${m.supportUnit ? ' • ' + escHtml(m.supportUnit) : ''}</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-300"></i>
+                    </button>`).join('')}</div>`;
+        }
+
+        // ---------- บันทึก / แก้ไข ประวัติการซ่อม ----------
+        function openVehRepairModal(vehicleId, repairId, fromCheckId) {
+            const v = db.vehicles.find(x => x.id === vehicleId);
+            if (!v) return;
+            const r = repairId ? (vrLive().find(x => x.id === repairId) || {}) : {};
+            const isEdit = !!r.id;
+            const status = isEdit ? (vrIsOpen(r) ? 'open' : 'done') : 'done';
+            const shops = Array.from(new Set(vrLive().map(x => String(x.shop || '').trim()).filter(Boolean))).slice(0, 40);
+            const titles = Array.from(new Set(vrLive().map(x => String(x.title || '').trim()).filter(Boolean))).slice(0, 60);
+            const inp = (id, val, ph = '', extra = '') => `<input type="text" id="${id}" value="${escHtml(val || '')}" placeholder="${escHtml(ph)}" class="w-full border rounded-xl px-3 py-2" ${extra}>`;
+            const lastRec = vehLastCheck(v);
+            openModal(isEdit ? 'แก้ไขประวัติการซ่อม' : 'บันทึกประวัติการซ่อม / บำรุงรักษา', `
+                <div class="rounded-xl bg-navy-900 text-gold-400 px-3.5 py-2.5 text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid ${getVehicleTypeIcon(v.type)}"></i><span class="truncate">${escHtml(v.brand || '-')} • ทะเบียน ${escHtml(v.plate || '-')}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">วันที่ส่งซ่อม / เข้ารับบริการ</label>
+                        ${thaiDateBtnHtml('vr_date', r.date || todayIso(), '', 'เลือกวันที่', { noClear: true })}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ประเภทงาน</label>
+                        <select id="vr_kind" class="w-full border rounded-xl px-3 py-2">
+                            ${VR_KINDS.map(kd => `<option value="${kd.k}" ${vrKind(r.kind || 'repair').k === kd.k ? 'selected' : ''}>${kd.label}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label class="block text-sm font-medium">รายการซ่อม <span class="text-red-500">*</span></label>
+                        ${lastRec && lastRec.overall !== 'ready' ? `<button type="button" onclick="vrFillFromCheck('${lastRec.id}')" class="text-xs font-semibold text-blue-700 hover:underline"><i class="fa-solid fa-clipboard-check mr-1"></i>ดึงจากผลตรวจล่าสุด (${escHtml(fmtThaiDMY(lastRec.date))})</button>` : ''}
+                    </div>
+                    ${inp('vr_title', r.title, 'เช่น เปลี่ยนผ้าเบรกหน้า / เช็คระยะ 50,000 กม. / ซ่อมแอร์', 'list="vrTitleList"')}
+                    <datalist id="vrTitleList">${titles.map(t => `<option value="${escHtml(t)}"></option>`).join('')}</datalist>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">อาการ / รายละเอียดการซ่อม</label>
+                    <textarea id="vr_detail" rows="3" class="w-full border rounded-xl px-3 py-2" placeholder="อาการที่พบ สาเหตุ และสิ่งที่ดำเนินการ">${escHtml(r.detail || '')}</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">อะไหล่ / วัสดุที่เปลี่ยน</label>
+                    ${inp('vr_parts', r.parts, 'เช่น น้ำมันเครื่อง 7 ลิตร, กรองน้ำมันเครื่อง, ผ้าเบรกหน้า 1 ชุด')}
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">เลขไมล์ขณะซ่อม (กม.)</label>
+                        ${inp('vr_mileage', r.mileage, 'เช่น 52,340', 'inputmode="numeric"')}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ค่าใช้จ่าย (บาท)</label>
+                        ${inp('vr_cost', r.cost, 'เช่น 3,500', 'inputmode="decimal"')}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">สถานที่ซ่อม / อู่ / ศูนย์บริการ</label>
+                        ${inp('vr_shop', r.shop, 'เช่น ศูนย์บริการ Toyota สาขา…', 'list="vrShopList"')}
+                        <datalist id="vrShopList">${shops.map(t => `<option value="${escHtml(t)}"></option>`).join('')}</datalist>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">ผู้นำรถเข้าซ่อม / ผู้ดำเนินการ</label>
+                        ${inp('vr_by', r.by, 'ยศ ชื่อ - สกุล')}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">เลขที่เอกสาร / ใบเสร็จ / ใบสั่งซ่อม</label>
+                        ${inp('vr_doc', r.doc, '')}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">สถานะงานซ่อม</label>
+                        <select id="vr_status" class="w-full border rounded-xl px-3 py-2" onchange="vrStatusChanged()">
+                            <option value="done" ${status === 'done' ? 'selected' : ''}>ซ่อมเสร็จแล้ว</option>
+                            <option value="open" ${status === 'open' ? 'selected' : ''}>ส่งซ่อม / กำลังซ่อม</option>
+                        </select>
+                    </div>
+                    <div id="vr_doneWrap" class="${status === 'done' ? '' : 'hidden'}">
+                        <label class="block text-sm font-medium mb-1">วันที่ซ่อมเสร็จ</label>
+                        ${thaiDateBtnHtml('vr_done', r.doneDate || '', '', 'วันเดียวกับวันที่ส่งซ่อม')}
+                    </div>
+                </div>
+                <label class="flex items-start gap-2.5 rounded-xl border border-gold-500/40 bg-amber-50/50 px-3 py-2.5 cursor-pointer">
+                    <input type="checkbox" id="vr_sync" class="mt-0.5 w-4 h-4 accent-amber-600">
+                    <span class="text-sm text-navy-900"><span id="vr_syncLabel"></span><span class="block text-[11px] text-gray-500">สถานะรถปัจจุบัน: ${escHtml(vehStatusOf(v))}</span></span>
+                </label>
+            `, { type: 'vehRepair', vehicleId: v.id, id: isEdit ? r.id : null, wasOpen: isEdit && vrIsOpen(r) });
+            vrStatusChanged(true);
+            if (fromCheckId) vrFillFromCheck(fromCheckId);
+        }
+        // ข้อความ/ค่าเริ่มต้นของช่อง "ปรับสถานะรถ" ตามสถานะงานซ่อม
+        function vrStatusChanged(init) {
+            const ctx = currentModalContext;
+            if (!ctx || ctx.type !== 'vehRepair') return;
+            const v = db.vehicles.find(x => x.id === ctx.vehicleId);
+            const st = fv('vr_status');
+            const wrap = document.getElementById('vr_doneWrap');
+            if (wrap) wrap.classList.toggle('hidden', st !== 'done');
+            const target = st === 'open' ? 'ซ่อมบำรุง' : 'พร้อมใช้งาน';
+            const lab = document.getElementById('vr_syncLabel');
+            if (lab) lab.innerHTML = `เปลี่ยนสถานะรถเป็น “<b>${target}</b>”${st === 'done' ? ' (เมื่อไม่มีงานซ่อมอื่นค้างอยู่ และรถอยู่ในสถานะซ่อมบำรุง / ไม่พร้อมใช้งาน)' : ''}`;
+            const cb = document.getElementById('vr_sync');
+            if (!cb || !v) return;
+            const cur = vehStatusOf(v);
+            if (init) cb.checked = false;
+            else if (st === 'open') cb.checked = cur !== 'ซ่อมบำรุง' && cur !== 'ไม่พร้อมใช้งาน';
+            else cb.checked = !!ctx.wasOpen && VR_REPAIR_ST.includes(cur);
+        }
+        // ดึงรายการชำรุด / เฝ้าระวัง จากผลการตรวจสภาพ มาใส่ในฟอร์ม
+        function vrFillFromCheck(recId) {
+            const rec = vcLive().find(r => r.id === recId);
+            if (!rec) return;
+            const fl = vcFlaggedDetail(rec);
+            const t = document.getElementById('vr_title'), d = document.getElementById('vr_detail'), m = document.getElementById('vr_mileage');
+            if (t && !t.value.trim()) t.value = (vcRecNote(rec) || fl.map(f => f.head).join(', ')).slice(0, 160);
+            if (d && !d.value.trim()) {
+                const lines = fl.map(f => `- ${f.head}: ${f.lv}${f.n ? ` (${f.n})` : ''}`);
+                if (rec.watch) lines.push(`- เฝ้าระวัง: ${rec.watch}`);
+                if (rec.action) lines.push(`- การดำเนินการ: ${rec.action}`);
+                d.value = `จากผลการตรวจสภาพ ${fmtThaiDMY(rec.date)}${rec.inspectorName ? ` (ผู้ตรวจ ${rec.inspectorName})` : ''}\n${lines.join('\n')}`.trim();
+            }
+            if (m && !m.value.trim() && rec.mileage) m.value = rec.mileage;
+            const sel = document.getElementById('vr_status');
+            if (sel && !(currentModalContext && currentModalContext.id)) { sel.value = 'open'; vrStatusChanged(); }
+        }
+        // เปลี่ยนสถานะรถตามงานซ่อม — คืนค่าข้อความสรุป (ถ้ามีการเปลี่ยน)
+        function vrApplyVehStatus(v, st) {
+            const before = vehStatusOf(v);
+            let after = before;
+            if (st === 'open') after = 'ซ่อมบำรุง';
+            else if (!vrOf(v.id).some(vrIsOpen) && VR_REPAIR_ST.includes(before)) after = 'พร้อมใช้งาน';
+            if (after === before) return '';
+            v.status = after;
+            v.statusAt = new Date().toISOString();
+            return ` • สถานะรถ: ${before} → ${after}`;
+        }
+        function submitVehRepair() {
+            const ctx = currentModalContext;
+            const v = ctx && db.vehicles.find(x => x.id === ctx.vehicleId);
+            if (!v) { closeModal(); return; }
+            const title = fv('vr_title').trim();
+            if (!title) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุรายการซ่อม', 'edit', 2000); document.getElementById('vr_title')?.focus(); return; }
+            const old = ctx.id ? vrLive().find(r => r.id === ctx.id) : null;
+            const now = new Date().toISOString();
+            const status = fv('vr_status') === 'open' ? 'open' : 'done';
+            const date = fv('vr_date') || todayIso();
+            const cost = vrNum(fv('vr_cost'));
+            const rec = {
+                id: old ? old.id : uid('vr'), vehicleId: v.id,
+                vehicle: { type: v.type || '', brand: v.brand || '', plate: v.plate || '' },
+                date, doneDate: status === 'done' ? (fv('vr_done') || date) : '',
+                kind: fv('vr_kind') || 'repair', title,
+                detail: fv('vr_detail').trim(), parts: fv('vr_parts').trim(),
+                mileage: fv('vr_mileage').trim(), cost: cost ? cost : '',
+                shop: fv('vr_shop').trim(), by: fv('vr_by').trim(), doc: fv('vr_doc').trim(),
+                status, savedBy: authRole() || '',
+                createdAt: old ? old.createdAt : now, updatedAt: now
+            };
+            if (rec.doneDate && rec.doneDate < rec.date) rec.doneDate = rec.date;
+            db.vehicleRepairs = (db.vehicleRepairs || []).filter(r => r.id !== rec.id);
+            db.vehicleRepairs.push(rec);
+            const stMsg = document.getElementById('vr_sync')?.checked ? vrApplyVehStatus(v, status) : '';
+            saveDB();
+            closeModal();
+            render();
+            if (isModalOpen('vehDetailModal') && vehDetail.id === v.id) { vehDetail.tab = 'repairs'; vehDetailRender(); }
+            else openVehDetail(v.id, 'repairs');
+            showStatusPopup(old ? 'แก้ไขประวัติการซ่อมเรียบร้อย' : 'บันทึกประวัติการซ่อมเรียบร้อย', `${vcVehLabel(v)} ทะเบียน ${v.plate || '-'} • ${title}${stMsg}`, 'success', 2000);
+        }
+        function vrMarkDone(id) {
+            const r = vrLive().find(x => x.id === id);
+            const v = r && db.vehicles.find(x => x.id === r.vehicleId);
+            if (!r || !v) return;
+            const others = vrOf(v.id).filter(x => vrIsOpen(x) && x.id !== id).length;
+            const willSet = !others && VR_REPAIR_ST.includes(vehStatusOf(v));
+            showConfirmPopup('ยืนยันซ่อมเสร็จแล้ว', `“${r.title}”\nบันทึกวันที่ซ่อมเสร็จเป็นวันนี้ (${fmtThaiDMY(todayIso())})${willSet ? `\nและเปลี่ยนสถานะรถเป็น “พร้อมใช้งาน”` : ''}`, () => {
+                r.status = 'done';
+                r.doneDate = todayIso() < (r.date || '') ? r.date : todayIso();
+                r.updatedAt = new Date().toISOString();
+                const stMsg = willSet ? vrApplyVehStatus(v, 'done') : '';
+                saveDB();
+                render();
+                vehDetailRefresh();
+                showStatusPopup('บันทึกซ่อมเสร็จแล้ว', `${r.title}${stMsg}`, 'success', 1800);
+            });
+        }
+        function vrDelete(id) {
+            const r = vrLive().find(x => x.id === id);
+            if (!r) return;
+            showConfirmPopup('ลบประวัติการซ่อม', `ต้องการลบ “${r.title}” (${fmtThaiDMY(r.date)}) ออกจากประวัติการซ่อมใช่หรือไม่?`, () => {
+                db.vehicleRepairs = (db.vehicleRepairs || []).filter(x => x.id !== id);
+                db.vehicleRepairs.push({ id, vehicleId: r.vehicleId, deleted: true, updatedAt: new Date().toISOString() });
+                saveDB();
+                render();
+                vehDetailRefresh();
+                showStatusPopup('ลบประวัติการซ่อมแล้ว', r.title, 'delete', 1500);
+            });
+        }
+
+        // ---------- แก้ไขรายละเอียดเพิ่มเติมของรถ ----------
+        function openVehProfileModal(vehicleId) {
+            const v = db.vehicles.find(x => x.id === vehicleId);
+            if (!v) return;
+            const p = vpOf(v.id);
+            const field = f => {
+                const id = 'vp_' + f.k, val = p[f.k] || '';
+                let ctl;
+                if (f.date) ctl = thaiDateBtnHtml(id, val, '', 'ไม่ระบุ');
+                else if (f.area) ctl = `<textarea id="${id}" rows="3" class="w-full border rounded-xl px-3 py-2" placeholder="${escHtml(f.ph || '')}">${escHtml(val)}</textarea>`;
+                else ctl = `<input type="text" id="${id}" value="${escHtml(val)}" placeholder="${escHtml(f.ph || '')}" class="w-full border rounded-xl px-3 py-2" ${f.list ? `list="${id}_list"` : ''} ${f.num ? 'inputmode="numeric"' : ''}>${f.list ? `<datalist id="${id}_list">${f.list.map(o => `<option value="${escHtml(o)}"></option>`).join('')}</datalist>` : ''}`;
+                return `<div class="${f.area ? 'sm:col-span-2' : ''}"><label class="block text-sm font-medium mb-1"><i class="fa-solid ${f.icon} text-gold-600 mr-1"></i>${f.label}</label>${ctl}</div>`;
+            };
+            openModal('รายละเอียดเพิ่มเติมของรถ', `
+                <div class="rounded-xl bg-navy-900 text-gold-400 px-3.5 py-2.5 text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid ${getVehicleTypeIcon(v.type)}"></i><span class="truncate">${escHtml(v.brand || '-')} • ทะเบียน ${escHtml(v.plate || '-')}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${VP_FIELDS.map(field).join('')}</div>
+                <p class="text-[11px] text-gray-500">วันที่ครบกำหนด (ภาษี / พ.ร.บ. / ประกัน / เช็คระยะ) จะแจ้งเตือนในหน้ารายละเอียดรถเมื่อเหลือไม่เกิน 30 วัน</p>
+            `, { type: 'vehProfile', vehicleId: v.id });
+        }
+        function submitVehProfile() {
+            const ctx = currentModalContext;
+            const v = ctx && db.vehicles.find(x => x.id === ctx.vehicleId);
+            if (!v) { closeModal(); return; }
+            const old = vpOf(v.id);
+            const rec = { id: v.id, createdAt: old.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
+            VP_FIELDS.forEach(f => { const x = fv('vp_' + f.k).trim(); if (x) rec[f.k] = x; });
+            db.vehicleProfiles = (db.vehicleProfiles || []).filter(p => !(p && p.id === v.id));
+            db.vehicleProfiles.push(rec);
+            saveDB();
+            closeModal();
+            render();
+            if (isModalOpen('vehDetailModal') && vehDetail.id === v.id) { vehDetail.tab = 'overview'; vehDetailRender(); }
+            else openVehDetail(v.id, 'overview');
+            showStatusPopup('บันทึกรายละเอียดรถเรียบร้อย', `${vcVehLabel(v)} ทะเบียน ${v.plate || '-'}`, 'success', 1600);
+        }
+
+        // ---------- คัดลอกข้อความสรุปรถ + ประวัติการซ่อม (ส่ง LINE) ----------
+        function copyVehDetailText(id) {
+            const v = db.vehicles.find(x => x.id === id);
+            if (!v) return;
+            const p = vpOf(v.id), km = vehLatestMileage(v), last = vehLastCheck(v), reps = vrOf(v.id);
+            const cost = reps.reduce((s, r) => s + vrNum(r.cost), 0);
+            const L = ['🚗 ข้อมูลยานพาหนะ', `ประเภท: ${v.type || '-'}`, `ยี่ห้อ / รุ่น: ${v.brand || '-'}`, `ทะเบียน: ${v.plate || '-'}`, `สถานะ: ${vehStatusOf(v)}`];
+            if (km) L.push(`เลขไมล์ล่าสุด: ${vrKm(km.km)} กม. (${fmtThaiDMY(km.date)})`);
+            VP_FIELDS.filter(f => p[f.k] && !f.area).forEach(f => L.push(`${f.label}: ${f.date ? fmtThaiDMY(p[f.k]) : f.num ? vrKm(vrNum(p[f.k])) + ' กม.' : p[f.k]}`));
+            if (p.detail) L.push(`รายละเอียดอื่น ๆ: ${p.detail}`);
+            if (v.note) L.push(`หมายเหตุ: ${v.note}`);
+            if (last) { const n = vcRecNote(last); L.push(`ตรวจสภาพล่าสุด: ${fmtThaiDMY(last.date)} • ${(VC_OVERALL[last.overall] || VC_OVERALL.usable).short}${n ? ` (${n})` : ''}`); }
+            L.push('', `🔧 ประวัติการซ่อม ${reps.length} ครั้ง${cost ? ` • รวม ${fmtMoney(cost)} บาท` : ''}`);
+            if (!reps.length) L.push('- ยังไม่มีประวัติการซ่อม');
+            reps.forEach((r, i) => {
+                const extra = [vrNum(r.mileage) ? `${vrKm(vrNum(r.mileage))} กม.` : '', r.shop, vrNum(r.cost) ? `${fmtMoney(vrNum(r.cost))} บาท` : ''].filter(Boolean).join(' • ');
+                L.push(`${i + 1}) ${fmtThaiDMY(r.date)} [${vrKind(r.kind).short}] ${r.title}${extra ? ` — ${extra}` : ''}${vrIsOpen(r) ? ' (กำลังซ่อม)' : ''}`);
+                if (r.parts) L.push(`   อะไหล่: ${r.parts}`);
+            });
+            copyTextToClipboard(L.join('\n'));
         }
 
         // ==========================================
@@ -10097,6 +10762,8 @@ ${st.leader2Name}
             if (type === 'rpjCopy') { rpjSubmitCopy(); return; }
             if (type === 'rpjCfg') { rpjSubmitCfg(); return; }
             if (type === 'rpjClear') { rpjSubmitClear(); return; }
+            if (type === 'vehRepair') { submitVehRepair(); return; }
+            if (type === 'vehProfile') { submitVehProfile(); return; }
             if (String(type).startsWith('vc') && typeof vcHandleModalSubmit === 'function') { vcHandleModalSubmit(currentModalContext); return; }
             let afterSaveNav = null;
             let afterMission = null;
@@ -10295,6 +10962,7 @@ ${st.leader2Name}
             closeModal();
             if (afterSaveNav) afterSaveNav(); else render();
             if (afterMission) afterMission();
+            if (type === 'vehicles') vehDetailRefresh(); // v2.31.0: แก้ไขจากหน้ารายละเอียดรถ
 
             if (isEdit) {
                 showStatusPopup('แก้ไขข้อมูลเรียบร้อย', 'อัปเดตข้อมูลและซิงค์ลง Google Sheet เรียบร้อยแล้ว', 'edit');
@@ -12638,6 +13306,7 @@ ${st.leader2Name}
                 if (isModalOpen('confirmPopupModal')) return closeConfirmPopup();
                 if (isModalOpen('quickImageModal')) return closeQuickImageModal();
                 if (isModalOpen('formModal')) return closeModal();
+                if (isModalOpen('vehDetailModal')) return closeVehDetail();
                 if (isModalOpen('settingsModal')) return closeSettingsModal();
                 if (orgChartFullscreen) return toggleOrgChartFullscreen(false);
                 const dd = document.getElementById('globalSearchResults');
@@ -12834,7 +13503,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.30.0';
+        const APP_VERSION = '2.31.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
