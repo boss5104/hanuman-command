@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.27.0: เพิ่มเมนู นำเสนอ บนหน้าแรก — อัปโหลด Word / PDF / Excel / PowerPoint วิเคราะห์เนื้อหาแล้วจัดทำสไลด์นำเสนอผู้บังคับบัญชา เลือกรูปแบบได้หลายแบบ คงรูปแบบตารางเดิม ส่งออก PowerPoint / PDF / ภาพ">
+    <meta name="app-update-note" content="อัปเดต v2.28.0: เมนู นำเสนอ — เพิ่ม สรุปหน้าเดียว 5 รูปแบบ (บันทึกสรุปเรื่อง / ตารางสรุป / สรุปผู้บริหาร / แผ่นสรุปภาพรวม / สไลด์สรุป) • ส่งออก Excel ตกแต่งแบบทางการ คงรายละเอียดเดิม • ดูตัวอย่างก่อนส่งออกทุกรูปแบบ • ตัวเลข / ข้อความสั้นจัดกึ่งกลาง • ขยายตัวอักษรได้">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -12834,7 +12834,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.27.0';
+        const APP_VERSION = '2.28.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -20716,10 +20716,10 @@ ${st.leader2Name}
         .pz-stat .nt { font-size: .6em; color: var(--mu); margin-top: .25em; line-height: 1.3; }
         /* ตาราง */
         .pz-tb { width: 100%; border-collapse: collapse; font-size: .7em; line-height: 1.35; }
-        .pz-tb th { background: var(--pr); color: var(--onpr); font: 600 1em/1.3 'Prompt', sans-serif; padding: .45em .6em; text-align: left; border: 1px solid var(--pr); }
-        .pz-tb td { padding: .4em .6em; border: 1px solid var(--ln); vertical-align: top; color: var(--ink); }
+        .pz-tb th { background: var(--pr); color: var(--onpr); font: 600 1em/1.3 'Prompt', sans-serif; padding: .45em .6em; text-align: center; vertical-align: middle; border: 1px solid var(--pr); }
+        .pz-tb td { padding: .4em .6em; border: 1px solid var(--ln); vertical-align: middle; color: var(--ink); }
         .pz-tb tbody tr:nth-child(even) td { background: var(--so); }
-        .pz-tb .num { text-align: right; white-space: nowrap; }
+        .pz-tb .num { text-align: center; white-space: nowrap; }
         .pz-tb .ctr { text-align: center; }
         .pz-tb tr.tot td { font-weight: 700; background: var(--so); border-top: 2px solid var(--pr); color: var(--pr); }
         .pz-tb .l1 { font-weight: 700; color: var(--pr); }
@@ -20886,6 +20886,137 @@ ${st.leader2Name}
         .pz-show.black .pz-show-black { display: block; }
         .pz-tap { position: absolute; top: 0; bottom: 0; width: 30%; z-index: 1; }
         .pz-tap.l { left: 0; } .pz-tap.r { right: 0; }
+        /* ===== v2.28.0: นำเสนอ — สรุปหน้าเดียว (One-page summary) เป็นระเบียบ อ่านง่าย แบบทางการ =====
+           ออกแบบที่ขนาดจริงของกระดาษ (A4 = 794 × 1123 px @96dpi / สไลด์ 1280 × 720) แล้วย่อให้พอดีหน้าเอง */
+        .op-page { position: relative; background: var(--bg); color: var(--ink); font-family: 'Sarabun', 'Prompt', sans-serif; overflow: hidden; box-sizing: border-box; -webkit-font-smoothing: antialiased; text-align: left; }
+        .op-page * { box-sizing: border-box; }
+        .op-page.op-f-prompt { font-family: 'Prompt', 'Sarabun', sans-serif; }
+        .op-in { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: var(--my) var(--mx); display: flex; flex-direction: column; }
+        .op-flush .op-in { padding: 0 0 var(--my); }
+        .op-flush .op-main, .op-flush .op-ft { margin-left: var(--mx); margin-right: var(--mx); }
+        .op-fitbox { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+        .op-fit { font-size: calc(var(--b) * var(--fz, 1)); line-height: 1.55; }
+        .op-ft { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 14px; border-top: 1px solid var(--ln); padding-top: 6px; margin-top: 10px; font: 500 11.5px/1.3 'Sarabun', sans-serif; color: var(--mu); }
+        .op-ft span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .op-cls { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; padding: 2px 14px; border-radius: 3px; background: #fff; color: #b91c1c; border: 1.5px solid #b91c1c; font: 700 13px/1.25 'Sarabun', sans-serif; letter-spacing: .1em; white-space: nowrap; }
+        .op-cls.t { top: 12px; } .op-cls.b { bottom: 10px; }
+        /* หัวข้อ / รายการ */
+        .op-h { display: flex; align-items: baseline; gap: .4em; font: 700 1.07em/1.4 'Prompt', 'Sarabun', sans-serif; color: var(--pr); margin: .95em 0 .3em; }
+        .op-h:first-child { margin-top: 0; }
+        .op-h .n { flex: 0 0 auto; min-width: 1.35em; }
+        .op-ind { padding-left: 1.75em; }
+        .op-h2 { font-weight: 700; color: var(--ink); margin: .45em 0 .15em; }
+        .op-h2:first-child { margin-top: 0; }
+        .op-ul, .op-ol { list-style: none; margin: 0; padding: 0; }
+        .op-ul > li, .op-ol > li { position: relative; margin: 0 0 .2em; }
+        .op-ul > li:last-child, .op-ol > li:last-child { margin-bottom: 0; }
+        .op-ul > li { padding-left: 1.05em; }
+        .op-ul .d { position: absolute; left: .12em; top: .64em; width: .34em; height: .34em; background: var(--ac); border-radius: 1px; }
+        .op-ol > li { padding-left: 1.55em; }
+        .op-ol .n { position: absolute; left: 0; top: 0; font-weight: 700; color: var(--pr); }
+        .op-key { margin-top: .45em; padding: .35em .7em; border-left: 3px solid var(--ac); background: var(--so); font-weight: 600; color: var(--pr); }
+        .op-none { color: var(--mu); font-style: italic; }
+        /* ตัวเลขสำคัญ */
+        .op-stats { display: grid; grid-template-columns: repeat(var(--c, 3), minmax(0, 1fr)); gap: .5em; }
+        .op-stat { background: var(--so); border: 1px solid var(--ln); border-top: 3px solid var(--ac); border-radius: 6px; padding: .35em .5em .4em; text-align: center; }
+        .op-stat .v { font: 700 1.42em/1.2 'Prompt', 'Sarabun', sans-serif; color: var(--pr); word-break: break-word; }
+        .op-stat .v small { font-size: .52em; font-weight: 600; color: var(--mu); margin-left: .2em; }
+        .op-stat .l { font-size: .8em; line-height: 1.3; color: var(--ink); margin-top: .1em; }
+        /* ตาราง / แผนภูมิ / ลำดับเวลา */
+        .op-tb { width: 100%; border-collapse: collapse; font-size: .86em; line-height: 1.35; }
+        .op-tb th { background: var(--pr); color: var(--onpr); font-weight: 700; padding: .3em .5em; border: 1px solid var(--pr); text-align: left; }
+        .op-tb td { border: 1px solid var(--ln); padding: .26em .5em; vertical-align: top; }
+        .op-tb tbody tr:nth-child(even) td { background: var(--so); }
+        .op-tb .num { text-align: center; white-space: nowrap; }
+        .op-tb th.num { text-align: center; }
+        .op-tb tr.tot td { font-weight: 700; border-top: 2px solid var(--pr); }
+        .op-ch { display: flex; flex-direction: column; gap: .22em; font-size: .86em; }
+        .op-cr { display: grid; grid-template-columns: minmax(0, 36%) 1fr 3.6em; gap: .5em; align-items: center; }
+        .op-cr .l { text-align: right; line-height: 1.2; }
+        .op-cr .t { height: .8em; background: var(--so); border: 1px solid var(--ln); border-radius: 2px; overflow: hidden; }
+        .op-cr .t i { display: block; height: 100%; background: var(--pr); }
+        .op-cr.top .t i { background: var(--ac); }
+        .op-cr .v { font-weight: 700; color: var(--pr); }
+        .op-cnote { font-size: .78em; color: var(--mu); margin-top: .3em; text-align: right; }
+        .op-tl { display: grid; grid-template-columns: auto 1fr; gap: .18em .9em; }
+        .op-tl .w { font-weight: 700; color: var(--pr); white-space: nowrap; }
+        /* ความเห็น / ข้อสั่งการ และลงชื่อ */
+        .op-dec { border: 1.5px solid var(--pr); border-radius: 6px; padding: .45em .75em .5em; margin-top: .7em; }
+        .op-dec .h { font-weight: 700; color: var(--pr); margin-bottom: .3em; }
+        .op-dec .o { display: flex; flex-wrap: wrap; gap: .25em 1.5em; }
+        .op-bx { display: inline-block; width: .85em; height: .85em; border: 1.5px solid var(--ink); border-radius: 2px; margin-right: .38em; vertical-align: -.1em; }
+        .op-dl { border-bottom: 1px dotted var(--mu); height: 1.45em; }
+        .op-sgn { display: flex; justify-content: flex-end; gap: 2em; margin-top: .9em; }
+        .op-sgn > div { text-align: center; min-width: 14em; line-height: 1.45; }
+        .op-sgn .ln { border-bottom: 1px dotted var(--ink); height: 1.5em; margin: 0 .6em .25em; }
+        /* แบบที่ 1: บันทึกสรุปเรื่อง (ราชการ) */
+        .op-mhd { text-align: center; }
+        .op-crest { width: 2.7em; height: 2.7em; margin: 0 auto .3em; border: 2px solid var(--pr); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--pr); font-size: 1.05em; }
+        .op-mt { font: 700 1.5em/1.3 'Prompt', 'Sarabun', sans-serif; color: var(--ink); }
+        .op-mu { color: var(--mu); font-size: .92em; }
+        .op-dbl { border-top: 2px solid var(--pr); border-bottom: 1px solid var(--pr); height: 5px; margin: .55em 0 .65em; }
+        .op-kv { display: grid; grid-template-columns: auto 1fr; gap: .08em .8em; margin-bottom: .75em; }
+        .op-kv b { font-weight: 700; color: var(--ink); white-space: nowrap; }
+        /* แบบที่ 2: ตารางสรุปเรื่อง */
+        .op-band { background: var(--pr); color: var(--onpr); padding: calc(var(--my) * .72) var(--mx) .7em; border-bottom: 4px solid var(--ac); margin-bottom: .85em; }
+        .op-band.c { text-align: center; }
+        .op-band .eb { font: 600 .8em/1.35 'Prompt', 'Sarabun', sans-serif; letter-spacing: .06em; opacity: .88; }
+        .op-band .tt { font: 700 1.55em/1.3 'Prompt', 'Sarabun', sans-serif; margin: .05em 0; }
+        .op-band .sb { font-size: .88em; opacity: .9; }
+        .op-tab { width: 100%; border-collapse: collapse; }
+        .op-tab > tbody > tr > th { width: 23%; background: var(--so); color: var(--pr); text-align: left; vertical-align: top; font: 700 .96em/1.4 'Prompt', 'Sarabun', sans-serif; padding: .45em .6em; border: 1px solid var(--ln); }
+        .op-tab > tbody > tr > td { padding: .45em .7em; border: 1px solid var(--ln); vertical-align: top; }
+        .op-tab .op-dec { margin-top: 0; border: 0; padding: 0; }
+        /* แบบที่ 3–5: Executive Brief / แผ่นสรุปภาพรวม / สไลด์สรุป */
+        .op-sum { background: var(--so); border-left: 4px solid var(--pr); border-radius: 0 6px 6px 0; padding: .5em .8em .55em; }
+        .op-card { border: 1px solid var(--ln); border-radius: 6px; padding: .45em .7em .55em; background: var(--bg); }
+        .op-ct { font: 700 .98em/1.35 'Prompt', 'Sarabun', sans-serif; color: var(--pr); border-bottom: 2px solid var(--ac); padding-bottom: .18em; margin-bottom: .35em; }
+        .op-card.pro { border: 1.5px solid var(--pr); }
+        .op-card.pro .op-dec { margin-top: .5em; border-width: 1px; border-style: dashed; }
+        .op-g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6em; align-items: start; }
+        .op-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65em; align-items: start; }
+        .op-stack > * + * { margin-top: .65em; }
+        .op-slide .op-band .tt { font-size: 1.45em; }
+        /* หน้าต่างส่งออก / ดูตัวอย่าง */
+        .pzx-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: #f1f5f9; margin-bottom: 14px; }
+        .pzx-tabs button { flex: 1; padding: 9px 10px; border-radius: 11px; font: 600 13px/1.25 'Prompt', sans-serif; color: #475569; transition: all .15s; }
+        .pzx-tabs button.on { background: #0a1128; color: #e6c25b; box-shadow: 0 6px 14px -10px rgba(10,17,40,.8); }
+        body.theme-dark .pzx-tabs { background: #0f172a; }
+        body.theme-dark .pzx-tabs button { color: #cbd5e1; }
+        body.theme-dark .pzx-tabs button.on { background: #c5a059; color: #0a1128; }
+        .pzx-lays { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+        .pzx-lays .pz-opt { padding: 8px 10px; }
+        .pzx-lays .pz-opt .nm { font: 700 12.5px/1.3 'Prompt', sans-serif; color: #0a1128; }
+        .pzx-lays .pz-opt .ds { font-size: 11px; color: #64748b; line-height: 1.3; margin-top: 1px; }
+        body.theme-dark .pzx-lays .pz-opt .nm { color: #e2e8f0; }
+        .pzx-fmt .oa4-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .pzx-chks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .pzx-chks .oc-xp-opt { padding: 7px 10px; font-size: 12.5px; }
+        .pzx-stage { position: relative; margin: 0 auto; }
+        .pzx-stage > .pzx-sc { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-shadow: 0 6px 18px -6px rgba(10,17,40,.45); }
+        .pzx-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .pzx-sl { position: relative; }
+        .pzx-sl.off .pz-frame { opacity: .3; filter: grayscale(1); }
+        .pzx-sl .tg { position: absolute; left: 6px; top: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; background: rgba(10,17,40,.82); color: #f3d98b; font: 600 11px/1.5 'Prompt', sans-serif; cursor: pointer; }
+        .pzx-sl .tg input { accent-color: #c5a059; width: 13px; height: 13px; }
+        .pzx-a4 { position: relative; background: #fff; margin: 0 auto 14px; box-shadow: 0 6px 18px -6px rgba(10,17,40,.45); container-type: inline-size; }
+        .pzx-a4:last-child { margin-bottom: 0; }
+        .pzx-a4.p { aspect-ratio: 210 / 297; max-width: 430px; padding: 4.5% 9.5%; }
+        .pzx-a4.l { aspect-ratio: 297 / 210; padding: 2.7%; display: flex; align-items: center; justify-content: center; }
+        .pzx-a4.l .pz-frame { width: 100%; border-radius: 0; box-shadow: 0 0 0 1px #d1d5db; }
+        .pzx-a4 .hd { display: flex; justify-content: space-between; gap: 8px; font: 600 2.1cqw/1.3 'Sarabun', sans-serif; color: #334155; margin-bottom: 2.4%; }
+        .pzx-a4 .hd .r { color: #b91c1c; }
+        .pzx-a4 .hs { margin-bottom: 4.5%; }
+        .pzx-a4 .hs .pz-frame { border-radius: 0; box-shadow: 0 0 0 1px #d1d5db; }
+        .pzx-a4 .hs .lines i { display: block; border-bottom: 1px solid #cbd5e1; height: 3.4cqw; }
+        .pzx-notes { white-space: pre-wrap; font: 400 12.5px/1.6 'Sarabun', sans-serif; color: #1f2937; background: #fff; border-radius: 10px; padding: 14px 16px; margin: 0; }
+        .pzx-zoom { position: sticky; float: right; top: 0; z-index: 3; margin: -6px -6px 0 0; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(10,17,40,.82); color: #f3d98b; font: 600 11.5px/1.2 'Prompt', sans-serif; }
+        .pzx-zoom:hover { background: #0a1128; }
+        .pzxl-tabs { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; border-top: 2px solid #cbd5e1; padding-top: 4px; }
+        .pzxl-tabs button { padding: 4px 12px; border-radius: 0 0 8px 8px; background: #f1f5f9; color: #475569; font: 600 12px/1.3 'Sarabun', sans-serif; border: 1px solid #e2e8f0; border-top: 0; }
+        .pzxl-tabs button.on { background: #fff; color: #047857; box-shadow: inset 0 -2px 0 #047857; }
+        .pzxl-tabs button.off { opacity: .45; text-decoration: line-through; }
+        body.theme-dark .pzxl-tabs button { background: #1e293b; color: #cbd5e1; border-color: #334155; }
     </style>
     <script>
         // =====================================================================
@@ -21058,8 +21189,10 @@ ${st.leader2Name}
                     const nc = Math.max(head.length, ...rows.map(r => r.length), 1);
                     const numCol = Array.from({ length: nc }, (_, c) => rows.length > 0 && rows.filter(r => pzIsNumCell(r[c])).length >= Math.max(1, rows.filter(r => String(r[c] == null ? '' : r[c]).trim()).length * 0.7));
                     const totRow = (r, i) => i === rows.length - 1 && /^(รวม|รวมทั้งสิ้น|ทั้งหมด|total)/i.test(String(r[0] || '').trim());
+                    // v2.28.0: ตัวเลข และข้อความสั้น (ลำดับ วันที่ ยศ) จัดกึ่งกลาง • ข้อความยาวชิดซ้าย
+                    const ctrCol = Array.from({ length: nc }, (_, c) => !numCol[c] && rows.every(r => String(r[c] == null ? '' : r[c]).split('\n').every(x => x.trim().length <= 16)));
                     return `<table class="pz-tb">${head.length ? `<thead><tr>${Array.from({ length: nc }, (_, c) => `<th class="${numCol[c] ? 'num' : ''}">${pzE(head[c] || '')}</th>`).join('')}</tr></thead>` : ''}
-                        <tbody>${rows.map((r, i) => `<tr class="${totRow(r, i) ? 'tot' : ''}">${Array.from({ length: nc }, (_, c) => { const v = r[c] == null ? '' : r[c]; return `<td class="${numCol[c] ? 'num' : ''}${numCol[c] && (String(v).trim() === '0' || String(v).trim() === '-') ? ' zero' : ''}">${pzCellHtml(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>${s.text ? `<div class="pz-tnote">${pzE(s.text)}</div>` : ''}`;
+                        <tbody>${rows.map((r, i) => `<tr class="${totRow(r, i) ? 'tot' : ''}">${Array.from({ length: nc }, (_, c) => { const v = r[c] == null ? '' : r[c]; return `<td class="${numCol[c] ? 'num' : (ctrCol[c] ? 'ctr' : '')}${numCol[c] && (String(v).trim() === '0' || String(v).trim() === '-') ? ' zero' : ''}">${pzCellHtml(v)}</td>`; }).join('')}</tr>`).join('')}</tbody></table>${s.text ? `<div class="pz-tnote">${pzE(s.text)}</div>` : ''}`;
                 }
                 case 'chart': {
                     const labels = s.labels || [], vals = (s.values || []).map(v => +v || 0);
@@ -21322,9 +21455,11 @@ ${st.leader2Name}
                     const ws = wb.Sheets[sn];
                     if (!ws || !ws['!ref']) return;
                     const rg = XLSX.utils.decode_range(ws['!ref']);
-                    const grid = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: true }).slice(0, 600).map(r => r.slice(0, 80).map(c => String(c == null ? '' : c).replace(/\r/g, '').replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').trim()));
+                    // v2.28.0: เก็บตารางเต็ม (สูงสุด 5,000 แถว) ไว้ส่งออก Excel แบบรายละเอียดเดิม • วิเคราะห์ใช้ 600 แถวแรก
+                    const all = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', blankrows: true }).slice(0, 5000).map(r => r.slice(0, 80).map(c => String(c == null ? '' : c).replace(/\r/g, '').replace(/[ \t ]+/g, ' ').replace(/ *\n */g, '\n').trim()));
+                    const grid = all.slice(0, 600);
                     const merges = (ws['!merges'] || []).map(m => ({ r1: m.s.r - rg.s.r, c1: m.s.c - rg.s.c, r2: m.e.r - rg.s.r, c2: m.e.c - rg.s.c }));
-                    if (grid.some(r => r.some(Boolean))) out.blocks.push({ t: 'table', rows: grid, merges, sheet: sn, raw: true });
+                    if (grid.some(r => r.some(Boolean))) out.blocks.push({ t: 'table', rows: grid, merges, sheet: sn, raw: true, all: all.length > grid.length ? all : null });
                 });
             } else if (/\.pptx$/.test(lower) || type.includes('presentationml')) {
                 out.kind = 'pptx';
@@ -22173,7 +22308,7 @@ ${st.leader2Name}
                 <div class="mb-5 flex items-start justify-between gap-3 flex-wrap">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-bold text-navy-900"><i class="fa-solid fa-person-chalkboard text-gold-600 mr-2"></i>จัดทำสไลด์นำเสนอผู้บังคับบัญชา</h2>
-                        <p class="text-gray-500 text-xs sm:text-sm mt-1">อัปโหลดเอกสาร ระบบวิเคราะห์ตัวหนังสืออย่างละเอียด แล้วจัดทำเป็นสไลด์นำเสนอแบบทางการให้อัตโนมัติ • แก้ไขได้ทุกสไลด์ • ส่งออก PowerPoint / PDF</p>
+                        <p class="text-gray-500 text-xs sm:text-sm mt-1">อัปโหลดเอกสาร ระบบวิเคราะห์ตัวหนังสืออย่างละเอียด แล้วจัดทำเป็นสไลด์นำเสนอแบบทางการให้อัตโนมัติ • แก้ไขได้ทุกสไลด์ • สรุปหน้าเดียว • ส่งออก PowerPoint / PDF / Excel พร้อมดูตัวอย่าง</p>
                     </div>
                     <button type="button" class="pz-tb-btn" onclick="pzNewBlank()"><i class="fa-regular fa-file"></i>เริ่มจากสไลด์เปล่า</button>
                 </div>
@@ -22242,6 +22377,8 @@ ${st.leader2Name}
                             <div><i class="fa-solid fa-check text-emerald-600 mr-1.5"></i>สรุปสาระสำคัญ (Executive Summary) ตัวเลขสำคัญ กำหนดการ และข้อเสนอเพื่อพิจารณา พร้อมช่องความเห็น / ข้อสั่งการ</div>
                             <div><i class="fa-solid fa-check text-emerald-600 mr-1.5"></i>ตาราง Excel หลายกลุ่ม (เช่น รายเดือน) แยกเป็นรายการ นับสถิติ ทำแผนภูมิ ตารางสรุป และรายละเอียดรายเดือนให้</div>
                             <div><i class="fa-solid fa-check text-emerald-600 mr-1.5"></i>บทพูดประกอบ (Speaker notes) • นำเสนอเต็มจอ • ส่งออก PowerPoint ที่แก้ไขต่อได้ / PDF / พิมพ์ / ภาพ</div>
+                            <div><i class="fa-solid fa-check text-emerald-600 mr-1.5"></i>สรุปหน้าเดียว 5 รูปแบบ (บันทึกสรุปเรื่องแบบราชการ / ตารางสรุป / สรุปผู้บริหาร / แผ่นสรุปภาพรวม / สไลด์สรุป) ดูตัวอย่างก่อนพิมพ์</div>
+                            <div><i class="fa-solid fa-check text-emerald-600 mr-1.5"></i>ไฟล์ Excel → ส่งออก Excel ฉบับตกแต่งแบบทางการ คงรายละเอียดเดิมครบ พร้อมแผ่นงานสรุปสำหรับผู้บังคับบัญชา</div>
                         </div>
                     </div>
                 </div>`;
@@ -22323,6 +22460,7 @@ ${st.leader2Name}
                 }
                 if (!result.slides.some(s => s.type !== 'cover' && s.type !== 'closing')) throw new Error('ไม่พบข้อความในเอกสาร (ไฟล์อาจเป็นภาพสแกนที่อ่านไม่ได้ หรือไฟล์ว่าง)');
                 const deck = { id: uid('pz'), title: result.title, theme: o.theme || 'navy', font: 'sarabun', fz: 1, meta, slides: result.slides, analysis: result.analysis, createdAt: new Date().toISOString() };
+                pzAttachSources(deck, docs); // v2.28.0: ตารางต้นฉบับ สำหรับส่งออก Excel
                 pzSaveDeck(deck);
                 pzUp.files = [];
                 pzSel = 0;
@@ -22378,9 +22516,9 @@ ${st.leader2Name}
                 <div class="flex flex-wrap items-center gap-2 mb-3">
                     <div class="flex-1 min-w-[220px] pz-field"><input id="pzTitleIn" value="${pzE(deck.title)}" oninput="pzSetTitle(this.value)" class="!text-base !font-bold" title="ชื่อชุดสไลด์ (ใช้ตั้งชื่อไฟล์ และแสดงท้ายสไลด์)"></div>
                     <button type="button" class="pz-tb-btn pri" onclick="pzShow(pzSel)"><i class="fa-solid fa-play"></i>นำเสนอ</button>
-                    <div class="relative">
-                        <button type="button" class="pz-tb-btn" id="pzExpBtn" onclick="pzMenu('exp', this)"><i class="fa-solid fa-file-export"></i>ส่งออก / พิมพ์<i class="fa-solid fa-caret-down text-[10px]"></i></button>
-                    </div>
+                    <button type="button" class="pz-tb-btn" id="pzExpBtn" onclick="pzExportModal('slides')" title="ดูตัวอย่างก่อนส่งออก PDF / PowerPoint / พิมพ์ / ภาพ"><i class="fa-solid fa-file-export"></i>ส่งออก / พิมพ์</button>
+                    <button type="button" class="pz-tb-btn" onclick="pzExportModal('one')" title="สรุปเรื่องหน้าเดียว เลือกได้หลายรูปแบบ พร้อมดูตัวอย่าง"><i class="fa-solid fa-file-invoice"></i>สรุปหน้าเดียว</button>
+                    <button type="button" class="pz-tb-btn" onclick="pzExportModal('xl')" title="ส่งออก Excel ตกแต่งแบบทางการ คงรายละเอียดเดิม"><i class="fa-solid fa-file-excel text-emerald-700"></i>Excel</button>
                     <button type="button" class="pz-tb-btn" onclick="navigate('present')"><i class="fa-solid fa-plus"></i>เอกสารใหม่</button>
                 </div>
                 <div class="pz-panel p-3 sm:p-4 mb-4">
@@ -22388,7 +22526,7 @@ ${st.leader2Name}
                         <div class="flex-1 min-w-0"><div class="text-xs font-bold text-navy-900 mb-2"><i class="fa-solid fa-palette text-gold-600 mr-1"></i>รูปแบบสไลด์</div><div id="pzThemeBox">${pzThemeGrid(deck.theme, 'pzSetTheme')}</div></div>
                         <div class="xl:w-[330px] shrink-0 grid grid-cols-2 gap-2 pz-field">
                             <div><label>แบบอักษร</label><select onchange="pzSetDeck('font', this.value)"><option value="sarabun" ${deck.font !== 'prompt' ? 'selected' : ''}>Sarabun (ราชการ)</option><option value="prompt" ${deck.font === 'prompt' ? 'selected' : ''}>Prompt (ทันสมัย)</option></select></div>
-                            <div><label>ขนาดตัวอักษร</label><select onchange="pzSetDeck('fz', +this.value)">${[[0.85, 'เล็ก'], [1, 'ปกติ'], [1.12, 'ใหญ่'], [1.25, 'ใหญ่มาก']].map(([v, l]) => `<option value="${v}" ${Math.abs((+deck.fz || 1) - v) < 0.01 ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+                            <div><label>ขนาดตัวอักษร</label><select onchange="pzSetDeck('fz', +this.value)">${[[0.85, 'เล็ก'], [1, 'ปกติ'], [1.12, 'ใหญ่'], [1.25, 'ใหญ่มาก'], [1.4, 'ใหญ่พิเศษ']].map(([v, l]) => `<option value="${v}" ${Math.abs((+deck.fz || 1) - v) < 0.01 ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
                             <div><label>ชั้นความลับ</label><select onchange="pzSetMeta('cls', this.value)">${PZ_CLS.map(c => `<option value="${c}" ${c === (M.cls || '') ? 'selected' : ''}>${c || 'ไม่ระบุ'}</option>`).join('')}</select></div>
                             <div><label>เลขหน้า</label><select onchange="pzSetMeta('showNum', this.value === '1')"><option value="1" ${M.showNum !== false ? 'selected' : ''}>แสดง</option><option value="0" ${M.showNum === false ? 'selected' : ''}>ไม่แสดง</option></select></div>
                             <div class="col-span-2"><button type="button" class="pz-tb-btn w-full justify-center" onclick="pzEditHeader()"><i class="fa-solid fa-id-card"></i>หน่วย / ผู้นำเสนอ / วันที่</button></div>
@@ -22615,13 +22753,7 @@ ${st.leader2Name}
             const m = document.createElement('div');
             m.id = 'pzMenuPop'; m.className = 'pz-menu'; m.dataset.kind = kind;
             if (kind === 'add') m.innerHTML = Object.keys(PZ_TYPES).map(k => `<button type="button" onclick="pzAdd('${k}')"><i class="fa-solid ${PZ_TYPES[k].icon}"></i>${PZ_TYPES[k].label}</button>`).join('');
-            else m.innerHTML = `
-                <button type="button" onclick="pzCloseMenu();pzExportPptx()"><i class="fa-solid fa-file-powerpoint"></i><span>PowerPoint (.pptx)<small>แก้ไขข้อความต่อได้ พร้อมบทพูดประกอบ</small></span></button>
-                <button type="button" onclick="pzCloseMenu();pzExportPdf()"><i class="fa-solid fa-file-pdf"></i><span>PDF (16:9)<small>ส่งต่อทาง LINE / อีเมล เปิดได้ทุกเครื่อง</small></span></button>
-                <button type="button" onclick="pzCloseMenu();pzExportPdf(true)"><i class="fa-solid fa-file-lines"></i><span>PDF เอกสารประกอบ (A4)<small>สไลด์หน้าละ 2 ภาพ สำหรับแจกผู้เข้าประชุม</small></span></button>
-                <button type="button" onclick="pzCloseMenu();pzPrint()"><i class="fa-solid fa-print"></i><span>พิมพ์<small>กระดาษ A4 แนวนอน หน้าละ 1 สไลด์</small></span></button>
-                <button type="button" onclick="pzCloseMenu();pzExportImages()"><i class="fa-regular fa-images"></i><span>ภาพ JPG ทุกสไลด์<small>บันทึก / แชร์ทีละภาพ</small></span></button>
-                <button type="button" onclick="pzCloseMenu();pzExportNotes()"><i class="fa-solid fa-microphone-lines"></i><span>บทพูดประกอบ (.txt)<small>สำหรับซ้อมการนำเสนอ</small></span></button>`;
+            else return;
             const r = btn.getBoundingClientRect();
             m.style.position = 'fixed';
             m.style.top = Math.min(window.innerHeight - 20, r.bottom + 6) + 'px';
@@ -22811,8 +22943,8 @@ ${st.leader2Name}
         }
         const pzAllIdx = (deck) => deck.slides.map((s, i) => i);
         const pzFileBase = (deck) => safeFileName(pzClip(deck.title || 'สไลด์นำเสนอ', 60).replace(/…$/, ''));
-        async function pzRunExport(label, fn) {
-            const deck = pzDeck();
+        async function pzRunExport(label, fn, dk) {
+            const deck = dk || pzDeck();
             if (!deck) return;
             if (pzBusy) return;
             pzBusy = true;
@@ -22828,7 +22960,7 @@ ${st.leader2Name}
                 openQuickImageSrc(u, `สไลด์ที่ ${pzSel + 1} — ${deck.slides[pzSel].title || ''}`, `${pzFileBase(deck)}_สไลด์${pzSel + 1}.jpg`);
             });
         }
-        function pzExportImages() {
+        function pzExportImages(dk) {
             pzRunExport('บันทึกภาพ', async (deck) => {
                 const urls = await pzSlidesToImages(deck, pzAllIdx(deck), 1.6, pzToast);
                 pzToast('');
@@ -22836,9 +22968,9 @@ ${st.leader2Name}
                 if (isMobile && typeof shareImagesToLine === 'function') { await shareImagesToLine(urls, pzFileBase(deck)); return; }
                 for (let i = 0; i < urls.length; i++) { downloadDataUrl(urls[i], `${pzFileBase(deck)}_${pad2(i + 1)}.jpg`, true); await new Promise(r => setTimeout(r, 350)); }
                 showStatusPopup('บันทึกภาพเรียบร้อย', `บันทึกภาพ ${urls.length} สไลด์ลงในเครื่องแล้ว`, 'success', 2400);
-            });
+            }, dk);
         }
-        function pzExportPdf(handout) {
+        function pzExportPdf(handout, dk) {
             pzRunExport('บันทึก PDF', async (deck) => {
                 if (!window.jspdf) throw new Error('ไม่พบไลบรารีสร้าง PDF กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
                 const urls = await pzSlidesToImages(deck, pzAllIdx(deck), handout ? 1.25 : 1.6, pzToast);
@@ -22866,7 +22998,7 @@ ${st.leader2Name}
                 }
                 pdf.save(`${pzFileBase(deck)}${handout ? '_เอกสารประกอบ' : ''}.pdf`);
                 showStatusPopup('บันทึก PDF เรียบร้อย', `${urls.length} สไลด์ ${handout ? '(A4 หน้าละ 2 สไลด์)' : '(16:9)'}`, 'success', 2400);
-            });
+            }, dk);
         }
         // หัวกระดาษเอกสารประกอบ (ภาษาไทยวาดลงภาพ เพราะฟอนต์ PDF มาตรฐานไม่มีอักษรไทย)
         async function pzHandoutHead(deck) {
@@ -22883,7 +23015,7 @@ ${st.leader2Name}
                 return cv.toDataURL('image/png');
             } catch (e) { return null; }
         }
-        function pzPrint() {
+        function pzPrint(dk) {
             pzRunExport('พิมพ์', async (deck) => {
                 const urls = await pzSlidesToImages(deck, pzAllIdx(deck), 1.6, pzToast);
                 pzToast('กำลังเตรียมพิมพ์...');
@@ -22904,10 +23036,9 @@ ${st.leader2Name}
                 await new Promise(r => setTimeout(r, 200));
                 try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (e) {}
                 setTimeout(() => ifr.remove(), 5000);
-            });
+            }, dk);
         }
-        function pzExportNotes() {
-            const deck = pzDeck(); if (!deck) return;
+        function pzNotesText(deck) {
             const lines = [`${deck.title}`, `${(deck.meta || {}).presenter || ''}${(deck.meta || {}).date ? '  ' + pzThaiDateFull(deck.meta.date) : ''}`.trim(), ''];
             deck.slides.forEach((s, i) => {
                 lines.push(`สไลด์ ${i + 1}: ${s.title || (PZ_TYPES[s.type] || {}).label || ''}`);
@@ -22915,13 +23046,17 @@ ${st.leader2Name}
                 if (s.notes) lines.push(`  [บทพูด] ${s.notes}`);
                 lines.push('');
             });
-            const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+            return lines.join('\r\n');
+        }
+        function pzExportNotes(dk) {
+            const deck = dk || pzDeck(); if (!deck) return;
+            const blob = new Blob(['﻿' + pzNotesText(deck)], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             downloadDataUrl(url, `${pzFileBase(deck)}_บทพูด.txt`);
             setTimeout(() => URL.revokeObjectURL(url), 4000);
         }
         // ---------- PowerPoint (.pptx) — สร้างกล่องข้อความ ตาราง แผนภูมิจริง แก้ไขต่อใน PowerPoint ได้ ----------
-        function pzExportPptx() {
+        function pzExportPptx(dk) {
             pzRunExport('สร้าง PowerPoint', async (deck) => {
                 pzToast('กำลังสร้างไฟล์ PowerPoint...');
                 await loadScriptOnce(PZ_CDN.pptx);
@@ -23059,15 +23194,16 @@ ${st.leader2Name}
                             const colW = len.map(l => Math.max(0.7, bw * l / tot));
                             const sc = bw / colW.reduce((a, b) => a + b, 0);
                             const isNum = (c) => rows.length && rows.filter(r => pzIsNumCell(r[c])).length >= Math.max(1, rows.filter(r => String(r[c] || '').trim()).length * 0.7);
+                            const isCtr = (c) => isNum(c) || rows.every(r => String(r[c] == null ? '' : r[c]).split('\n').every(x => x.trim().length <= 16));
                             const tb = [];
-                            if (head.length) tb.push(Array.from({ length: nc }, (_, c) => ({ text: String(head[c] || ''), options: { bold: true, color: C(T.onpr), fill: { color: C(T.primary) }, align: isNum(c) ? 'right' : 'left' } })));
+                            if (head.length) tb.push(Array.from({ length: nc }, (_, c) => ({ text: String(head[c] || ''), options: { bold: true, color: C(T.onpr), fill: { color: C(T.primary) }, align: 'center', valign: 'middle' } })));
                             rows.forEach((r, ri) => {
                                 const totRow = ri === rows.length - 1 && /^(รวม|ทั้งหมด|total)/i.test(String(r[0] || ''));
                                 tb.push(Array.from({ length: nc }, (_, c) => {
                                     const v = String(r[c] == null ? '' : r[c]);
                                     const ls = v.split('\n');
                                     const text = ls.length > 1 ? [{ text: ls[0], options: { bold: true, color: C(T.primary), breakLine: true } }, { text: ls.slice(1).join('\n'), options: { color: C(T.ink) } }] : v;
-                                    return { text, options: { color: C(totRow ? T.primary : T.ink), bold: totRow, align: isNum(c) ? 'right' : 'left', fill: { color: C(totRow || ri % 2 ? T.soft : T.bg) } } };
+                                    return { text, options: { color: C(totRow ? T.primary : T.ink), bold: totRow, align: isCtr(c) ? 'center' : 'left', valign: 'middle', fill: { color: C(totRow || ri % 2 ? T.soft : T.bg) } } };
                                 }));
                             });
                             sl.addTable(tb, { x: bx, y: by, w: bw, colW: colW.map(w => w * sc), fontFace: F, fontSize: fs, valign: 'top', border: { type: 'solid', pt: 0.6, color: C(T.line) }, margin: 0.05, autoPage: false });
@@ -23164,7 +23300,7 @@ ${st.leader2Name}
                 pzToast('กำลังบันทึกไฟล์...');
                 await P.writeFile({ fileName: `${pzFileBase(deck)}.pptx` });
                 showStatusPopup('สร้าง PowerPoint เรียบร้อย', `${n} สไลด์ — เปิดแก้ไขต่อใน PowerPoint / Keynote / Google Slides ได้ พร้อมบทพูดประกอบ`, 'success', 2800);
-            });
+            }, dk);
         }
 
         // ---------- การ์ดบนหน้าแรก / ค้นหาทั่วระบบ ----------
@@ -23190,6 +23326,978 @@ ${st.leader2Name}
                 keywords: `นำเสนอ สไลด์ presentation ${d.title} ${d.slides.map(s => s.title || '').join(' ')}`,
                 action: () => navigate('present', { id: d.id })
             }));
+        }
+    </script>
+    <script>
+        // =====================================================================
+        // v2.28.0: นำเสนอ — สรุปหน้าเดียว (One-page summary) + ดูตัวอย่างก่อนส่งออกทุกรูปแบบ
+        //   - สรุปจากสไลด์ในชุด (แก้ไขสไลด์แล้วสรุปเปลี่ยนตาม) เลือกได้ 5 รูปแบบ × สีตามรูปแบบสไลด์
+        //   - ย่อตัวอักษรเองให้พอดี 1 หน้าเสมอ • ปรับหัวเรื่อง / สาระสำคัญ / ข้อเสนอ เฉพาะในสรุปได้
+        //   - ส่งออก: พิมพ์ / PDF / ภาพ JPG • ทั้งชุดสไลด์: ดูตัวอย่างหน้ากระดาษ และเลือกสไลด์ที่จะรวมได้
+        // =====================================================================
+        const PZ_OP_LAYOUTS = {
+            memo: { name: 'บันทึกสรุปเรื่อง', desc: 'แบบหนังสือราชการ เรียงหัวข้อ ๑ ๒ ๓', paper: 'p', icon: 'fa-file-lines' },
+            table: { name: 'ตารางสรุปเรื่อง', desc: 'หัวข้อซ้าย รายละเอียดขวา อ่านง่าย', paper: 'p', icon: 'fa-table-list' },
+            brief: { name: 'สรุปผู้บริหาร', desc: 'Executive Brief ตัวเลขเด่น 2 คอลัมน์', paper: 'p', icon: 'fa-newspaper' },
+            board: { name: 'แผ่นสรุปภาพรวม', desc: 'A4 แนวนอน 3 คอลัมน์ เห็นครบในแผ่นเดียว', paper: 'l', icon: 'fa-table-columns' },
+            slide: { name: 'สไลด์สรุป 1 หน้า', desc: '16:9 ฉายขึ้นจอ / ส่งทาง LINE', paper: 's', icon: 'fa-display' }
+        };
+        const PZ_OP_PAPER = {
+            p: { w: 794, h: 1123, mm: [210, 297], label: 'A4 แนวตั้ง', mx: 62, my: 50, b: 15.5 },
+            l: { w: 1123, h: 794, mm: [297, 210], label: 'A4 แนวนอน', mx: 50, my: 40, b: 14 },
+            s: { w: 1280, h: 720, mm: null, label: 'สไลด์ 16:9', mx: 54, my: 30, b: 19 }
+        };
+        const PZ_OP_SHOW = [
+            ['points', 'สาระสำคัญ', 'fa-star'], ['stats', 'ตัวเลขสำคัญ', 'fa-hashtag'],
+            ['sections', 'ข้อเท็จจริง / รายละเอียด', 'fa-list-ul'], ['data', 'ตาราง / แผนภูมิ', 'fa-chart-column'],
+            ['timeline', 'กำหนดการ / ลำดับเวลา', 'fa-timeline'], ['proposal', 'ข้อเสนอเพื่อพิจารณา', 'fa-gavel'],
+            ['decision', 'ช่องความเห็น / ข้อสั่งการ', 'fa-square-check'], ['sign', 'ช่องลงชื่อผู้นำเสนอ', 'fa-signature']
+        ];
+        const PZ_OP_FZ = [{ v: 0, l: 'อัตโนมัติ', s: 'ขยายเต็มหน้า' }, { v: 0.9, l: 'เล็ก' }, { v: 1, l: 'ปกติ' }, { v: 1.15, l: 'ใหญ่' }, { v: 1.3, l: 'ใหญ่มาก' }];
+        const pzTh = (n) => String(n).replace(/\d/g, d => '๐๑๒๓๔๕๖๗๘๙'[d]);
+        function pzOpOpts(deck) {
+            const g = lsJSON('hanuman_pz_onepage', {}) || {};
+            const o = Object.assign({ layout: 'memo', fz: 0, items: 5, show: {} }, g, (deck && deck.onepage) || {});
+            if (!PZ_OP_LAYOUTS[o.layout]) o.layout = 'memo';
+            if (!PZ_THEMES[o.theme]) o.theme = (deck && PZ_THEMES[deck.theme]) ? deck.theme : 'navy';
+            o.show = Object.assign({}, ...PZ_OP_SHOW.map(([k]) => ({ [k]: true })), g.show || {}, ((deck && deck.onepage) || {}).show || {});
+            ['title', 'points', 'proposal'].forEach(k => { if (typeof o[k] !== 'string') o[k] = ''; });
+            return o;
+        }
+
+        // ---------- ดึงสาระจากสไลด์ ----------
+        function pzOpData(deck, o) {
+            const S = deck.slides || [], A = deck.analysis || {}, AM = A.meta || {};
+            const lim = +o.items > 0 ? +o.items : 99;
+            const clean = (a) => (a || []).map(x => String(x == null ? '' : x).trim()).filter(Boolean);
+            const top = (a) => clean(a).filter(x => !pzIsSub(x)).map(pzStripNo).filter(Boolean);
+            const one = (t) => S.find(s => s.type === t);
+            const cover = one('cover') || {};
+            const sum = one('summary');
+            const lines = (t) => String(t || '').split('\n').map(x => pzStripNo(x)).filter(Boolean);
+            let points = o.points.trim() ? lines(o.points) : (sum ? top(sum.items) : top(A.keyPoints && A.keyPoints.length ? A.keyPoints : A.insights));
+            const key = one('keymsg');
+            const seen = new Set();
+            const stats = [];
+            S.filter(s => s.type === 'stats').forEach(s => (s.stats || []).forEach(x => {
+                if (!x || !String(x.value || '').trim()) return;
+                const k = String(x.label || '') + '|' + String(x.value);
+                if (!seen.has(k)) { seen.add(k); stats.push(x); }
+            }));
+            const sections = S.filter(s => s.type === 'bullets' || s.type === 'twocol').map(s => {
+                const items = s.type === 'twocol'
+                    ? [s.left, s.right].filter(c => c && (c.head || (c.items || []).length)).map(c => `${c.head ? c.head + ': ' : ''}${top(c.items).join(' • ')}`)
+                    : top(s.items);
+                return { title: s.title || '', items: items.slice(0, lim) };
+            }).filter(x => x.items.length);
+            if (!points.length && !sum) {
+                // ไม่มีสไลด์สรุป → ใช้ประเด็นแรกของแต่ละหัวข้อเป็นสาระสำคัญ
+                points = sections.map(x => x.items[0]).filter(Boolean);
+            }
+            const ch = one('chart'), tb = one('table');
+            let data = null;
+            if (ch && (ch.labels || []).some(l => String(l || '').trim())) {
+                const ix = (ch.labels || []).map((l, i) => i).filter(i => String(ch.labels[i] || '').trim());
+                data = { kind: 'chart', title: ch.title || 'แผนภูมิ', labels: ix.map(i => ch.labels[i]), values: ix.map(i => +(ch.values || [])[i] || 0), unit: ch.unit || '', note: ch.text || '' };
+            }
+            else if (tb && ((tb.rows || []).length || (tb.head || []).length)) data = { kind: 'table', title: tb.title || 'ตาราง', head: tb.head || [], rows: (tb.rows || []).slice(0, Math.max(6, lim + 3)), more: Math.max(0, (tb.rows || []).length - Math.max(6, lim + 3)) };
+            const tl = one('timeline');
+            const pro = one('proposal');
+            const proposal = o.proposal.trim() ? lines(o.proposal) : (pro ? top(pro.items) : []);
+            const ref = [AM.no && `ที่ ${AM.no}`, AM.date && `ลงวันที่ ${AM.date}`].filter(Boolean).join(' ');
+            return {
+                title: o.title.trim() || cover.title || deck.title || '',
+                subject: o.title.trim() || AM.subject || cover.title || deck.title || '',
+                subtitle: cover.subtitle || '',
+                to: AM.to || '',
+                ref: ref ? `หนังสือ${AM.from ? ' ' + AM.from : ''} ${ref}`.trim() : '',
+                points: points.slice(0, lim),
+                key: key && key.text ? key.text : '',
+                stats: stats.slice(0, 6),
+                sections: sections.slice(0, 6),
+                data,
+                timeline: tl ? { title: tl.title || 'กำหนดการ', items: (tl.timeline || []).filter(x => x && (x.when || x.text)).slice(0, lim + 2) } : null,
+                proposal: proposal.slice(0, lim + 1)
+            };
+        }
+
+        // ---------- สร้างหน้าสรุป (HTML ขนาดจริง) ----------
+        function pzOpHtml(deck, o) {
+            const L = PZ_OP_LAYOUTS[o.layout] || PZ_OP_LAYOUTS.memo, P = PZ_OP_PAPER[L.paper];
+            const T = PZ_THEMES[o.theme] || pzTheme(deck), M = deck.meta || {};
+            const D = pzOpData(deck, o), V = o.show || {};
+            const dateTx = M.date ? (pzThaiDateFull(M.date) || M.date) : '';
+            const list = (a) => a.length ? `<ul class="op-ul">${a.map(t => `<li><span class="d"></span>${pzRich(t)}</li>`).join('')}</ul>` : '';
+            const olist = (a) => a.length ? `<ol class="op-ol">${a.map((t, i) => `<li><span class="n">${i + 1}.</span>${pzRich(t)}</li>`).join('')}</ol>` : '';
+            const has = {
+                points: V.points && (D.points.length || D.key), stats: V.stats && D.stats.length, sections: V.sections && D.sections.length,
+                data: V.data && D.data, timeline: V.timeline && D.timeline && D.timeline.items.length, proposal: V.proposal && D.proposal.length
+            };
+            const pointsHtml = () => `${list(D.points)}${D.key ? `<div class="op-key">${pzE(D.key)}</div>` : ''}`;
+            const statsHtml = (maxC) => { const n = D.stats.length; const c = Math.min(maxC || 4, n <= 4 ? n : (n <= 6 ? 3 : 4)); return `<div class="op-stats" style="--c:${c}">${D.stats.map(x => { const [v, u] = pzSplitVal(x.value); return `<div class="op-stat"><div class="v">${pzE(v)}${u ? `<small>${pzE(u)}</small>` : ''}</div><div class="l">${pzE(x.label || '')}</div></div>`; }).join('')}</div>`; };
+            const dataHtml = () => {
+                const d = D.data;
+                if (d.kind === 'chart') {
+                    const n = Math.min(d.labels.length, d.values.length, 10), vals = d.values.slice(0, n);
+                    const max = Math.max(1, ...vals), topv = Math.max(...vals), total = vals.reduce((a, b) => a + b, 0);
+                    return `<div class="op-ch">${d.labels.slice(0, n).map((l, i) => `<div class="op-cr${vals[i] === topv && topv > 0 ? ' top' : ''}"><div class="l">${pzE(l)}</div><div class="t"><i style="width:${Math.max(0.5, vals[i] / max * 100).toFixed(1)}%"></i></div><div class="v">${pzNum(vals[i])}</div></div>`).join('')}</div><div class="op-cnote">${pzE(d.note || `รวม ${pzNum(total)}${d.unit ? ' ' + d.unit : ''}`)}</div>`;
+                }
+                const nc = Math.min(6, Math.max(d.head.length, ...d.rows.map(r => r.length), 1));
+                const numCol = Array.from({ length: nc }, (_, c) => d.rows.length > 0 && d.rows.filter(r => pzIsNumCell(r[c])).length >= Math.max(1, d.rows.filter(r => String(r[c] == null ? '' : r[c]).trim()).length * 0.7));
+                const cell = (v) => pzE(String(v == null ? '' : v).replace(/\n+/g, ' '));
+                return `<table class="op-tb">${d.head.length ? `<thead><tr>${Array.from({ length: nc }, (_, c) => `<th class="${numCol[c] ? 'num' : ''}">${cell(d.head[c])}</th>`).join('')}</tr></thead>` : ''}<tbody>${d.rows.map((r, i) => `<tr class="${i === d.rows.length - 1 && /^(รวม|ทั้งหมด|total)/i.test(String(r[0] || '').trim()) ? 'tot' : ''}">${Array.from({ length: nc }, (_, c) => `<td class="${numCol[c] ? 'num' : ''}">${cell(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>${d.more ? `<div class="op-cnote">และอีก ${d.more} รายการ (ดูรายละเอียดในสไลด์)</div>` : ''}`;
+            };
+            const tlHtml = () => `<div class="op-tl">${D.timeline.items.map(x => `<div class="w">${pzE(x.when || '')}</div><div>${pzRich(x.text || '')}</div>`).join('')}</div>`;
+            const decInner = (compact) => `<div class="h">ความเห็น / ข้อสั่งการของผู้บังคับบัญชา</div><div class="o"><span><span class="op-bx"></span>ทราบ</span><span><span class="op-bx"></span>เห็นชอบ</span><span><span class="op-bx"></span>อนุมัติ</span><span><span class="op-bx"></span>ไม่อนุมัติ</span><span><span class="op-bx"></span>อื่น ๆ</span></div>${compact ? '' : '<div class="op-dl"></div><div class="op-dl"></div>'}`;
+            const decHtml = (compact) => V.decision ? `<div class="op-dec">${decInner(compact)}</div>` : '';
+            const signHtml = () => V.sign ? `<div class="op-sgn"><div><div class="ln"></div>(${pzE(M.presenter || '.................................................')})<br>ผู้นำเสนอ</div></div>` : '';
+            const secBlocks = (numPrefix) => D.sections.map((s, j) => `<div class="op-h2">${numPrefix ? `${numPrefix}.${pzTh(j + 1)} ` : ''}${pzE(s.title)}</div>${list(s.items)}`).join('');
+            const card = (title, body, cls) => `<div class="op-card ${cls || ''}"><div class="op-ct">${pzE(title)}</div>${body}</div>`;
+            const band = (eb, center) => `<div class="op-band${center ? ' c' : ''}">${eb ? `<div class="eb">${pzE(eb)}</div>` : ''}<div class="tt">${pzE(D.title)}</div>${[D.subtitle, M.unit && !center ? '' : '', [dateTx, M.presenter].filter(Boolean).join(' • ')].filter(Boolean).length ? `<div class="sb">${pzE([D.subtitle, [dateTx, M.presenter && 'ผู้นำเสนอ ' + M.presenter].filter(Boolean).join(' • ')].filter(Boolean).join(' — '))}</div>` : ''}</div>`;
+            let inner = '';
+            if (o.layout === 'memo') {
+                let k = 0;
+                const H = (t) => `<div class="op-h"><span class="n">${pzTh(++k)}.</span><span>${pzE(t)}</span></div>`;
+                inner = `<div class="op-mhd"><div class="op-crest"><i class="fa-solid fa-shield-halved"></i></div><div class="op-mt">บันทึกสรุปเรื่องเพื่อนำเรียน</div>${M.unit ? `<div class="op-mu">${pzE(M.unit)}</div>` : ''}</div>
+                    <div class="op-dbl"></div>
+                    <div class="op-kv"><b>เรื่อง</b><span>${pzE(D.subject)}</span>${D.to ? `<b>เรียน</b><span>${pzE(D.to)}</span>` : ''}${D.ref ? `<b>อ้างถึง</b><span>${pzE(D.ref)}</span>` : ''}${dateTx ? `<b>วันที่</b><span>${pzE(dateTx)}</span>` : ''}</div>
+                    ${has.points ? H('สาระสำคัญ') + `<div class="op-ind">${pointsHtml()}</div>` : ''}
+                    ${has.stats ? H('ข้อมูล / ตัวเลขสำคัญ') + `<div class="op-ind">${statsHtml(3)}</div>` : ''}
+                    ${has.sections ? H(D.sections.length === 1 ? D.sections[0].title || 'ข้อเท็จจริง' : 'ข้อเท็จจริง / รายละเอียด') + `<div class="op-ind">${D.sections.length === 1 ? list(D.sections[0].items) : secBlocks(pzTh(k))}</div>` : ''}
+                    ${has.data ? H(D.data.title) + `<div class="op-ind">${dataHtml()}</div>` : ''}
+                    ${has.timeline ? H(D.timeline.title) + `<div class="op-ind">${tlHtml()}</div>` : ''}
+                    ${has.proposal ? H('ข้อเสนอเพื่อพิจารณา') + `<div class="op-ind">${olist(D.proposal)}</div>` : ''}
+                    ${signHtml()}${decHtml()}`;
+            } else if (o.layout === 'table') {
+                const row = (h, b) => `<tr><th>${pzE(h)}</th><td>${b}</td></tr>`;
+                inner = `${band(M.unit || 'สรุปเรื่องเพื่อนำเรียนผู้บังคับบัญชา', true)}<div class="op-main">
+                    ${D.to || D.ref ? `<div class="op-kv">${D.to ? `<b>เรียน</b><span>${pzE(D.to)}</span>` : ''}${D.ref ? `<b>อ้างถึง</b><span>${pzE(D.ref)}</span>` : ''}</div>` : ''}
+                    <table class="op-tab"><tbody>
+                        ${has.points ? row('สาระสำคัญ', pointsHtml()) : ''}
+                        ${has.stats ? row('ตัวเลขสำคัญ', statsHtml(3)) : ''}
+                        ${has.sections ? D.sections.map(s => row(s.title || 'รายละเอียด', list(s.items))).join('') : ''}
+                        ${has.data ? row(D.data.title, dataHtml()) : ''}
+                        ${has.timeline ? row(D.timeline.title, tlHtml()) : ''}
+                        ${has.proposal ? row('ข้อเสนอเพื่อพิจารณา', olist(D.proposal)) : ''}
+                        ${V.decision ? row('ความเห็น / ข้อสั่งการ', `<div class="op-dec">${decInner().replace('<div class="h">ความเห็น / ข้อสั่งการของผู้บังคับบัญชา</div>', '')}</div>`) : ''}
+                    </tbody></table>${signHtml()}</div>`;
+            } else if (o.layout === 'brief') {
+                const side = [has.data && card(D.data.title, dataHtml()), has.timeline && card(D.timeline.title, tlHtml())].filter(Boolean);
+                inner = `${band(['สรุปสำหรับผู้บังคับบัญชา', M.unit].filter(Boolean).join(' • '))}<div class="op-main op-stack">
+                    ${has.stats ? statsHtml(4) : ''}
+                    ${has.points ? `<div class="op-sum"><div class="op-ct" style="border:0;margin-bottom:.15em;padding:0">สาระสำคัญ</div>${pointsHtml()}</div>` : ''}
+                    ${has.sections ? `<div class="${D.sections.length > 1 ? 'op-g2' : ''}">${D.sections.map(s => card(s.title || 'รายละเอียด', list(s.items))).join('')}</div>` : ''}
+                    ${side.length ? `<div class="${side.length > 1 ? 'op-g2' : ''}">${side.join('')}</div>` : ''}
+                    ${has.proposal || V.decision ? card('ข้อเสนอเพื่อพิจารณา', `${has.proposal ? olist(D.proposal) : ''}${decHtml(true)}`, 'pro') : ''}
+                    ${signHtml()}</div>`;
+            } else if (o.layout === 'board') {
+                const c1 = [has.points && card('สาระสำคัญ', pointsHtml()), (has.proposal || V.decision) && card('ข้อเสนอเพื่อพิจารณา', `${has.proposal ? olist(D.proposal) : ''}${decHtml(true)}`, 'pro')].filter(Boolean);
+                const secs = has.sections ? D.sections.map(s => card(s.title || 'รายละเอียด', list(s.items))) : [];
+                let c3 = [has.data && card(D.data.title, dataHtml()), has.timeline && card(D.timeline.title, tlHtml())].filter(Boolean);
+                let c2 = secs;
+                if (!c3.length && secs.length > 1) { c2 = secs.filter((x, i) => i % 2 === 0); c3 = secs.filter((x, i) => i % 2 === 1); }
+                const cols = [c1, c2, c3].filter(c => c.length);
+                inner = `${band(['สรุปภาพรวมเพื่อนำเรียนผู้บังคับบัญชา', M.unit].filter(Boolean).join(' • '))}<div class="op-main op-stack">
+                    ${has.stats ? statsHtml(6).replace('--c:', '--c:' + Math.min(6, D.stats.length) + ';--x:') : ''}
+                    <div class="${cols.length === 3 ? 'op-g3' : (cols.length === 2 ? 'op-g2' : '')}">${cols.map(c => `<div class="op-stack">${c.join('')}</div>`).join('')}</div>
+                    ${signHtml()}</div>`;
+            } else {
+                const left = has.points ? card('สาระสำคัญ', pointsHtml()) : (has.sections ? card(D.sections[0].title || 'รายละเอียด', list(D.sections[0].items)) : '');
+                const right = has.proposal ? card('ข้อเสนอเพื่อพิจารณา', `${olist(D.proposal)}${decHtml(true)}`, 'pro')
+                    : (has.data ? card(D.data.title, dataHtml()) : (has.timeline ? card(D.timeline.title, tlHtml()) : (has.points && has.sections ? card(D.sections[0].title || 'รายละเอียด', list(D.sections[0].items)) : '')));
+                inner = `${band(['สรุปการนำเสนอ', M.unit].filter(Boolean).join(' • '))}<div class="op-main op-stack">
+                    ${has.stats ? statsHtml(4).replace(/--c:\d+/, '--c:' + Math.min(4, D.stats.length)) : ''}
+                    <div class="${left && right ? 'op-g2' : ''}">${left}${right}</div></div>`;
+                if (has.stats && D.stats.length > 4) inner = inner.replace(/(<div class="op-stats"[^>]*>)((?:<div class="op-stat">.*?<\/div><\/div>){4}).*?(<\/div>)(\s*<div class="op-g2|\s*<div class="")/s, '$1$2$3$4');
+            }
+            const cls = M.cls ? `<div class="op-cls t">${pzE(M.cls)}</div><div class="op-cls b">${pzE(M.cls)}</div>` : '';
+            const foot = `<div class="op-ft"><span>${pzE(M.unit || '')}</span><span>${pzE([M.presenter && 'ผู้นำเสนอ ' + M.presenter, dateTx].filter(Boolean).join(' • '))}</span></div>`;
+            const flush = o.layout !== 'memo';
+            return `<div class="op-page op-${o.layout}${flush ? ' op-flush' : ''}${deck.font === 'prompt' ? ' op-f-prompt' : ''}" data-fz="${+o.fz ? (+o.fz).toFixed(2) : 'auto'}" style="${pzVars(T)};width:${P.w}px;height:${P.h}px;--mx:${P.mx}px;--my:${P.my + (M.cls && !flush ? 18 : 0)}px;--b:${P.b}px">${cls}<div class="op-in"><div class="op-fitbox"><div class="op-fit">${inner}</div></div>${foot}</div></div>`;
+        }
+        // ย่อตัวอักษรจนพอดี 1 หน้า (เรียกหลังวางลงหน้าเว็บแล้ว)
+        function pzOpFit(page) {
+            const box = page.querySelector('.op-fitbox'), fit = page.querySelector('.op-fit');
+            // อัตโนมัติ = เริ่มจากตัวใหญ่ แล้วย่อจนพอดีหน้า (ตัวอักษรใหญ่ที่สุดเท่าที่ใส่ได้ 1 หน้า)
+            let fz = page.dataset.fz === 'auto' ? 1.5 : (+page.dataset.fz || 1), g = 0;
+            page.style.setProperty('--fz', fz);
+            while (fit.offsetHeight > box.clientHeight + 1 && fz > 0.55 && g++ < 80) {
+                fz = Math.round((fz - 0.02) * 100) / 100;
+                page.style.setProperty('--fz', fz);
+            }
+            return { fz, over: fit.offsetHeight > box.clientHeight + 1 };
+        }
+
+        // ---------- หน้าต่างส่งออก / ดูตัวอย่าง ----------
+        let _pzX = null, _pzXTimer = null;
+        const pzOpRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => pzOpScale()) : null;
+        function pzExportModal(tab) {
+            const deck = pzDeck();
+            if (!deck) return;
+            pzCloseMenu();
+            _pzX = { tab: ['one', 'xl'].includes(tab) ? tab : 'slides', fmt: (_pzX && _pzX.fmt) || 'pdf', skip: new Set(), zoom: false };
+            openModal(`ส่งออก / พิมพ์ — ${pzClip(deck.title, 46)}`, `
+                <div class="pzx-tabs">
+                    <button type="button" data-t="slides" onclick="pzXTab('slides')"><i class="fa-solid fa-layer-group mr-1.5"></i>สไลด์ทั้งชุด</button>
+                    <button type="button" data-t="one" onclick="pzXTab('one')"><i class="fa-solid fa-file-invoice mr-1.5"></i>สรุปหน้าเดียว</button>
+                    <button type="button" data-t="xl" onclick="pzXTab('xl')"><i class="fa-solid fa-file-excel mr-1.5"></i>Excel</button>
+                </div>
+                <div id="pzXBody"></div>`, { type: 'pzExport' });
+            setModalWide('xl');
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+            pzXTab(_pzX.tab);
+        }
+        function pzXOpen() { return !!(_pzX && currentModalContext && currentModalContext.type === 'pzExport' && document.getElementById('pzXBody')); }
+        function pzXTab(t) {
+            if (!_pzX) return;
+            _pzX.tab = t;
+            document.querySelectorAll('.pzx-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+            if (pzOpRO) pzOpRO.disconnect();
+            if (t === 'one') pzXRenderOne(); else if (t === 'xl') pzXRenderXl(); else pzXRenderSlides();
+        }
+        const pzXSeg = (name, items, cur, fn) => `<div class="oa4-seg">${items.map(it => `<label><input type="radio" name="${name}" value="${it.v}" ${String(cur) === String(it.v) ? 'checked' : ''} onchange="${fn}(this.value)"><span>${it.l}${it.s ? `<small>${it.s}</small>` : ''}</span></label>`).join('')}</div>`;
+
+        // ----- แท็บ: สไลด์ทั้งชุด -----
+        const PZ_X_FMTS = [
+            { v: 'pdf', l: '<i class="fa-solid fa-file-pdf"></i> PDF 16:9', s: 'ส่งต่อ LINE / อีเมล', btn: 'บันทึก PDF', icon: 'fa-file-pdf' },
+            { v: 'pptx', l: '<i class="fa-solid fa-file-powerpoint"></i> PowerPoint', s: 'แก้ไขต่อได้ + บทพูด', btn: 'บันทึก PowerPoint', icon: 'fa-file-powerpoint' },
+            { v: 'handout', l: '<i class="fa-solid fa-file-lines"></i> เอกสารประกอบ', s: 'PDF A4 หน้าละ 2 สไลด์', btn: 'บันทึก PDF เอกสารประกอบ', icon: 'fa-file-lines' },
+            { v: 'print', l: '<i class="fa-solid fa-print"></i> พิมพ์', s: 'A4 แนวนอน หน้าละ 1 สไลด์', btn: 'พิมพ์', icon: 'fa-print' },
+            { v: 'jpg', l: '<i class="fa-regular fa-images"></i> ภาพ JPG', s: 'ทีละสไลด์', btn: 'บันทึกภาพ', icon: 'fa-images' },
+            { v: 'notes', l: '<i class="fa-solid fa-microphone-lines"></i> บทพูด', s: 'ไฟล์ .txt ซ้อมนำเสนอ', btn: 'บันทึกบทพูด', icon: 'fa-microphone-lines' }
+        ];
+        function pzXRenderSlides() {
+            const deck = pzDeck(), body = document.getElementById('pzXBody');
+            if (!deck || !body) return;
+            const f = PZ_X_FMTS.find(x => x.v === _pzX.fmt) || PZ_X_FMTS[0];
+            body.innerHTML = `<div class="oa4-grid">
+                    <div class="space-y-3.5">
+                        <div class="pzx-fmt"><span class="oa4-lbl"><i class="fa-solid fa-file-export text-gold-600 mr-1"></i>รูปแบบไฟล์</span>${pzXSeg('pzx_fmt', PZ_X_FMTS, _pzX.fmt, 'pzXFmt')}</div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-list-check text-gold-600 mr-1"></i>สไลด์ที่จะรวมในไฟล์</span>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" class="pz-tb-btn" onclick="pzXPick('all')"><i class="fa-solid fa-check-double"></i>ทุกสไลด์</button>
+                                <button type="button" class="pz-tb-btn" onclick="pzXPick('body')"><i class="fa-solid fa-scissors"></i>ไม่รวมปก / ปิด</button>
+                                <button type="button" class="pz-tb-btn" onclick="pzXPick('cur')"><i class="fa-regular fa-square-check"></i>เฉพาะสไลด์ที่ ${pzSel + 1}</button>
+                            </div>
+                            <div class="text-[11px] text-gray-500 mt-1.5">แตะช่องติ๊กบนภาพตัวอย่างเพื่อเลือก / ไม่เลือกทีละสไลด์</div></div>
+                        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[12px] text-amber-900 font-body"><i class="fa-solid fa-lightbulb mr-1"></i>ต้องการ “สรุปหน้าเดียว” สำหรับเสนอผู้บังคับบัญชา — เลือกแท็บ <b>สรุปหน้าเดียว</b> ด้านบน</div>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                            <span class="oa4-lbl" style="margin:0"><i class="fa-solid fa-eye text-gold-600 mr-1"></i>ตัวอย่างก่อนส่งออก</span>
+                            <span id="pzx_info" class="text-[11px] text-gray-500"></span>
+                        </div>
+                        <div id="pzx_pv" class="oa4-pv"></div>
+                        <button type="button" id="pzx_go" onclick="pzXDo(this)" class="w-full mt-3 py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-sm shadow flex items-center justify-center"><i class="fa-solid ${f.icon} mr-1.5"></i>${f.btn}</button>
+                    </div>
+                </div>`;
+            pzXPreviewSlides();
+        }
+        function pzXFmt(v) {
+            _pzX.fmt = v;
+            const f = PZ_X_FMTS.find(x => x.v === v) || PZ_X_FMTS[0];
+            const b = document.getElementById('pzx_go');
+            if (b) b.innerHTML = `<i class="fa-solid ${f.icon} mr-1.5"></i>${f.btn}`;
+            pzXPreviewSlides();
+        }
+        function pzXPick(k) {
+            const deck = pzDeck(); if (!deck) return;
+            _pzX.skip = new Set();
+            deck.slides.forEach((s, i) => {
+                if (k === 'body' && ['cover', 'closing'].includes(s.type)) _pzX.skip.add(i);
+                if (k === 'cur' && i !== pzSel) _pzX.skip.add(i);
+            });
+            pzXPreviewSlides();
+        }
+        function pzXToggle(i, on) {
+            if (on) _pzX.skip.delete(i); else _pzX.skip.add(i);
+            const el = document.querySelector(`#pzx_pv .pzx-sl[data-i="${i}"]`);
+            if (el) el.classList.toggle('off', !on);
+            if (['handout', 'print'].includes(_pzX.fmt)) pzXPreviewSlides(); else pzXInfo();
+        }
+        function pzXDeck() {
+            const deck = pzDeck();
+            if (!deck) return null;
+            return Object.assign({}, deck, { slides: deck.slides.filter((s, i) => !_pzX.skip.has(i)) });
+        }
+        function pzXInfo() {
+            const deck = pzDeck(), el = document.getElementById('pzx_info');
+            if (!deck || !el) return;
+            const n = deck.slides.length - _pzX.skip.size;
+            const pages = _pzX.fmt === 'handout' ? Math.ceil(n / 2) : n;
+            el.innerHTML = _pzX.fmt === 'notes' ? `${n} สไลด์` : `เลือก <b class="text-navy-900">${n}</b> จาก ${deck.slides.length} สไลด์${['handout', 'print', 'pdf'].includes(_pzX.fmt) ? ` • ${pages} หน้า` : ''}`;
+        }
+        function pzXPreviewSlides() {
+            const deck = pzDeck(), pv = document.getElementById('pzx_pv');
+            if (!deck || !pv) return;
+            const fmt = _pzX.fmt;
+            const tag = (i) => `<label class="tg" onclick="event.stopPropagation()"><input type="checkbox" ${_pzX.skip.has(i) ? '' : 'checked'} onchange="pzXToggle(${i}, this.checked)">${i + 1}</label>`;
+            if (fmt === 'notes') {
+                pv.innerHTML = `<pre class="pzx-notes">${pzE(pzNotesText(pzXDeck()))}</pre>`;
+            } else if (fmt === 'handout') {
+                const d = pzXDeck(), M = d.meta || {};
+                const idx = deck.slides.map((s, i) => i).filter(i => !_pzX.skip.has(i));
+                const pages = [];
+                for (let k = 0; k < idx.length; k += 2) pages.push(idx.slice(k, k + 2));
+                const hd = `<div class="hd"><span>${pzE(pzClip(deck.title || '', 70))}</span><span class="${M.cls ? 'r' : ''}">${pzE([M.cls, M.date ? pzThaiDateFull(M.date) : ''].filter(Boolean).join('   '))}</span></div>`;
+                pv.innerHTML = pages.length ? pages.map((pg, p) => `<div class="pzx-a4 p">${hd}${pg.map(i => `<div class="hs">${pzFrameHtml(d, idx.indexOf(i))}<div class="lines"><i></i><i></i><i></i></div></div>`).join('')}<span class="oa4-pno">หน้า ${p + 1}/${pages.length}</span></div>`).join('') : pzXEmpty();
+            } else if (fmt === 'print') {
+                const d = pzXDeck();
+                pv.innerHTML = d.slides.length ? d.slides.map((s, k) => `<div class="pzx-a4 l">${pzFrameHtml(d, k)}<span class="oa4-pno">หน้า ${k + 1}/${d.slides.length}</span></div>`).join('') : pzXEmpty();
+            } else {
+                pv.innerHTML = `<div class="pzx-grid">${deck.slides.map((s, i) => `<div class="pzx-sl ${_pzX.skip.has(i) ? 'off' : ''}" data-i="${i}">${tag(i)}${pzFrameHtml(deck, i)}</div>`).join('')}</div>`;
+            }
+            pzMount(pv);
+            pzXInfo();
+        }
+        const pzXEmpty = () => '<div class="py-16 text-center text-sm text-amber-700"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ยังไม่ได้เลือกสไลด์</div>';
+        function pzXDo(btn) {
+            const d = pzXDeck();
+            if (!d) return;
+            if (!d.slides.length) { showStatusPopup('ยังไม่ได้เลือกสไลด์', 'เลือกอย่างน้อย 1 สไลด์', 'delete', 2200); return; }
+            const run = { pdf: () => pzExportPdf(false, d), handout: () => pzExportPdf(true, d), print: () => pzPrint(d), jpg: () => pzExportImages(d), pptx: () => pzExportPptx(d), notes: () => pzExportNotes(d) }[_pzX.fmt];
+            if (run) run();
+        }
+
+        // ----- แท็บ: สรุปหน้าเดียว -----
+        function pzXRenderOne() {
+            const deck = pzDeck(), body = document.getElementById('pzXBody');
+            if (!deck || !body) return;
+            const o = pzOpOpts(deck);
+            body.innerHTML = `<div class="oa4-grid">
+                    <div class="space-y-3.5">
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-swatchbook text-gold-600 mr-1"></i>รูปแบบสรุป</span>
+                            <div class="pzx-lays" id="pzo_lays">${Object.keys(PZ_OP_LAYOUTS).map(k => { const L = PZ_OP_LAYOUTS[k]; return `<button type="button" class="pz-opt ${k === o.layout ? 'on' : ''}" data-k="${k}" onclick="pzOpSet('layout','${k}')"><div class="nm"><i class="fa-solid ${L.icon} text-gold-600 mr-1"></i>${L.name}</div><div class="ds">${L.desc}</div><div class="ds" style="color:#a3803b">${PZ_OP_PAPER[L.paper].label}</div></button>`; }).join('')}</div></div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-palette text-gold-600 mr-1"></i>สี</span><div id="pzo_thm">${pzThemeGrid(o.theme, 'pzOpTheme')}</div></div>
+                        <div class="grid grid-cols-1 gap-3">
+                            <div><span class="oa4-lbl"><i class="fa-solid fa-text-height text-gold-600 mr-1"></i>ขนาดตัวอักษร</span>${pzXSeg('pzo_fz', PZ_OP_FZ.map(x => ({ v: x.v, l: x.l, s: x.s })), (PZ_OP_FZ.find(x => Math.abs(x.v - o.fz) < 0.01) || PZ_OP_FZ[0]).v, "pzOpSetNum.bind(null,'fz')")}</div>
+                            <div><span class="oa4-lbl"><i class="fa-solid fa-list-ol text-gold-600 mr-1"></i>ประเด็นต่อหัวข้อ</span>${pzXSeg('pzo_items', [{ v: 3, l: '3' }, { v: 5, l: '5' }, { v: 0, l: 'ทั้งหมด' }], o.items, "pzOpSetNum.bind(null,'items')")}</div>
+                        </div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-sliders text-gold-600 mr-1"></i>เนื้อหาที่แสดง</span>
+                            <div class="pzx-chks">${PZ_OP_SHOW.map(([k, l, ic]) => `<label class="oc-xp-opt"><input type="checkbox" ${o.show[k] ? 'checked' : ''} onchange="pzOpShow('${k}', this.checked)" class="w-4 h-4 accent-navy-900"><i class="fa-solid ${ic} text-gold-600 w-4 text-center"></i><span>${l}</span></label>`).join('')}</div></div>
+                        <details class="rounded-xl border border-gray-200 p-3 pz-field" ${o.title || o.points || o.proposal ? 'open' : ''}>
+                            <summary class="cursor-pointer text-sm font-semibold text-navy-900"><i class="fa-solid fa-pen-to-square text-gold-600 mr-1"></i>ปรับข้อความเฉพาะในสรุป (ไม่กระทบสไลด์)</summary>
+                            <div class="space-y-2 mt-2">
+                                <div><label>หัวเรื่อง</label><input id="pzo_title" value="${pzE(o.title)}" placeholder="${pzE(pzOpData(deck, Object.assign({}, o, { title: '' })).subject)}" oninput="pzOpText('title', this.value)"></div>
+                                <div><label>สาระสำคัญ (บรรทัดละ 1 ประเด็น — เว้นว่าง = ใช้จากสไลด์)</label><textarea id="pzo_points" rows="4" style="min-height:90px" oninput="pzOpText('points', this.value)" placeholder="${pzE(pzOpData(deck, Object.assign({}, o, { points: '' })).points.join('\n'))}">${pzE(o.points)}</textarea></div>
+                                <div><label>ข้อเสนอเพื่อพิจารณา (บรรทัดละ 1 ข้อ)</label><textarea id="pzo_prop" rows="3" style="min-height:70px" oninput="pzOpText('proposal', this.value)" placeholder="${pzE(pzOpData(deck, Object.assign({}, o, { proposal: '' })).proposal.join('\n'))}">${pzE(o.proposal)}</textarea></div>
+                                <button type="button" class="pz-tb-btn" onclick="pzOpResetText()"><i class="fa-solid fa-rotate-left"></i>ใช้ข้อความจากสไลด์ทั้งหมด</button>
+                            </div>
+                        </details>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                            <span class="oa4-lbl" style="margin:0"><i class="fa-solid fa-eye text-gold-600 mr-1"></i>ตัวอย่างก่อนส่งออก</span>
+                            <span id="pzo_info" class="text-[11px] text-gray-500"></span>
+                        </div>
+                        <div id="pzo_pv" class="oa4-pv"><button type="button" class="pzx-zoom" onclick="pzOpZoom()" title="ขยาย / ย่อ ตัวอย่าง"><i class="fa-solid ${_pzX.zoom ? 'fa-magnifying-glass-minus' : 'fa-magnifying-glass-plus'}"></i><span>${_pzX.zoom ? 'ย่อ' : 'ขยายดู'}</span></button><div class="pzx-stage" id="pzo_stage"></div></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3">
+                            <button type="button" onclick="pzOpExport('print', this)" class="py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-xs sm:text-sm shadow flex items-center justify-center"><i class="fa-solid fa-print mr-1.5"></i> พิมพ์</button>
+                            <button type="button" onclick="pzOpExport('pdf', this)" class="py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-800 text-white font-semibold text-xs sm:text-sm shadow flex items-center justify-center"><i class="fa-solid fa-file-pdf mr-1.5"></i> บันทึก PDF</button>
+                            <button type="button" onclick="pzOpExport('jpg', this)" class="py-2.5 px-3 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-navy-900 font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center"><i class="fa-solid fa-file-image mr-1.5"></i> บันทึกภาพ JPG</button>
+                        </div>
+                        <div class="text-[11px] text-gray-500 mt-2"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>สรุปจากเนื้อหาในสไลด์ — แก้ไขสไลด์แล้วสรุปเปลี่ยนตาม • ระบบย่อตัวอักษรให้พอดี 1 หน้าเอง • ตอนพิมพ์เลือกขนาด “100% / ขนาดจริง”</div>
+                    </div>
+                </div>`;
+            pzOpPreview(true);
+        }
+        function pzOpSave(patch) {
+            const deck = pzDeck(); if (!deck) return null;
+            deck.onepage = Object.assign({}, pzOpOpts(deck), deck.onepage || {}, patch);
+            // ค่าที่เป็นรูปแบบ (ไม่ใช่ข้อความ) จำไว้ใช้กับชุดถัดไปด้วย
+            const g = lsJSON('hanuman_pz_onepage', {}) || {};
+            ['layout', 'fz', 'items', 'show'].forEach(k => { if (k in patch) g[k] = patch[k]; });
+            lsSet('hanuman_pz_onepage', JSON.stringify(g));
+            pzSaveSoon(deck);
+            return deck;
+        }
+        function pzOpSet(k, v) {
+            pzOpSave({ [k]: v });
+            if (k === 'layout') document.querySelectorAll('#pzo_lays .pz-opt').forEach(b => b.classList.toggle('on', b.dataset.k === v));
+            pzOpPreview(true);
+        }
+        function pzOpSetNum(k, v) { pzOpSet(k, +v); }
+        function pzOpTheme(k) { pzOpSave({ theme: k }); const b = document.getElementById('pzo_thm'); if (b) b.innerHTML = pzThemeGrid(k, 'pzOpTheme'); pzOpPreview(true); }
+        function pzOpShow(k, on) { const deck = pzDeck(); if (!deck) return; const sh = Object.assign({}, pzOpOpts(deck).show, { [k]: !!on }); pzOpSave({ show: sh }); pzOpPreview(true); }
+        function pzOpText(k, v) { pzOpSave({ [k]: v }); pzOpPreview(); }
+        function pzOpResetText() {
+            pzOpSave({ title: '', points: '', proposal: '' });
+            ['pzo_title', 'pzo_points', 'pzo_prop'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            pzOpPreview(true);
+        }
+        function pzOpPreview(now) {
+            clearTimeout(_pzXTimer);
+            _pzXTimer = setTimeout(() => {
+                const deck = pzDeck(), st = document.getElementById('pzo_stage');
+                if (!deck || !st) return;
+                const o = pzOpOpts(deck);
+                st.innerHTML = `<div class="pzx-sc">${pzOpHtml(deck, o)}</div>`;
+                const page = st.querySelector('.op-page');
+                const r = pzOpFit(page);
+                pzOpScale();
+                if (pzOpRO) { pzOpRO.disconnect(); pzOpRO.observe(document.getElementById('pzo_pv')); }
+                const fonts = document.fonts && document.fonts.ready;
+                if (fonts) fonts.then(() => { if (page.isConnected) pzOpInfo(pzOpFit(page), o); });
+                pzOpInfo(r, o);
+            }, now === true ? 20 : 260);
+        }
+        function pzOpScale() {
+            const pv = document.getElementById('pzo_pv'), st = document.getElementById('pzo_stage');
+            const sc = st && st.firstElementChild, page = sc && sc.firstElementChild;
+            if (!pv || !page || !pv.clientWidth) return;
+            const w = page.offsetWidth, h = page.offsetHeight;
+            const avail = pv.clientWidth - 28;
+            const maxW = _pzX && _pzX.zoom ? Math.max(avail, w) : (w < h ? Math.min(avail, 520) : avail);
+            const s = Math.min(1, maxW / w);
+            st.style.width = Math.floor(w * s) + 'px';
+            st.style.height = Math.floor(h * s) + 'px';
+            sc.style.transform = `scale(${s})`;
+        }
+        function pzOpZoom() {
+            if (!_pzX) return;
+            _pzX.zoom = !_pzX.zoom;
+            const b = document.querySelector('#pzo_pv .pzx-zoom');
+            if (b) b.innerHTML = `<i class="fa-solid ${_pzX.zoom ? 'fa-magnifying-glass-minus' : 'fa-magnifying-glass-plus'}"></i><span>${_pzX.zoom ? 'ย่อ' : 'ขยายดู'}</span>`;
+            pzOpScale();
+        }
+        function pzOpInfo(r, o) {
+            const el = document.getElementById('pzo_info');
+            if (!el) return;
+            const P = PZ_OP_PAPER[(PZ_OP_LAYOUTS[o.layout] || PZ_OP_LAYOUTS.memo).paper];
+            const size = P.mm ? `ตัวอักษร ≈ <b class="text-navy-900">${(P.b * r.fz * 0.75).toFixed(1)} pt</b>` : `ตัวอักษร ${Math.round(r.fz * 100)}%`;
+            el.innerHTML = `${P.label} • 1 หน้า • ${size}` + (r.over ? ' <span class="text-red-700">(เนื้อหาเกินหน้า — ลดประเด็นต่อหัวข้อ หรือปิดบางหัวข้อ)</span>'
+                : (P.mm && P.b * r.fz * 0.75 < 9 ? ' <span class="text-amber-700">(ตัวอักษรเล็ก แนะนำลดประเด็นต่อหัวข้อ)</span>' : ''));
+        }
+        async function pzOpImage(deck, o, scale) {
+            if (typeof html2canvas === 'undefined') throw new Error('ไม่พบไลบรารีส่งออกภาพ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+            const P = PZ_OP_PAPER[(PZ_OP_LAYOUTS[o.layout] || PZ_OP_LAYOUTS.memo).paper];
+            const host = document.createElement('div');
+            host.style.cssText = `position:fixed;left:-20000px;top:0;width:${P.w}px;height:${P.h}px;overflow:hidden;z-index:-1;pointer-events:none;`;
+            host.innerHTML = pzOpHtml(deck, o);
+            document.body.appendChild(host);
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                pzOpFit(host.firstElementChild);
+                const T = PZ_THEMES[o.theme] || pzTheme(deck);
+                const cv = await html2canvas(host.firstElementChild, { scale, useCORS: true, backgroundColor: T.bg, logging: false, width: P.w, height: P.h, windowWidth: P.w, windowHeight: P.h });
+                return { url: cv.toDataURL('image/jpeg', 0.93), P };
+            } finally { host.remove(); }
+        }
+        async function pzOpExport(kind, btn) {
+            const deck = pzDeck();
+            if (!deck) return;
+            const o = pzOpOpts(deck);
+            const L = PZ_OP_LAYOUTS[o.layout] || PZ_OP_LAYOUTS.memo;
+            await runWithBusy(btn, async () => {
+                const { url, P } = await pzOpImage(deck, o, P_SCALE(L.paper));
+                const base = `${pzFileBase(deck)}_สรุปหน้าเดียว`;
+                if (kind === 'jpg') { downloadDataUrl(url, `${base}.jpg`); return; }
+                if (kind === 'pdf') {
+                    if (!window.jspdf) throw new Error('ไม่พบไลบรารีสร้าง PDF กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+                    const { jsPDF } = window.jspdf;
+                    let pdf;
+                    if (P.mm) { const land = P.mm[0] > P.mm[1]; pdf = new jsPDF(land ? 'l' : 'p', 'mm', 'a4'); pdf.addImage(url, 'JPEG', 0, 0, P.mm[0], P.mm[1]); }
+                    else { pdf = new jsPDF({ orientation: 'landscape', unit: 'pt', format: [960, 540] }); pdf.addImage(url, 'JPEG', 0, 0, 960, 540); }
+                    pdf.save(`${base}.pdf`);
+                    showStatusPopup('บันทึก PDF เรียบร้อย', `สรุปหน้าเดียว — ${P.label}`, 'success', 2200);
+                    return;
+                }
+                const land = !P.mm || P.mm[0] > P.mm[1];
+                const ifr = document.createElement('iframe');
+                ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+                document.body.appendChild(ifr);
+                const d = ifr.contentWindow.document;
+                d.open();
+                d.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>${pzE(deck.title)}</title><style>
+                    @page { size: A4 ${land ? 'landscape' : 'portrait'}; margin: ${P.mm ? 0 : '8mm'}; }
+                    html, body { margin: 0; padding: 0; background: #fff; }
+                    .pg { width: ${P.mm ? (land ? '297mm' : '210mm') : '281mm'}; height: ${P.mm ? (land ? '209.5mm' : '296.5mm') : '193mm'}; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+                    .pg img { display: block; width: 100%; height: 100%; object-fit: contain; }
+                </style></head><body><div class="pg"><img src="${url}" alt=""></div></body></html>`);
+                d.close();
+                await Promise.race([waitImages(d.body), new Promise(r => setTimeout(r, 2500))]);
+                await new Promise(r => setTimeout(r, 150));
+                try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (e) {}
+                setTimeout(() => ifr.remove(), 5000);
+            });
+        }
+        const P_SCALE = (paper) => paper === 's' ? 1.6 : 2.4;
+    </script>
+    <script>
+        // =====================================================================
+        // v2.28.0: นำเสนอ — ส่งออก Excel ตกแต่งแบบทางการ สำหรับนำเสนอผู้บังคับบัญชา
+        //   - ไฟล์ Excel ที่อัปโหลด: คงรายละเอียดเดิมครบทุกแถว / คอลัมน์ / ช่องผสาน แต่จัดใหม่ให้สวย เป็นระเบียบ
+        //     (หัวเรื่อง หัวตารางสี เส้นตาราง แถวสลับสี ตัวเลขมีจุลภาค แถวรวมเด่น ตรึงหัวตาราง ตั้งค่าพิมพ์ A4)
+        //   - แผ่นงาน “สรุป” นำหน้า: สาระสำคัญ ตัวเลขสำคัญ ข้อเสนอ และสารบัญลิงก์ไปแต่ละแผ่นงาน
+        //   - ตารางในสไลด์ (ตาราง / แผนภูมิ) รวมไว้อีกแผ่นงาน • ดูตัวอย่างก่อนบันทึกได้
+        // =====================================================================
+        const PZ_XL_CDN = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+        const PZ_XL_FONTS = {
+            psk: { name: 'TH SarabunPSK', label: 'TH SarabunPSK', s: 'ราชการ 16 pt', size: 16, title: 20, sub: 14, note: 13, row: 24, line: 20, k: 0.95 },
+            new: { name: 'TH Sarabun New', label: 'TH Sarabun New', s: '16 pt', size: 16, title: 20, sub: 14, note: 13, row: 24, line: 20, k: 0.95 },
+            tahoma: { name: 'Tahoma', label: 'Tahoma', s: 'ทั่วไป 10 pt', size: 10, title: 14, sub: 10, note: 9, row: 18, line: 13.5, k: 1.15 }
+        };
+        const PZ_XL_SIZES = [{ v: 1, l: 'ปกติ' }, { v: 1.15, l: 'ใหญ่' }, { v: 1.3, l: 'ใหญ่มาก' }];
+        function pzXlFont(o) {
+            const F = PZ_XL_FONTS[o.font] || PZ_XL_FONTS.psk, m = +o.size || 1;
+            return Object.assign({}, F, { size: Math.round(F.size * m), title: Math.round(F.title * m), sub: Math.round(F.sub * m), note: Math.round(F.note * m), row: Math.round(F.row * m), line: Math.round(F.line * m * 10) / 10, k: F.k * m });
+        }
+        const pzSrcMem = {}; // ข้อมูลต้นฉบับขนาดใหญ่ (เก็บชั่วคราวในหน่วยความจำ ไม่ลงเครื่อง)
+        function pzXlOpts() { return Object.assign({ font: 'psk', size: 1, zebra: true, theme: '' }, lsJSON('hanuman_pz_xl', {})); }
+        function pzXlSetOpt(k, v) { const o = pzXlOpts(); o[k] = v; lsSet('hanuman_pz_xl', JSON.stringify(o)); }
+        function pzSources(deck) { return (deck && (pzSrcMem[deck.id] || deck.sources)) || []; }
+        // ตัดแถว / คอลัมน์ว่างท้ายตาราง ให้ข้อมูลกะทัดรัด
+        function pzSrcTrim(rows) {
+            let nC = 0;
+            rows.forEach(r => { for (let c = r.length - 1; c >= nC; c--) if (String(r[c] || '').trim()) { nC = c + 1; break; } });
+            let nR = rows.length;
+            while (nR > 0 && !rows[nR - 1].some(x => String(x || '').trim())) nR--;
+            return rows.slice(0, nR).map(r => Array.from({ length: nC }, (_, c) => String(r[c] == null ? '' : r[c])));
+        }
+        // เก็บตารางต้นฉบับจากไฟล์ Excel ไว้กับชุดสไลด์ (ใช้ส่งออก Excel แบบรายละเอียดเดิม)
+        function pzAttachSources(deck, docs) {
+            const src = [];
+            (docs || []).filter(d => d && d.kind === 'sheet').forEach(d => (d.blocks || []).filter(b => b.t === 'table' && b.raw).forEach(b => {
+                const rows = pzSrcTrim(b.all || b.rows || []);
+                if (rows.length) src.push({ file: d.name, sheet: b.sheet || 'Sheet1', rows, merges: b.merges || [] });
+            }));
+            if (!src.length) return;
+            const prev = pzSources(deck).filter(s => !src.some(x => x.file === s.file && x.sheet === s.sheet));
+            const all = prev.concat(src);
+            if (JSON.stringify(all).length < 900000) { deck.sources = all; delete pzSrcMem[deck.id]; deck.srcBig = null; }
+            else { pzSrcMem[deck.id] = all; deck.sources = null; deck.srcBig = all.map(s => `${s.file} › ${s.sheet}`); }
+        }
+
+        // ---------- จัดโครงตารางต้นฉบับ: หัวเรื่อง / หัวตาราง / ข้อมูล / แถวรวม ----------
+        const pzVisLen = (s) => String(s || '').replace(/[ัิ-ฺ็-๎]/g, '').length;
+        function pzXlCellVal(s, isNumCol) {
+            const t = String(s == null ? '' : s).trim();
+            if (!t || !isNumCol) return { v: t };
+            if (/^[+\-−]?\d{1,3}(,\d{3})+(\.\d+)?$|^[+\-−]?\d+(\.\d+)?$/.test(t) && !/^0\d/.test(t) && t.replace(/\D/g, '').length <= 15) {
+                const n = +t.replace(/,/g, '').replace('−', '-');
+                const dec = (t.split('.')[1] || '').length;
+                return { v: n, f: dec ? '#,##0.' + '0'.repeat(Math.min(dec, 4)) : '#,##0' };
+            }
+            const p = t.match(/^([+\-−]?[\d,]+(?:\.\d+)?)\s*%$/);
+            if (p) { const dec = (p[1].split('.')[1] || '').length; return { v: +p[1].replace(/,/g, '').replace('−', '-') / 100, f: dec ? '0.' + '0'.repeat(Math.min(dec, 3)) + '%' : '0%' }; }
+            return { v: t };
+        }
+        function pzXlFromSource(src, deck, o) {
+            const g0 = src.rows;
+            const nC = Math.max(1, ...g0.map(r => r.length));
+            const ne = (r) => r.filter(x => String(x).trim()).length;
+            // ตัดแถวว่างทั้งแถว แล้วปรับตำแหน่งช่องผสานให้ตรง
+            const keep = [], map = {};
+            g0.forEach((r, i) => { if (ne(r)) { map[i] = keep.length; keep.push(r.map(x => String(x || '').trim())); } });
+            const near = (i, dir) => { while (i >= 0 && i < g0.length && map[i] === undefined) i += dir; return map[i]; };
+            const merges = (src.merges || []).map(m => ({ r1: near(m.r1, 1), r2: near(m.r2, -1), c1: m.c1, c2: Math.min(m.c2, nC - 1) }))
+                .filter(m => m.r1 !== undefined && m.r2 !== undefined && m.r2 >= m.r1 && m.c2 >= m.c1 && (m.r2 > m.r1 || m.c2 > m.c1));
+            // หัวเรื่องเดิม (แถวที่มีข้อความช่องเดียวด้านบน)
+            let r = 0;
+            const titles = [];
+            while (r < keep.length && titles.length < 3 && nC > 1 && ne(keep[r]) === 1 && r + 1 < keep.length) { titles.push(keep[r].find(x => x)); r++; }
+            const isLabel = (c) => c && c.length <= 60 && !pzIsNumCell(c);
+            const labelRow = (row) => { const v = row.filter(Boolean); return v.length >= 1 && v.every(isLabel); };
+            let h1 = r, h2 = r;
+            if (r + 1 < keep.length && labelRow(keep[r]) && labelRow(keep[r + 1]) && ne(keep[r + 1]) > ne(keep[r])) h2 = r + 1;
+            merges.forEach(m => { if (m.r1 >= h1 && m.r1 <= h2 && m.r2 > h2 && m.r2 - h1 < 4) h2 = m.r2; });
+            const hdr = keep.slice(h1, h2 + 1);
+            const body = keep.slice(h2 + 1);
+            const totRe = /^(รวม|รวมทั้งสิ้น|รวมทั้งหมด|ทั้งหมด|ยอดรวม|total|grand total)/i;
+            const kindOf = (row) => {
+                const first = row.find(x => x) || '';
+                if (totRe.test(first)) return 'tot';
+                if (nC >= 3 && ne(row) === 1 && !pzIsNumCell(first) && (row[0] || row[1])) return 'sec';
+                return 'data';
+            };
+            const kinds = body.map(kindOf);
+            const numCol = Array.from({ length: nC }, (_, c) => {
+                const vals = body.filter((row, i) => kinds[i] === 'data').map(row => row[c]).filter(Boolean);
+                return vals.length > 0 && vals.filter(v => pzIsNumCell(v)).length >= vals.length * 0.7;
+            });
+            // จัดกึ่งกลาง: ตัวเลขทุกคอลัมน์ และข้อความสั้น (เช่น ลำดับ วันที่ ยศ รหัส) • ข้อความยาวชิดซ้าย
+            const center = Array.from({ length: nC }, (_, c) => numCol[c] || body.filter((row, i) => kinds[i] === 'data').every(row => Math.max(0, ...String(row[c] || '').split('\n').map(pzVisLen)) <= 16));
+            const title = titles[0] || src.sheet || 'ตารางข้อมูล';
+            const subs = titles.slice(1);
+            const spec = pzXlBase(deck, o, title, subs.concat([`ที่มา: ${src.file}${src.sheet ? ' › แผ่นงาน ' + src.sheet : ''}`]), nC);
+            const top = spec.rows.length;
+            hdr.forEach((row, i) => spec.rows.push({ kind: 'hdr', cells: Array.from({ length: nC }, (_, c) => ({ v: row[c] || '', s: i < hdr.length - 1 ? 'grp' : 'hdr' })) }));
+            let z = 0;
+            body.forEach((row, i) => {
+                const k = kinds[i];
+                if (k === 'sec') { z = 0; spec.rows.push({ kind: 'sec', cells: Array.from({ length: nC }, (_, c) => ({ v: c === 0 ? row.find(x => x) : '', s: 'sec' })) }); spec.merges.push([spec.rows.length - 1, 0, spec.rows.length - 1, nC - 1]); return; }
+                const alt = k === 'data' && o.zebra && (z++ % 2 === 1);
+                spec.rows.push({ kind: k, cells: Array.from({ length: nC }, (_, c) => {
+                    const cv = pzXlCellVal(row[c], numCol[c]);
+                    return Object.assign(cv, { s: k === 'tot' ? 'tot' : (alt ? 'alt' : 'cell'), a: typeof cv.v === 'number' || center[c] ? 'c' : 'l' });
+                }) });
+            });
+            const off = top - h1;
+            merges.forEach(m => { if (m.r1 >= h1) spec.merges.push([m.r1 + off, m.c1, m.r2 + off, m.c2]); });
+            spec.hdr = [top, top + hdr.length - 1];
+            spec.numCol = numCol;
+            pzXlFinish(spec, o);
+            return spec;
+        }
+        // ส่วนหัวแผ่นงาน: ชื่อเรื่อง / หน่วย / ชั้นความลับ
+        function pzXlBase(deck, o, title, subs, nC) {
+            const M = deck.meta || {};
+            const spec = { title, nC: Math.max(nC, 1), rows: [], merges: [], hdr: null, notes: [] };
+            const full = (v, s) => { spec.rows.push({ kind: s, cells: [{ v, s }].concat(Array.from({ length: spec.nC - 1 }, () => ({ v: '', s }))) }); spec.merges.push([spec.rows.length - 1, 0, spec.rows.length - 1, spec.nC - 1]); };
+            if (M.cls) full(M.cls, 'cls');
+            full(title, 'title');
+            const line2 = [M.unit, M.date ? 'ข้อมูล ณ วันที่ ' + (pzThaiDateFull(M.date) || M.date) : ''].filter(Boolean).join('   •   ');
+            if (line2) full(line2, 'sub');
+            (subs || []).filter(Boolean).forEach(x => full(x, 'sub2'));
+            spec.rows.push({ kind: 'gap', cells: Array.from({ length: spec.nC }, () => ({ v: '', s: 'gap' })) });
+            return spec;
+        }
+        // ความกว้างคอลัมน์ / ความสูงแถว (ประมาณจากความยาวข้อความ ภาษาไทยไม่นับสระบน-ล่าง)
+        function pzXlFinish(spec, o) {
+            const F = pzXlFont(o);
+            const inMerge = (r, c) => spec.merges.find(m => r >= m[0] && r <= m[2] && c >= m[1] && c <= m[3]);
+            const w = Array.from({ length: spec.nC }, () => 6);
+            spec.rows.forEach((row, r) => {
+                if (!['hdr', 'data', 'tot', 'sum', 'shdr'].includes(row.kind)) return;
+                row.cells.forEach((cell, c) => {
+                    const m = inMerge(r, c);
+                    if (m && m[3] > m[1]) return;
+                    const txt = typeof cell.v === 'number' ? (cell.v.toLocaleString('en-US', { maximumFractionDigits: 2 }) + (cell.f && cell.f.includes('%') ? '%' : '')) : String(cell.v || '');
+                    const L = Math.max(...txt.split('\n').map(pzVisLen)) * F.k * (row.kind === 'hdr' ? 1.05 : 1);
+                    w[c] = Math.max(w[c], Math.min(L + 3, row.kind === 'hdr' ? 26 : 48));
+                });
+            });
+            if (spec.widths) spec.widths.forEach((x, c) => { if (x) w[c] = x; });
+            spec.cols = w.map(x => Math.round(Math.max(6, x) * 10) / 10);
+            const widthOf = (r, c) => { const m = inMerge(r, c); if (!m) return spec.cols[c]; if (m[0] !== r || m[1] !== c) return 0; let s = 0; for (let k = m[1]; k <= m[3]; k++) s += spec.cols[k]; return s; };
+            spec.rows.forEach((row, r) => {
+                if (row.kind === 'gap') { row.h = F.row * 0.45; return; }
+                const fs = row.kind === 'title' ? F.title / F.size : 1;
+                let lines = 1;
+                row.cells.forEach((cell, c) => {
+                    if (typeof cell.v === 'number' || !cell.v) return;
+                    const cw = widthOf(r, c);
+                    if (!cw) return;
+                    const n = String(cell.v).split('\n').reduce((a, p) => a + Math.max(1, Math.ceil(pzVisLen(p) * F.k * fs / Math.max(4, cw - 1.5))), 0);
+                    const m = inMerge(r, c);
+                    lines = Math.max(lines, m && m[2] > m[0] ? Math.ceil(n / (m[2] - m[0] + 1)) : n);
+                });
+                row.h = Math.round(((row.kind === 'title' ? F.title * 1.55 : F.row) + (Math.min(lines, 12) - 1) * F.line * fs) * 10) / 10;
+            });
+            spec.land = spec.cols.reduce((a, b) => a + b, 0) > 95;
+        }
+        // แผ่นงาน “สรุป”
+        function pzXlSummary(deck, o, sheets) {
+            const D = pzOpData(deck, Object.assign(pzOpOpts(deck), { items: 0 }));
+            const spec = pzXlBase(deck, o, D.title || deck.title || 'สรุปเรื่อง', [D.subject !== D.title ? 'เรื่อง ' + D.subject : '', D.to ? 'เรียน ' + D.to : ''], 3);
+            spec.widths = [9, 64, 18];
+            const sh = (t) => { spec.rows.push({ kind: 'shdr', cells: [{ v: t, s: 'shdr' }, { v: '', s: 'shdr' }, { v: '', s: 'shdr' }] }); spec.merges.push([spec.rows.length - 1, 0, spec.rows.length - 1, 2]); };
+            const item = (no, text, val, alt) => {
+                const s = alt ? 'alt' : 'cell';
+                spec.rows.push({ kind: 'sum', cells: [{ v: no, s, a: 'c' }, Object.assign({ v: text, s, a: 'l' }, val === undefined ? {} : {}), val === undefined ? { v: '', s } : Object.assign(pzXlCellVal(val, true), { s, a: 'c' })] });
+                if (val === undefined) spec.merges.push([spec.rows.length - 1, 1, spec.rows.length - 1, 2]);
+            };
+            const gap = () => spec.rows.push({ kind: 'gap', cells: [{ v: '', s: 'gap' }, { v: '', s: 'gap' }, { v: '', s: 'gap' }] });
+            if (D.points.length) { sh('สาระสำคัญ'); D.points.forEach((t, i) => item(`${i + 1}.`, t, undefined, o.zebra && i % 2)); gap(); }
+            if (D.stats.length) {
+                sh('ตัวเลขสำคัญ');
+                spec.rows.push({ kind: 'hdr', cells: [{ v: 'ลำดับ', s: 'hdr' }, { v: 'รายการ', s: 'hdr' }, { v: 'จำนวน', s: 'hdr' }] });
+                D.stats.forEach((x, i) => item(i + 1, x.label || '', x.value, o.zebra && i % 2));
+                gap();
+            }
+            D.sections.forEach(sec => { sh(sec.title || 'รายละเอียด'); sec.items.forEach((t, i) => item(`${i + 1}.`, t, undefined, o.zebra && i % 2)); gap(); });
+            if (D.timeline && D.timeline.items.length) { sh(D.timeline.title); D.timeline.items.forEach((x, i) => item(x.when || '', x.text || '', undefined, o.zebra && i % 2)); gap(); }
+            if (D.proposal.length) { sh('ข้อเสนอเพื่อพิจารณา'); D.proposal.forEach((t, i) => item(`${i + 1}.`, t, undefined, o.zebra && i % 2)); gap(); }
+            if (sheets.length) {
+                sh('รายการแผ่นงานในไฟล์นี้ (แตะชื่อเพื่อไปยังแผ่นงาน)');
+                spec.rows.push({ kind: 'hdr', cells: [{ v: 'ลำดับ', s: 'hdr' }, { v: 'แผ่นงาน', s: 'hdr' }, { v: 'จำนวนแถว', s: 'hdr' }] });
+                sheets.forEach((x, i) => spec.rows.push({ kind: 'sum', cells: [{ v: i + 2, s: 'cell', a: 'c' }, { v: x.title, s: 'link', link: x.name }, { v: x.count, s: 'cell', a: 'c', f: '#,##0' }] }));
+                gap();
+            }
+            if (!spec.rows.some(r => r.kind === 'sum')) { sh('สาระสำคัญ'); item('', 'ยังไม่มีข้อมูลสรุป — แก้ไขสไลด์ “สรุปสาระสำคัญ” แล้วส่งออกใหม่'); }
+            pzXlFinish(spec, o);
+            return spec;
+        }
+        // ตาราง / แผนภูมิในสไลด์ → ตารางเรียงต่อกันในแผ่นงานเดียว
+        function pzXlSlides(deck, o, withBoards) {
+            const parts = [];
+            deck.slides.forEach((s, i) => {
+                if (s.type === 'table' && ((s.rows || []).length)) parts.push({ t: s.title || `ตาราง (สไลด์ ${i + 1})`, head: s.head || [], rows: s.rows, note: s.text || '' });
+                else if (s.type === 'chart' && (s.labels || []).length) {
+                    const v = (s.values || []).map(x => +x || 0);
+                    parts.push({ t: s.title || `แผนภูมิ (สไลด์ ${i + 1})`, head: ['ลำดับ', 'รายการ', s.unit ? `จำนวน (${s.unit})` : 'จำนวน'], rows: s.labels.map((l, k) => [String(k + 1), l, String(v[k] || 0)]).concat([['', 'รวม', String(v.reduce((a, b) => a + b, 0))]]), note: s.text || '' });
+                } else if (withBoards && s.type === 'board' && (s.cols || []).length) {
+                    const rows = [];
+                    s.cols.forEach(c => (c.items || []).forEach(it => rows.push([c.head || '', it.tag || '', it.title || '', it.text || ''])));
+                    if (rows.length) parts.push({ t: s.title || `ตาราง (สไลด์ ${i + 1})`, head: ['กลุ่ม', 'วันที่ / ป้าย', 'รายการ', 'รายละเอียด'], rows, note: '' });
+                }
+            });
+            if (!parts.length) return null;
+            const nC = Math.max(...parts.map(p => Math.max(p.head.length, ...p.rows.map(r => r.length))));
+            const spec = pzXlBase(deck, o, 'ตารางข้อมูลประกอบการนำเสนอ', [deck.title], nC);
+            parts.forEach((p, pi) => {
+                const n = Math.max(p.head.length, ...p.rows.map(r => r.length));
+                spec.rows.push({ kind: 'shdr', cells: Array.from({ length: nC }, (_, c) => ({ v: c ? '' : `${pi + 1}. ${p.t}`, s: 'shdr' })) });
+                spec.merges.push([spec.rows.length - 1, 0, spec.rows.length - 1, nC - 1]);
+                const numCol = Array.from({ length: n }, (_, c) => { const vals = p.rows.map(r => String(r[c] == null ? '' : r[c]).replace(/\n/g, ' ')).filter(Boolean); return vals.length > 0 && vals.filter(pzIsNumCell).length >= vals.length * 0.7; });
+                const center = Array.from({ length: n }, (_, c) => numCol[c] || p.rows.every(r => pzVisLen(String(r[c] == null ? '' : r[c])) <= 16));
+                if (p.head.length) spec.rows.push({ kind: 'hdr', cells: Array.from({ length: nC }, (_, c) => ({ v: c < n ? String(p.head[c] || '') : '', s: c < n ? 'hdr' : 'gap' })) });
+                p.rows.forEach((r, k) => {
+                    const tot = /^(รวม|ทั้งหมด|total)/i.test(String(r[0] || r[1] || '').trim()) && k === p.rows.length - 1;
+                    const s = tot ? 'tot' : (o.zebra && k % 2 ? 'alt' : 'cell');
+                    spec.rows.push({ kind: tot ? 'tot' : 'data', cells: Array.from({ length: nC }, (_, c) => c < n ? Object.assign(pzXlCellVal(String(r[c] == null ? '' : r[c]).replace(/\n+/g, '\n'), numCol[c]), { s, a: center[c] ? 'c' : 'l' }) : { v: '', s: 'gap' }) });
+                });
+                if (p.note) { spec.rows.push({ kind: 'note', cells: Array.from({ length: nC }, (_, c) => ({ v: c ? '' : p.note, s: 'note' })) }); spec.merges.push([spec.rows.length - 1, 0, spec.rows.length - 1, nC - 1]); }
+                spec.rows.push({ kind: 'gap', cells: Array.from({ length: nC }, () => ({ v: '', s: 'gap' })) });
+            });
+            pzXlFinish(spec, o);
+            return spec;
+        }
+        // รวมทุกแผ่นงานของไฟล์
+        function pzXlBook(deck, o) {
+            const used = new Set();
+            const sheetName = (t) => {
+                let b = String(t || 'แผ่นงาน').replace(/[\[\]:*?\/\\']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 28) || 'แผ่นงาน';
+                let n = b, k = 2;
+                while (used.has(n.toLowerCase())) n = `${b.slice(0, 26)} ${k++}`;
+                used.add(n.toLowerCase());
+                return n;
+            };
+            const list = [];
+            sheetName('สรุป');
+            pzSources(deck).forEach((src, i) => {
+                const spec = pzXlFromSource(src, deck, o);
+                spec.name = sheetName(src.sheet || spec.title);
+                spec.key = 'src' + i;
+                spec.count = spec.rows.filter(r => r.kind === 'data' || r.kind === 'tot').length;
+                list.push(spec);
+            });
+            const sl = pzXlSlides(deck, o, !list.length);
+            if (sl) { sl.name = sheetName('ตารางในสไลด์'); sl.key = 'slides'; sl.count = sl.rows.filter(r => r.kind === 'data' || r.kind === 'tot').length; list.push(sl); }
+            const sum = pzXlSummary(deck, o, list.filter(s => !(_pzX && _pzX.xlSkip && _pzX.xlSkip.has(s.key))).map(s => ({ name: s.name, title: s.title, count: s.count })));
+            sum.name = 'สรุป'; sum.key = 'sum'; sum.count = 0;
+            return [sum].concat(list);
+        }
+
+        // ---------- สไตล์ (ใช้ร่วมกัน: ตัวอย่างบนจอ และไฟล์ Excel) ----------
+        function pzMix(a, b, t) {
+            const p = (h) => [1, 3, 5].map(i => parseInt(String(h).replace('#', '').padEnd(6, '0').slice(i - 1, i + 1), 16));
+            const x = p(a), y = p(b);
+            return '#' + x.map((v, i) => Math.round(v * (1 - t) + y[i] * t).toString(16).padStart(2, '0')).join('');
+        }
+        function pzXlPalette(o, deck) {
+            const T = PZ_THEMES[o.theme] || pzTheme(deck);
+            const dark = /^#0|^#1/.test(T.bg);
+            const pr = dark ? '#0f2650' : T.primary, onpr = dark ? '#ffffff' : T.onpr;
+            return { pr, onpr, grp: dark ? '#0b1d3f' : T.coverBg, grpInk: dark ? '#ffffff' : T.coverInk, ac: T.accent, ink: dark ? '#1b2233' : T.ink, mu: dark ? '#5b6478' : T.muted,
+                soft: pzMix(pr, '#ffffff', 0.93), sec: pzMix(pr, '#ffffff', 0.85), tot: pzMix(T.accent, '#ffffff', 0.78), line: pzMix(pr, '#ffffff', 0.62) };
+        }
+        function pzXlStyle(key, C, F) {
+            const b = (col, st) => ({ style: st || 'thin', color: { argb: 'FF' + col.slice(1).toUpperCase() } });
+            const all = (col) => ({ top: b(col), left: b(col), bottom: b(col), right: b(col) });
+            const fill = (col) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + col.slice(1).toUpperCase() } });
+            const font = (x) => Object.assign({ name: F.name, size: F.size, color: { argb: 'FF' + C.ink.slice(1).toUpperCase() } }, x);
+            const col = (h) => ({ argb: 'FF' + h.slice(1).toUpperCase() });
+            switch (key) {
+                case 'title': return { font: font({ size: F.title, bold: true, color: col(C.pr) }), alignment: { horizontal: 'center', vertical: 'middle', wrapText: true } };
+                case 'sub': return { font: font({ size: F.sub, color: col(C.mu) }), alignment: { horizontal: 'center', vertical: 'middle', wrapText: true } };
+                case 'sub2': return { font: font({ size: F.sub, bold: true, color: col(C.ink) }), alignment: { horizontal: 'center', vertical: 'middle', wrapText: true } };
+                case 'cls': return { font: font({ bold: true, color: col('#b91c1c') }), alignment: { horizontal: 'center', vertical: 'middle' } };
+                case 'hdr': return { font: font({ bold: true, color: col(C.onpr) }), fill: fill(C.pr), border: all(C.line), alignment: { horizontal: 'center', vertical: 'middle', wrapText: true } };
+                case 'grp': return { font: font({ bold: true, color: col(C.grpInk) }), fill: fill(C.grp), border: Object.assign(all(C.line), { bottom: b(C.ac, 'medium') }), alignment: { horizontal: 'center', vertical: 'middle', wrapText: true } };
+                case 'shdr': return { font: font({ bold: true, color: col(C.onpr) }), fill: fill(C.pr), border: Object.assign(all(C.pr), { bottom: b(C.ac, 'medium') }), alignment: { horizontal: 'left', vertical: 'middle', wrapText: true, indent: 1 } };
+                case 'sec': return { font: font({ bold: true, color: col(C.pr) }), fill: fill(C.sec), border: all(C.line), alignment: { horizontal: 'left', vertical: 'middle', wrapText: true, indent: 1 } };
+                case 'tot': return { font: font({ bold: true, color: col(C.pr) }), fill: fill(C.tot), border: Object.assign(all(C.line), { top: b(C.pr, 'double'), bottom: b(C.pr, 'medium') }), alignment: { vertical: 'middle', wrapText: true } };
+                case 'alt': return { font: font({}), fill: fill(C.soft), border: all(C.line), alignment: { vertical: 'middle', wrapText: true } };
+                case 'link': return { font: font({ underline: true, color: col(C.pr) }), border: all(C.line), alignment: { vertical: 'middle', wrapText: true, indent: 1 } };
+                case 'note': return { font: font({ size: F.note, italic: true, color: col(C.mu) }), alignment: { vertical: 'middle', wrapText: true } };
+                case 'gap': return {};
+                default: return { font: font({}), border: all(C.line), alignment: { vertical: 'middle', wrapText: true } };
+            }
+        }
+        function pzXlCss(key, C, F) {
+            const pt = (s) => (s * 1.333 * (F.name === 'Tahoma' ? 1 : 0.72)).toFixed(1) + 'px';
+            const bd = `border:1px solid ${C.line};`;
+            switch (key) {
+                case 'title': return `font-size:${pt(F.title)};font-weight:700;color:${C.pr};text-align:center;`;
+                case 'sub': return `font-size:${pt(F.sub)};color:${C.mu};text-align:center;`;
+                case 'sub2': return `font-size:${pt(F.sub)};font-weight:700;text-align:center;`;
+                case 'cls': return 'font-weight:700;color:#b91c1c;text-align:center;';
+                case 'hdr': return `${bd}background:${C.pr};color:${C.onpr};font-weight:700;text-align:center;`;
+                case 'grp': return `${bd}background:${C.grp};color:${C.grpInk};font-weight:700;text-align:center;border-bottom:2px solid ${C.ac};`;
+                case 'shdr': return `border:1px solid ${C.pr};background:${C.pr};color:${C.onpr};font-weight:700;border-bottom:2px solid ${C.ac};padding-left:8px;`;
+                case 'sec': return `${bd}background:${C.sec};color:${C.pr};font-weight:700;padding-left:8px;`;
+                case 'tot': return `${bd}background:${C.tot};color:${C.pr};font-weight:700;border-top:3px double ${C.pr};border-bottom:2px solid ${C.pr};`;
+                case 'alt': return `${bd}background:${C.soft};`;
+                case 'link': return `${bd}color:${C.pr};text-decoration:underline;padding-left:8px;`;
+                case 'note': return `font-size:${pt(F.note)};font-style:italic;color:${C.mu};`;
+                case 'gap': return '';
+                default: return bd;
+            }
+        }
+        const pzXlShow = (cell) => {
+            if (typeof cell.v !== 'number') return String(cell.v == null ? '' : cell.v);
+            const f = cell.f || '';
+            if (f.includes('%')) { const d = (f.split('.')[1] || '').replace('%', '').length; return (cell.v * 100).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%'; }
+            const d = (f.split('.')[1] || '').length;
+            return f.includes('#,##0') ? cell.v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : String(cell.v);
+        };
+        function pzXlPreviewHtml(spec, o, deck, maxRows) {
+            const F = pzXlFont(o), C = pzXlPalette(o, deck);
+            const cover = new Set(), span = {};
+            spec.merges.forEach(([r1, c1, r2, c2]) => { span[r1 + ':' + c1] = [r2 - r1 + 1, c2 - c1 + 1]; for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (r !== r1 || c !== c1) cover.add(r + ':' + c); });
+            const k = F.name === 'Tahoma' ? 7.5 : 6.4;
+            const rows = spec.rows.slice(0, maxRows);
+            const fam = F.name === 'Tahoma' ? 'Tahoma, sans-serif' : `'Sarabun', sans-serif`;
+            return `<table style="border-collapse:collapse;table-layout:fixed;background:#fff;font-family:${fam};font-size:${((F.name === 'Tahoma' ? 13 : 15.5) * (+o.size || 1)).toFixed(1)}px;line-height:1.35;color:${C.ink}">
+                <colgroup>${spec.cols.map(w => `<col style="width:${Math.round(w * k)}px">`).join('')}</colgroup>
+                ${rows.map((row, r) => `<tr style="height:${Math.round(row.h * 1.333 * (F.name === 'Tahoma' ? 1 : 0.8))}px">${row.cells.map((cell, c) => {
+                    if (cover.has(r + ':' + c)) return '';
+                    const sp = span[r + ':' + c];
+                    const al = cell.a === 'c' ? 'text-align:center;' : (cell.a === 'r' ? 'text-align:right;' : '');
+                    return `<td${sp ? ` rowspan="${Math.min(sp[0], rows.length - r)}" colspan="${sp[1]}"` : ''} style="padding:2px 6px;vertical-align:middle;white-space:pre-wrap;word-break:break-word;${pzXlCss(cell.s, C, F)}${al}">${pzE(pzXlShow(cell))}</td>`;
+                }).join('')}</tr>`).join('')}</table>`;
+        }
+
+        // ---------- เขียนไฟล์ .xlsx ----------
+        async function pzXlWrite(deck, o, sheets) {
+            await loadScriptOnce(PZ_XL_CDN);
+            if (typeof ExcelJS === 'undefined') throw new Error('โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
+            const F = pzXlFont(o), C = pzXlPalette(o, deck), M = deck.meta || {};
+            const wb = new ExcelJS.Workbook();
+            wb.creator = M.presenter || 'HANUMAN'; wb.title = deck.title || ''; wb.company = M.unit || ''; wb.created = new Date();
+            const styles = {};
+            const st = (k) => styles[k] || (styles[k] = pzXlStyle(k, C, F));
+            sheets.forEach(spec => {
+                const hdrRow = spec.hdr ? spec.hdr[1] + 1 : 0;
+                const ws = wb.addWorksheet(spec.name, {
+                    properties: { defaultRowHeight: F.row, tabColor: { argb: 'FF' + (spec.key === 'sum' ? C.ac : C.pr).slice(1).toUpperCase() } },
+                    views: [hdrRow ? { state: 'frozen', ySplit: hdrRow, showGridLines: false } : { showGridLines: false }],
+                    pageSetup: { paperSize: 9, orientation: spec.land ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+                        margins: { left: 0.4, right: 0.4, top: 0.55, bottom: 0.6, header: 0.25, footer: 0.3 } },
+                    headerFooter: { oddHeader: M.cls ? `&C&"${F.name},Bold"&${F.note}&K B91C1C${M.cls}` : '', oddFooter: `&L&"${F.name}"&${F.note}${(M.unit || '').replace(/&/g, '&&')}&R&"${F.name}"&${F.note}หน้า &P / &N` }
+                });
+                if (spec.hdr) ws.pageSetup.printTitlesRow = `${spec.hdr[0] + 1}:${spec.hdr[1] + 1}`;
+                ws.columns = spec.cols.map(w => ({ width: w }));
+                spec.rows.forEach((row, r) => {
+                    const xr = ws.getRow(r + 1);
+                    if (row.h) xr.height = row.h;
+                    row.cells.forEach((cell, c) => {
+                        const x = xr.getCell(c + 1);
+                        if (cell.link) x.value = { text: String(cell.v), hyperlink: `#'${String(cell.link).replace(/'/g, "''")}'!A1` };
+                        else if (cell.v !== '' && cell.v != null) x.value = cell.v;
+                        const s = st(cell.s);
+                        if (s.font) x.font = s.font;
+                        if (s.fill) x.fill = s.fill;
+                        if (s.border) x.border = s.border;
+                        const al = Object.assign({}, s.alignment || {});
+                        if (cell.a === 'c') al.horizontal = 'center';
+                        else if (cell.a === 'r') al.horizontal = 'right';
+                        else if (cell.a === 'l' && !al.horizontal) { al.horizontal = 'left'; al.indent = al.indent || 1; }
+                        if (Object.keys(al).length) x.alignment = al;
+                        if (cell.f) x.numFmt = cell.f;
+                    });
+                });
+                spec.merges.forEach(([r1, c1, r2, c2]) => { try { ws.mergeCells(r1 + 1, c1 + 1, r2 + 1, c2 + 1); } catch (e) {} });
+                // ตัวกรองบนหัวตาราง (เฉพาะหัวตารางแถวเดียว ไม่มีช่องผสาน)
+                if (spec.hdr && spec.hdr[0] === spec.hdr[1] && spec.key !== 'sum' && spec.key !== 'slides' && !spec.merges.some(m => m[0] <= spec.hdr[1] && m[2] >= spec.hdr[0])) {
+                    ws.autoFilter = { from: { row: hdrRow, column: 1 }, to: { row: hdrRow, column: spec.nC } };
+                }
+                const last = spec.rows.length + 2;
+                ws.getCell(last, 1).value = `จัดทำเมื่อ ${pzThaiDateFull(todayIso())}${M.presenter ? '  •  ' + M.presenter : ''}`;
+                ws.getCell(last, 1).font = st('note').font;
+            });
+            const buf = await wb.xlsx.writeBuffer();
+            const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = URL.createObjectURL(blob);
+            downloadDataUrl(url, `${pzFileBase(deck)}.xlsx`, true);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        // ---------- แท็บ Excel ในหน้าต่างส่งออก ----------
+        function pzXRenderXl() {
+            const deck = pzDeck(), body = document.getElementById('pzXBody');
+            if (!deck || !body) return;
+            const o = pzXlOpts();
+            if (!o.theme || !PZ_THEMES[o.theme]) o.theme = deck.theme || 'navy';
+            _pzX.xlSkip = _pzX.xlSkip || new Set();
+            const book = pzXlBook(deck, o);
+            _pzX.xlBook = book;
+            if (!_pzX.xlCur || !book.some(s => s.key === _pzX.xlCur)) _pzX.xlCur = book[0].key;
+            const big = !pzSources(deck).length && deck.srcBig;
+            body.innerHTML = `<div class="oa4-grid">
+                    <div class="space-y-3.5">
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-table-cells text-gold-600 mr-1"></i>แผ่นงานที่จะรวมในไฟล์</span>
+                            <div class="space-y-1.5">${book.map(s => `<label class="oc-xp-opt"><input type="checkbox" ${_pzX.xlSkip.has(s.key) ? '' : 'checked'} ${s.key === 'sum' ? '' : ''} onchange="pzXlSkip('${s.key}', this.checked)" class="w-4 h-4 accent-navy-900"><i class="fa-solid ${s.key === 'sum' ? 'fa-star' : (s.key === 'slides' ? 'fa-person-chalkboard' : 'fa-file-excel')} text-gold-600 w-4 text-center"></i><span class="min-w-0 flex-1 truncate"><b>${pzE(s.name)}</b>${s.key === 'sum' ? ' — สาระสำคัญ ตัวเลข ข้อเสนอ สารบัญ' : ` — ${pzE(pzClip(s.title, 40))}`}</span><span class="text-[11px] text-gray-500 shrink-0">${s.count ? pzNum(s.count) + ' แถว' : ''}</span></label>`).join('')}</div>
+                            ${big ? `<div class="text-[11.5px] text-amber-700 mt-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>ตารางต้นฉบับมีขนาดใหญ่ จึงไม่ได้เก็บไว้ในเครื่อง — อัปโหลดไฟล์ Excel เดิมอีกครั้งเพื่อส่งออกรายละเอียดครบ</div>` : ''}
+                            <button type="button" class="pz-tb-btn mt-2" onclick="document.getElementById('pzXlFile').click()"><i class="fa-solid fa-file-circle-plus"></i>${pzSources(deck).length ? 'เพิ่ม / แทนที่ไฟล์ Excel ต้นฉบับ' : 'แนบไฟล์ Excel ต้นฉบับ'}</button>
+                            <input type="file" id="pzXlFile" class="hidden" multiple accept=".xlsx,.xls,.xlsm,.ods,.csv" onchange="pzXlAttach(this.files); this.value='';">
+                        </div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-font text-gold-600 mr-1"></i>แบบอักษร</span>${pzXSeg('pzxl_font', Object.keys(PZ_XL_FONTS).map(k => ({ v: k, l: PZ_XL_FONTS[k].label, s: PZ_XL_FONTS[k].s })), o.font, "pzXlOpt.bind(null,'font')")}</div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-text-height text-gold-600 mr-1"></i>ขนาดตัวอักษร</span>${pzXSeg('pzxl_size', PZ_XL_SIZES.map(x => ({ v: x.v, l: x.l, s: Math.round(PZ_XL_FONTS[o.font in PZ_XL_FONTS ? o.font : 'psk'].size * x.v) + ' pt' })), PZ_XL_SIZES.some(x => x.v === +o.size) ? +o.size : 1, "pzXlOptNum.bind(null,'size')")}</div>
+                        <div><span class="oa4-lbl"><i class="fa-solid fa-palette text-gold-600 mr-1"></i>สีหัวตาราง</span><div id="pzxl_thm">${pzThemeGrid(o.theme, 'pzXlTheme')}</div></div>
+                        <label class="oc-xp-opt"><input type="checkbox" ${o.zebra ? 'checked' : ''} onchange="pzXlOpt('zebra', this.checked)" class="w-4 h-4 accent-navy-900"><i class="fa-solid fa-grip-lines text-gold-600 w-4 text-center"></i><span>แถวสลับสี (อ่านง่าย ไล่ตามแถวไม่หลง)</span></label>
+                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11.5px] text-slate-600 font-body space-y-1">
+                            <div><i class="fa-solid fa-check text-emerald-600 mr-1"></i>คงข้อมูลเดิมครบทุกแถว ทุกคอลัมน์ และช่องผสาน</div>
+                            <div><i class="fa-solid fa-check text-emerald-600 mr-1"></i>หัวเรื่อง / หน่วย / วันที่ • หัวตารางสี • เส้นตาราง • ตัวเลขมีจุลภาค • แถวรวมเด่น</div>
+                            <div><i class="fa-solid fa-check text-emerald-600 mr-1"></i>ตรึงหัวตาราง • พิมพ์ A4 พอดีความกว้าง หัวตารางซ้ำทุกหน้า มีเลขหน้า</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                            <span class="oa4-lbl" style="margin:0"><i class="fa-solid fa-eye text-gold-600 mr-1"></i>ตัวอย่างก่อนส่งออก</span>
+                            <span id="pzxl_info" class="text-[11px] text-gray-500"></span>
+                        </div>
+                        <div id="pzxl_pv" class="oa4-pv" style="padding:10px"></div>
+                        <div class="pzxl-tabs" id="pzxl_tabs"></div>
+                        <button type="button" onclick="pzXlExport(this)" class="w-full mt-3 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm shadow flex items-center justify-center"><i class="fa-solid fa-file-excel mr-1.5"></i>บันทึก Excel (.xlsx)</button>
+                    </div>
+                </div>`;
+            pzXlPreview();
+        }
+        function pzXlPreview() {
+            const deck = pzDeck(), pv = document.getElementById('pzxl_pv'), tabs = document.getElementById('pzxl_tabs');
+            if (!deck || !pv || !_pzX.xlBook) return;
+            const o = pzXlOpts();
+            if (!o.theme || !PZ_THEMES[o.theme]) o.theme = deck.theme || 'navy';
+            const book = _pzX.xlBook;
+            const spec = book.find(s => s.key === _pzX.xlCur) || book[0];
+            const MAX = 80;
+            pv.innerHTML = `<div style="overflow:auto">${pzXlPreviewHtml(spec, o, deck, MAX)}</div>${spec.rows.length > MAX ? `<div class="text-[11px] text-gray-500 mt-2 text-center">ตัวอย่างแสดง ${MAX} แถวแรก จาก ${pzNum(spec.rows.length)} แถว — ในไฟล์มีครบทุกแถว</div>` : ''}`;
+            tabs.innerHTML = book.map(s => `<button type="button" class="${s.key === spec.key ? 'on' : ''} ${_pzX.xlSkip.has(s.key) ? 'off' : ''}" onclick="_pzX.xlCur='${s.key}';pzXlPreview()">${pzE(s.name)}</button>`).join('');
+            const inc = book.filter(s => !_pzX.xlSkip.has(s.key));
+            const info = document.getElementById('pzxl_info');
+            if (info) info.innerHTML = `${inc.length} แผ่นงาน • ${pzXlFont(o).label} ${pzXlFont(o).size} pt • แผ่นงานนี้พิมพ์ A4 ${spec.land ? 'แนวนอน' : 'แนวตั้ง'}`;
+        }
+        function pzXlSkip(k, on) { if (on) _pzX.xlSkip.delete(k); else _pzX.xlSkip.add(k); pzXRenderXl(); }
+        function pzXlOpt(k, v) { pzXlSetOpt(k, v); pzXRenderXl(); }
+        function pzXlOptNum(k, v) { pzXlOpt(k, +v); }
+        function pzXlTheme(k) { pzXlSetOpt('theme', k); pzXRenderXl(); }
+        async function pzXlAttach(files) {
+            const deck = pzDeck();
+            if (!deck || !files || !files.length) return;
+            try {
+                const docs = [];
+                for (const f of Array.from(files)) { pzToast(`กำลังอ่าน ${f.name}...`); docs.push(await pzExtract(f, { ocr: false }, pzToast)); }
+                const n0 = pzSources(deck).length;
+                pzAttachSources(deck, docs);
+                pzSaveDeck(deck);
+                if (pzSources(deck).length === n0 && !docs.some(d => d.kind === 'sheet')) showStatusPopup('ไม่ใช่ไฟล์ตาราง', 'กรุณาเลือกไฟล์ Excel (.xlsx / .xls) หรือ .csv', 'delete', 2600);
+            } catch (e) { showStatusPopup('อ่านไฟล์ไม่สำเร็จ', (e && e.message) || String(e), 'delete', 3200); }
+            finally { pzToast(''); }
+            if (pzXOpen() && _pzX.tab === 'xl') pzXRenderXl();
+        }
+        async function pzXlExport(btn) {
+            const deck = pzDeck();
+            if (!deck || !_pzX) return;
+            const o = pzXlOpts();
+            if (!o.theme || !PZ_THEMES[o.theme]) o.theme = deck.theme || 'navy';
+            await runWithBusy(btn, async () => {
+                const book = pzXlBook(deck, o).filter(s => !_pzX.xlSkip.has(s.key));
+                if (!book.length) throw new Error('เลือกแผ่นงานอย่างน้อย 1 แผ่น');
+                await pzXlWrite(deck, o, book);
+                showStatusPopup('บันทึก Excel เรียบร้อย', `${book.length} แผ่นงาน — เปิดด้วย Excel / Google Sheets ได้ พร้อมพิมพ์ A4`, 'success', 2600);
+            });
         }
     </script>
 </body>
