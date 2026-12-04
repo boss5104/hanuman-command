@@ -18,7 +18,7 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.30.0: แผนภาพและตารางสถานะยานพาหนะ — กดที่รถแต่ละคันเพื่อดูรายละเอียด: ข้อมูลรถ เลขไมล์ล่าสุด รายละเอียดเพิ่มเติม (ปีรถ เลขตัวถัง พลขับ ภาษี / พ.ร.บ. / ประกัน / เช็คระยะ พร้อมแจ้งเตือนใกล้ครบกำหนด) • ประวัติการซ่อม: บันทึก / แก้ไข / ลบ ว่าเคยซ่อมอะไร เมื่อไร ที่ไหน อะไหล่ ค่าใช้จ่าย ดึงรายการจากผลตรวจสภาพได้ และปรับสถานะรถอัตโนมัติ • ผลการตรวจสภาพย้อนหลัง • ภารกิจที่ใช้รถ • คัดลอกข้อความส่ง LINE">
+    <meta name="app-update-note" content="อัปเดต v2.31.0: แผนภาพและตารางสถานะยานพาหนะ — กดที่รถแต่ละคันเพื่อดูรายละเอียด: ข้อมูลรถ เลขไมล์ล่าสุด รายละเอียดเพิ่มเติม (ปีรถ เลขตัวถัง พลขับ ภาษี / พ.ร.บ. / ประกัน / เช็คระยะ พร้อมแจ้งเตือนใกล้ครบกำหนด) • ประวัติการซ่อม: บันทึก / แก้ไข / ลบ ว่าเคยซ่อมอะไร เมื่อไร ที่ไหน อะไหล่ ค่าใช้จ่าย ดึงรายการจากผลตรวจสภาพได้ และปรับสถานะรถอัตโนมัติ • ผลการตรวจสภาพย้อนหลัง • ภารกิจที่ใช้รถ • คัดลอกข้อความส่ง LINE">
     <meta name="app-version" content="2.17.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
@@ -694,7 +694,7 @@
         .veh-photo.vp-dim .vp-img { filter: grayscale(1); }
         .veh-photo.vp-dim .vp-bg { filter: blur(16px) brightness(.7) grayscale(1); }
         @supports not (aspect-ratio: 1 / 1) { .veh-photo { height: 0; padding-top: 62.5%; } }
-        /* v2.30.0: รายละเอียดยานพาหนะ — แท็บ / รายการประวัติการซ่อม */
+        /* v2.31.0: รายละเอียดยานพาหนะ — แท็บ / รายการประวัติการซ่อม */
         .veh-click { cursor: pointer; }
         .vd-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; border-bottom: 2px solid #e5e7eb; -webkit-overflow-scrolling: touch; }
         .vd-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px 12px 0 0; font-size: 13px; font-weight: 600; color: #475569; white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -2px; }
@@ -1499,7 +1499,7 @@
         <div id="personPopupBody" class="bg-white rounded-3xl max-w-md w-full shadow-2xl border-2 border-gold-500/50 overflow-hidden animate-pop-in my-4"></div>
     </div>
 
-    <!-- v2.30.0: รายละเอียดยานพาหนะ + ประวัติการซ่อม (อยู่ใต้หน้าต่างฟอร์ม เพื่อเปิดฟอร์มบันทึกการซ่อมซ้อนด้านบนได้) -->
+    <!-- v2.31.0: รายละเอียดยานพาหนะ + ประวัติการซ่อม (อยู่ใต้หน้าต่างฟอร์ม เพื่อเปิดฟอร์มบันทึกการซ่อมซ้อนด้านบนได้) -->
     <div id="vehDetailModal" class="fixed inset-0 bg-navy-950/75 backdrop-blur-sm hidden z-[45] flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeVehDetail()">
         <div id="vehDetailBody" class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-gold-500/40 overflow-hidden animate-pop-in my-4 font-body"></div>
     </div>
@@ -1569,7 +1569,7 @@
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-2 border-gold-500/40 animate-pop-in">
             <div id="vcConfirmIcon" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-4 shadow-md bg-amber-100 text-amber-600"><i class="fa-solid fa-circle-question"></i></div>
             <h4 id="vcConfirmTitle" class="text-lg font-bold text-navy-900 mb-1.5"></h4>
-            <p id="vcConfirmDesc" class="text-sm text-gray-600 font-body mb-6"></p>
+            <p id="vcConfirmDesc" class="text-sm text-gray-600 font-body mb-6" style="white-space:pre-line"></p>
             <div class="grid grid-cols-2 gap-3">
                 <button type="button" onclick="vcConfirmClose()" class="py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 font-semibold text-sm">ยกเลิก</button>
                 <button type="button" id="vcConfirmOk" class="py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-semibold text-sm shadow">ตกลง</button>
@@ -1966,7 +1966,7 @@
             db.missionBills = parse(db.missionBills, []); if (!Array.isArray(db.missionBills)) db.missionBills = [];
             // v2.4: ผลการตรวจเช็คสภาพรถ (กรอกโดยเจ้าหน้าที่)
             db.vehicleChecks = parse(db.vehicleChecks, []); if (!Array.isArray(db.vehicleChecks)) db.vehicleChecks = [];
-            // v2.30.0: ประวัติการซ่อม / รายละเอียดเพิ่มเติมของยานพาหนะ
+            // v2.31.0: ประวัติการซ่อม / รายละเอียดเพิ่มเติมของยานพาหนะ
             ['vehicleRepairs', 'vehicleProfiles'].forEach(k => {
                 db[k] = parse(db[k], []); if (!Array.isArray(db[k])) db[k] = [];
                 db[k] = db[k].filter(x => x && typeof x === 'object' && x.id);
@@ -2251,7 +2251,7 @@
             remoteData.routine = rpjMerge.list;
             const rpjCfgMerge = mergeOrgHierarchy(db.routineCfg, remoteData.routineCfg);
             remoteData.routineCfg = rpjCfgMerge.value;
-            // v2.30.0: ประวัติการซ่อม / รายละเอียดรถ — รวมทีละรายการ (ฉบับที่แก้ไขล่าสุด ลบแล้วไม่ฟื้น)
+            // v2.31.0: ประวัติการซ่อม / รายละเอียดรถ — รวมทีละรายการ (ฉบับที่แก้ไขล่าสุด ลบแล้วไม่ฟื้น)
             const vrMerge = mergeLeaves(db.vehicleRepairs, remoteData.vehicleRepairs);
             remoteData.vehicleRepairs = vrMerge.list;
             const vpMerge = mergeLeaves(db.vehicleProfiles, remoteData.vehicleProfiles);
@@ -9425,7 +9425,7 @@ ${st.leader2Name}
 
 
         // ==========================================
-        // v2.30.0: รายละเอียดยานพาหนะ + ประวัติการซ่อม (กดที่รถแต่ละคันในแผนภาพ / ตารางสถานะ)
+        // v2.31.0: รายละเอียดยานพาหนะ + ประวัติการซ่อม (กดที่รถแต่ละคันในแผนภาพ / ตารางสถานะ)
         //   • db.vehicleRepairs  — ประวัติการซ่อม / บำรุงรักษา (รวมทีละรายการตาม id ใช้ฉบับที่แก้ไขล่าสุด • ลบแล้วมีเครื่องหมายลบ จึงไม่ฟื้นกลับ)
         //   • db.vehicleProfiles — รายละเอียดเพิ่มเติมของรถ (id = รหัสรถ) เช่น ปีรถ เลขตัวถัง ผู้รับผิดชอบ วันครบกำหนดภาษี / พ.ร.บ. / ประกัน
         // ==========================================
@@ -10962,7 +10962,7 @@ ${st.leader2Name}
             closeModal();
             if (afterSaveNav) afterSaveNav(); else render();
             if (afterMission) afterMission();
-            if (type === 'vehicles') vehDetailRefresh(); // v2.30.0: แก้ไขจากหน้ารายละเอียดรถ
+            if (type === 'vehicles') vehDetailRefresh(); // v2.31.0: แก้ไขจากหน้ารายละเอียดรถ
 
             if (isEdit) {
                 showStatusPopup('แก้ไขข้อมูลเรียบร้อย', 'อัปเดตข้อมูลและซิงค์ลง Google Sheet เรียบร้อยแล้ว', 'edit');
@@ -13503,7 +13503,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.30.0';
+        const APP_VERSION = '2.31.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -21528,6 +21528,27 @@ ${st.leader2Name}
         .pz-draft:hover { border-color: #c5a059; box-shadow: 0 8px 20px -16px rgba(10,17,40,.6); }
         body.theme-dark .pz-draft { background: #1e293b; border-color: #334155; }
         .pz-draft .pv { width: 128px; flex-shrink: 0; }
+        /* v2.30.0: เลือกหลายชุด — รวม (merge) / ลบที่เลือก */
+        .pz-draft.picking { position: relative; padding-left: 44px; }
+        .pz-draft.sel { border-color: #c5a059; background: #fffaf0; box-shadow: 0 0 0 2px rgba(197,160,89,.35); }
+        .pz-pick { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 8px; border: 2px solid #c3cad6; background: #fff; color: #0a1128; display: inline-flex; align-items: center; justify-content: center; font: 700 12px/1 'Prompt', sans-serif; }
+        .pz-draft.sel .pz-pick { background: #0a1128; border-color: #0a1128; color: #e6c25b; }
+        .pz-pickbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; margin-bottom: 10px; border-radius: 12px; background: #f6f1e4; border: 1px solid #e8dcbc; }
+        .pz-pickbar .pz-tb-btn { padding: 6px 10px; font-size: 12px; }
+        .pz-pickbar .pz-tb-btn:disabled { cursor: not-allowed; }
+        .pz-tb-btn.pz-tb-red { color: #b91c1c; border-color: #f1c4c4; }
+        .pz-tb-btn.pz-tb-red:hover:not(:disabled) { background: #dc2626; color: #fff; border-color: #dc2626; }
+        .pz-mrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; }
+        .pz-mrow .no { width: 22px; height: 22px; border-radius: 7px; background: #0a1128; color: #e6c25b; display: inline-flex; align-items: center; justify-content: center; font: 700 12px/1 'Prompt', sans-serif; flex-shrink: 0; }
+        .pz-field label.pz-mchk { display: flex; gap: 9px; align-items: flex-start; font: 600 12.5px/1.35 'Prompt', sans-serif; color: #0a1128; cursor: pointer; margin: 0; }
+        .pz-field .pz-mchk input { width: 17px; height: 17px; padding: 0; margin-top: 1px; border-radius: 4px; accent-color: #0a1128; flex-shrink: 0; }
+        .pz-mchk small { font-weight: 400; }
+        .pz-mchk small { color: #6b7280; font-size: 11px; }
+        body.theme-dark .pz-draft.sel { background: #2a2a1e; }
+        body.theme-dark .pz-pick { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+        body.theme-dark .pz-pickbar { background: #1f2937; border-color: #334155; }
+        body.theme-dark .pz-mrow { background: #1e293b; border-color: #334155; }
+        body.theme-dark .pz-mchk { color: #e2e8f0; }
         .pz-menu { position: absolute; z-index: 45; min-width: 240px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 22px 40px -18px rgba(10,17,40,.45); padding: 6px; }
         .pz-menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-align: left; font: 500 13px/1.3 'Sarabun', sans-serif; color: #0a1128; }
         .pz-menu button:hover { background: #f8fafc; }
@@ -21811,29 +21832,51 @@ ${st.leader2Name}
         // ---------- เก็บร่างสไลด์ในเครื่อง ----------
         function pzDecks() { const a = lsJSON(PZ_STORE, []); return Array.isArray(a) ? a : []; }
         function pzGet(id) { return pzDecks().find(d => d.id === id) || null; }
+        const PZ_MAX = 15; // จำนวนชุดสูงสุดที่เก็บในเครื่อง (เกินแล้วชุดที่แก้ไขนานที่สุดถูกนำออก)
+        const pzByNewest = (a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
         function pzStore(list) {
-            list.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-            let arr = list.slice(0, 15);
-            while (arr.length) {
+            list.sort(pzByNewest);
+            let arr = list.slice(0, PZ_MAX);
+            // v2.30.0: เขียนรายการว่างได้ด้วย (เดิมลบชุดสุดท้ายที่เหลืออยู่ไม่ได้ เพราะไม่บันทึกรายการว่าง)
+            for (;;) {
                 try { localStorage.setItem(PZ_STORE, JSON.stringify(arr)); return true; }
-                catch (e) { if (arr.length === 1) break; arr = arr.slice(0, arr.length - 1); }
+                catch (e) { if (arr.length <= 1) return false; arr = arr.slice(0, arr.length - 1); }
             }
-            return false;
         }
         function pzSaveDeck(deck) {
+            if (pzSavePendingId === deck.id) { clearTimeout(pzSaveTimer); pzSavePendingId = null; }
             deck.updatedAt = new Date().toISOString();
             const list = pzDecks().filter(d => d.id !== deck.id);
             list.push(deck);
             if (!pzStore(list)) showStatusPopup('บันทึกร่างไม่สำเร็จ', 'พื้นที่เก็บข้อมูลในเครื่องเต็ม — ลบร่างเก่าที่ไม่ใช้แล้วลองใหม่', 'delete', 3200);
         }
-        let pzSaveTimer = null;
-        function pzSaveSoon(deck) { clearTimeout(pzSaveTimer); pzSaveTimer = setTimeout(() => pzSaveDeck(deck), 500); }
+        let pzSaveTimer = null, pzSavePendingId = null;
+        function pzSaveSoon(deck) {
+            clearTimeout(pzSaveTimer);
+            pzSavePendingId = deck.id;
+            pzSaveTimer = setTimeout(() => { pzSavePendingId = null; pzSaveDeck(deck); }, 500);
+        }
+        // v2.30.0: ลบออกจากเครื่องจริง — ยกเลิกการบันทึกอัตโนมัติที่ค้างอยู่ของชุดที่ลบ (กันชุดที่ลบกลับมาเอง)
+        function pzRemoveDecks(ids) {
+            const del = new Set(ids);
+            if (pzSavePendingId && del.has(pzSavePendingId)) { clearTimeout(pzSaveTimer); pzSavePendingId = null; }
+            if (_pzDeck && del.has(_pzDeck.id)) _pzDeck = null;
+            del.forEach(id => { delete pzSrcMem[id]; });
+            const left = pzDecks().filter(x => !del.has(x.id));
+            if (!pzStore(left)) { try { localStorage.removeItem(PZ_STORE); localStorage.setItem(PZ_STORE, JSON.stringify(left)); } catch (e) { return false; } }
+            return !pzDecks().some(x => del.has(x.id));
+        }
+        function pzAfterRemove(ids, msg) {
+            if (pzPick) pzPick = pzPick.filter(id => !ids.includes(id));
+            if (currentRoute.page === 'present' && ids.includes(currentRoute.params.id)) navigate('present', {}, false);
+            else render();
+            if (msg) showStatusPopup('ลบเรียบร้อย', msg, 'delete', 1800);
+        }
         function pzDeleteDeck(id) {
             const d = pzGet(id);
-            vcConfirm('ลบร่างสไลด์', `ต้องการลบ “${d ? d.title : ''}” ใช่หรือไม่?`, 'ลบ', () => {
-                pzStore(pzDecks().filter(x => x.id !== id));
-                if (currentRoute.page === 'present' && currentRoute.params.id === id) navigate('present', {}, false);
-                else render();
+            vcConfirm('ลบสไลด์ที่บันทึกไว้', `ต้องการลบ “${d ? d.title : ''}” ออกจากเครื่องนี้ใช่หรือไม่?`, 'ลบ', () => {
+                if (!pzRemoveDecks([id])) { showStatusPopup('ลบไม่สำเร็จ', 'บันทึกลงเครื่องไม่ได้ (เบราว์เซอร์อาจปิดการเก็บข้อมูล / โหมดไม่ระบุตัวตน) — ลองใหม่อีกครั้ง', 'delete', 3200); return; }
+                pzAfterRemove([id], `ลบ “${pzClip(d ? d.title : '', 40)}” ออกจากเครื่องนี้แล้ว`);
             }, 'fa-trash-can', true);
         }
 
@@ -23088,16 +23131,7 @@ ${st.leader2Name}
                         <button type="button" id="pzGoBtn" onclick="pzStart()" class="w-full py-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-base shadow-lg transition"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>วิเคราะห์เอกสาร และจัดทำสไลด์</button>
                     </div>
                     <div class="lg:col-span-2 space-y-4">
-                        <div class="pz-panel p-4 sm:p-5">
-                            <div class="flex items-center justify-between mb-3"><span class="text-sm font-bold text-navy-900"><i class="fa-solid fa-folder-open text-gold-600 mr-1.5"></i>สไลด์ที่บันทึกไว้ในเครื่องนี้</span><span class="text-[11px] text-gray-500">${drafts.length} ชุด</span></div>
-                            <div class="space-y-2" id="pzDrafts">${drafts.length ? drafts.map(d => `<div class="pz-draft" onclick="navigate('present',{id:'${d.id}'})">
-                                    <div class="pv">${pzFrameHtml(d, 0)}</div>
-                                    <div class="min-w-0 flex-1"><div class="text-sm font-bold text-navy-900 truncate">${pzE(d.title)}</div>
-                                        <div class="text-[11px] text-gray-500">${d.slides.length} สไลด์ • ${pzE((PZ_THEMES[d.theme] || PZ_THEMES.navy).name)}</div>
-                                        <div class="text-[11px] text-gray-400">แก้ไขล่าสุด ${pzE(fmtThaiDMY(String(d.updatedAt || '').slice(0, 10)))} ${pzE(String(d.updatedAt ? new Date(d.updatedAt).toTimeString().slice(0, 5) : '').replace(':', '.'))} น.</div></div>
-                                    <button type="button" class="pz-ib red" title="ลบ" onclick="event.stopPropagation();pzDeleteDeck('${d.id}')"><i class="fa-regular fa-trash-can"></i></button>
-                                </div>`).join('') : '<div class="text-xs text-gray-500 font-body py-6 text-center">ยังไม่มีสไลด์ที่บันทึกไว้</div>'}</div>
-                        </div>
+                        <div class="pz-panel p-4 sm:p-5" id="pzDraftsBox">${pzDraftsPanel(drafts)}</div>
                         <div class="pz-panel p-4 sm:p-5 text-xs text-gray-600 font-body space-y-2">
                             <div class="text-sm font-bold text-navy-900 mb-1"><i class="fa-solid fa-lightbulb text-gold-600 mr-1.5"></i>สิ่งที่ระบบทำให้</div>
                             <div><i class="fa-solid fa-check text-emerald-600 mr-1.5"></i>อ่านหัวหนังสือราชการ (ส่วนราชการ / ที่ / วันที่ / เรื่อง / เรียน) แยกหัวข้อ เรื่องเดิม – ข้อเท็จจริง – ข้อพิจารณา – ข้อเสนอ</div>
@@ -23111,6 +23145,180 @@ ${st.leader2Name}
                 </div>`;
             pzRenderFiles();
             pzMount(container);
+        }
+        // ---------- v2.30.0: สไลด์ที่บันทึกไว้ในเครื่องนี้ — เลือกหลายชุด รวม (merge) เป็นชุดเดียว / ลบที่เลือก ----------
+        let pzPick = null; // null = โหมดปกติ • [] = โหมดเลือก (เก็บ id ตามลำดับที่แตะเลือก = ลำดับในการรวม)
+        const pzTimeTx = (iso) => iso ? `${fmtThaiDMY(String(iso).slice(0, 10))} ${new Date(iso).toTimeString().slice(0, 5).replace(':', '.')} น.` : '';
+        function pzDraftsPanel(drafts) {
+            drafts = drafts || pzDecks();
+            const picking = Array.isArray(pzPick);
+            const sel = picking ? pzPick.filter(id => drafts.some(d => d.id === id)) : [];
+            const n = sel.length;
+            const head = `<div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                    <span class="text-sm font-bold text-navy-900"><i class="fa-solid fa-folder-open text-gold-600 mr-1.5"></i>สไลด์ที่บันทึกไว้ในเครื่องนี้ <span class="text-[11px] font-normal text-gray-500">${drafts.length} ชุด</span></span>
+                    ${drafts.length ? (picking
+                        ? `<button type="button" class="pz-tb-btn" onclick="pzPickMode(false)"><i class="fa-solid fa-xmark"></i>เสร็จ</button>`
+                        : `<button type="button" class="pz-tb-btn" onclick="pzPickMode(true)" title="เลือกหลายชุด เพื่อรวมเป็นชุดเดียว หรือลบพร้อมกัน"><i class="fa-regular fa-square-check"></i>เลือก / รวม / ลบ</button>`) : ''}
+                </div>`;
+            const bar = picking ? `<div class="pz-pickbar">
+                    <div class="text-[11.5px] text-navy-900 font-body flex-1 min-w-[150px]">${n ? `เลือกแล้ว <b>${n}</b> ชุด${n > 1 ? ' • ตัวเลขบนการ์ด = ลำดับในการรวม' : ''}` : 'แตะการ์ดเพื่อเลือก (เลือกตามลำดับที่ต้องการรวม)'}</div>
+                    <button type="button" class="pz-tb-btn" onclick="pzPickAll()">${n === drafts.length ? '<i class="fa-regular fa-square"></i>ไม่เลือกเลย' : '<i class="fa-solid fa-check-double"></i>เลือกทั้งหมด'}</button>
+                    <button type="button" class="pz-tb-btn pri ${n >= 2 ? '' : 'opacity-50'}" ${n >= 2 ? '' : 'disabled'} onclick="pzMergeOpen()" title="รวมชุดที่เลือกเป็นสไลด์ชุดเดียว"><i class="fa-solid fa-object-group"></i>รวมเป็นชุดเดียว${n >= 2 ? ` (${n})` : ''}</button>
+                    <button type="button" class="pz-tb-btn pz-tb-red ${n ? '' : 'opacity-50'}" ${n ? '' : 'disabled'} onclick="pzDeleteSelected()"><i class="fa-regular fa-trash-can"></i>ลบที่เลือก${n ? ` (${n})` : ''}</button>
+                </div>` : '';
+            const card = (d) => {
+                const k = sel.indexOf(d.id);
+                const click = picking ? `pzPickToggle('${d.id}')` : `navigate('present',{id:'${d.id}'})`;
+                return `<div class="pz-draft ${picking ? 'picking' : ''} ${k >= 0 ? 'sel' : ''}" onclick="${click}">
+                        ${picking ? `<span class="pz-pick">${k >= 0 ? (n > 1 ? k + 1 : '<i class="fa-solid fa-check"></i>') : ''}</span>` : ''}
+                        <div class="pv">${pzFrameHtml(d, 0)}</div>
+                        <div class="min-w-0 flex-1"><div class="text-sm font-bold text-navy-900 truncate">${pzE(d.title)}</div>
+                            <div class="text-[11px] text-gray-500">${(d.slides || []).length} สไลด์ • ${pzE((PZ_THEMES[d.theme] || PZ_THEMES.navy).name)}${d.mergedFrom ? ` • <i class="fa-solid fa-object-group"></i> รวมจาก ${d.mergedFrom.length} ชุด` : ''}</div>
+                            <div class="text-[11px] text-gray-400">แก้ไขล่าสุด ${pzE(pzTimeTx(d.updatedAt))}</div></div>
+                        ${picking ? '' : `<button type="button" class="pz-ib red" title="ลบชุดนี้ออกจากเครื่อง" onclick="event.stopPropagation();pzDeleteDeck('${d.id}')"><i class="fa-regular fa-trash-can"></i></button>`}
+                    </div>`;
+            };
+            return head + bar + `<div class="space-y-2" id="pzDrafts">${drafts.length ? drafts.map(card).join('') : '<div class="text-xs text-gray-500 font-body py-6 text-center">ยังไม่มีสไลด์ที่บันทึกไว้</div>'}</div>`;
+        }
+        function pzRefreshDrafts() {
+            const box = document.getElementById('pzDraftsBox');
+            if (!box) { render(); return; }
+            box.innerHTML = pzDraftsPanel();
+            pzMount(box);
+        }
+        function pzPickMode(on) { pzPick = on ? [] : null; pzRefreshDrafts(); }
+        function pzPickToggle(id) {
+            if (!Array.isArray(pzPick)) pzPick = [];
+            const i = pzPick.indexOf(id);
+            if (i >= 0) pzPick.splice(i, 1); else pzPick.push(id);
+            pzRefreshDrafts();
+        }
+        function pzPickAll() {
+            const all = pzDecks().map(d => d.id);
+            const cur = (pzPick || []).filter(id => all.includes(id));
+            pzPick = cur.length === all.length ? [] : cur.concat(all.filter(id => !cur.includes(id)));
+            pzRefreshDrafts();
+        }
+        function pzDeleteSelected() {
+            const ids = (pzPick || []).filter(id => pzGet(id));
+            if (!ids.length) return;
+            const names = ids.map(id => '• ' + pzClip(pzGet(id).title, 50)).join('\n');
+            vcConfirm(`ลบสไลด์ที่เลือก ${ids.length} ชุด`, `ต้องการลบออกจากเครื่องนี้ใช่หรือไม่? (กู้คืนไม่ได้)\n${names}`, `ลบ ${ids.length} ชุด`, () => {
+                if (!pzRemoveDecks(ids)) { showStatusPopup('ลบไม่สำเร็จ', 'บันทึกลงเครื่องไม่ได้ — ลองใหม่อีกครั้ง', 'delete', 3200); return; }
+                pzAfterRemove(ids, `ลบสไลด์ ${ids.length} ชุดออกจากเครื่องนี้แล้ว`);
+            }, 'fa-trash-can', true);
+        }
+
+        // รวมหลายชุดเป็นชุดเดียว: เรียงสไลด์ตามลำดับชุด • ปกเดียว (ปกของชุดถัดไปเป็น “คั่นหัวข้อ”) • ปิดท้ายสไลด์เดียว
+        let pzMergeIds = [];
+        function pzMergeOpen() {
+            pzMergeIds = (pzPick || []).filter(id => pzGet(id));
+            if (pzMergeIds.length < 2) { showStatusPopup('เลือกอย่างน้อย 2 ชุด', 'แตะการ์ดสไลด์ที่ต้องการรวมอย่างน้อย 2 ชุด', 'edit', 2200); return; }
+            const first = pzGet(pzMergeIds[0]);
+            const chk = (id, on, label, hint) => `<label class="pz-mchk"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} onchange="pzMergeList()"><span><b>${label}</b>${hint ? `<br><small>${hint}</small>` : ''}</span></label>`;
+            openModal('รวมสไลด์เป็นชุดเดียว', `<div class="space-y-3 pz-field">
+                <div><label>ลำดับการรวม (เลื่อนขึ้น / ลงได้)</label><div id="pzmList" class="space-y-1.5"></div></div>
+                <div><label>ชื่อเรื่องของชุดที่รวม</label><input id="pzmTitle" value="${pzE(first.title || '')}" oninput="this.dataset.touched='1';pzMergeList()"></div>
+                <div><label>รูปแบบสไลด์</label><select id="pzmTheme">${Object.keys(PZ_THEMES).map(k => `<option value="${k}" ${k === (first.theme || 'navy') ? 'selected' : ''}>${pzE(PZ_THEMES[k].name)}</option>`).join('')}</select></div>
+                ${chk('pzmCover', true, 'ใช้ปกเดียว (ปกของชุดแรก)', 'ปกของชุดถัดไปเปลี่ยนเป็นสไลด์ “คั่นหัวข้อ / ส่วนที่ …”')}
+                ${chk('pzmClose', true, 'สไลด์ปิดท้ายเพียงสไลด์เดียว', 'ตัดสไลด์ “จบการนำเสนอ” ระหว่างชุดออก เหลือไว้ท้ายสุด')}
+                ${chk('pzmDel', false, 'ลบชุดเดิมหลังรวมเสร็จ', 'ถ้าไม่เลือก ชุดเดิมยังเก็บไว้ในเครื่องตามเดิม')}
+                <div id="pzmSum" class="text-[11.5px] text-gray-600 font-body"></div>
+            </div>`, { type: 'pzMerge' });
+            const btn = document.getElementById('modalSaveBtn');
+            btn.innerHTML = '<i class="fa-solid fa-object-group mr-1.5"></i> รวมสไลด์';
+            btn.onclick = () => {
+                // คืนปุ่มให้ฟอร์มอื่นใช้ตามเดิม (onclick="submitModalForm()") เมื่อรวมเสร็จ / ปิดหน้าต่างนี้ไปแล้ว
+                if (!currentModalContext || currentModalContext.type !== 'pzMerge') { btn.onclick = null; submitModalForm(); return; }
+                if (pzMergeDo()) btn.onclick = null;
+            };
+            pzMergeList();
+        }
+        function pzMergeOpts() {
+            const v = (id) => document.getElementById(id);
+            return { title: (v('pzmTitle') && v('pzmTitle').value.trim()) || '', theme: v('pzmTheme') ? v('pzmTheme').value : '',
+                oneCover: !v('pzmCover') || v('pzmCover').checked, oneClosing: !v('pzmClose') || v('pzmClose').checked, delOrig: !!(v('pzmDel') && v('pzmDel').checked) };
+        }
+        function pzMergeMove(i, dir) {
+            const j = i + dir;
+            if (j < 0 || j >= pzMergeIds.length) return;
+            [pzMergeIds[i], pzMergeIds[j]] = [pzMergeIds[j], pzMergeIds[i]];
+            // ชื่อเรื่องตามชุดแรก (ถ้ายังไม่ได้พิมพ์ชื่อเอง)
+            const t = document.getElementById('pzmTitle'), f = pzGet(pzMergeIds[0]);
+            if (t && !t.dataset.touched && f) t.value = f.title || '';
+            pzMergeList();
+        }
+        function pzMergeList() {
+            const box = document.getElementById('pzmList');
+            if (!box) return;
+            const decks = pzMergeIds.map(pzGet).filter(Boolean);
+            box.innerHTML = decks.map((d, i) => `<div class="pz-mrow"><span class="no">${i + 1}</span>
+                    <div class="min-w-0 flex-1"><div class="text-[13px] font-semibold text-navy-900 truncate">${pzE(d.title)}</div><div class="text-[11px] text-gray-500">${(d.slides || []).length} สไลด์</div></div>
+                    <button type="button" class="pz-ib" title="เลื่อนขึ้น" ${i ? '' : 'disabled style="opacity:.3"'} onclick="pzMergeMove(${i},-1)"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button type="button" class="pz-ib" title="เลื่อนลง" ${i < decks.length - 1 ? '' : 'disabled style="opacity:.3"'} onclick="pzMergeMove(${i},1)"><i class="fa-solid fa-arrow-down"></i></button>
+                </div>`).join('');
+            const o = pzMergeOpts();
+            const res = pzMergeBuild(decks, o);
+            const sum = document.getElementById('pzmSum');
+            const total = pzDecks().length - (o.delOrig ? decks.length : 0) + 1;
+            if (sum) sum.innerHTML = `<i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>ได้สไลด์ชุดใหม่ <b>${res.slides.length} สไลด์</b> จาก ${decks.length} ชุด — ชุดเดิมไม่ถูกแก้ไข${o.delOrig ? ' และจะถูกลบหลังรวมเสร็จ' : ''}`
+                + (total > PZ_MAX ? `<div class="text-red-600 mt-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>เก็บในเครื่องได้สูงสุด ${PZ_MAX} ชุด — ชุดที่แก้ไขนานที่สุด ${total - PZ_MAX} ชุดจะถูกนำออก (หรือเลือก “ลบชุดเดิมหลังรวมเสร็จ”)</div>` : '');
+        }
+        function pzMergeBuild(decks, o) {
+            const first = decks[0] || {};
+            const slides = [];
+            let lastClosing = null;
+            decks.forEach((d, di) => {
+                (d.slides || []).forEach(s0 => {
+                    let s = JSON.parse(JSON.stringify(s0));
+                    s.id = uid('s');
+                    if (o.oneCover && s.type === 'cover' && di > 0) {
+                        s = { id: s.id, type: 'section', title: s.title || d.title || 'หัวข้อ', subtitle: s.subtitle || '', notes: s.notes || '' };
+                    }
+                    if (o.oneClosing && s.type === 'closing') { lastClosing = s; return; }
+                    slides.push(s);
+                });
+            });
+            if (lastClosing) slides.push(lastClosing);
+            const title = o.title || first.title || 'สไลด์นำเสนอ (รวม)';
+            const cover = slides.find(s => s.type === 'cover');
+            if (cover && o.title) cover.title = o.title;
+            return { slides, title };
+        }
+        function pzMergeDo() {
+            const decks = pzMergeIds.map(pzGet).filter(Boolean);
+            if (decks.length < 2) { closeModal(); return true; }
+            const o = pzMergeOpts();
+            const first = decks[0];
+            const res = pzMergeBuild(decks, o);
+            const now = new Date().toISOString();
+            const deck = {
+                id: uid('pz'), title: res.title, theme: o.theme || first.theme || 'navy', font: first.font || 'sarabun', fz: first.fz || 1,
+                meta: Object.assign({}, first.meta || {}), slides: res.slides, analysis: null,
+                mergedFrom: decks.map(d => ({ id: d.id, title: d.title, n: (d.slides || []).length })), createdAt: now, updatedAt: now
+            };
+            // ตารางต้นฉบับ (สำหรับส่งออก Excel) ของทุกชุด
+            const src = [];
+            decks.forEach(d => pzSources(d).forEach(s => { if (!src.some(x => x.file === s.file && x.sheet === s.sheet)) src.push(s); }));
+            if (src.length) {
+                if (JSON.stringify(src).length < 900000) deck.sources = src;
+                else { pzSrcMem[deck.id] = src; deck.srcBig = src.map(s => `${s.file} › ${s.sheet}`); }
+            }
+            const ids = decks.map(d => d.id);
+            const keep = pzDecks().filter(d => !(o.delOrig && ids.includes(d.id)));
+            const list = keep.concat([deck]).sort(pzByNewest).slice(0, PZ_MAX);
+            try { localStorage.setItem(PZ_STORE, JSON.stringify(list)); }
+            catch (e) {
+                showStatusPopup('รวมไม่สำเร็จ', 'พื้นที่เก็บข้อมูลในเครื่องไม่พอ — เลือก “ลบชุดเดิมหลังรวมเสร็จ” หรือลบชุดที่ไม่ใช้แล้วก่อน (ชุดเดิมยังอยู่ครบ)', 'delete', 4200);
+                return false;
+            }
+            if (o.delOrig) { if (pzSavePendingId && ids.includes(pzSavePendingId)) { clearTimeout(pzSaveTimer); pzSavePendingId = null; } ids.forEach(id => { if (id !== deck.id) delete pzSrcMem[id]; }); }
+            closeModal();
+            pzPick = null;
+            pzSel = 0;
+            navigate('present', { id: deck.id });
+            showStatusPopup('รวมสไลด์เรียบร้อย', `รวม ${decks.length} ชุด เป็น “${pzClip(deck.title, 40)}” ${deck.slides.length} สไลด์${o.delOrig ? ' • ลบชุดเดิมแล้ว' : ''}`, 'success', 2600);
+            return true;
         }
         function pzPickEngine(k) { pzSetOpt('engine', k); document.querySelectorAll('#pzEngineBox .pz-opt').forEach(b => b.classList.toggle('on', b.dataset.eng === k)); }
         function pzPickLevel(k) { pzSetOpt('level', k); document.querySelectorAll('#pzLevelBox .pz-opt').forEach(b => b.classList.toggle('on', b.dataset.lv === k)); }
@@ -23498,7 +23706,7 @@ ${st.leader2Name}
             const nSl = deck.slides.length;
             const mins = Math.max(1, Math.round(deck.slides.filter(s => s.type !== 'cover' && s.type !== 'closing').length * 1.3));
             const head = `<div class="text-sm font-bold text-navy-900 mb-3"><i class="fa-solid fa-magnifying-glass-chart text-gold-600 mr-1.5"></i>ผลการวิเคราะห์เอกสาร</div>`;
-            if (!A) return head + `<div class="pz-an"><div><div class="v">${nSl}</div><div class="k">สไลด์</div></div><div><div class="v">~${mins} นาที</div><div class="k">เวลานำเสนอโดยประมาณ</div></div></div><div class="text-xs text-gray-500 mt-3 font-body">สร้างจากสไลด์เปล่า — พิมพ์เนื้อหาในช่อง “แก้ไขสไลด์”</div>`;
+            if (!A) return head + `<div class="pz-an"><div><div class="v">${nSl}</div><div class="k">สไลด์</div></div><div><div class="v">~${mins} นาที</div><div class="k">เวลานำเสนอโดยประมาณ</div></div></div><div class="text-xs text-gray-500 mt-3 font-body">${deck.mergedFrom ? `<i class="fa-solid fa-object-group text-gold-600 mr-1"></i>รวมจาก ${deck.mergedFrom.length} ชุด: ${deck.mergedFrom.map((m, i) => `${i + 1}) ${pzE(pzClip(m.title, 50))} (${m.n} สไลด์)`).join(' • ')}` : 'สร้างจากสไลด์เปล่า — พิมพ์เนื้อหาในช่อง “แก้ไขสไลด์”'}</div>`;
             const kindLabel = { memo: 'บันทึกข้อความ / หนังสือราชการ', dataset: 'ตารางข้อมูล / สถิติ', doc: 'เอกสารทั่วไป' }[A.kind] || 'เอกสาร';
             const cell = (v, k) => `<div><div class="v">${v}</div><div class="k">${k}</div></div>`;
             const kw = (A.keywords || []).slice(0, 14);
