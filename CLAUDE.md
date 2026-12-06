@@ -1,0 +1,21 @@
+# HANUMAN TACTICAL COMMAND — บันทึกสำหรับผู้พัฒนา
+
+เว็บแอปไฟล์เดียว: `index.html` (HTML + CSS + JavaScript ทั้งหมด) • `sw.js` (service worker) • `manifest.webmanifest` • `icons/` • `css/tailwind.css`
+Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้นตอน build ตอน deploy
+
+## Tailwind CSS (ตั้งแต่ v2.32.0 คอมไพล์ล่วงหน้า — ไม่ใช้ cdn.tailwindcss.com แล้ว)
+- `css/tailwind.css` สร้างจากคลาสที่ใช้ใน `index.html` เท่านั้น
+- **เพิ่ม / เปลี่ยนคลาส Tailwind ใน index.html แล้ว ต้องสร้าง CSS ใหม่** ไม่เช่นนั้นคลาสใหม่จะไม่มีผล:
+  ```bash
+  cd tools && npm install && npm run build:css
+  ```
+  สคริปต์อัปเดต `?v=<hash>` ในลิงก์ `css/tailwind.css` ของ index.html ให้เอง • ตรวจว่าเป็นปัจจุบัน: `npm run check:css`
+- คลาสที่ประกอบจากตัวแปร (เช่น `` `text-${c}-500` ``) สแกนไม่เจอ — ให้เขียนชื่อคลาสเต็ม หรือเพิ่มใน `safelist` ของ `tools/tailwind.config.js`
+- สี navy / gold ตั้งค่าใน `tools/tailwind.config.js`
+- ชั้นตกแต่งสุดท้าย (ปุ่ม / หัวแอป / มือถือ) อยู่ใน `<style id="v32Styles">` ท้าย `<head>`
+
+## เวอร์ชัน
+เปลี่ยนเวอร์ชันทุกครั้ง: `APP_VERSION` และ `<meta name="app-version">` / `<meta name="app-update-note">` ใน index.html • บรรทัดแรกของ `sw.js` • `tools/package.json`
+
+## รูปโปรไฟล์
+ใช้ `photoSrc(photo, name)` / `localAvatar(name)` — สร้างภาพตัวอักษรย่อในเครื่อง ห้ามดึงจาก ui-avatars.com (ลิงก์ ui-avatars ในข้อมูลเดิมถือเป็น "ไม่มีรูป")
