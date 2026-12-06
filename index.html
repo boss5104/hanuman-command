@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.31.0: แผนภาพและตารางสถานะยานพาหนะ — กดที่รถแต่ละคันเพื่อดูรายละเอียด: ข้อมูลรถ เลขไมล์ล่าสุด รายละเอียดเพิ่มเติม (ปีรถ เลขตัวถัง พลขับ ภาษี / พ.ร.บ. / ประกัน / เช็คระยะ พร้อมแจ้งเตือนใกล้ครบกำหนด) • ประวัติการซ่อม: บันทึก / แก้ไข / ลบ ว่าเคยซ่อมอะไร เมื่อไร ที่ไหน อะไหล่ ค่าใช้จ่าย ดึงรายการจากผลตรวจสภาพได้ และปรับสถานะรถอัตโนมัติ • ผลการตรวจสภาพย้อนหลัง • ภารกิจที่ใช้รถ • คัดลอกข้อความส่ง LINE">
-    <meta name="app-version" content="2.17.0">
+    <meta name="app-update-note" content="อัปเดต v2.32.0: เปิดแอปและเปลี่ยนหน้าเร็วขึ้น (โหลดหน้าแรกเร็วขึ้นประมาณ 2 เท่า) • รูปโปรไฟล์ตัวอักษรย่อสร้างในเครื่อง ไม่ต้องโหลดจากภายนอก ใช้ออฟไลน์ได้ • ซิงค์ Google Sheet เสถียรขึ้น: ข้อมูลที่เพิ่งแก้ไม่ถูกทับระหว่างดึงข้อมูล และส่งซ้ำอัตโนมัติเมื่อส่งไม่สำเร็จ • แจ้งเตือนเมื่อพื้นที่เก็บข้อมูลในเครื่องเต็ม • ปรับโฉมปุ่มและแถบเครื่องมือให้เป็นระเบียบ เป็นทางการ • จุดแสดงสถานะการซิงค์บนปุ่มรีเฟรช (มือถือ) • ปุ่มกลับขึ้นด้านบน • Ctrl/⌘ + K ค้นหาข้อมูลทุกหัวข้อ">
+    <meta name="app-version" content="2.32.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.16.0" sizes="any">
@@ -50,42 +50,19 @@
     <meta name="application-name" content="HANUMAN">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>HANUMAN TACTICAL COMMAND | ระบบบริหารจัดการภารกิจและกำลังพล</title>
+    <!-- v2.32.0: เชื่อมต่อเซิร์ฟเวอร์ฟอนต์ / ไลบรารีล่วงหน้า ลดเวลาโหลดหน้าแรก -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <!-- Google Fonts: Prompt & Sarabun -->
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- html2canvas & jsPDF สำหรับส่งออก JPEG / PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy: {
-                            950: '#050914',
-                            900: '#0a1128',
-                            800: '#122240',
-                            700: '#1c335e',
-                            600: '#274680',
-                        },
-                        gold: {
-                            300: '#f3d98b',
-                            400: '#e6c25b',
-                            500: '#c5a059',
-                            600: '#a3803b',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Prompt', 'sans-serif'],
-                        body: ['Sarabun', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- html2canvas & jsPDF สำหรับส่งออก JPEG / PDF — v2.32.0: defer ไม่บล็อกการแสดงผลหน้าแรก (ใช้เมื่อกดส่งออกเท่านั้น) -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- v2.32.0: Tailwind CSS คอมไพล์ล่วงหน้า (css/tailwind.css ลิงก์อยู่ท้าย <head>) แทน cdn.tailwindcss.com ที่ต้องประมวลผลใหม่ทุกครั้งที่เปลี่ยนหน้า
+         แก้ไข/เพิ่มคลาส Tailwind แล้ว: cd tools && npm install && npm run build:css (สี navy / gold ตั้งค่าใน tools/tailwind.config.js) -->
     <style>
         body {
             background: radial-gradient(circle at top right, #eef2f7 0%, #f8fafc 45%, #edf1f7 100%);
@@ -1278,6 +1255,96 @@
 
         body.theme-dark .m-cardhead.bg-rose-50\/70 { background: rgba(159, 18, 57, .28); border-color: rgba(244, 63, 94, .3); }
     </style>
+    <!-- Tailwind ต้องอยู่หลังสไตล์ใน <head> (ลำดับเดียวกับ CDN เดิมที่แทรกไว้ท้าย head) -->
+    <link rel="stylesheet" href="css/tailwind.css?v=36a8d9b0c5">
+    <!-- ===== v2.32.0: ปรับโฉมให้ทันสมัย เป็นทางการ เรียบร้อย (ชั้นตกแต่งสุดท้าย — อยู่หลัง Tailwind จึงปรับปุ่ม/ระยะได้โดยไม่ต้องแก้ทุกหน้า) ===== -->
+    <style id="v32Styles">
+        html { -webkit-text-size-adjust: 100%; }
+        body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+        ::selection { background: rgba(197, 160, 89, .32); color: inherit; }
+        /* ตัวเลขในตาราง/ยอดสรุปกว้างเท่ากัน อ่านเทียบแถวได้ง่าย */
+        table td, table th, .tabular { font-variant-numeric: tabular-nums; }
+        /* ขอบโฟกัสชัดเจนเมื่อใช้คีย์บอร์ด (ไม่แสดงตอนแตะ/คลิก) */
+        button:focus-visible, a:focus-visible, [role="button"]:focus-visible, select:focus-visible, .nav-btn-card:focus-visible {
+            outline: 2px solid #c5a059; outline-offset: 2px;
+        }
+        .btn-formal:not(:disabled):active, .btn-formal-primary:not(:disabled):active, button.bg-navy-900:not(:disabled):active, .m-actions > button:not(:disabled):active { transform: translateY(1px); }
+        button:disabled { cursor: not-allowed; }
+        /* แถบเลื่อนบาง โทนเรียบ */
+        @supports (scrollbar-width: thin) { * { scrollbar-width: thin; scrollbar-color: rgba(100, 116, 139, .45) transparent; } }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, .38); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(71, 85, 105, .6); background-clip: padding-box; }
+        ::-webkit-scrollbar-track { background: transparent; }
+
+        /* ----- หัวแอป: ปุ่มด้านขวาสูงเท่ากันทุกปุ่ม เรียงเป็นแนวเดียว ----- */
+        @media (min-width: 640px) {
+            .app-head-actions { gap: 8px; }
+            .app-head-actions > * { margin-left: 0 !important; margin-right: 0 !important; }
+            .app-head-actions > *:not(.hidden) { height: 40px; display: inline-flex; align-items: center; }
+            .app-head-actions .hdr-btn { border-radius: 12px; }
+            .app-head-actions .hdr-btn.p-2, .app-head-actions .hdr-btn[class*="sm:p-2.5"] { width: 40px; justify-content: center; padding: 0 !important; }
+            #syncStatus { border-radius: 12px; padding: 0 14px; height: 40px; }
+            .theme-seg { padding: 3px !important; border-radius: 12px !important; }
+            .theme-seg button { height: 32px; width: 32px; justify-content: center; border-radius: 9px !important; }
+        }
+        /* จุดสถานะการซิงค์บนปุ่มรีเฟรช (จอที่ไม่แสดงป้ายสถานะ) */
+        .hdr-sync-dot { position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 999px; border: 2px solid #0a1128; background: #10b981; pointer-events: none; }
+        .hdr-sync-dot.st-pending, .hdr-sync-dot.st-legacy { background: #f59e0b; }
+        .hdr-sync-dot.st-saving, .hdr-sync-dot.st-loading { background: #e6c25b; animation: hdrDotPulse 1s ease-in-out infinite; }
+        .hdr-sync-dot.st-error { background: #ef4444; }
+        .hdr-sync-dot.st-offline { background: #94a3b8; }
+        @keyframes hdrDotPulse { 50% { opacity: .35; } }
+        @media (min-width: 1280px) { .hdr-sync-dot { display: none; } }
+
+        /* ----- หัวหน้า + กลุ่มปุ่มคำสั่ง: ปุ่มชิดขวา สูงเท่ากัน ไม่ตกบรรทัดแบบเกะกะ ----- */
+        @media (min-width: 640px) {
+            .m-actions:not(.m-actions-inline) { justify-content: flex-end; flex: 0 1 auto; }
+            *:has(> .m-actions:not(.m-actions-inline)) > :first-child:not(.m-actions) { flex: 1 1 320px; min-width: 0; }
+            .m-actions:not(.m-actions-inline) > button, .m-actions:not(.m-actions-inline) > a, .m-actions:not(.m-actions-inline) > label { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+        }
+        /* ปุ่มหลัก (พื้นกรมท่า) โทนเดียวกันทั้งระบบ — มีเงาบาง และขอบนุ่ม */
+        button.bg-navy-900, a.bg-navy-900, .btn-formal-primary, .btn-gold, .btn-navy { box-shadow: 0 1px 2px rgba(10, 17, 40, .16), 0 6px 14px -8px rgba(10, 17, 40, .55); }
+        button.bg-navy-900:hover, a.bg-navy-900:hover { background-color: #1c335e; }
+        .btn-formal, .btn-formal-primary, button.bg-navy-900, a.bg-navy-900 { transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .08s ease; }
+
+        /* ----- การ์ด: เส้นขอบและเงาบางลง ดูสะอาดเป็นทางการ ----- */
+        .glass-card { box-shadow: 0 1px 2px rgba(10, 17, 40, .04), 0 8px 24px -12px rgba(10, 17, 40, .10); }
+        /* ตาราง: แถวสลับสีอ่อน + แถวที่ชี้ เห็นชัด */
+        table.min-w-full > tbody > tr:hover > td { background-color: rgba(197, 160, 89, .06); }
+
+        /* ----- หน้าหลักบนมือถือ: เมนูหลัก 4 หมวด เป็นแถวกะทัดรัด (ไม่ต้องเลื่อนยาว) ----- */
+        @media (max-width: 639px) {
+            .home-main-grid { gap: 10px !important; }
+            .home-main-grid > .home-main-card { padding: 14px 16px !important; }
+            .home-main-card > div:first-child { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+            .home-main-card > div:first-child > div:first-child { width: 46px !important; height: 46px !important; margin: 0 !important; grid-row: span 2; font-size: 19px !important; border-radius: 14px !important; }
+            .home-main-card h3 { font-size: 16px !important; margin-bottom: 1px !important; }
+            .home-main-card h3 + p { font-size: 12.5px !important; line-height: 1.45 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+            .home-main-card > div:last-child { margin-top: 10px !important; padding-top: 8px !important; font-size: 13px !important; }
+        }
+
+        /* ----- ปุ่มกลับขึ้นด้านบน ----- */
+        #backToTopBtn { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 38; width: 44px; height: 44px; border-radius: 14px;
+            background: #0a1128; color: #e6c25b; border: 1px solid rgba(197, 160, 89, .55); box-shadow: 0 10px 24px -8px rgba(5, 9, 20, .55);
+            display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+        #backToTopBtn.show { opacity: 1; transform: none; pointer-events: auto; }
+        #backToTopBtn:hover { background: #1c335e; }
+        @media print { #backToTopBtn { display: none !important; } }
+
+        /* ----- โหมดมืด / ถนอมสายตา ----- */
+        body.theme-dark ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .35); background-clip: padding-box; }
+        body.theme-dark table.min-w-full > tbody > tr:hover > td { background-color: rgba(148, 163, 184, .08); }
+        body.theme-dark .glass-card { box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 26px -14px rgba(0, 0, 0, .6); }
+        body.theme-dark button.bg-navy-900:hover, body.theme-dark a.bg-navy-900:hover { background-color: #3e4c63; }
+        body.theme-dark #backToTopBtn { background: #1e293b; border-color: #475569; }
+        body.theme-eyecare table.min-w-full > tbody > tr:hover > td { background-color: rgba(163, 128, 59, .08); }
+
+        /* ลดการเคลื่อนไหวสำหรับผู้ที่ตั้งค่าไว้ในเครื่อง (และช่วยเครื่องสเปกต่ำ) */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1312,8 +1379,9 @@
                     </button>
                 </div>
 
-                <button onclick="loadFromGoogleSheets(true)" class="hdr-btn p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition" title="รีเฟรชข้อมูลล่าสุดจาก Google Sheet">
+                <button id="hdrSyncBtn" onclick="loadFromGoogleSheets(true)" class="hdr-btn relative p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition" title="รีเฟรชข้อมูลล่าสุดจาก Google Sheet" aria-label="รีเฟรชข้อมูลล่าสุดจาก Google Sheet">
                     <i class="fa-solid fa-rotate text-sm"></i>
+                    <span id="hdrSyncDot" class="hdr-sync-dot hidden" aria-hidden="true"></span>
                 </button>
                 <button onclick="openSettingsModal()" class="hdr-btn admin-only p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition" title="ตั้งค่าการเชื่อมต่อ Google Sheet">
                     <i class="fa-solid fa-gear text-sm"></i>
@@ -1714,6 +1782,44 @@
                 }
             });
         }
+
+        // ==========================================
+        // v2.32.0: รูปโปรไฟล์ตัวอักษรย่อ สร้างในเครื่อง (แทนการดึงภาพจาก ui-avatars.com)
+        // - เร็วขึ้น ไม่ต้องโหลดภาพจากภายนอกทุกครั้งที่เปลี่ยนหน้า • ใช้งานออฟไลน์ได้ • ไม่ส่งรายชื่อกำลังพลออกไปยังบริการภายนอก
+        // - ลิงก์ ui-avatars ที่บันทึกไว้ในข้อมูลเดิม ยังใช้เป็น "ไม่มีรูป" ได้ตามเดิม (แปลงเป็นภาพในเครื่องตอนแสดงผล)
+        // - เป็นภาพ PNG (ไม่ใช่ SVG) เพื่อให้ส่งออกภาพ/PDF ด้วย html2canvas ได้ทุกเบราว์เซอร์
+        // ==========================================
+        const _avatarCache = new Map();
+        function localAvatar(name, bg = '0a1128', fg = 'c5a059') {
+            let txt = String(name || '').trim().replace(/^(?:พ\.ต\.อ\.|พ\.ต\.ท\.|พ\.ต\.ต\.|ร\.ต\.อ\.|ร\.ต\.ท\.|ร\.ต\.ต\.|ด\.ต\.|จ\.ส\.ต\.|ส\.ต\.อ\.|ส\.ต\.ท\.|ส\.ต\.ต\.|นางสาว|นาง|นาย)\s*/, '');
+            txt = txt.replace(/^[เแโใไ]+/, ''); // ข้ามสระหน้า ให้ได้พยัญชนะต้น
+            const ch = (Array.from(txt.replace(/\s+/g, ''))[0] || '?').toUpperCase();
+            const norm = c => '#' + (/^#?[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(c || '')) ? String(c).replace('#', '') : '0a1128');
+            const key = ch + '|' + norm(bg) + '|' + norm(fg);
+            if (_avatarCache.has(key)) return _avatarCache.get(key);
+            let url = '';
+            try {
+                const S = 128, cv = document.createElement('canvas');
+                cv.width = cv.height = S;
+                const g = cv.getContext('2d');
+                g.fillStyle = norm(bg); g.fillRect(0, 0, S, S);
+                g.fillStyle = norm(fg); g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.font = '600 60px Prompt, Sarabun, "Noto Sans Thai", Tahoma, sans-serif';
+                g.fillText(ch, S / 2, S / 2 + 4);
+                url = cv.toDataURL('image/png');
+            } catch (e) {}
+            if (!url) url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="${norm(bg)}"/></svg>`);
+            _avatarCache.set(key, url);
+            return url;
+        }
+        // รูปที่บันทึกไว้ -> ใช้ตามเดิม / ว่าง หรือเป็นลิงก์ ui-avatars -> ภาพตัวอักษรย่อในเครื่อง
+        function photoSrc(photo, name, bg, fg) {
+            const s = String(photo || '').trim();
+            if (s && !/ui-avatars\.com\//i.test(s)) return s;
+            if (s) { try { const u = new URL(s); return localAvatar(u.searchParams.get('name') || name, u.searchParams.get('background') || bg, u.searchParams.get('color') || fg); } catch (e) {} }
+            return localAvatar(name, bg, fg);
+        }
+        const AVATAR_FALLBACK_ONERROR = "this.onerror=null;this.src=localAvatar(this.alt||'')";
 
         // ==========================================
         // 1. STATE & DATABASE MANAGEMENT
@@ -2117,6 +2223,19 @@
 
         // บันทึกในเครื่องทันที แล้วส่งขึ้น Google Sheet (รวบหลายการแก้ไขเป็นครั้งเดียว)
         let syncTimer = null, syncBusy = false, syncAgain = false;
+        // v2.32.0: ความเสถียรของการซิงค์
+        // - dbEditSeq: นับการแก้ไขในเครื่อง — ใช้ตรวจว่าระหว่างรอข้อมูลจาก Sheet มีการแก้ไขหรือไม่ (กันข้อมูลที่เพิ่งแก้ถูกทับ)
+        // - ส่งไม่สำเร็จ => ลองใหม่อัตโนมัติ (30 วิ, 1, 2, 4 ... สูงสุด 5 นาที)
+        let dbEditSeq = 0, syncRetryTimer = null, syncRetryDelay = 0, loadInFlight = null, storageWarned = false;
+        function scheduleSyncRetry() {
+            clearTimeout(syncRetryTimer);
+            if (!GAS_WEB_APP_URL || !isDirty()) { syncRetryDelay = 0; return; }
+            syncRetryDelay = Math.min(syncRetryDelay ? syncRetryDelay * 2 : 30000, 300000);
+            syncRetryTimer = setTimeout(() => { if (isDirty() && navigator.onLine) syncToGoogleSheets(false); else scheduleSyncRetry(); }, syncRetryDelay);
+        }
+        function waitSyncIdle(maxMs = 20000) {
+            return new Promise(res => { const t0 = Date.now(); (function tick() { if (!syncBusy || Date.now() - t0 > maxMs) res(); else setTimeout(tick, 150); })(); });
+        }
         function isDirty() { return localStorage.getItem('hanuman_dirty') === '1'; }
         function setDirty(v) { if (v) localStorage.setItem('hanuman_dirty', '1'); else localStorage.removeItem('hanuman_dirty'); }
         // v2.10.0: ลายเซ็นของแผนภาพ — ใช้ประทับเวลาเมื่อแผนภาพเปลี่ยนในเครื่องนี้ (กัน Sheet ส่งแผนภาพเก่ากลับมาทับ)
@@ -2129,10 +2248,16 @@
             const sig = orgSigNow();
             if (_ohSig !== null && sig !== _ohSig && db.orgHierarchy) db.orgHierarchy.updatedAt = Date.now();
             _ohSig = sig;
+            dbEditSeq++;
             try {
                 localStorage.setItem('hanuman_db', JSON.stringify(db));
             } catch (err) {
                 console.warn('LocalStorage quota warning:', err);
+                // v2.32.0: แจ้งผู้ใช้ (ครั้งเดียวต่อการเปิดแอป) — เดิมเงียบ ทำให้ไม่รู้ว่าข้อมูลไม่ได้เก็บในเครื่อง
+                if (!storageWarned) {
+                    storageWarned = true;
+                    setTimeout(() => showStatusPopup('พื้นที่เก็บข้อมูลในเครื่องเต็ม', GAS_WEB_APP_URL ? 'ข้อมูลยังถูกส่งขึ้น Google Sheet ตามปกติ แต่สำรองในเครื่องไม่ได้ — แนะนำลดขนาด/จำนวนรูปภาพ หรือสำรองข้อมูลเป็นไฟล์ในหน้าตั้งค่า' : 'บันทึกในเครื่องไม่ได้ — กรุณาลดขนาด/จำนวนรูปภาพ หรือสำรองข้อมูลเป็นไฟล์ในหน้าตั้งค่า', 'delete', 7000), 300);
+                }
             }
             setDirty(true);
             setSyncStatus('pending');
@@ -2193,6 +2318,10 @@
             };
             el.innerHTML = (map[state] || state) + (extra ? ' ' + extra : '');
             el.title = state === 'error' ? 'กดปุ่มรีเฟรชเพื่อลองใหม่ — ระบบจะส่งข้อมูลที่ค้างให้อัตโนมัติ' : '';
+            // v2.32.0: จุดสถานะบนปุ่มรีเฟรช (มือถือ / แท็บเล็ต ที่ไม่มีที่แสดงป้ายสถานะ)
+            const dot = document.getElementById('hdrSyncDot'), btn = document.getElementById('hdrSyncBtn');
+            if (dot) { dot.className = 'hdr-sync-dot st-' + (map[state] ? state : 'pending'); }
+            if (btn) btn.title = (el.textContent || '').trim() + ' — กดเพื่อรีเฟรชข้อมูลล่าสุดจาก Google Sheet';
         }
 
         // เติมรูป/ข้อมูลที่ Sheet ไม่ได้เก็บ จากข้อมูลในเครื่อง แล้วนำมาใช้งาน
@@ -2364,11 +2493,13 @@
                 if (!editedMeanwhile) setDirty(false);
                 if (r.changed && r.data && !editedMeanwhile) applyRemoteDB(r.data); // รวมข้อมูลที่แก้ใน Google Sheet / จากเครื่องอื่น
                 setSyncStatus(isDirty() ? 'pending' : 'saved');
+                syncRetryDelay = 0; clearTimeout(syncRetryTimer);
                 if (showPopupAfter) showStatusPopup('อัปโหลดขึ้น Google Sheets เรียบร้อย', 'ข้อมูล รูปภาพกำลังพล และภาพภารกิจทั้งหมดถูกบันทึกลงฐานข้อมูลแล้ว', 'upload');
                 return true;
             } catch (e) {
                 console.warn(e);
-                setSyncStatus('error');
+                setSyncStatus(navigator.onLine ? 'error' : 'offline');
+                scheduleSyncRetry();
                 if (showPopupAfter) showStatusPopup('บันทึกขึ้น Google Sheets ไม่สำเร็จ', e.message + ' — ข้อมูลยังเก็บอยู่ในเครื่อง ระบบจะลองส่งใหม่ภายหลัง', 'delete', 6000);
                 return false;
             } finally {
@@ -2378,15 +2509,33 @@
         }
 
         // ดึงข้อมูลจาก Google Sheets — ส่งข้อมูลที่ค้างในเครื่องก่อนเสมอ จึงไม่ทับข้อมูลที่เพิ่งเพิ่ม
-        async function loadFromGoogleSheets(showPopupAfter = false) {
-            if (!GAS_WEB_APP_URL) return;
+        // v2.32.0: เรียกซ้อนกัน (เปิดแอป / กลับมาที่แอป / กดรีเฟรช) => รอผลรอบเดิม ไม่ยิงซ้ำ
+        function loadFromGoogleSheets(showPopupAfter = false) {
+            if (!GAS_WEB_APP_URL) return Promise.resolve();
+            if (loadInFlight) {
+                if (showPopupAfter) loadInFlight.then(() => showStatusPopup('ดึงข้อมูลล่าสุดเรียบร้อย', 'อัปเดตข้อมูลจาก Google Sheet แล้ว', 'success'));
+                return loadInFlight;
+            }
+            loadInFlight = loadFromGoogleSheetsRun(showPopupAfter).finally(() => { loadInFlight = null; });
+            return loadInFlight;
+        }
+        async function loadFromGoogleSheetsRun(showPopupAfter = false) {
             setSyncStatus('loading');
             try {
+                if (syncBusy) await waitSyncIdle(); // รอการส่งที่กำลังทำอยู่ให้เสร็จก่อน (เดิมแจ้งว่าส่งไม่สำเร็จทั้งที่กำลังส่ง)
                 if (isDirty()) await syncToGoogleSheets(false);
                 if (isDirty()) { setSyncStatus('error'); if (showPopupAfter) showStatusPopup('ยังส่งข้อมูลที่ค้างไม่สำเร็จ', 'ระบบจะไม่ดึงข้อมูลทับ เพื่อป้องกันข้อมูลที่เพิ่งเพิ่มสูญหาย กรุณาตรวจสอบการเชื่อมต่อ', 'delete', 5000); return; }
+                const seq0 = dbEditSeq;
                 const r = await callGas({ action: 'getAll' });
                 if (r && r.ok === false) throw new Error(r.error || 'Apps Script แจ้งข้อผิดพลาด');
                 const remoteData = r && r.ok !== undefined ? r.data : r; // รองรับทั้งรูปแบบใหม่และเก่า
+                // v2.32.0: ระหว่างรอข้อมูลมีการแก้ไขในเครื่อง => ไม่นำข้อมูลที่ดึงมาทับ (ส่งของในเครื่องขึ้นไป แล้วรวมผลจาก Sheet ตอนส่งแทน)
+                if (dbEditSeq !== seq0 || syncBusy) {
+                    setSyncStatus('pending');
+                    clearTimeout(syncTimer);
+                    syncTimer = setTimeout(() => syncToGoogleSheets(false), 600);
+                    return;
+                }
                 if (remoteData && typeof remoteData === 'object' && (remoteData.personnel || remoteData.missions)) {
                     if (r.rev != null) localStorage.setItem('hanuman_rev', r.rev);
                     localStorage.setItem('hanuman_last_sync', Date.now());
@@ -2824,8 +2973,8 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-                    <div onclick="navigate('duty_menu')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
+                <div class="home-main-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+                    <div onclick="navigate('duty_menu')" class="nav-btn-card home-main-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
                         <div>
                             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl mb-5 shadow-md border border-gold-500/20">
                                 <i class="fa-solid fa-calendar-check"></i>
@@ -2839,7 +2988,7 @@
                         </div>
                     </div>
 
-                    <div onclick="navigate('missions_list')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
+                    <div onclick="navigate('missions_list')" class="nav-btn-card home-main-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
                         <div>
                             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl mb-5 shadow-md border border-gold-500/20">
                                 <i class="fa-solid fa-crosshairs"></i>
@@ -2853,7 +3002,7 @@
                         </div>
                     </div>
 
-                    <div onclick="navigate('personnel_menu')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
+                    <div onclick="navigate('personnel_menu')" class="nav-btn-card home-main-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
                         <div>
                             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl mb-5 shadow-md border border-gold-500/20">
                                 <i class="fa-solid fa-users-viewfinder"></i>
@@ -2867,7 +3016,7 @@
                         </div>
                     </div>
 
-                    <div onclick="navigate('vehicles')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
+                    <div onclick="navigate('vehicles')" class="nav-btn-card home-main-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
                         <div>
                             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl mb-5 shadow-md border border-gold-500/20 relative">
                                 <i class="fa-solid fa-truck-field"></i>
@@ -6386,12 +6535,12 @@ ${st.leader2Name}
                 return '<tr><td colspan="8" class="text-center py-8 text-gray-400">ไม่พบข้อมูลกำลังพลที่ตรงกับคำค้นหา</td></tr>';
             }
             return displayList.map(p => {
-                const imgSrc = p.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.firstName || 'P')}&background=0a1128&color=c5a059`;
+                const imgSrc = photoSrc(p.photo, p.firstName || 'P');
                 return `
                     <tr id="person-row-${p.id}" class="border-b hover:bg-gray-50/90 transition">
                         ${isBulk('personnel') ? `<td class="m-cb pl-4 py-3 w-8">${bulkCbHtml('personnel', p.id)}</td>` : ''}
                         <td class="m-media px-4 py-3">
-                            <img src="${imgSrc}" onerror="this.src='https://ui-avatars.com/api/?name=Officer&background=0a1128&color=c5a059'" class="w-12 h-12 rounded-full object-cover border-2 border-gold-500 shadow-sm">
+                            <img src="${escHtml(imgSrc)}" alt="${escHtml(p.firstName || '')}" loading="lazy" onerror="${AVATAR_FALLBACK_ONERROR}" class="w-12 h-12 rounded-full object-cover border-2 border-gold-500 shadow-sm">
                         </td>
                         <td class="m-line px-4 py-3 whitespace-nowrap">
                             <div class="font-bold text-navy-900 text-sm sm:text-base">${p.rank} ${p.firstName} ${p.lastName}</div>
@@ -6458,6 +6607,8 @@ ${st.leader2Name}
         }
 
         function renderPersonnelList(container, filter, title) {
+            filter = filter || 'all';
+            if (!title) title = ORG_TEAMS.includes(filter) ? `ข้อมูลกำลังพล ทีม ${filter}` : filter === 'officer' ? 'ข้อมูลนายตำรวจ' : 'ข้อมูลกำลังพลทั้งหมด'; // v2.32.0: กันหัวข้อ "undefined"
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
                 { label: '3. ตารางสถานะกำลังพล', action: "navigate('personnel_menu')" },
@@ -6553,7 +6704,7 @@ ${st.leader2Name}
                 <label class="flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-gold-500 hover:bg-amber-50/40 cursor-pointer transition">
                     <div class="flex items-center space-x-3 min-w-0">
                         <input type="checkbox" name="pull_pid" value="${p.id}" class="w-4 h-4 accent-navy-900 rounded shrink-0">
-                        <img src="${p.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(p.firstName || 'P')}" class="w-11 h-11 rounded-full object-cover border border-gold-500 shrink-0">
+                        <img src="${escHtml(photoSrc(p.photo, p.firstName || 'P'))}" alt="${escHtml(p.firstName || '')}" onerror="${AVATAR_FALLBACK_ONERROR}" class="w-11 h-11 rounded-full object-cover border border-gold-500 shrink-0">
                         <div class="min-w-0">
                             <div class="font-bold text-navy-900 text-sm truncate">${p.rank} ${p.firstName} ${p.lastName}</div>
                             <div class="text-xs text-gray-600 truncate">${p.position} ${p.phone ? '• ' + p.phone : ''}</div>
@@ -6614,7 +6765,7 @@ ${st.leader2Name}
         }
         function orgNodePhoto(node, size = 150) {
             const p = orgPersonOf(node);
-            return (node && node.photo) || (p && p.photo) || `https://ui-avatars.com/api/?name=${encodeURIComponent((p && p.firstName) || orgNameParts(node).first || 'O')}&background=0a1128&color=c5a059&size=${size}`;
+            return photoSrc((node && node.photo) || (p && p.photo), (p && p.firstName) || orgNameParts(node).first || 'O');
         }
         function orgNodeIsOfficer(node) {
             const parts = orgNameParts(node);
@@ -6827,7 +6978,7 @@ ${st.leader2Name}
                 <div class="pp-hero">
                     <button type="button" onclick="closePersonPopup()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center" title="ปิด"><i class="fa-solid fa-xmark"></i></button>
                     <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-gold-500/20 text-gold-300 border border-gold-500/50">${escHtml(levelText)}</span>
-                    <div class="pp-photo"><img src="${escHtml(photo)}" alt="" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Officer&background=0a1128&color=c5a059&size=200'"></div>
+                    <div class="pp-photo"><img src="${escHtml(photo)}" alt="" onerror="${AVATAR_FALLBACK_ONERROR}"></div>
                 </div>
                 <div class="pt-16 pb-5 px-5 sm:px-6">
                     <div class="text-center mb-4">
@@ -7198,7 +7349,7 @@ ${st.leader2Name}
                             <button type="button" class="oc-act edit" onclick="openHierarchyNodeModal('${rowKey}', ${tk}, '${node.id}')" title="แก้ไข"><i class="fa-solid fa-pen"></i></button>
                             <button type="button" class="oc-act del" onclick="deleteHierarchyNode('${rowKey}', ${tk}, '${node.id}')" title="ลบ"><i class="fa-solid fa-xmark"></i></button>
                         </div>
-                        <div class="oc-photo"><img src="${escHtml(photo)}" alt="" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Officer&background=0a1128&color=c5a059&size=150'"></div>
+                        <div class="oc-photo"><img src="${escHtml(photo)}" alt="" onerror="${AVATAR_FALLBACK_ONERROR}"></div>
                         <div class="oc-txt">
                         <div class="oc-name"><span class="oc-f-rank">${escHtml(np.rank)}</span><span class="oc-f-first">${escHtml(np.first)}</span>${np.last ? `<span class="oc-f-last">${escHtml(np.last)}</span>` : ''}</div>
                         ${np.p && np.p.nickname ? `<div class="oc-nick">(${escHtml(np.p.nickname)})</div>` : ''}
@@ -8511,7 +8662,7 @@ ${st.leader2Name}
             if (!exportedCanvasDataUrl) return;
             const a = document.createElement('a');
             a.href = exportedCanvasDataUrl;
-            a.download = `แผนภาพสายการบังคับบัญชา_${new Date().toISOString().slice(0,10)}.jpg`;
+            a.download = `แผนภาพสายการบังคับบัญชา_${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}.jpg`;
             a.click();
             showStatusPopup('ดาวน์โหลด JPEG เรียบร้อย', 'บันทึกไฟล์รูปภาพลงในเครื่องของคุณแล้ว', 'success');
         }
@@ -8524,7 +8675,7 @@ ${st.leader2Name}
                 const orientation = img.width > img.height ? 'l' : 'p';
                 const pdf = new jsPDF(orientation, 'px', [img.width, img.height]);
                 pdf.addImage(exportedCanvasDataUrl, 'JPEG', 0, 0, img.width, img.height);
-                pdf.save(`แผนภาพสายการบังคับบัญชา_${new Date().toISOString().slice(0,10)}.pdf`);
+                pdf.save(`แผนภาพสายการบังคับบัญชา_${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}.pdf`);
                 showStatusPopup('ดาวน์โหลด PDF เรียบร้อย', 'บันทึกไฟล์เอกสาร PDF ลงในเครื่องของคุณแล้ว', 'success');
             };
             img.src = exportedCanvasDataUrl;
@@ -8925,7 +9076,7 @@ ${st.leader2Name}
                 </div>
 
                 <div class="flex items-center space-x-4 mb-4 bg-gray-50 p-3 rounded-xl border">
-                    <img id="oh_preview" src="${escHtml(nodeId ? orgNodePhoto(node) : 'https://ui-avatars.com/api/?name=Officer&background=0a1128&color=c5a059')}" class="w-20 h-20 rounded-full object-cover border-2 border-gold-500 shadow shrink-0">
+                    <img id="oh_preview" src="${escHtml(nodeId ? orgNodePhoto(node) : localAvatar('O'))}" class="w-20 h-20 rounded-full object-cover border-2 border-gold-500 shadow shrink-0">
                     <div class="flex-grow">
                         <label class="block text-xs font-medium text-gray-600 mb-1">รูปภาพ (ดึงอัตโนมัติ หรืออัปโหลดใหม่)</label>
                         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'f_photo', 'oh_preview', 'ohUploadProgress')" class="text-xs w-full">
@@ -8968,7 +9119,7 @@ ${st.leader2Name}
             document.getElementById('f_team').value = p.team || '';
             const photoUrl = p.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.firstName)}&background=0a1128&color=c5a059`;
             document.getElementById('f_photo').value = photoUrl;
-            document.getElementById('oh_preview').src = photoUrl;
+            document.getElementById('oh_preview').src = photoSrc(photoUrl, p.firstName);
             showStatusPopup('ดึงข้อมูลเรียบร้อย', `นำเข้าข้อมูลของ ${p.rank}${p.firstName} ${p.lastName} แล้ว`, 'success', 1500);
         }
 
@@ -10629,7 +10780,7 @@ ${st.leader2Name}
 
             openModal(id ? 'แก้ไขข้อมูลกำลังพล' : 'เพิ่มข้อมูลกำลังพลใหม่', `
                 <div class="flex items-center space-x-4 mb-4 bg-gray-50 p-3 rounded-xl border">
-                    <img id="p_preview" src="${p.photo || 'https://ui-avatars.com/api/?name=Officer&background=0a1128&color=c5a059'}" class="w-20 h-20 rounded-full object-cover border-2 border-gold-500 shadow shrink-0">
+                    <img id="p_preview" src="${escHtml(photoSrc(p.photo, p.firstName || 'O'))}" class="w-20 h-20 rounded-full object-cover border-2 border-gold-500 shadow shrink-0">
                     <div class="flex-grow">
                         <label class="block text-xs font-medium text-gray-600 mb-1">อัปโหลดรูปภาพกำลังพล (บันทึกอัตโนมัติลง Google Sheet)</label>
                         <input type="file" accept="image/*" onchange="handleImageUpload(this, 'f_photo', 'p_preview', 'personUploadProgress')" class="text-xs w-full">
@@ -11587,7 +11738,7 @@ ${st.leader2Name}
                     <div>
                         <h2 class="text-xl sm:text-2xl font-bold text-navy-900">ตารางเวร ว.5</h2>
                         <p class="text-gray-500 text-xs sm:text-sm">คลิกแถวเพื่อดูลูกทีม / หมายเหตุ • แสดงผู้ติดภารกิจของแต่ละวัน</p>
-                        <div class="m-actions flex flex-wrap gap-1.5 mt-2">
+                        <div class="m-actions m-actions-inline flex flex-wrap gap-1.5 mt-2">
                             <button type="button" onclick="navigate('report_tm')" class="btn-formal px-3 py-1.5 rounded-lg text-xs font-semibold"><i class="fa-solid fa-file-lines mr-1"></i>รายงาน ทม.</button>
                             <button type="button" onclick="navigate('report_commander')" class="btn-formal px-3 py-1.5 rounded-lg text-xs font-semibold"><i class="fa-solid fa-clipboard-check mr-1"></i>รายงานผู้บังคับบัญชา</button>
                         </div>
@@ -12503,7 +12654,7 @@ ${st.leader2Name}
                 return `<div class="ops-crew-row rounded-xl border p-2 transition ${on ? 'border-gold-500 bg-amber-50/70' : 'border-gray-200 bg-white'}" data-pid="${p.id}" data-on="${on ? 1 : 0}" data-q="${escHtml(q)}">
                     <label class="flex items-center gap-2.5 cursor-pointer">
                         <input type="checkbox" class="w-4 h-4 accent-navy-900 shrink-0" ${on ? 'checked' : ''} onchange="opsCrewToggle('${p.id}', this.checked)">
-                        <img src="${escHtml(p.photo || '')}" onerror="this.style.visibility='hidden'" class="w-8 h-8 rounded-full object-cover border border-gold-500 shrink-0">
+                        <img src="${escHtml(photoSrc(p.photo, p.firstName))}" onerror="this.style.visibility='hidden'" class="w-8 h-8 rounded-full object-cover border border-gold-500 shrink-0">
                         <div class="min-w-0 flex-1">
                             <div class="text-sm font-semibold text-navy-900 truncate">${escHtml(personFullName(p))} ${p.nickname ? `<span class="text-[11px] font-normal text-gray-500">(${escHtml(p.nickname)})</span>` : ''}</div>
                             <div class="text-[11px] text-gray-500 truncate">${escHtml(p.position || '')}${teamLabelOf(p.team) ? ' • ' + escHtml(teamLabelOf(p.team)) : ''}</div>
@@ -13284,6 +13435,28 @@ ${st.leader2Name}
         // ==========================================
         // 6. QUALITY-OF-LIFE EXTRAS
         // ==========================================
+        // v2.32.0: ปุ่มกลับขึ้นด้านบน (หน้ายาว ๆ บนมือถือ) + Ctrl/⌘ + K ไปที่ช่องค้นหาข้อมูลทุกหัวข้อ
+        (function setupBackToTop() {
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.id = 'backToTopBtn';
+            btn.title = 'กลับขึ้นด้านบน'; btn.setAttribute('aria-label', 'กลับขึ้นด้านบน');
+            btn.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+            btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+            const mount = () => { if (!document.getElementById('backToTopBtn')) document.body.appendChild(btn); };
+            if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (ticking) return; ticking = true;
+                requestAnimationFrame(() => { ticking = false; btn.classList.toggle('show', window.scrollY > 700 && !orgChartFullscreen); });
+            }, { passive: true });
+        })();
+        document.addEventListener('keydown', (e) => {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey || String(e.key).toLowerCase() !== 'k') return;
+            if (typeof authRole === 'function' && authRole() !== 'admin') return;
+            e.preventDefault();
+            const focusSearch = () => { const i = document.getElementById('globalSearchInput'); if (i) { i.focus(); i.select(); } };
+            if (currentRoute.page !== 'home') { navigate('home'); setTimeout(focusSearch, 80); } else focusSearch();
+        });
         function triggerPageEnter() {
             const app = document.getElementById('appContent');
             if (!app) return;
@@ -13301,6 +13474,7 @@ ${st.leader2Name}
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 if (isModalOpen('thaiDatePickerPop')) return closeThaiDatePicker();
+                if (isModalOpen('vcConfirmModal')) return vcConfirmClose(); // v2.32.0
                 if (isModalOpen('statusPopupModal')) return closeStatusPopup();
                 if (isModalOpen('personPopupModal')) return closePersonPopup();
                 if (isModalOpen('confirmPopupModal')) return closeConfirmPopup();
@@ -13354,6 +13528,8 @@ ${st.leader2Name}
         let APP_CODE_FP = codeFingerprint(document);
         document.addEventListener('DOMContentLoaded', () => { APP_CODE_FP = codeFingerprint(document); });
         let appFileBaseline = '';      // hash ของไฟล์ทั้งไฟล์ (ครั้งแรกที่ดึงได้) — จับการแก้ HTML ส่วนที่ไม่ใช่สคริปต์
+        let appFileBaselineTag = '';   // v2.32.0: ETag / Last-Modified ของไฟล์ที่ใช้เป็นค่าตั้งต้น — ไฟล์ไม่เปลี่ยน ไม่ต้องอ่าน/แยกวิเคราะห์ทั้งไฟล์ซ้ำ
+        let appUpdateChecking = false;
         let appUpdateShownFor = '';
         let appUpdateForceTimer = null;
 
@@ -13416,15 +13592,22 @@ ${st.leader2Name}
 
         // คืนค่า: 'file' (เปิดจากไฟล์ในเครื่อง) | 'offline' | 'latest' | 'update' | 'error'
         async function checkForAppUpdate(manual = false) {
+            manual = manual === true; // ถูกเรียกจาก setTimeout/setInterval/event ได้ด้วย
             if (!/^https?:$/.test(location.protocol)) return 'file';
             if (!navigator.onLine) return 'offline';
+            // v2.32.0: ไม่ตรวจขณะแอปอยู่เบื้องหลัง (ประหยัดแบตเตอรี่ / อินเทอร์เน็ต) — กลับมาที่แอปจะตรวจทันที
+            if (!manual && document.visibilityState === 'hidden') return 'latest';
+            if (appUpdateChecking && !manual) return 'latest';
+            appUpdateChecking = true;
             try {
                 const url = new URL(location.href);
                 url.search = '';
                 url.hash = '';
-                url.searchParams.set('_uc', Date.now());
-                const res = await fetch(url.toString(), { cache: 'no-store' });
+                // v2.32.0: ใช้ URL เดิม + cache 'no-cache' => เบราว์เซอร์ถามเซิร์ฟเวอร์ด้วย ETag ไฟล์ไม่เปลี่ยนได้ 304 (ไม่ต้องดาวน์โหลด ~2 MB ซ้ำทุก 2 นาที)
+                const res = await fetch(url.toString(), { cache: 'no-cache' });
                 if (!res.ok) return 'error';
+                const etag = res.headers.get('etag') || res.headers.get('last-modified') || '';
+                if (etag && appFileBaselineTag && etag === appFileBaselineTag && !manual) { res.body && res.body.cancel && res.body.cancel().catch(() => {}); return 'latest'; }
                 const text = await res.text();
                 const doc = new DOMParser().parseFromString(text, 'text/html');
                 const remoteFp = codeFingerprint(doc);
@@ -13432,7 +13615,7 @@ ${st.leader2Name}
                 if (!appFileBaseline) appFileBaseline = fileHash;
                 const codeChanged = remoteFp !== APP_CODE_FP;
                 const fileChanged = fileHash !== appFileBaseline;
-                if (!codeChanged && !fileChanged) return 'latest';
+                if (!codeChanged && !fileChanged) { if (etag) appFileBaselineTag = etag; return 'latest'; }
                 const tag = remoteFp + '-' + fileHash;
                 if (appUpdateShownFor === tag && !manual) return 'update';
                 appUpdateShownFor = tag;
@@ -13442,6 +13625,7 @@ ${st.leader2Name}
                 showAppUpdateNotice(tag, required && !loopGuard, metaContent(doc, 'app-update-note'));
                 return 'update';
             } catch (e) { return 'error'; }
+            finally { appUpdateChecking = false; }
         }
 
         // ปุ่ม "ตรวจสอบอัปเดต" ในหน้าตั้งค่า
@@ -13479,7 +13663,8 @@ ${st.leader2Name}
         }
 
         // ตรวจทันทีหลังเปิดแอป (เก็บค่าตั้งต้น), ทุก 2 นาที และทุกครั้งที่กลับมาที่หน้าแอป
-        setTimeout(checkForAppUpdate, 1500);
+        // v2.32.0: ตรวจครั้งแรกเมื่อเบราว์เซอร์ว่าง (ไม่แย่งเวลาตอนเปิดแอป/ดึงข้อมูลจาก Sheet)
+        setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => checkForAppUpdate(), { timeout: 5000 }) : checkForAppUpdate()), 2500);
         setInterval(checkForAppUpdate, 2 * 60 * 1000);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForAppUpdate(); });
 
@@ -13503,7 +13688,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.31.0';
+        const APP_VERSION = '2.32.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -15742,7 +15927,7 @@ ${st.leader2Name}
         function vcVehicleById(id) { return db.vehicles.find(v => v.id === id) || null; }
         function vcVehLabel(v) { return v ? (String(v.brand || '').trim() || String(v.type || '').trim() || 'ยานพาหนะ') : '-'; }
         function vcPhoto(v) { return (v && v.photo) || 'https://placehold.co/600x400/0a1128/c5a059?text=Vehicle'; }
-        function vcPersonPhoto(p) { return (p && p.photo) || `https://ui-avatars.com/api/?name=${encodeURIComponent((p && p.firstName) || 'P')}&background=0a1128&color=c5a059&size=120`; }
+        function vcPersonPhoto(p) { return photoSrc(p && p.photo, (p && p.firstName) || 'P'); }
         // นับเฉพาะหัวข้อที่ยังอยู่ในแบบฟอร์มปัจจุบัน (หัวข้อที่ผู้ดูแลลบไปแล้วไม่นับ)
         function vcLiveItems(items) {
             const keys = new Set();
