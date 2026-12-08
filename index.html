@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.33.0: จัดการเมนูได้เองทุกหน้า — ปุ่ม &quot;จัดการเมนู&quot; ลากเพื่อสลับตำแหน่ง เลื่อนขึ้น-ลง ย้ายไปบนสุด ซ่อน / แสดงเมนู • เลือกเมนูใดก็ได้มาเป็นเมนูลัดบนหน้าแรก (กด ☆ บนการ์ด) และลบเมนูลัดออกได้ • จัดลำดับส่วนต่างๆ ของหน้าแรกได้ (เช็คยอด / เมนูลัด / เมนูหลัก / รปจ. / ภารกิจ 7 วัน) • ปรับหน้าเมนูให้เป็นแบบเดียวกันทั้งระบบ เป็นระเบียบ อ่านง่าย สบายตา • เลขหัวข้อย่อยตรงกับหมวด (ตารางเวร 1.x / กำลังพล 3.x)">
-    <meta name="app-version" content="2.33.0">
+    <meta name="app-update-note" content="อัปเดต v2.34.0: หน้าเมนูสะอาดตาขึ้น — ซ่อนเครื่องมือจัดการทั้งหมด (☆ ปักหมุด / ✕ / ปุ่มจัดการแต่ละส่วน / เพิ่มเมนูลัด) เหลือปุ่มเดียว &quot;จัดการ&quot; ต่อหน้า • กดแล้วจึงแสดงแถบเครื่องมือด้านล่าง (ส่วนของหน้า / เมนูหลัก / เมนูลัด / เรียง-ซ่อนเมนู) • หน้าแรกเลื่อนขึ้น-ลง / ซ่อนแต่ละส่วนได้ทันทีบนหน้า • กด &quot;เสร็จสิ้น&quot; (หรือ Esc) เพื่อซ่อนเครื่องมือกลับ">
+    <meta name="app-version" content="2.34.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.16.0" sizes="any">
@@ -1516,6 +1516,58 @@
         body.theme-eyecare .mnu-btn-ghost, body.theme-eyecare .mnu-sc-add, body.theme-eyecare .mnu-row, body.theme-eyecare .mnu-add-it { background: #fffdf8; border-color: #dfd1b8; }
         body.theme-eyecare .mnu-dlg { background: #fcf7ed; }
         body.theme-eyecare .mnu-tip, body.theme-eyecare .mnu-dlg-foot, body.theme-eyecare .mnu-row.is-hidden { background: #f3ead8; }
+
+        /* ===== v2.34.0: โหมดจัดการ — ปกติซ่อนเครื่องมือ มีปุ่มเดียว "จัดการ" • กดแล้วจึงแสดงแถบเครื่องมือด้านล่าง ===== */
+        .mnu-pin { opacity: 1; color: #94a3b8; background: rgba(255, 255, 255, .85); border: 1px solid #e2e8f0; }
+        .mnu-pin.on { border-color: rgba(197, 160, 89, .55); background: #fffaf0; }
+        .mnu-sc-x { opacity: 1; background: #fff; border: 1px solid #e2e8f0; }
+        @media (hover: none) { .mnu-pin, .mnu-sc-x { opacity: 1; } }
+        body.mnu-editing .mnu-card, body.mnu-editing .mnu-sc { outline: 1.5px dashed rgba(197, 160, 89, .6); outline-offset: 3px; }
+        .mnu-sec-edit { position: relative; padding: 10px 12px 14px; margin-left: -12px; margin-right: -12px; border-radius: 18px; border: 1.5px dashed rgba(197, 160, 89, .45); background: rgba(197, 160, 89, .04); }
+        .mnu-sec-edit.is-hidden { padding-bottom: 10px; background: transparent; border-color: #cbd5e1; margin-bottom: 14px; }
+        .mnu-sec-edit.is-hidden .mnu-sec-bar { margin-bottom: 0; opacity: .7; }
+        .mnu-sec-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .mnu-sec-bar-t { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font: 600 12px/1.2 'Prompt', sans-serif; color: var(--mnu-gold); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mnu-sec-bar-t .mnu-tag { margin: 0 0 0 4px; }
+        .mnu-sec-bar-act { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .mnu-sec-bar-act button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 32px; height: 30px; padding: 0 8px; border-radius: 9px; background: #fff; border: 1px solid #dbe2ec; color: #475569; font: 600 12px/1 'Prompt', sans-serif; }
+        .mnu-sec-bar-act button:hover:not(:disabled) { border-color: #c5a059; color: #7a5f2b; background: #fffdf7; }
+        .mnu-sec-bar-act button:disabled { opacity: .35; }
+        .mnu-sec-bar-act button.on { background: #0a1128; color: #f3d98b; border-color: rgba(197, 160, 89, .55); }
+        /* แถบเครื่องมือ (ลอยด้านล่าง) */
+        body.mnu-editing { padding-bottom: 96px; }
+        #mnuEditBar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; width: min(760px, calc(100vw - 20px)); animation: mnuBarUp .22s cubic-bezier(.22, 1, .36, 1); }
+        @keyframes mnuBarUp { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        .mnu-eb-in { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 18px; background: rgba(10, 17, 40, .96); border: 1px solid rgba(197, 160, 89, .5); box-shadow: 0 20px 44px -16px rgba(0, 0, 0, .65); backdrop-filter: blur(6px); color: #e2e8f0; }
+        .mnu-eb-l { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
+        .mnu-eb-l > i { width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(197, 160, 89, .18); color: #f3d98b; font-size: 13px; }
+        .mnu-eb-l > span { display: flex; flex-direction: column; min-width: 0; }
+        .mnu-eb-l b { font: 700 13.5px/1.25 'Prompt', sans-serif; color: #f8fafc; }
+        .mnu-eb-l small { font: 400 11.5px/1.35 'Sarabun', sans-serif; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mnu-eb-tools { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .mnu-eb-btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border-radius: 11px; color: #e2e8f0; font: 600 12.5px/1 'Prompt', sans-serif; white-space: nowrap; }
+        .mnu-eb-btn i { color: #e6c25b; font-size: 12.5px; }
+        .mnu-eb-btn:hover { background: rgba(255, 255, 255, .08); }
+        .mnu-eb-done { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px; border-radius: 12px; flex-shrink: 0; background: linear-gradient(135deg, #e6c25b, #c5a059); color: #0a1128; font: 700 13px/1 'Prompt', sans-serif; white-space: nowrap; box-shadow: 0 6px 14px -8px rgba(197, 160, 89, .8); }
+        .mnu-eb-done:hover { filter: brightness(1.06); }
+        body.mnu-editing #mnuToast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+        body.mnu-editing #backToTopBtn { bottom: calc(92px + env(safe-area-inset-bottom)); }
+        @media (max-width: 639px) {
+            .mnu-sec-edit { margin-left: -6px; margin-right: -6px; padding: 8px 8px 12px; }
+            .mnu-sec-bar-act button span { display: none; }
+            .mnu-eb-in { flex-wrap: wrap; gap: 6px; padding: 8px; }
+            .mnu-eb-l { flex: 1 1 100%; padding: 0 4px; }
+            .mnu-eb-l > i { width: 28px; height: 28px; }
+            .mnu-eb-tools { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+            .mnu-eb-tools::-webkit-scrollbar { display: none; }
+            .mnu-eb-btn { flex-direction: column; gap: 4px; height: 48px; padding: 0 8px; font-size: 11px; flex: 1 1 0; justify-content: center; }
+            .mnu-eb-done { height: 48px; padding: 0 14px; }
+            body.mnu-editing { padding-bottom: 140px; }
+            body.mnu-editing #mnuToast, body.mnu-editing #backToTopBtn { bottom: calc(136px + env(safe-area-inset-bottom)); }
+        }
+        body.theme-dark .mnu-pin, body.theme-dark .mnu-sc-x, body.theme-dark .mnu-sec-bar-act button { background: #1e293b; border-color: #475569; color: #cbd5e1; }
+        body.theme-dark .mnu-pin.on { color: #e6c25b; border-color: rgba(197, 160, 89, .6); }
+        body.theme-eyecare .mnu-pin, body.theme-eyecare .mnu-sc-x, body.theme-eyecare .mnu-sec-bar-act button { background: #fffdf8; border-color: #dfd1b8; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2839,6 +2891,7 @@
 
         function render() {
             const app = document.getElementById('appContent');
+            if (typeof mnuEditSync === 'function') mnuEditSync();
             // v2.4: ต้องเข้าสู่ระบบก่อน / เจ้าหน้าที่เห็นเฉพาะเมนูของเจ้าหน้าที่
             if (typeof authRole === 'function') {
                 const role = authRole();
@@ -3084,7 +3137,7 @@
         function renderHome(container) {
             navigationHistory = [];
             updateBreadcrumbs([]);
-            // v2.33.0: หน้าแรกจัดเรียงได้ — ลำดับ/ซ่อนแต่ละส่วน เมนูหลัก และเมนูลัด ตั้งค่าได้ที่ปุ่ม "จัดการหน้าแรก" (บันทึกไว้ในเครื่อง)
+            // v2.33.0: หน้าแรกจัดเรียงได้ — ลำดับ/ซ่อนแต่ละส่วน เมนูหลัก และเมนูลัด ตั้งค่าได้ที่ปุ่ม "จัดการ" (v2.34.0: ปกติซ่อนเครื่องมือ กดปุ่มเดียวจึงแสดงแถบเครื่องมือ)
             const secs = typeof mnuHomeSectionsHtml === 'function' ? mnuHomeSectionsHtml() : '';
             container.innerHTML = `
                 <div class="home-hero text-center max-w-2xl mx-auto mb-5 sm:mb-7">
@@ -3112,7 +3165,7 @@
                     <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gold-500/40 overflow-hidden z-40"></div>
                 </div>
                 <div class="max-w-3xl mx-auto mb-6 sm:mb-8 flex justify-end">
-                    <button type="button" onclick="mnuManage('home', 'sections')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>จัดการหน้าแรก</button>
+                    ${typeof mnuEditBtnHtml === 'function' ? mnuEditBtnHtml('home') : ''}
                 </div>
 
                 ${secs}
@@ -13704,7 +13757,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.33.0';
+        const APP_VERSION = '2.34.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -17956,7 +18009,7 @@ ${st.leader2Name}
                     </table>
                     <div class="mt-2 flex flex-wrap items-center justify-between gap-2">${rsHqToggleHtml()}<span class="text-[11px] text-gray-500">คำนวณจากข้อมูลการลา ตารางผู้ติดภารกิจ และกำลังพลในตารางภารกิจของวันนี้</span></div>
                 </div>
-                ${mnuSecHeadHtml('fa-table-cells-large', 'เมนูเช็คยอดกำลังพล', 'เลือกเมนูที่ต้องการ • จัดเรียง / ซ่อน / ปักหมุดเป็นเมนูลัดได้', `<button type="button" onclick="mnuManage('roster')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>จัดการเมนู</button>`)}
+                ${mnuSecHeadHtml('fa-table-cells-large', 'เมนูเช็คยอดกำลังพล', 'เลือกเมนูที่ต้องการ', mnuEditBtnHtml('roster'))}
                 ${mnuGridHtml('roster', {
                     roster_status: badge(`ไม่อยู่วันนี้ ${T.duty + T.leave} นาย`, 'bg-rose-50 text-rose-700'),
                     roster_daily: badge(rollT ? `บันทึกแล้ว • มา ${rollT.present}/${rollT.total}` : 'วันนี้ยังไม่ได้เช็ค', rollT ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'),
@@ -26255,7 +26308,7 @@ ${st.leader2Name}
             return `<div class="mnu-page-head">
                 <div class="mnu-ph-l"><span class="mnu-ph-ic"><i class="fa-solid ${icon}"></i></span>
                     <div class="min-w-0"><h2 class="mnu-ph-title">${title}</h2><p class="mnu-ph-sub">${sub}</p></div></div>
-                ${list ? `<button type="button" onclick="mnuManage('${list}')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>จัดการเมนู</button>` : ''}
+                ${list ? mnuEditBtnHtml(list) : ''}
             </div>`;
         }
         function mnuSecHeadHtml(icon, title, sub, actions) {
@@ -26271,6 +26324,7 @@ ${st.leader2Name}
             if (!it) return '';
             const no = (it.nos && it.nos[list]) || it.no || '';
             const pinned = mnuIsPinned(id);
+            const editing = mnuEditOn(list);
             const badge = badgeHtml != null ? badgeHtml : mnuBadgeHtml(it.badge ? mnuSafe(it.badge) : '');
             return `<div role="button" tabindex="0" data-mnu="${id}" onclick="${it.go}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="mnu-card nav-btn-card glass-card gold-border-top">
                 <span class="mnu-ic"><i class="fa-solid ${it.icon}"></i></span>
@@ -26280,44 +26334,117 @@ ${st.leader2Name}
                     <p class="mnu-desc">${it.desc}</p>
                 </div>
                 <div class="mnu-foot"><span class="mnu-foot-t">${it.foot || 'เปิดเมนู'}</span><span class="mnu-foot-r">${badge}<i class="fa-solid fa-arrow-right"></i></span></div>
-                <button type="button" class="mnu-pin ${pinned ? 'on' : ''}" onclick="mnuTogglePin('${id}', event)" title="${pinned ? 'นำออกจากเมนูลัดหน้าแรก' : 'เพิ่มเป็นเมนูลัดบนหน้าแรก'}" aria-label="${pinned ? 'นำออกจากเมนูลัด' : 'เพิ่มเป็นเมนูลัด'}"><i class="fa-${pinned ? 'solid' : 'regular'} fa-star"></i></button>
+                ${editing ? `<button type="button" class="mnu-pin ${pinned ? 'on' : ''}" onclick="mnuTogglePin('${id}', event)" title="${pinned ? 'นำออกจากเมนูลัดหน้าแรก' : 'เพิ่มเป็นเมนูลัดบนหน้าแรก'}" aria-label="${pinned ? 'นำออกจากเมนูลัด' : 'เพิ่มเป็นเมนูลัด'}"><i class="fa-${pinned ? 'solid' : 'regular'} fa-star"></i></button>` : ''}
             </div>`;
         }
         function mnuGridHtml(list, badges) {
             const ids = mnuVisible(list);
-            if (!ids.length) return `<div class="mnu-empty"><i class="fa-regular fa-eye-slash"></i><div>ซ่อนเมนูทั้งหมดในส่วนนี้ไว้</div><button type="button" onclick="mnuManage('${list}')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>จัดการเมนู</button></div>`;
+            if (!ids.length) return `<div class="mnu-empty"><i class="fa-regular fa-eye-slash"></i><div>ซ่อนเมนูทั้งหมดในส่วนนี้ไว้</div><button type="button" onclick="mnuEditStart('${list}', '${list === 'home' ? 'main' : ''}')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>แสดงเมนู</button></div>`;
             return `<div class="mnu-grid mnu-grid-${list}">${ids.map(id => mnuCardHtml(id, list, badges && badges[id] !== undefined ? badges[id] : null)).join('')}</div>`;
         }
         function mnuShortcutsHtml() {
             const ids = mnuShortcuts();
+            const editing = mnuEditOn('home');
+            if (!ids.length && !editing) return '';   // ไม่มีเมนูลัด + ไม่ได้อยู่ในโหมดจัดการ → ไม่แสดงส่วนนี้
             const tile = id => {
                 const it = MNU_ITEMS[id];
                 const b = it.badge ? mnuSafe(it.badge) : '';
                 return `<div role="button" tabindex="0" data-mnu="${id}" onclick="${it.go}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="mnu-sc nav-btn-card glass-card">
                     <span class="mnu-sc-ic"><i class="fa-solid ${it.icon}"></i></span>
                     <span class="mnu-sc-txt"><b>${it.short || it.title}</b><small>${b ? b + ' • ' : ''}${it.desc}</small></span>
-                    <button type="button" class="mnu-sc-x" onclick="mnuTogglePin('${id}', event)" title="นำออกจากเมนูลัด" aria-label="นำออกจากเมนูลัด"><i class="fa-solid fa-xmark"></i></button>
+                    ${editing ? `<button type="button" class="mnu-sc-x" onclick="mnuTogglePin('${id}', event)" title="นำออกจากเมนูลัด" aria-label="นำออกจากเมนูลัด"><i class="fa-solid fa-xmark"></i></button>` : ''}
                 </div>`;
             };
-            return `${mnuSecHeadHtml('fa-bolt', 'เมนูลัด', ids.length ? 'เมนูที่ใช้บ่อย — กด ☆ บนการ์ดเมนูใดก็ได้เพื่อเพิ่มมาไว้ที่นี่' : 'ยังไม่มีเมนูลัด — เพิ่มเมนูที่ใช้บ่อยมาไว้ที่หน้าแรก',
-                `<button type="button" onclick="mnuManage('home', 'shortcuts')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i><span class="hidden sm:inline">จัดการ</span></button>`)}
+            const sub = !editing ? 'เมนูที่ใช้บ่อย' : ids.length ? 'กด ☆ บนการ์ดเมนูใดก็ได้เพื่อเพิ่ม • กด ✕ เพื่อนำออก' : 'ยังไม่มีเมนูลัด — เพิ่มเมนูที่ใช้บ่อยมาไว้ที่หน้าแรก';
+            return `${mnuSecHeadHtml('fa-bolt', 'เมนูลัด', sub,
+                editing ? `<button type="button" onclick="mnuManage('home', 'shortcuts')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-arrow-down-wide-short"></i><span class="hidden sm:inline">เรียงลำดับ</span></button>` : '')}
                 <div class="mnu-sc-grid">${ids.map(tile).join('')}
-                    <button type="button" class="mnu-sc-add" onclick="mnuManage('home', 'shortcuts')"><i class="fa-solid fa-plus"></i><span>เพิ่มเมนูลัด</span></button>
+                    ${editing ? `<button type="button" class="mnu-sc-add" onclick="mnuManage('home', 'shortcuts')"><i class="fa-solid fa-plus"></i><span>เพิ่มเมนูลัด</span></button>` : ''}
                 </div>`;
         }
         function mnuHomeSectionsHtml() {
+            const editing = mnuEditOn('home');
             const sec = {
                 roster: () => typeof homeRosterHtml === 'function' ? homeRosterHtml() : '',
                 shortcuts: () => mnuShortcutsHtml(),
-                main: () => `${mnuSecHeadHtml('fa-grip', 'เมนูหลัก', 'เลือกหมวดหมู่ที่ต้องการตรวจสอบ', `<button type="button" onclick="mnuManage('home', 'main')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i><span class="hidden sm:inline">จัดการเมนู</span></button>`)}${mnuGridHtml('home')}`,
+                main: () => `${mnuSecHeadHtml('fa-grip', 'เมนูหลัก', 'เลือกหมวดหมู่ที่ต้องการตรวจสอบ', editing ? `<button type="button" onclick="mnuManage('home', 'main')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-arrow-down-wide-short"></i><span class="hidden sm:inline">เรียง / ซ่อนเมนู</span></button>` : '')}${mnuGridHtml('home')}`,
                 routine_today: () => typeof rpjHomeCardHtml === 'function' ? rpjHomeCardHtml() : '',
                 upcoming: () => typeof homeUpcomingHtml === 'function' ? homeUpcomingHtml() : ''
             };
-            return mnuVisible('home_secs').map(id => {
-                const h = mnuSafe(sec[id], '');
-                return h ? `<section class="mnu-sec" data-sec="${id}">${h}</section>` : '';
+            if (!editing) {
+                return mnuVisible('home_secs').map(id => {
+                    const h = mnuSafe(sec[id], '');
+                    return h ? `<section class="mnu-sec" data-sec="${id}">${h}</section>` : '';
+                }).join('');
+            }
+            // โหมดจัดการ: ทุกส่วนมีแถบเล็กๆ ด้านบน (เลื่อนขึ้น / ลง / ซ่อน) • ส่วนที่ซ่อนไว้แสดงเป็นแถบบางๆ กดแสดงกลับได้
+            const ids = mnuOrdered('home_secs');
+            return ids.map((id, i) => {
+                const meta = MNU_HOME_SECS[id] || {};
+                const hidden = mnuIsHidden('home_secs', id);
+                const k = `'home_secs', '${id}'`;
+                const bar = `<div class="mnu-sec-bar">
+                    <span class="mnu-sec-bar-t"><i class="fa-solid ${meta.icon || 'fa-square'}"></i>${meta.title || id}${hidden ? '<span class="mnu-tag">ซ่อนอยู่</span>' : ''}</span>
+                    <span class="mnu-sec-bar-act">
+                        <button type="button" onclick="mnuMove(${k}, -1)" ${i === 0 ? 'disabled' : ''} title="เลื่อนขึ้น" aria-label="เลื่อนส่วนนี้ขึ้น"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" onclick="mnuMove(${k}, 1)" ${i === ids.length - 1 ? 'disabled' : ''} title="เลื่อนลง" aria-label="เลื่อนส่วนนี้ลง"><i class="fa-solid fa-chevron-down"></i></button>
+                        <button type="button" class="${hidden ? 'on' : ''}" onclick="mnuToggleHide(${k})" title="${hidden ? 'แสดงส่วนนี้' : 'ซ่อนส่วนนี้'}" aria-label="${hidden ? 'แสดงส่วนนี้' : 'ซ่อนส่วนนี้'}"><i class="fa-regular ${hidden ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${hidden ? 'แสดง' : 'ซ่อน'}</span></button>
+                    </span></div>`;
+                if (hidden) return `<section class="mnu-sec mnu-sec-edit is-hidden" data-sec="${id}">${bar}</section>`;
+                return `<section class="mnu-sec mnu-sec-edit" data-sec="${id}">${bar}${mnuSafe(sec[id], '')}</section>`;
             }).join('');
         }
+
+        // ---------- v2.34.0: โหมดจัดการ ----------
+        //  ปกติซ่อนเครื่องมือทั้งหมด (☆ / ✕ / ปุ่มจัดการแต่ละส่วน / เพิ่มเมนูลัด) ให้หน้าดูสะอาด
+        //  มีปุ่มเดียว "จัดการ" ต่อหน้า → กดแล้วจึงแสดงแถบเครื่องมือด้านล่าง + เครื่องมือบนการ์ด • กด "เสร็จสิ้น" เพื่อซ่อนกลับ
+        var mnuEditing = null;   // 'home' | 'duty' | 'personnel' | 'roster' | null
+        const MNU_ROUTE_LIST = { home: 'home', duty_menu: 'duty', personnel_menu: 'personnel', roster_menu: 'roster' };
+        function mnuEditOn(list) { return !!mnuEditing && mnuEditing === list && MNU_ROUTE_LIST[currentRoute.page] === list; }
+        function mnuEditBtnHtml(list) {
+            const on = mnuEditOn(list);
+            return on
+                ? `<button type="button" onclick="mnuEditToggle('${list}')" class="mnu-btn mnu-btn-primary mnu-edit-btn" aria-pressed="true"><i class="fa-solid fa-check"></i>เสร็จสิ้น</button>`
+                : `<button type="button" onclick="mnuEditToggle('${list}')" class="mnu-btn mnu-btn-ghost mnu-edit-btn" aria-pressed="false" title="จัดเรียง / ซ่อน / ปักหมุดเมนู"><i class="fa-solid fa-sliders"></i>จัดการ</button>`;
+        }
+        function mnuEditToggle(list) {
+            const wasOn = mnuEditOn(list);
+            mnuEditing = wasOn ? null : list;
+            mnuRefresh();
+            if (wasOn) mnuToast('บันทึกการจัดวางเรียบร้อย');
+        }
+        function mnuEditStart(list, tab) {
+            if (!mnuEditOn(list)) { mnuEditing = list; mnuRefresh(); }
+            mnuManage(list, tab || undefined);
+        }
+        // เรียกทุกครั้งที่วาดหน้า: ออกจากโหมดจัดการเมื่อเปลี่ยนหน้า + วาด / ลบแถบเครื่องมือ
+        function mnuEditSync() {
+            const loggedIn = typeof authRole !== 'function' || !!authRole();
+            if (mnuEditing && (!loggedIn || MNU_ROUTE_LIST[currentRoute.page] !== mnuEditing)) mnuEditing = null;
+            document.body.classList.toggle('mnu-editing', !!mnuEditing);
+            let bar = document.getElementById('mnuEditBar');
+            if (!mnuEditing) { if (bar) bar.remove(); return; }
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'mnuEditBar';
+                bar.setAttribute('role', 'toolbar');
+                bar.setAttribute('aria-label', 'แถบเครื่องมือจัดการเมนู');
+                document.body.appendChild(bar);
+            }
+            const L = mnuEditing;
+            const b = (fn, ic, label) => `<button type="button" class="mnu-eb-btn" onclick="${fn}"><i class="fa-solid ${ic}"></i><span>${label}</span></button>`;
+            const tools = L === 'home'
+                ? b("mnuManage('home', 'sections')", 'fa-layer-group', 'ส่วนของหน้า') + b("mnuManage('home', 'main')", 'fa-grip', 'เมนูหลัก') + b("mnuManage('home', 'shortcuts')", 'fa-bolt', 'เมนูลัด')
+                : b(`mnuManage('${L}')`, 'fa-arrow-down-wide-short', 'เรียง / ซ่อนเมนู');
+            bar.innerHTML = `<div class="mnu-eb-in">
+                <span class="mnu-eb-l"><i class="fa-solid fa-sliders"></i><span><b>โหมดจัดการ</b><small>${L === 'home' ? 'เลื่อน / ซ่อนแต่ละส่วนได้ที่แถบบนส่วนนั้น' : 'กด ☆ บนการ์ดเพื่อปักหมุดเป็นเมนูลัด'}</small></span></span>
+                <span class="mnu-eb-tools">${tools}</span>
+                <button type="button" class="mnu-eb-done" onclick="mnuEditToggle('${L}')"><i class="fa-solid fa-check"></i><span>เสร็จสิ้น</span></button>
+            </div>`;
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && mnuEditing && !document.getElementById('mnuModal')) mnuEditToggle(mnuEditing);
+        });
 
         // ---------- หน้าต่างจัดการเมนู ----------
         let mnuUI = { list: 'home', tab: 'sections' };
