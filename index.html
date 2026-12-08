@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.32.0: เปิดแอปและเปลี่ยนหน้าเร็วขึ้น (โหลดหน้าแรกเร็วขึ้นประมาณ 2 เท่า) • รูปโปรไฟล์ตัวอักษรย่อสร้างในเครื่อง ไม่ต้องโหลดจากภายนอก ใช้ออฟไลน์ได้ • ซิงค์ Google Sheet เสถียรขึ้น: ข้อมูลที่เพิ่งแก้ไม่ถูกทับระหว่างดึงข้อมูล และส่งซ้ำอัตโนมัติเมื่อส่งไม่สำเร็จ • แจ้งเตือนเมื่อพื้นที่เก็บข้อมูลในเครื่องเต็ม • ปรับโฉมปุ่มและแถบเครื่องมือให้เป็นระเบียบ เป็นทางการ • จุดแสดงสถานะการซิงค์บนปุ่มรีเฟรช (มือถือ) • ปุ่มกลับขึ้นด้านบน • Ctrl/⌘ + K ค้นหาข้อมูลทุกหัวข้อ">
-    <meta name="app-version" content="2.32.0">
+    <meta name="app-update-note" content="อัปเดต v2.33.0: จัดการเมนูได้เองทุกหน้า — ปุ่ม &quot;จัดการเมนู&quot; ลากเพื่อสลับตำแหน่ง เลื่อนขึ้น-ลง ย้ายไปบนสุด ซ่อน / แสดงเมนู • เลือกเมนูใดก็ได้มาเป็นเมนูลัดบนหน้าแรก (กด ☆ บนการ์ด) และลบเมนูลัดออกได้ • จัดลำดับส่วนต่างๆ ของหน้าแรกได้ (เช็คยอด / เมนูลัด / เมนูหลัก / รปจ. / ภารกิจ 7 วัน) • ปรับหน้าเมนูให้เป็นแบบเดียวกันทั้งระบบ เป็นระเบียบ อ่านง่าย สบายตา • เลขหัวข้อย่อยตรงกับหมวด (ตารางเวร 1.x / กำลังพล 3.x)">
+    <meta name="app-version" content="2.33.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.16.0" sizes="any">
@@ -1256,7 +1256,7 @@
         body.theme-dark .m-cardhead.bg-rose-50\/70 { background: rgba(159, 18, 57, .28); border-color: rgba(244, 63, 94, .3); }
     </style>
     <!-- Tailwind ต้องอยู่หลังสไตล์ใน <head> (ลำดับเดียวกับ CDN เดิมที่แทรกไว้ท้าย head) -->
-    <link rel="stylesheet" href="css/tailwind.css?v=36a8d9b0c5">
+    <link rel="stylesheet" href="css/tailwind.css?v=bb0b8157de">
     <!-- ===== v2.32.0: ปรับโฉมให้ทันสมัย เป็นทางการ เรียบร้อย (ชั้นตกแต่งสุดท้าย — อยู่หลัง Tailwind จึงปรับปุ่ม/ระยะได้โดยไม่ต้องแก้ทุกหน้า) ===== -->
     <style id="v32Styles">
         html { -webkit-text-size-adjust: 100%; }
@@ -1344,6 +1344,178 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
         }
+    </style>
+    <!-- ===== v2.33.0: จัดการเมนู + จัดระเบียบหน้าเมนูให้เป็นแบบเดียวกันทั้งระบบ (การ์ด / หัวข้อ / ระยะห่าง) ===== -->
+    <style id="v33Styles">
+        :root { --mnu-ink: #0a1128; --mnu-sub: #64748b; --mnu-line: #e7ebf1; --mnu-gold: #a3803b; }
+        /* ----- หัวหน้าแรก ----- */
+        .home-hero-title { font: 700 clamp(20px, 5.2vw, 30px)/1.3 'Prompt', sans-serif; text-wrap: balance; letter-spacing: -.005em; }
+        /* ----- หัวหน้าเมนู (ทุกหน้า) ----- */
+        .mnu-page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--mnu-line); }
+        .mnu-ph-l { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1 1 280px; }
+        .mnu-ph-ic { width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #e6c25b; background: linear-gradient(135deg, #0a1128, #1c335e); border: 1px solid rgba(197, 160, 89, .35); box-shadow: 0 8px 18px -10px rgba(10, 17, 40, .7); }
+        .mnu-ph-title { font: 700 clamp(18px, 4.6vw, 23px)/1.3 'Prompt', sans-serif; color: var(--mnu-ink); }
+        .mnu-ph-sub { font: 400 13.5px/1.5 'Sarabun', sans-serif; color: var(--mnu-sub); margin-top: 1px; }
+        /* ----- หัวแต่ละส่วน ----- */
+        .mnu-sec { margin-bottom: 30px; }
+        .mnu-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; min-height: 36px; }
+        .mnu-sec-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .mnu-sec-ic { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--mnu-gold); background: rgba(197, 160, 89, .13); border: 1px solid rgba(197, 160, 89, .28); }
+        .mnu-sec-title { font: 700 15.5px/1.3 'Prompt', sans-serif; color: var(--mnu-ink); }
+        .mnu-sec-sub { font: 400 12.5px/1.4 'Sarabun', sans-serif; color: var(--mnu-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mnu-sec-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        /* ----- ปุ่ม ----- */
+        .mnu-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 11px; font: 600 13px/1 'Prompt', sans-serif; white-space: nowrap; cursor: pointer; }
+        .mnu-btn-ghost { background: #fff; color: var(--mnu-ink); border: 1px solid #d6dde8; box-shadow: 0 1px 2px rgba(10, 17, 40, .05); }
+        .mnu-btn-ghost:hover { border-color: #c5a059; color: #7a5f2b; background: #fffdf7; }
+        .mnu-btn-ghost i { color: var(--mnu-gold); font-size: 12px; }
+        .mnu-btn-primary { background: #0a1128; color: #f3d98b; border: 1px solid rgba(197, 160, 89, .55); box-shadow: 0 6px 14px -8px rgba(10, 17, 40, .6); }
+        .mnu-btn-primary:hover { background: #1c335e; }
+        /* ----- การ์ดเมนู (แบบเดียวทั้งระบบ) ----- */
+        .mnu-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+        .mnu-grid-home { grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); }
+        .mnu-card { position: relative; display: flex; flex-direction: column; padding: 20px 20px 16px; border-radius: 18px !important; cursor: pointer; min-width: 0; outline: none; }
+        .mnu-ic { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #e6c25b; background: linear-gradient(135deg, #0a1128, #1c335e); border: 1px solid rgba(197, 160, 89, .3); box-shadow: 0 8px 16px -10px rgba(10, 17, 40, .7); margin-bottom: 14px; flex-shrink: 0; }
+        .mnu-body { flex-grow: 1; min-width: 0; padding-right: 26px; }
+        .mnu-no { display: block; font: 600 11.5px/1.2 'Prompt', sans-serif; color: var(--mnu-gold); letter-spacing: .02em; margin-bottom: 3px; }
+        .mnu-title { font: 700 16.5px/1.35 'Prompt', sans-serif; color: var(--mnu-ink); }
+        .mnu-desc { font: 400 13.5px/1.55 'Sarabun', sans-serif; color: var(--mnu-sub); margin-top: 5px; }
+        .mnu-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--mnu-line); font: 600 13px/1.2 'Prompt', sans-serif; color: #1c335e; }
+        .mnu-foot-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mnu-foot-r { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+        .mnu-foot-r > .fa-arrow-right { color: #c5a059; transition: transform .25s ease; }
+        .mnu-card:hover .mnu-foot-r > .fa-arrow-right { transform: translateX(4px); }
+        .mnu-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; background: rgba(10, 17, 40, .06); color: #1c335e; font: 600 11px/1.3 'Prompt', sans-serif; white-space: nowrap; }
+        .mnu-pin { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 14px; background: transparent; opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; }
+        .mnu-card:hover .mnu-pin, .mnu-card:focus-within .mnu-pin, .mnu-pin.on { opacity: 1; }
+        .mnu-pin:hover { background: rgba(197, 160, 89, .14); color: #a3803b; }
+        .mnu-pin.on { color: #c5a059; }
+        @media (hover: none) { .mnu-pin { opacity: .75; } }
+        .mnu-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px; border: 1.5px dashed #cbd5e1; border-radius: 18px; color: var(--mnu-sub); font-size: 14px; text-align: center; }
+        .mnu-empty > i { font-size: 22px; color: #94a3b8; }
+        /* ----- เมนูลัด ----- */
+        .mnu-sc-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+        .mnu-sc { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 40px 12px 12px; border-radius: 16px !important; cursor: pointer; min-width: 0; min-height: 70px; outline: none; }
+        .mnu-sc-ic { width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #e6c25b; background: linear-gradient(135deg, #0a1128, #1c335e); border: 1px solid rgba(197, 160, 89, .3); }
+        .mnu-sc-txt { min-width: 0; display: flex; flex-direction: column; }
+        .mnu-sc-txt b { font: 700 14.5px/1.35 'Prompt', sans-serif; color: var(--mnu-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mnu-sc-txt small { font: 400 12.5px/1.45 'Sarabun', sans-serif; color: var(--mnu-sub); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .mnu-sc-x { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #94a3b8; opacity: 0; transition: opacity .15s ease, background-color .15s ease, color .15s ease; }
+        .mnu-sc:hover .mnu-sc-x, .mnu-sc:focus-within .mnu-sc-x { opacity: 1; }
+        .mnu-sc-x:hover { background: #fee2e2; color: #dc2626; }
+        @media (hover: none) { .mnu-sc-x { opacity: .7; } }
+        .mnu-sc-add { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 70px; border-radius: 16px; border: 1.5px dashed #c9d2df; color: #64748b; font: 600 13.5px/1 'Prompt', sans-serif; background: rgba(255, 255, 255, .5); }
+        .mnu-sc-add:hover { border-color: #c5a059; color: #7a5f2b; background: #fffdf7; }
+        .mnu-sc-add i { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(197, 160, 89, .15); color: #a3803b; font-size: 12px; }
+        /* ----- มือถือ: การ์ดเมนูเป็นแถวกะทัดรัด ----- */
+        @media (max-width: 639px) {
+            .mnu-sec { margin-bottom: 24px; }
+            .mnu-grid { gap: 10px; }
+            .mnu-card { display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 14px 14px 12px 16px; }
+            .mnu-ic { width: 46px; height: 46px; margin: 0; font-size: 18px; grid-row: span 2; align-self: start; }
+            .mnu-title { font-size: 15.5px; }
+            .mnu-desc { font-size: 12.5px; line-height: 1.45; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+            .mnu-foot { margin-top: 8px; padding-top: 0; border-top: 0; font-size: 12px; color: #64748b; }
+            .mnu-pin { top: 8px; right: 8px; }
+            .mnu-sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .mnu-sc { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; min-height: 0; }
+            .mnu-sc-ic { width: 38px; height: 38px; font-size: 16px; border-radius: 11px; }
+            .mnu-sc-txt b { white-space: normal; font-size: 13.5px; }
+            .mnu-sc-txt small { font-size: 11.5px; }
+            .mnu-sc-add { min-height: 0; padding: 14px; flex-direction: column; }
+            .mnu-page-head { margin-bottom: 16px; padding-bottom: 12px; }
+            .mnu-ph-ic { width: 40px; height: 40px; font-size: 16px; border-radius: 12px; }
+            .mnu-ph-sub { font-size: 12.5px; }
+        }
+        /* ----- หน้าต่างจัดการเมนู ----- */
+        body.mnu-lock { overflow: hidden; }
+        .mnu-ov { position: fixed; inset: 0; z-index: 90; background: rgba(5, 9, 20, .55); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: mnuFade .15s ease; }
+        @keyframes mnuFade { from { opacity: 0; } }
+        @keyframes mnuUp { from { opacity: 0; transform: translateY(14px); } }
+        .mnu-dlg { width: 100%; max-width: 620px; max-height: min(88vh, 760px); display: flex; flex-direction: column; background: #fff; border-radius: 22px; box-shadow: 0 30px 70px -20px rgba(5, 9, 20, .6); border: 1px solid rgba(197, 160, 89, .35); overflow: hidden; outline: none; }
+        .mnu-ov.opening .mnu-dlg { animation: mnuUp .2s cubic-bezier(.22, 1, .36, 1); }
+        .mnu-dlg-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--mnu-line); }
+        .mnu-dlg-head h3 { font: 700 17px/1.3 'Prompt', sans-serif; color: var(--mnu-ink); }
+        .mnu-dlg-head p { font: 400 12.5px/1.4 'Sarabun', sans-serif; color: var(--mnu-sub); }
+        .mnu-x { width: 36px; height: 36px; border-radius: 11px; color: #64748b; flex-shrink: 0; }
+        .mnu-x:hover { background: #f1f5f9; color: #0a1128; }
+        .mnu-tabs { display: flex; gap: 4px; padding: 10px 18px 0; border-bottom: 1px solid var(--mnu-line); overflow-x: auto; }
+        .mnu-tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px 11px; font: 600 13px/1 'Prompt', sans-serif; color: #64748b; border-bottom: 2.5px solid transparent; white-space: nowrap; border-radius: 0; }
+        .mnu-tabs button i { font-size: 12px; }
+        .mnu-tabs button.on { color: #0a1128; border-bottom-color: #c5a059; }
+        .mnu-tabs button.on i { color: #a3803b; }
+        .mnu-dlg-body { padding: 14px 18px 18px; overflow-y: auto; flex: 1 1 auto; overscroll-behavior: contain; }
+        .mnu-tip { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--mnu-line); color: #475569; font: 400 12.5px/1.55 'Sarabun', sans-serif; margin-bottom: 12px; }
+        .mnu-tip > i { color: #a3803b; margin-top: 3px; }
+        .mnu-tip span i { color: #a3803b; font-size: 11px; }
+        .mnu-list { display: flex; flex-direction: column; gap: 6px; }
+        .mnu-row { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 4px; border-radius: 14px; border: 1px solid var(--mnu-line); background: #fff; transition: box-shadow .15s ease, border-color .15s ease, background-color .3s ease; }
+        .mnu-row.is-hidden { background: #f8fafc; }
+        .mnu-row.is-hidden .mnu-row-ic, .mnu-row.is-hidden .mnu-row-t { opacity: .5; }
+        .mnu-row.dragging { border-color: #c5a059; box-shadow: 0 14px 30px -12px rgba(10, 17, 40, .35); position: relative; z-index: 2; background: #fffdf7; }
+        .mnu-row.flash { animation: mnuFlash 1s ease; }
+        @keyframes mnuFlash { 0% { background: #fdf3d7; border-color: #c5a059; } }
+        .mnu-grip { width: 30px; height: 40px; display: flex; align-items: center; justify-content: center; color: #94a3b8; cursor: grab; touch-action: none; flex-shrink: 0; border-radius: 9px; }
+        .mnu-grip:hover { background: #f1f5f9; color: #475569; }
+        .mnu-row.dragging .mnu-grip { cursor: grabbing; }
+        .mnu-row-ic { width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #e6c25b; background: linear-gradient(135deg, #0a1128, #1c335e); }
+        .mnu-row-t { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; text-align: left; }
+        .mnu-row-t b { font: 600 14px/1.35 'Prompt', sans-serif; color: var(--mnu-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mnu-row-t small { font: 400 12px/1.4 'Sarabun', sans-serif; color: var(--mnu-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mnu-tag { display: inline-block; padding: 0 6px; margin-right: 5px; border-radius: 6px; background: #e2e8f0; color: #475569; font: 600 10.5px/1.6 'Prompt', sans-serif; }
+        .mnu-tag.gold { background: rgba(197, 160, 89, .18); color: #7a5f2b; }
+        .mnu-row-act { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+        .mnu-row-act button { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #475569; font-size: 12.5px; }
+        .mnu-row-act button:hover:not(:disabled) { background: #f1f5f9; color: #0a1128; }
+        .mnu-row-act button:disabled { opacity: .28; }
+        .mnu-row-act button.off { color: #94a3b8; }
+        .mnu-row-act button.gold { color: #c5a059; }
+        .mnu-row-act button.danger:hover { background: #fee2e2; color: #dc2626; }
+        .mnu-dlg-foot { display: flex; justify-content: space-between; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--mnu-line); background: #fafbfc; }
+        .mnu-none { padding: 18px; text-align: center; color: var(--mnu-sub); font-size: 13px; border: 1.5px dashed #d6dde8; border-radius: 14px; }
+        .mnu-add { margin-top: 18px; }
+        .mnu-add-title { display: flex; align-items: center; gap: 8px; font: 700 14px/1.3 'Prompt', sans-serif; color: var(--mnu-ink); margin-bottom: 8px; }
+        .mnu-add-title i { color: #a3803b; }
+        .mnu-add-grp + .mnu-add-grp { margin-top: 12px; }
+        .mnu-add-h { font: 600 11.5px/1.3 'Prompt', sans-serif; color: var(--mnu-gold); letter-spacing: .03em; margin: 0 0 6px 2px; }
+        .mnu-add-list { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+        .mnu-add-it { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 13px; border: 1px solid var(--mnu-line); background: #fff; min-width: 0; }
+        .mnu-add-it:hover { border-color: #c5a059; background: #fffdf7; }
+        .mnu-add-plus { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: rgba(197, 160, 89, .15); color: #a3803b; font-size: 12px; }
+        @media (max-width: 639px) {
+            .mnu-ov { align-items: flex-end; padding: 0; }
+            .mnu-dlg { max-width: none; max-height: 92vh; border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+            .mnu-dlg-head, .mnu-dlg-body, .mnu-dlg-foot { padding-left: 14px; padding-right: 14px; }
+            .mnu-tabs { padding-left: 14px; padding-right: 14px; }
+            .mnu-row { gap: 8px; }
+            .mnu-row-ic { display: none; }
+            .mnu-row-act button { width: 30px; height: 34px; }
+        }
+        /* ----- แจ้งเตือนสั้น ----- */
+        #mnuToast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 95; display: flex; align-items: center; gap: 10px; max-width: 92vw; padding: 11px 14px 11px 16px; border-radius: 14px; background: #0a1128; color: #f1f5f9; border: 1px solid rgba(197, 160, 89, .5); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .6); font: 500 13.5px/1.4 'Sarabun', sans-serif; opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+        #mnuToast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+        #mnuToast > i { color: #34d399; }
+        #mnuToast button { margin-left: 4px; padding: 5px 10px; border-radius: 9px; background: rgba(197, 160, 89, .18); color: #f3d98b; font: 600 12.5px/1 'Prompt', sans-serif; }
+        /* ----- โหมดมืด ----- */
+        body.theme-dark { --mnu-ink: #f1f5f9; --mnu-sub: #94a3b8; --mnu-line: #334155; --mnu-gold: #e6c25b; }
+        body.theme-dark .mnu-btn-ghost, body.theme-dark .mnu-sc-add { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+        body.theme-dark .mnu-btn-ghost:hover, body.theme-dark .mnu-sc-add:hover { background: #0f172a; border-color: #c5a059; color: #f3d98b; }
+        body.theme-dark .mnu-foot { color: #cbd5e1; }
+        body.theme-dark .mnu-badge { background: rgba(148, 163, 184, .16); color: #e2e8f0; }
+        body.theme-dark .mnu-dlg { background: #1e293b; border-color: #475569; }
+        body.theme-dark .mnu-row, body.theme-dark .mnu-add-it { background: #0f172a; }
+        body.theme-dark .mnu-row.is-hidden { background: #172033; }
+        body.theme-dark .mnu-tip, body.theme-dark .mnu-dlg-foot { background: #0f172a; color: #cbd5e1; }
+        body.theme-dark .mnu-tabs button.on { color: #f8fafc; }
+        body.theme-dark .mnu-row-act button { color: #cbd5e1; }
+        body.theme-dark .mnu-row-act button:hover:not(:disabled), body.theme-dark .mnu-grip:hover, body.theme-dark .mnu-x:hover { background: #334155; color: #fff; }
+        body.theme-dark .mnu-tag { background: #334155; color: #cbd5e1; }
+        body.theme-dark .mnu-row.dragging, body.theme-dark .mnu-add-it:hover { background: #1e293b; }
+        /* ----- โหมดถนอมสายตา ----- */
+        body.theme-eyecare { --mnu-ink: #2c2218; --mnu-sub: #6b5b47; --mnu-line: #e3d6bf; }
+        body.theme-eyecare .mnu-btn-ghost, body.theme-eyecare .mnu-sc-add, body.theme-eyecare .mnu-row, body.theme-eyecare .mnu-add-it { background: #fffdf8; border-color: #dfd1b8; }
+        body.theme-eyecare .mnu-dlg { background: #fcf7ed; }
+        body.theme-eyecare .mnu-tip, body.theme-eyecare .mnu-dlg-foot, body.theme-eyecare .mnu-row.is-hidden { background: #f3ead8; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2723,7 +2895,7 @@
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'เช็คยอดสถานะกำลังพล', subtitle: 'ใครติดภารกิจ ใครลา ตั้งแต่วันที่ถึงวันที่ สรุปยอดคงเหลือแต่ละทีม', keywords: 'สถานะกำลังพล ยอดคงเหลือ ติดภารกิจ ลา', action: () => navigate('roster_status') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'เช็คยอดสถานะประจำวัน (เช็คลิสต์)', subtitle: 'ติ๊กเช็คชื่อกำลังพลแต่ละทีม คำนวณยอดมา/ไม่มา', keywords: 'เช็คชื่อ ยอดประจำวัน เช็คลิสต์ มา ไม่มา', action: () => navigate('roster_daily') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: 'สถิติการลา (รายเดือน / รายปี / ปีงบประมาณ)', subtitle: 'สถิติการลารายบุคคล ดูย้อนหลังได้', keywords: 'สถิติการลา ลาป่วย ลากิจ ลาพักผ่อน วันลา', action: () => navigate('roster_stats') },
-                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '4.7 แผนภาพสายการบังคับบัญชา (5 ระดับ)', subtitle: 'ผังโครงสร้างสายการบังคับบัญชา ทีม A, B, C, D', keywords: 'แผนผัง แผนภาพ สายการบังคับบัญชา โครงสร้าง ทีม A B C D', action: () => navigate('personnel_chart') },
+                { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '3.7 แผนภาพสายการบังคับบัญชา (5 ระดับ)', subtitle: 'ผังโครงสร้างสายการบังคับบัญชา ทีม A, B, C, D', keywords: 'แผนผัง แผนภาพ สายการบังคับบัญชา โครงสร้าง ทีม A B C D', action: () => navigate('personnel_chart') },
                 { category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '5. ระเบียบปฏิบัติประจำ (รปจ.)', subtitle: 'กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร', keywords: 'รปจ ระเบียบปฏิบัติประจำ high low rest กิจกรรม ตารางเวลา ประจำวัน', action: () => navigate('routine') }
             );
 
@@ -2912,16 +3084,18 @@
         function renderHome(container) {
             navigationHistory = [];
             updateBreadcrumbs([]);
+            // v2.33.0: หน้าแรกจัดเรียงได้ — ลำดับ/ซ่อนแต่ละส่วน เมนูหลัก และเมนูลัด ตั้งค่าได้ที่ปุ่ม "จัดการหน้าแรก" (บันทึกไว้ในเครื่อง)
+            const secs = typeof mnuHomeSectionsHtml === 'function' ? mnuHomeSectionsHtml() : '';
             container.innerHTML = `
-                <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+                <div class="home-hero text-center max-w-2xl mx-auto mb-5 sm:mb-7">
                     <span class="px-3.5 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-semibold tracking-widest uppercase border border-gold-500/30 shadow-sm">Command Center</span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-navy-900 mt-3">ศูนย์บริหารจัดการข้อมูลหน่วยปฏิบัติการหนุมาน</h2>
-                    <p class="text-gray-500 text-xs sm:text-sm mt-2">ค้นหาข้อมูลทุกหัวข้อได้ทันที หรือเลือกหมวดหมู่ที่ต้องการตรวจสอบ (กด / เพื่อค้นหาอย่างรวดเร็ว)</p>
+                    <h2 class="home-hero-title text-navy-900 mt-3">ศูนย์บริหารจัดการข้อมูลหน่วยปฏิบัติการหนุมาน</h2>
+                    <p class="text-gray-500 text-xs sm:text-sm mt-1.5">ค้นหาข้อมูลทุกหัวข้อได้ทันที หรือเลือกหมวดหมู่ที่ต้องการตรวจสอบ<span class="hidden sm:inline"> (กด / เพื่อค้นหาอย่างรวดเร็ว)</span></p>
                     <div class="gold-divider"><span></span></div>
                 </div>
 
                 <!-- ช่องค้นหาข้อมูลครอบคลุมทุกหัวข้อ (Global Search) -->
-                <div class="max-w-3xl mx-auto mb-8 sm:mb-10 relative z-30">
+                <div class="max-w-3xl mx-auto mb-3 relative z-30">
                     <div class="glass-card rounded-2xl p-2 sm:p-2.5 border-2 border-gold-500/50 shadow-lg flex items-center gap-2">
                         <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-magnifying-glass"></i>
@@ -2937,104 +3111,11 @@
                     </div>
                     <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gold-500/40 overflow-hidden z-40"></div>
                 </div>
-
-                <!-- v2.9.1: เช็คยอดกำลังพล บนหน้าแรก (ยอดวันนี้ + เมนูย่อย) -->
-                ${typeof homeRosterHtml === 'function' ? homeRosterHtml() : ''}
-
-                <!-- v2.8.0: เมนูลัด รายงานผู้บังคับบัญชา / รายงาน ทม. (v2.27.0: + นำเสนอ) -->
-                <div class="mb-6 sm:mb-8">
-                    <div class="flex items-center gap-2 mb-3">
-                        <i class="fa-solid fa-bolt text-gold-600"></i>
-                        <span class="text-sm font-bold text-navy-900">เมนูลัด</span>
-                        <span class="text-xs text-gray-500">จัดทำรายงานส่งทาง LINE / สไลด์นำเสนอได้ทันที</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div onclick="navigate('report_commander')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-4 sm:p-5 cursor-pointer flex items-center gap-4">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md border border-gold-500/20 shrink-0">
-                                <i class="fa-solid fa-clipboard-check"></i>
-                            </div>
-                            <div class="min-w-0 flex-grow">
-                                <h3 class="text-base sm:text-lg font-bold text-navy-900">รายงานผู้บังคับบัญชา</h3>
-                                <p class="text-gray-500 text-xs sm:text-sm font-body">ผลการปฏิบัติ ชป.นก • ยอดสะสมรายพื้นที่และหัวหน้าชุด</p>
-                            </div>
-                            <i class="fa-solid fa-arrow-right text-gold-500 shrink-0"></i>
-                        </div>
-                        <div onclick="navigate('report_tm')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-4 sm:p-5 cursor-pointer flex items-center gap-4">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md border border-gold-500/20 shrink-0">
-                                <i class="fa-solid fa-file-lines"></i>
-                            </div>
-                            <div class="min-w-0 flex-grow">
-                                <h3 class="text-base sm:text-lg font-bold text-navy-900">รายงาน ทม.</h3>
-                                <p class="text-gray-500 text-xs sm:text-sm font-body">พื้นที่ปฏิบัติการ กำลังพล และอาวุธปืน</p>
-                            </div>
-                            <i class="fa-solid fa-arrow-right text-gold-500 shrink-0"></i>
-                        </div>
-                        ${typeof pzHomeCardHtml === 'function' ? pzHomeCardHtml() : ''}
-                    </div>
+                <div class="max-w-3xl mx-auto mb-6 sm:mb-8 flex justify-end">
+                    <button type="button" onclick="mnuManage('home', 'sections')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>จัดการหน้าแรก</button>
                 </div>
 
-                <div class="home-main-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-                    <div onclick="navigate('duty_menu')" class="nav-btn-card home-main-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
-                        <div>
-                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl mb-5 shadow-md border border-gold-500/20">
-                                <i class="fa-solid fa-calendar-check"></i>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-navy-900 mb-2">1. ตารางเวร</h3>
-                            <p class="text-gray-500 text-sm font-body leading-relaxed">ตารางเวรหนุมาน ตารางเวร ว.5 ระบบรายงาน ทม. และรายงานผู้บังคับบัญชา</p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-navy-800 font-semibold text-sm">
-                            <span>เข้าสู่ระบบตารางเวร</span>
-                            <i class="fa-solid fa-arrow-right text-gold-500"></i>
-                        </div>
-                    </div>
-
-                    <div onclick="navigate('missions_list')" class="nav-btn-card home-main-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
-                        <div>
-                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl mb-5 shadow-md border border-gold-500/20">
-                                <i class="fa-solid fa-crosshairs"></i>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-navy-900 mb-2">2. ตารางภารกิจ</h3>
-                            <p class="text-gray-500 text-sm font-body leading-relaxed">รายการภารกิจปฏิบัติการ กำหนดการนัดหมาย การประชุม กำลังพล และยานพาหนะที่ใช้</p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-navy-800 font-semibold text-sm">
-                            <span>ดูตารางภารกิจ (${db.missions.length})</span>
-                            <i class="fa-solid fa-arrow-right text-gold-500"></i>
-                        </div>
-                    </div>
-
-                    <div onclick="navigate('personnel_menu')" class="nav-btn-card home-main-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
-                        <div>
-                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl mb-5 shadow-md border border-gold-500/20">
-                                <i class="fa-solid fa-users-viewfinder"></i>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-navy-900 mb-2">3. ตารางสถานะกำลังพล</h3>
-                            <p class="text-gray-500 text-sm font-body leading-relaxed">ทำเนียบนายตำรวจ กำลังพล ทีม A, B, C, D เบอร์โทรศัพท์ และแผนภาพสายการบังคับบัญชา</p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-navy-800 font-semibold text-sm">
-                            <span>ตรวจสอบกำลังพล (${db.personnel.length})</span>
-                            <i class="fa-solid fa-arrow-right text-gold-500"></i>
-                        </div>
-                    </div>
-
-                    <div onclick="navigate('vehicles')" class="nav-btn-card home-main-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col justify-between">
-                        <div>
-                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl mb-5 shadow-md border border-gold-500/20 relative">
-                                <i class="fa-solid fa-truck-field"></i>
-                                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-gold-500 text-navy-950 text-[10px] flex items-center justify-center font-bold shadow">
-                                    <i class="fa-solid fa-car-side"></i>
-                                </span>
-                            </div>
-                            <h3 class="text-lg sm:text-xl font-bold text-navy-900 mb-2">4. ตารางสถานะรถ</h3>
-                            <p class="text-gray-500 text-sm font-body leading-relaxed">แผนภาพยานพาหนะประจำหน่วย แบ่งตามประเภทรถ ยี่ห้อ หมายเลขทะเบียน และสถานะความพร้อม</p>
-                        </div>
-                        <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-navy-800 font-semibold text-sm">
-                            <span>ดูสถานะยานพาหนะ (${db.vehicles.length})</span>
-                            <i class="fa-solid fa-arrow-right text-gold-500"></i>
-                        </div>
-                    </div>
-                    ${typeof rpjHomeCardHtml === 'function' ? rpjHomeCardHtml() : ''}
-                </div>
-                ${typeof homeUpcomingHtml === 'function' ? homeUpcomingHtml() : ''}
+                ${secs}
             `;
         }
 
@@ -3044,42 +3125,15 @@
                 { label: '1. ตารางเวร' }
             ]);
             container.innerHTML = `
-                <div class="mb-6">
-                    <h2 class="text-xl sm:text-2xl font-bold text-navy-900">ระบบตารางเวรปฏิบัติการ</h2>
-                    <p class="text-gray-500 text-xs sm:text-sm">เลือกรูปแบบตารางเวรที่ต้องการตรวจสอบข้อมูล</p>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div onclick="navigate('duty_hanuman')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 sm:p-8 cursor-pointer flex items-center space-x-5">
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl sm:text-3xl shrink-0">
-                            <i class="fa-solid fa-calendar-days"></i>
-                        </div>
-                        <div>
-                            <span class="text-xs font-semibold text-gold-600 uppercase">หัวข้อ 2.1</span>
-                            <h3 class="text-lg sm:text-xl font-bold text-navy-900 mt-1">ตารางเวรหนุมาน (High / Low / Rest)</h3>
-                            <p class="text-gray-500 text-xs sm:text-sm mt-1">ปฏิทินแสดงวงรอบการเข้าเวรของทีม A, B, C และ D แยกตามระดับความพร้อม</p>
-                        </div>
-                    </div>
-
-                    <div onclick="navigate('duty_w5')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 sm:p-8 cursor-pointer flex items-center space-x-5">
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl sm:text-3xl shrink-0">
-                            <i class="fa-solid fa-user-clock"></i>
-                        </div>
-                        <div>
-                            <span class="text-xs font-semibold text-gold-600 uppercase">หัวข้อ 2.2</span>
-                            <h3 class="text-lg sm:text-xl font-bold text-navy-900 mt-1">ตารางเวร ว.5 / รายงาน ทม. / รายงานผู้บังคับบัญชา</h3>
-                            <p class="text-gray-500 text-xs sm:text-sm mt-1">ตารางเวรประจำวัน พร้อมระบบจัดทำรายงาน ทม. และรายงานผลการปฏิบัติส่ง LINE</p>
-                        </div>
-                    </div>
-                    ${typeof rpjDutyMenuCardHtml === 'function' ? rpjDutyMenuCardHtml() : ''}
-                </div>
+                ${mnuPageHeadHtml('fa-calendar-check', 'ระบบตารางเวรปฏิบัติการ', 'เลือกรูปแบบตารางเวรที่ต้องการตรวจสอบข้อมูล', 'duty')}
+                ${mnuGridHtml('duty')}
             `;
         }
-
         function renderDutyHanuman(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
                 { label: '1. ตารางเวร', action: "navigate('duty_menu')" },
-                { label: '2.1 ตารางเวรหนุมาน' }
+                { label: '1.1 ตารางเวรหนุมาน' }
             ]);
 
             const now = new Date();
@@ -4055,7 +4109,7 @@
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
                 { label: '1. ตารางเวร', action: "navigate('duty_menu')" },
-                { label: '2.2 ตารางเวร ว.5', action: "navigate('duty_w5')" },
+                { label: '1.2 ตารางเวร ว.5', action: "navigate('duty_w5')" },
                 { label: 'รายงาน ทม.' }
             ]);
 
@@ -5796,7 +5850,7 @@
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
                 { label: '1. ตารางเวร', action: "navigate('duty_menu')" },
-                { label: '2.2 ตารางเวร ว.5', action: "navigate('duty_w5')" },
+                { label: '1.2 ตารางเวร ว.5', action: "navigate('duty_w5')" },
                 { label: 'รายงานผู้บังคับบัญชา' }
             ]);
 
@@ -6454,50 +6508,12 @@ ${st.leader2Name}
                 { label: 'หน้าหลัก', action: "navigate('home')" },
                 { label: '3. ตารางสถานะกำลังพล' }
             ]);
-
-            const officerCount = db.personnel.filter(isOfficerRank).length;
-            const totalCount = db.personnel.length;
-            const teamACount = db.personnel.filter(p => isTeamTrooper(p, 'A')).length;
-            const teamBCount = db.personnel.filter(p => isTeamTrooper(p, 'B')).length;
-            const teamCCount = db.personnel.filter(p => isTeamTrooper(p, 'C')).length;
-            const teamDCount = db.personnel.filter(p => isTeamTrooper(p, 'D')).length;
-
-            const menus = [
-                { id: '4.1', title: 'ข้อมูลนายตำรวจ', count: `${officerCount} นาย`, desc: 'ทำเนียบชั้นสัญญาบัตร เรียงลำดับยศ พ.ต.อ. ถึง ร.ต.ต.', icon: 'fa-user-tie', action: "navigate('personnel_list', { filter: 'officer', title: 'ข้อมูลนายตำรวจ' })" },
-                { id: '4.2', title: 'ข้อมูลกำลังพลทั้งหมด', count: `${totalCount} นาย`, desc: 'รายชื่อกำลังพลทุกนาย เรียงลำดับยศจากบนลงล่าง พร้อมค้นหาเฉพาะบุคคล', icon: 'fa-users', action: "navigate('personnel_list', { filter: 'all', title: 'ข้อมูลกำลังพลทั้งหมด' })" },
-                { id: '4.3', title: 'ข้อมูลกำลังพล ทีม A', count: `${teamACount} นาย`, desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ A (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'A', title: 'ข้อมูลกำลังพล ทีม A' })" },
-                { id: '4.4', title: 'ข้อมูลกำลังพล ทีม B', count: `${teamBCount} นาย`, desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ B (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'B', title: 'ข้อมูลกำลังพล ทีม B' })" },
-                { id: '4.5', title: 'ข้อมูลกำลังพล ทีม C', count: `${teamCCount} นาย`, desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ C (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'C', title: 'ข้อมูลกำลังพล ทีม C' })" },
-                { id: '4.6', title: 'ข้อมูลกำลังพล ทีม D', count: `${teamDCount} นาย`, desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ D (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', icon: 'fa-shield', action: "navigate('personnel_list', { filter: 'D', title: 'ข้อมูลกำลังพล ทีม D' })" },
-                { id: '4.7', title: 'แผนภาพสายการบังคับบัญชา', count: '5 ระดับ', desc: 'ผังโครงสร้าง 5 ระดับ ย่อ-ขยายอิสระ ส่งออก JPEG / PDF และแชร์ทาง LINE', icon: 'fa-sitemap', action: "navigate('personnel_chart')" },
-                { id: '4.8', title: 'เช็คยอดกำลังพล', count: 'ทีม A B C D', desc: 'สถานะกำลังพล (ภารกิจ / ลา) • เช็คยอดประจำวัน • สถิติการลารายเดือน / รายปี', icon: 'fa-users-between-lines', action: "navigate('roster_menu')" }
-            ];
-
+            // v2.33.0: รายการเมนูย้ายไปอยู่ใน MNU_ITEMS (จัดเรียง / ซ่อน / ปักหมุดเป็นเมนูลัดได้)
             container.innerHTML = `
-                <div class="mb-6">
-                    <h2 class="text-xl sm:text-2xl font-bold text-navy-900">ระบบฐานข้อมูลและสถานะกำลังพล</h2>
-                    <p class="text-gray-500 text-xs sm:text-sm">เลือกหมวดหมู่กำลังพลหรือแผนภาพสายการบังคับบัญชา</p>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                    ${menus.map(m => `
-                        <div onclick="${m.action}" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex items-start space-x-4">
-                            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl shrink-0 shadow">
-                                <i class="fa-solid ${m.icon}"></i>
-                            </div>
-                            <div class="flex-grow min-w-0">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-xs font-semibold text-gold-600">หัวข้อ ${m.id}</span>
-                                    <span class="px-2 py-0.5 rounded-full bg-navy-900/5 text-navy-800 text-[11px] font-semibold">${m.count}</span>
-                                </div>
-                                <h3 class="text-base sm:text-lg font-bold text-navy-900 mt-0.5 truncate">${m.title}</h3>
-                                <p class="text-gray-500 text-xs mt-1 font-body">${m.desc}</p>
-                            </div>
-                        </div>
-                    `).join('')}
-                </div>
+                ${mnuPageHeadHtml('fa-users-viewfinder', 'ระบบฐานข้อมูลและสถานะกำลังพล', 'เลือกหมวดหมู่กำลังพลหรือแผนภาพสายการบังคับบัญชา', 'personnel')}
+                ${mnuGridHtml('personnel')}
             `;
         }
-
         // สร้างแถวตารางกำลังพล + รองรับเงื่อนไขค้นหา ยศ ชื่อ สกุล แสดงแค่คนเดียว (ข้อ 1, 2, 3)
         function getFilteredSortedPersonnel(filter, queryStr) {
             let baseList = db.personnel;
@@ -7314,7 +7330,7 @@ ${st.leader2Name}
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
                 { label: '3. ตารางสถานะกำลังพล', action: "navigate('personnel_menu')" },
-                { label: '4.7 แผนภาพสายการบังคับบัญชา' }
+                { label: '3.7 แผนภาพสายการบังคับบัญชา' }
             ]);
 
             ensureOrgHierarchy();
@@ -11635,7 +11651,7 @@ ${st.leader2Name}
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
                 { label: '1. ตารางเวร', action: "navigate('duty_menu')" },
-                { label: '2.2 ตารางเวร ว.5' }
+                { label: '1.2 ตารางเวร ว.5' }
             ]);
 
             const f = getW5Filter();
@@ -13688,7 +13704,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.32.0';
+        const APP_VERSION = '2.33.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -15555,15 +15571,11 @@ ${st.leader2Name}
             const openOrders = db.missions.filter(m => !missionIsStruck(m) && m.analysis).reduce((s, m) => s + m.analysis.orders.filter(o => !o.done && o.mine).length, 0);
             items.sort((a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.time || '99')));
             return `
-                <div class="glass-card gold-border-top rounded-2xl p-4 sm:p-5 mt-6 sm:mt-8">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <h3 class="text-base sm:text-lg font-bold text-navy-900"><i class="fa-solid fa-calendar-week text-gold-600 mr-2"></i>ภารกิจและนัดหมาย 7 วันข้างหน้า</h3>
-                        <div class="flex flex-wrap items-center gap-2 text-xs">
-                            ${openOrders ? `<span class="px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 font-semibold"><i class="fa-solid fa-list-check mr-1"></i>ข้อสั่งการถึงหน่วยที่ยังไม่ทำ ${openOrders} ข้อ</span>` : ''}
-                            <button type="button" onclick="setMissionFilter({ view: 'calendar' }); navigate('missions_list')" class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-navy-900 font-semibold"><i class="fa-regular fa-calendar-days mr-1"></i>ดูปฏิทิน</button>
-                            <button type="button" onclick="openMissionAnalyzeModal()" class="btn-formal px-3 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-file-circle-plus mr-1"></i>อัปโหลดหนังสือสั่งการ</button>
-                        </div>
-                    </div>
+                ${mnuSecHeadHtml('fa-calendar-week', 'ภารกิจและนัดหมาย 7 วันข้างหน้า', 'ภารกิจ นัดหมาย และปฏิทินที่เชื่อมไว้', `
+                    <button type="button" onclick="setMissionFilter({ view: 'calendar' }); navigate('missions_list')" class="mnu-btn mnu-btn-ghost"><i class="fa-regular fa-calendar-days"></i><span class="hidden sm:inline">ดูปฏิทิน</span></button>
+                    <button type="button" onclick="openMissionAnalyzeModal()" class="mnu-btn mnu-btn-primary"><i class="fa-solid fa-file-circle-plus"></i><span class="hidden sm:inline">อัปโหลดหนังสือสั่งการ</span><span class="sm:hidden">หนังสือสั่งการ</span></button>`)}
+                ${openOrders ? `<div class="mb-2"><span class="inline-block px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"><i class="fa-solid fa-list-check mr-1"></i>ข้อสั่งการถึงหน่วยที่ยังไม่ทำ ${openOrders} ข้อ</span></div>` : ''}
+                <div class="glass-card rounded-2xl p-3 sm:p-4">
                     ${items.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">${items.slice(0, 10).map(x => `
                         <button type="button" onclick="${x.act}" class="flex items-center gap-3 p-2.5 rounded-xl border border-gray-200 bg-white hover:border-gold-500 text-left">
                             <div class="shrink-0 w-12 text-center rounded-lg py-1 ${x.date === t0 ? 'bg-red-600 text-white' : 'bg-gray-100 text-navy-900'}">
@@ -17925,15 +17937,6 @@ ${st.leader2Name}
             const rollT = roll ? rsRollTotals(roll) : null;
             const y = new Date().getFullYear(), m = new Date().getMonth() + 1;
             const monthRecs = rsLeaveRecs().filter(r => rsOverlapDays(r, `${y}-${pad2(m)}-01`, rsMonthEnd(y, m)) > 0);
-            const card = (page, icon, no, title, desc, badge) => `
-                <div onclick="navigate('${page}')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-5 sm:p-6 cursor-pointer flex items-start gap-4">
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-xl sm:text-2xl shadow-md border border-gold-500/20 shrink-0"><i class="fa-solid ${icon}"></i></div>
-                    <div class="min-w-0 flex-grow">
-                        <div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-gold-600">เมนู ${no}</span>${badge}</div>
-                        <h3 class="text-base sm:text-lg font-bold text-navy-900 mt-0.5">${title}</h3>
-                        <p class="text-gray-500 text-xs sm:text-sm mt-1 font-body">${desc}</p>
-                    </div>
-                </div>`;
             const badge = (txt, cls = 'bg-navy-900/5 text-navy-800') => `<span class="px-2 py-0.5 rounded-full ${cls} text-[11px] font-semibold whitespace-nowrap">${txt}</span>`;
             container.innerHTML = `
                 ${rsHeroHtml('fa-users-between-lines', 'เช็คยอดกำลังพล', `กำลังพลทั้งหมดแยกทีม A B C D • ข้อมูล ณ ${escHtml(formatThaiDateFullYear(today))}`,
@@ -17953,11 +17956,12 @@ ${st.leader2Name}
                     </table>
                     <div class="mt-2 flex flex-wrap items-center justify-between gap-2">${rsHqToggleHtml()}<span class="text-[11px] text-gray-500">คำนวณจากข้อมูลการลา ตารางผู้ติดภารกิจ และกำลังพลในตารางภารกิจของวันนี้</span></div>
                 </div>
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-                    ${card('roster_status', 'fa-users-rectangle', '1', 'เช็คยอดสถานะกำลังพล', 'ใครไปภารกิจอะไร ใครลา ลาแบบไหน ตั้งแต่วันที่เท่าไหร่ถึงเท่าไหร่ สรุปยอดคงเหลือแต่ละทีมและยอดรวม', badge(`ไม่อยู่วันนี้ ${T.duty + T.leave} นาย`, 'bg-rose-50 text-rose-700'))}
-                    ${card('roster_daily', 'fa-list-check', '2', 'เช็คยอดสถานะประจำวัน', 'ติ๊กเช็คลิสต์รายชื่อแต่ละทีม อ้างอิงสถานะการลา/ภารกิจ คำนวณยอดมา-ไม่มาอัตโนมัติ', badge(rollT ? `บันทึกแล้ว • มา ${rollT.present}/${rollT.total}` : 'วันนี้ยังไม่ได้เช็ค', rollT ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'))}
-                    ${card('roster_stats', 'fa-chart-column', '3', 'สถิติการลา', 'สถิติการลารายบุคคล ดูย้อนหลังรายเดือน รายปี หรือปีงบประมาณ เก็บไว้ใน Google Sheet จนกว่าจะลบ', badge(`เดือนนี้ ${monthRecs.length} รายการ`))}
-                </div>`;
+                ${mnuSecHeadHtml('fa-table-cells-large', 'เมนูเช็คยอดกำลังพล', 'เลือกเมนูที่ต้องการ • จัดเรียง / ซ่อน / ปักหมุดเป็นเมนูลัดได้', `<button type="button" onclick="mnuManage('roster')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>จัดการเมนู</button>`)}
+                ${mnuGridHtml('roster', {
+                    roster_status: badge(`ไม่อยู่วันนี้ ${T.duty + T.leave} นาย`, 'bg-rose-50 text-rose-700'),
+                    roster_daily: badge(rollT ? `บันทึกแล้ว • มา ${rollT.present}/${rollT.total}` : 'วันนี้ยังไม่ได้เช็ค', rollT ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'),
+                    roster_stats: badge(`เดือนนี้ ${monthRecs.length} รายการ`)
+                })}`;
         }
 
         // v2.9.1: การ์ดเช็คยอดกำลังพลบนหน้าแรก — ยอดวันนี้แยกทีม + ปุ่มเข้าเมนูย่อยทั้ง 3
@@ -17971,12 +17975,8 @@ ${st.leader2Name}
                     <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid ${icon}"></i></div>
                     <div class="min-w-0 flex-grow"><div class="text-sm sm:text-base font-bold text-navy-900">${title}</div><div class="text-[11px] sm:text-xs text-gray-500 font-body">${desc}</div></div>
                     <i class="fa-solid fa-chevron-right text-gold-500 shrink-0"></i></button>`;
-            return `<div class="mb-6 sm:mb-8">
-                <div class="flex items-center gap-2 mb-3">
-                    <i class="fa-solid fa-users-between-lines text-gold-600"></i>
-                    <span class="text-sm font-bold text-navy-900">เช็คยอดกำลังพล</span>
-                    <span class="text-xs text-gray-500">ข้อมูล ณ ${escHtml(formatThaiDateFullYear(today))}</span>
-                </div>
+            return `<div>
+                ${mnuSecHeadHtml('fa-users-between-lines', 'เช็คยอดกำลังพล', `ข้อมูล ณ ${escHtml(formatThaiDateFullYear(today))}`, `<button type="button" onclick="navigate('roster_menu')" class="mnu-btn mnu-btn-ghost">เมนูเช็คยอด<i class="fa-solid fa-chevron-right"></i></button>`)}
                 <div onclick="navigate('roster_status')" class="vc-hero cursor-pointer mb-3">
                     <div class="relative z-10 flex flex-col md:flex-row md:items-center gap-4">
                         <div class="flex items-center justify-around md:justify-start md:gap-6 bg-white/5 rounded-2xl py-2 px-2 border border-white/10">
@@ -21119,23 +21119,16 @@ ${st.leader2Name}
                     <div class="text-[11.5px] text-navy-900 font-body truncate mt-0.5">${cur ? `${I.cur ? '<span class="rpj-live"></span>' : '<i class="fa-regular fa-clock mr-1 text-gray-400"></i>'}${escHtml(rpjT(cur.start))} ${escHtml(cur.title)}` : `<span class="text-gray-400">${I.list.length ? 'หมดกิจกรรมวันนี้' : 'ไม่มีกิจกรรม'}</span>`}</div>
                 </div>`;
             };
-            return `<div onclick="navigate('routine')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-5 sm:p-6 cursor-pointer sm:col-span-2 lg:col-span-4 flex flex-col lg:flex-row lg:items-center gap-4">
-                <div class="flex items-center gap-4 lg:w-[38%] shrink-0">
-                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-2xl shadow-md border border-gold-500/20 shrink-0"><i class="fa-solid fa-book-bookmark"></i></div>
-                    <div class="min-w-0">
-                        <h3 class="text-lg sm:text-xl font-bold text-navy-900">5. ระเบียบปฏิบัติประจำ (รปจ.)</h3>
-                        <p class="text-gray-500 text-sm font-body leading-relaxed">กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร สรุปเป็นตาราง ส่งออกภาพ / ข้อความ</p>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1 min-w-0">${all.length ? RPJ_ST.map(chip).join('') : '<div class="sm:col-span-3 text-sm text-gray-500 font-body">ยังไม่มีข้อมูล — แตะเพื่อกรอก รปจ. หรือโหลดตัวอย่าง</div>'}</div>
-                <i class="fa-solid fa-arrow-right text-gold-500 shrink-0 hidden lg:block"></i>
+            return `${mnuSecHeadHtml('fa-book-bookmark', 'รปจ. วันนี้', 'กิจกรรมที่กำลังทำ / ถัดไป ของทีม High / Low / Rest', `<button type="button" onclick="navigate('routine')" class="mnu-btn mnu-btn-ghost">เปิด รปจ.<i class="fa-solid fa-chevron-right"></i></button>`)}
+            <div onclick="navigate('routine')" class="nav-btn-card glass-card rounded-2xl p-3 sm:p-4 cursor-pointer">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 min-w-0">${all.length ? RPJ_ST.map(chip).join('') : '<div class="sm:col-span-3 text-sm text-gray-500 font-body py-2 text-center">ยังไม่มีข้อมูล — แตะเพื่อกรอก รปจ. หรือโหลดตัวอย่าง</div>'}</div>
             </div>`;
         }
         function rpjDutyMenuCardHtml() {
             return `<div onclick="navigate('routine')" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 sm:p-8 cursor-pointer flex items-center space-x-5 md:col-span-2">
                 <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center text-2xl sm:text-3xl shrink-0"><i class="fa-solid fa-book-bookmark"></i></div>
                 <div>
-                    <span class="text-xs font-semibold text-gold-600 uppercase">หัวข้อ 2.3</span>
+                    <span class="text-xs font-semibold text-gold-600 uppercase">หัวข้อ 1.3</span>
                     <h3 class="text-lg sm:text-xl font-bold text-navy-900 mt-1">ระเบียบปฏิบัติประจำ (รปจ.) High / Low / Rest</h3>
                     <p class="text-gray-500 text-xs sm:text-sm mt-1">แต่ละวันทีม High / Low / Rest ต้องทำอะไร ช่วงเวลาไหน สรุปเป็นตาราง ส่งออกภาพ / ข้อความ</p>
                 </div>
@@ -26121,6 +26114,362 @@ ${st.leader2Name}
                 try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (e) {}
                 setTimeout(() => ifr.remove(), 8000);
             });
+        }
+    </script>
+    <script>
+        // =====================================================================
+        // v2.33.0: จัดการเมนู — จัดเรียง / สลับตำแหน่ง / ซ่อน-แสดง เมนูในแต่ละหน้า
+        //  + เลือกเมนูใดก็ได้มาเป็น "เมนูลัด" บนหน้าแรก (เพิ่ม / ลบ / เรียงลำดับ)
+        //  + จัดลำดับส่วนต่างๆ ของหน้าแรก (เช็คยอด / เมนูลัด / เมนูหลัก / รปจ. / ภารกิจ 7 วัน)
+        //  การตั้งค่าเก็บไว้ในเครื่องนี้ (localStorage: hanuman_menu_prefs) ไม่กระทบผู้ใช้เครื่องอื่น
+        // =====================================================================
+        const MNU_KEY = 'hanuman_menu_prefs';
+        const mnuSafe = (fn, d = '') => { try { return fn(); } catch (e) { return d; } };
+        // รายการเมนูทั้งหมดในระบบ (ใช้ทั้งหน้าเมนู และเป็นตัวเลือกเมนูลัด)
+        const MNU_ITEMS = {
+            // ----- หน้าแรก: เมนูหลัก -----
+            duty: { grp: 'main', icon: 'fa-calendar-check', no: 'หมวด 1', title: 'ตารางเวร', desc: 'ตารางเวรหนุมาน ตารางเวร ว.5 ระบบรายงาน ทม. และรายงานผู้บังคับบัญชา', go: "navigate('duty_menu')", foot: 'เข้าสู่ระบบตารางเวร' },
+            missions: { grp: 'main', icon: 'fa-crosshairs', no: 'หมวด 2', title: 'ตารางภารกิจ', desc: 'รายการภารกิจปฏิบัติการ กำหนดการนัดหมาย การประชุม กำลังพล และยานพาหนะที่ใช้', go: "navigate('missions_list')", foot: 'ดูตารางภารกิจ', badge: () => `${db.missions.length} ภารกิจ` },
+            personnel: { grp: 'main', icon: 'fa-users-viewfinder', no: 'หมวด 3', title: 'ตารางสถานะกำลังพล', desc: 'ทำเนียบนายตำรวจ กำลังพล ทีม A, B, C, D เบอร์โทรศัพท์ และแผนภาพสายการบังคับบัญชา', go: "navigate('personnel_menu')", foot: 'ตรวจสอบกำลังพล', badge: () => `${db.personnel.length} นาย` },
+            vehicles: { grp: 'main', icon: 'fa-truck-field', no: 'หมวด 4', title: 'ตารางสถานะรถ', desc: 'แผนภาพยานพาหนะประจำหน่วย แบ่งตามประเภทรถ ยี่ห้อ หมายเลขทะเบียน และสถานะความพร้อม', go: "navigate('vehicles')", foot: 'ดูสถานะยานพาหนะ', badge: () => `${db.vehicles.length} คัน` },
+            routine: { grp: 'main', icon: 'fa-book-bookmark', no: 'หมวด 5', nos: { duty: 'หัวข้อ 1.3' }, title: 'ระเบียบปฏิบัติประจำ (รปจ.)', desc: 'กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร สรุปเป็นตาราง ส่งออกภาพ / ข้อความ', go: "navigate('routine')", foot: 'เปิด รปจ.', badge: () => (typeof rpjAll === 'function' && rpjAll().length) ? `${rpjAll().length} กิจกรรม` : '' },
+            // ----- ตารางเวร / รายงาน -----
+            duty_hanuman: { grp: 'duty', icon: 'fa-calendar-days', no: 'หัวข้อ 1.1', title: 'ตารางเวรหนุมาน (High / Low / Rest)', short: 'ตารางเวรหนุมาน', desc: 'ปฏิทินแสดงวงรอบการเข้าเวรของทีม A, B, C และ D แยกตามระดับความพร้อม', go: "navigate('duty_hanuman')", foot: 'เปิดปฏิทินเวร' },
+            duty_w5: { grp: 'duty', icon: 'fa-user-clock', no: 'หัวข้อ 1.2', title: 'ตารางเวร ว.5 / รายงาน ทม. / รายงานผู้บังคับบัญชา', short: 'ตารางเวร ว.5', desc: 'ตารางเวรประจำวัน พร้อมระบบจัดทำรายงาน ทม. และรายงานผลการปฏิบัติส่ง LINE', go: "navigate('duty_w5')", foot: 'เปิดตารางเวร ว.5' },
+            report_commander: { grp: 'duty', icon: 'fa-clipboard-check', title: 'รายงานผู้บังคับบัญชา', desc: 'ผลการปฏิบัติ ชป.นก • ยอดสะสมรายพื้นที่และหัวหน้าชุด', go: "navigate('report_commander')" },
+            report_tm: { grp: 'duty', icon: 'fa-file-lines', title: 'รายงาน ทม.', desc: 'พื้นที่ปฏิบัติการ กำลังพล และอาวุธปืน', go: "navigate('report_tm')" },
+            present: { grp: 'duty', icon: 'fa-person-chalkboard', title: 'นำเสนอ', desc: 'อัปโหลด Word / PDF / Excel → จัดทำสไลด์นำเสนอผู้บังคับบัญชา', go: "navigate('present')", badge: () => (typeof pzDecks === 'function' && pzDecks().length) ? `บันทึกไว้ ${pzDecks().length} ชุด` : '' },
+            // ----- กำลังพล -----
+            p_officer: { grp: 'personnel', icon: 'fa-user-tie', no: 'หัวข้อ 3.1', title: 'ข้อมูลนายตำรวจ', desc: 'ทำเนียบชั้นสัญญาบัตร เรียงลำดับยศ พ.ต.อ. ถึง ร.ต.ต.', go: "navigate('personnel_list', { filter: 'officer', title: 'ข้อมูลนายตำรวจ' })", badge: () => `${db.personnel.filter(isOfficerRank).length} นาย` },
+            p_all: { grp: 'personnel', icon: 'fa-users', no: 'หัวข้อ 3.2', title: 'ข้อมูลกำลังพลทั้งหมด', desc: 'รายชื่อกำลังพลทุกนาย เรียงลำดับยศจากบนลงล่าง พร้อมค้นหาเฉพาะบุคคล', go: "navigate('personnel_list', { filter: 'all', title: 'ข้อมูลกำลังพลทั้งหมด' })", badge: () => `${db.personnel.length} นาย` },
+            p_A: { grp: 'personnel', icon: 'fa-shield', no: 'หัวข้อ 3.3', title: 'ข้อมูลกำลังพล ทีม A', desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ A (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', go: "navigate('personnel_list', { filter: 'A', title: 'ข้อมูลกำลังพล ทีม A' })", badge: () => `${db.personnel.filter(p => isTeamTrooper(p, 'A')).length} นาย` },
+            p_B: { grp: 'personnel', icon: 'fa-shield', no: 'หัวข้อ 3.4', title: 'ข้อมูลกำลังพล ทีม B', desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ B (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', go: "navigate('personnel_list', { filter: 'B', title: 'ข้อมูลกำลังพล ทีม B' })", badge: () => `${db.personnel.filter(p => isTeamTrooper(p, 'B')).length} นาย` },
+            p_C: { grp: 'personnel', icon: 'fa-shield', no: 'หัวข้อ 3.5', title: 'ข้อมูลกำลังพล ทีม C', desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ C (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', go: "navigate('personnel_list', { filter: 'C', title: 'ข้อมูลกำลังพล ทีม C' })", badge: () => `${db.personnel.filter(p => isTeamTrooper(p, 'C')).length} นาย` },
+            p_D: { grp: 'personnel', icon: 'fa-shield', no: 'หัวข้อ 3.6', title: 'ข้อมูลกำลังพล ทีม D', desc: 'ทำเนียบกำลังพลชั้นประทวนประจำชุดปฏิบัติการ D (นายตำรวจอยู่ในข้อมูลนายตำรวจ)', go: "navigate('personnel_list', { filter: 'D', title: 'ข้อมูลกำลังพล ทีม D' })", badge: () => `${db.personnel.filter(p => isTeamTrooper(p, 'D')).length} นาย` },
+            personnel_chart: { grp: 'personnel', icon: 'fa-sitemap', no: 'หัวข้อ 3.7', title: 'แผนภาพสายการบังคับบัญชา', desc: 'ผังโครงสร้าง 5 ระดับ ย่อ-ขยายอิสระ ส่งออก JPEG / PDF และแชร์ทาง LINE', go: "navigate('personnel_chart')", badge: () => '5 ระดับ' },
+            roster_menu: { grp: 'roster', icon: 'fa-users-between-lines', no: 'หัวข้อ 3.8', title: 'เช็คยอดกำลังพล', desc: 'สถานะกำลังพล (ภารกิจ / ลา) • เช็คยอดประจำวัน • สถิติการลารายเดือน / รายปี', go: "navigate('roster_menu')", badge: () => 'ทีม A B C D' },
+            // ----- เช็คยอดกำลังพล -----
+            roster_status: { grp: 'roster', icon: 'fa-users-rectangle', no: 'เมนู 1', title: 'เช็คยอดสถานะกำลังพล', desc: 'ใครไปภารกิจอะไร ใครลา ลาแบบไหน ตั้งแต่วันที่เท่าไหร่ถึงเท่าไหร่ สรุปยอดคงเหลือแต่ละทีมและยอดรวม', go: "navigate('roster_status')" },
+            roster_daily: { grp: 'roster', icon: 'fa-list-check', no: 'เมนู 2', title: 'เช็คยอดสถานะประจำวัน', desc: 'ติ๊กเช็คลิสต์รายชื่อแต่ละทีม อ้างอิงสถานะการลา/ภารกิจ คำนวณยอดมา-ไม่มาอัตโนมัติ', go: "navigate('roster_daily')" },
+            roster_stats: { grp: 'roster', icon: 'fa-chart-column', no: 'เมนู 3', title: 'สถิติการลา', desc: 'สถิติการลารายบุคคล ดูย้อนหลังรายเดือน รายปี หรือปีงบประมาณ เก็บไว้ใน Google Sheet จนกว่าจะลบ', go: "navigate('roster_stats')" },
+            // ----- ยานพาหนะ -----
+            vcheck: { grp: 'vehicle', icon: 'fa-car-on', title: 'ตรวจเช็คสภาพรถ', desc: 'บันทึกผลตรวจสภาพรถประจำวัน ยาง แบตเตอรี่ ระบบไฟ และอุปกรณ์', go: "navigate('vcheck')" },
+            vcheck_history: { grp: 'vehicle', icon: 'fa-clipboard-list', title: 'ตรวจสอบรถที่เช็คไปแล้ว', desc: 'ผลการตรวจเช็คสภาพรถย้อนหลังรายวัน', go: "navigate('vcheck_history')" }
+        };
+        const MNU_GROUPS = { main: 'เมนูหลัก', duty: 'ตารางเวร / รายงาน / นำเสนอ', personnel: 'กำลังพล', roster: 'เช็คยอดกำลังพล', vehicle: 'ยานพาหนะ' };
+        // เมนูในแต่ละหน้า (ลำดับเริ่มต้น)
+        const MNU_PAGES = {
+            home: { title: 'หน้าแรก — เมนูหลัก', ids: ['duty', 'missions', 'personnel', 'vehicles', 'routine'] },
+            duty: { title: 'ระบบตารางเวรปฏิบัติการ', ids: ['duty_hanuman', 'duty_w5', 'routine'] },
+            personnel: { title: 'ระบบฐานข้อมูลและสถานะกำลังพล', ids: ['p_officer', 'p_all', 'p_A', 'p_B', 'p_C', 'p_D', 'personnel_chart', 'roster_menu'] },
+            roster: { title: 'เช็คยอดกำลังพล', ids: ['roster_status', 'roster_daily', 'roster_stats'] }
+        };
+        // ส่วนต่างๆ ของหน้าแรก (ลำดับเริ่มต้น) — ช่องค้นหาอยู่บนสุดเสมอ
+        const MNU_HOME_SECS = {
+            roster: { icon: 'fa-users-between-lines', title: 'เช็คยอดกำลังพล', desc: 'ยอดกำลังพลวันนี้แยกทีม + เมนูย่อย' },
+            shortcuts: { icon: 'fa-bolt', title: 'เมนูลัด', desc: 'เมนูที่เลือกไว้ใช้บ่อย' },
+            main: { icon: 'fa-grip', title: 'เมนูหลัก', desc: 'ตารางเวร ภารกิจ กำลังพล รถ รปจ.' },
+            routine_today: { icon: 'fa-book-bookmark', title: 'รปจ. วันนี้', desc: 'กิจกรรมที่กำลังทำ / ถัดไป ของแต่ละทีม' },
+            upcoming: { icon: 'fa-calendar-week', title: 'ภารกิจและนัดหมาย 7 วันข้างหน้า', desc: 'ภารกิจ นัดหมาย และปฏิทิน' }
+        };
+        const MNU_HOME_SEC_IDS = ['roster', 'shortcuts', 'main', 'routine_today', 'upcoming'];
+        const MNU_DEFAULT_SHORTCUTS = ['report_commander', 'report_tm', 'present'];
+
+        let mnuPrefs = mnuLoad();
+        function mnuLoad() {
+            const blank = { order: {}, hidden: {}, shortcuts: null };
+            try {
+                const o = JSON.parse(localStorage.getItem(MNU_KEY) || 'null');
+                if (o && typeof o === 'object') return { order: o.order || {}, hidden: o.hidden || {}, shortcuts: Array.isArray(o.shortcuts) ? o.shortcuts : null };
+            } catch (e) {}
+            return blank;
+        }
+        function mnuSave() { try { localStorage.setItem(MNU_KEY, JSON.stringify(mnuPrefs)); } catch (e) {} }
+
+        // ---------- ลำดับ / ซ่อน ----------
+        // list: 'home' | 'duty' | 'personnel' | 'roster' (เมนูในหน้า) หรือ 'home_secs' (ส่วนของหน้าแรก)
+        function mnuDefaults(list) { return list === 'home_secs' ? MNU_HOME_SEC_IDS : (MNU_PAGES[list] || { ids: [] }).ids; }
+        function mnuOrdered(list) {
+            const def = mnuDefaults(list);
+            const saved = (mnuPrefs.order[list] || []).filter(id => def.includes(id));
+            return [...new Set([...saved, ...def])];
+        }
+        function mnuIsHidden(list, id) { return (mnuPrefs.hidden[list] || []).includes(id); }
+        function mnuVisible(list) { return mnuOrdered(list).filter(id => !mnuIsHidden(list, id)); }
+        function mnuShortcuts() { return (mnuPrefs.shortcuts || MNU_DEFAULT_SHORTCUTS).filter(id => MNU_ITEMS[id]); }
+        function mnuIsPinned(id) { return mnuShortcuts().includes(id); }
+
+        function mnuGetList(kind) { return kind === 'sc' ? mnuShortcuts() : mnuOrdered(kind); }
+        function mnuSetList(kind, ids) {
+            if (kind === 'sc') mnuPrefs.shortcuts = ids.filter(id => MNU_ITEMS[id]);
+            else mnuPrefs.order[kind] = ids;
+            mnuSave();
+        }
+        function mnuMove(kind, id, delta) {
+            const ids = mnuGetList(kind).slice();
+            const i = ids.indexOf(id);
+            if (i < 0) return;
+            ids.splice(i, 1);
+            const j = delta === 'top' ? 0 : delta === 'bottom' ? ids.length : Math.max(0, Math.min(ids.length, i + delta));
+            ids.splice(j, 0, id);
+            mnuSetList(kind, ids);
+            mnuRefresh(id);
+        }
+        function mnuToggleHide(list, id) {
+            const h = new Set(mnuPrefs.hidden[list] || []);
+            if (h.has(id)) h.delete(id); else h.add(id);
+            mnuPrefs.hidden[list] = [...h];
+            mnuSave();
+            mnuRefresh(id);
+        }
+        function mnuTogglePin(id, ev) {
+            if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+            const it = MNU_ITEMS[id];
+            if (!it) return;
+            const sc = mnuShortcuts().slice();
+            const i = sc.indexOf(id);
+            if (i >= 0) { sc.splice(i, 1); mnuSetList('sc', sc); mnuToast(`นำ “${it.short || it.title}” ออกจากเมนูลัดแล้ว`, () => { const s2 = mnuShortcuts().slice(); s2.splice(Math.min(i, s2.length), 0, id); mnuSetList('sc', s2); mnuRefresh(id); }); }
+            else { sc.push(id); mnuSetList('sc', sc); mnuToast(`เพิ่ม “${it.short || it.title}” เป็นเมนูลัดบนหน้าแรกแล้ว`); }
+            mnuRefresh(id);
+        }
+        function mnuReset(kind) {
+            if (kind === 'sc') mnuPrefs.shortcuts = null;
+            else { delete mnuPrefs.order[kind]; delete mnuPrefs.hidden[kind]; }
+            mnuSave();
+            mnuRefresh();
+            mnuToast('คืนค่าเริ่มต้นแล้ว');
+        }
+        // วาดหน้าปัจจุบัน + หน้าต่างจัดการใหม่ (คงตำแหน่งเลื่อน)
+        function mnuRefresh(focusId) {
+            const y = window.scrollY;
+            const gs = document.getElementById('globalSearchInput');
+            const q = gs ? gs.value : '';
+            if (typeof render === 'function') render();
+            if (q) { const g2 = document.getElementById('globalSearchInput'); if (g2) g2.value = q; }
+            window.scrollTo(0, y);
+            if (document.getElementById('mnuModal')) mnuDrawModal(focusId);
+        }
+
+        // ---------- ส่วนประกอบ: หัวหน้า / หัวส่วน / การ์ดเมนู ----------
+        function mnuPageHeadHtml(icon, title, sub, list) {
+            return `<div class="mnu-page-head">
+                <div class="mnu-ph-l"><span class="mnu-ph-ic"><i class="fa-solid ${icon}"></i></span>
+                    <div class="min-w-0"><h2 class="mnu-ph-title">${title}</h2><p class="mnu-ph-sub">${sub}</p></div></div>
+                ${list ? `<button type="button" onclick="mnuManage('${list}')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>จัดการเมนู</button>` : ''}
+            </div>`;
+        }
+        function mnuSecHeadHtml(icon, title, sub, actions) {
+            return `<div class="mnu-sec-head">
+                <div class="mnu-sec-l"><span class="mnu-sec-ic"><i class="fa-solid ${icon}"></i></span>
+                    <div class="min-w-0"><h3 class="mnu-sec-title">${title}</h3>${sub ? `<p class="mnu-sec-sub">${sub}</p>` : ''}</div></div>
+                ${actions ? `<div class="mnu-sec-actions">${actions}</div>` : ''}
+            </div>`;
+        }
+        function mnuBadgeHtml(txt) { return txt ? `<span class="mnu-badge">${txt}</span>` : ''; }
+        function mnuCardHtml(id, list, badgeHtml) {
+            const it = MNU_ITEMS[id];
+            if (!it) return '';
+            const no = (it.nos && it.nos[list]) || it.no || '';
+            const pinned = mnuIsPinned(id);
+            const badge = badgeHtml != null ? badgeHtml : mnuBadgeHtml(it.badge ? mnuSafe(it.badge) : '');
+            return `<div role="button" tabindex="0" data-mnu="${id}" onclick="${it.go}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="mnu-card nav-btn-card glass-card gold-border-top">
+                <span class="mnu-ic"><i class="fa-solid ${it.icon}"></i></span>
+                <div class="mnu-body">
+                    ${no ? `<span class="mnu-no">${no}</span>` : ''}
+                    <h3 class="mnu-title">${it.title}</h3>
+                    <p class="mnu-desc">${it.desc}</p>
+                </div>
+                <div class="mnu-foot"><span class="mnu-foot-t">${it.foot || 'เปิดเมนู'}</span><span class="mnu-foot-r">${badge}<i class="fa-solid fa-arrow-right"></i></span></div>
+                <button type="button" class="mnu-pin ${pinned ? 'on' : ''}" onclick="mnuTogglePin('${id}', event)" title="${pinned ? 'นำออกจากเมนูลัดหน้าแรก' : 'เพิ่มเป็นเมนูลัดบนหน้าแรก'}" aria-label="${pinned ? 'นำออกจากเมนูลัด' : 'เพิ่มเป็นเมนูลัด'}"><i class="fa-${pinned ? 'solid' : 'regular'} fa-star"></i></button>
+            </div>`;
+        }
+        function mnuGridHtml(list, badges) {
+            const ids = mnuVisible(list);
+            if (!ids.length) return `<div class="mnu-empty"><i class="fa-regular fa-eye-slash"></i><div>ซ่อนเมนูทั้งหมดในส่วนนี้ไว้</div><button type="button" onclick="mnuManage('${list}')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i>จัดการเมนู</button></div>`;
+            return `<div class="mnu-grid mnu-grid-${list}">${ids.map(id => mnuCardHtml(id, list, badges && badges[id] !== undefined ? badges[id] : null)).join('')}</div>`;
+        }
+        function mnuShortcutsHtml() {
+            const ids = mnuShortcuts();
+            const tile = id => {
+                const it = MNU_ITEMS[id];
+                const b = it.badge ? mnuSafe(it.badge) : '';
+                return `<div role="button" tabindex="0" data-mnu="${id}" onclick="${it.go}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" class="mnu-sc nav-btn-card glass-card">
+                    <span class="mnu-sc-ic"><i class="fa-solid ${it.icon}"></i></span>
+                    <span class="mnu-sc-txt"><b>${it.short || it.title}</b><small>${b ? b + ' • ' : ''}${it.desc}</small></span>
+                    <button type="button" class="mnu-sc-x" onclick="mnuTogglePin('${id}', event)" title="นำออกจากเมนูลัด" aria-label="นำออกจากเมนูลัด"><i class="fa-solid fa-xmark"></i></button>
+                </div>`;
+            };
+            return `${mnuSecHeadHtml('fa-bolt', 'เมนูลัด', ids.length ? 'เมนูที่ใช้บ่อย — กด ☆ บนการ์ดเมนูใดก็ได้เพื่อเพิ่มมาไว้ที่นี่' : 'ยังไม่มีเมนูลัด — เพิ่มเมนูที่ใช้บ่อยมาไว้ที่หน้าแรก',
+                `<button type="button" onclick="mnuManage('home', 'shortcuts')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i><span class="hidden sm:inline">จัดการ</span></button>`)}
+                <div class="mnu-sc-grid">${ids.map(tile).join('')}
+                    <button type="button" class="mnu-sc-add" onclick="mnuManage('home', 'shortcuts')"><i class="fa-solid fa-plus"></i><span>เพิ่มเมนูลัด</span></button>
+                </div>`;
+        }
+        function mnuHomeSectionsHtml() {
+            const sec = {
+                roster: () => typeof homeRosterHtml === 'function' ? homeRosterHtml() : '',
+                shortcuts: () => mnuShortcutsHtml(),
+                main: () => `${mnuSecHeadHtml('fa-grip', 'เมนูหลัก', 'เลือกหมวดหมู่ที่ต้องการตรวจสอบ', `<button type="button" onclick="mnuManage('home', 'main')" class="mnu-btn mnu-btn-ghost"><i class="fa-solid fa-sliders"></i><span class="hidden sm:inline">จัดการเมนู</span></button>`)}${mnuGridHtml('home')}`,
+                routine_today: () => typeof rpjHomeCardHtml === 'function' ? rpjHomeCardHtml() : '',
+                upcoming: () => typeof homeUpcomingHtml === 'function' ? homeUpcomingHtml() : ''
+            };
+            return mnuVisible('home_secs').map(id => {
+                const h = mnuSafe(sec[id], '');
+                return h ? `<section class="mnu-sec" data-sec="${id}">${h}</section>` : '';
+            }).join('');
+        }
+
+        // ---------- หน้าต่างจัดการเมนู ----------
+        let mnuUI = { list: 'home', tab: 'sections' };
+        function mnuManage(list, tab) {
+            mnuUI = { list, tab: list === 'home' ? (tab || 'sections') : 'page' };
+            let m = document.getElementById('mnuModal');
+            if (!m) {
+                m = document.createElement('div');
+                m.id = 'mnuModal';
+                m.className = 'mnu-ov opening';
+                setTimeout(() => m.classList.remove('opening'), 260);
+                m.addEventListener('click', e => { if (e.target === m) mnuClose(); });
+                document.body.appendChild(m);
+                document.addEventListener('keydown', mnuKey);
+            }
+            mnuDrawModal();
+            document.body.classList.add('mnu-lock');
+            setTimeout(() => { const d = m.querySelector('.mnu-dlg'); if (d) d.focus(); }, 30);
+        }
+        function mnuKey(e) { if (e.key === 'Escape' && document.getElementById('mnuModal')) mnuClose(); }
+        function mnuClose() {
+            const m = document.getElementById('mnuModal');
+            if (m) m.remove();
+            document.removeEventListener('keydown', mnuKey);
+            document.body.classList.remove('mnu-lock');
+        }
+        function mnuSetTab(t) { mnuUI.tab = t; mnuDrawModal(); }
+        function mnuRowHtml(kind, id, idx, total) {
+            const isSec = kind === 'home_secs', isSc = kind === 'sc';
+            const it = isSec ? MNU_HOME_SECS[id] : MNU_ITEMS[id];
+            if (!it) return '';
+            const hidden = !isSc && mnuIsHidden(kind, id);
+            const pinned = !isSec && !isSc && mnuIsPinned(id);
+            const sub = isSec ? it.desc : isSc ? (MNU_GROUPS[it.grp] || '') : ((it.nos && it.nos[kind]) || it.no || MNU_GROUPS[it.grp] || '');
+            const k = `'${kind}', '${id}'`;
+            return `<div class="mnu-row ${hidden ? 'is-hidden' : ''}" data-id="${id}">
+                <span class="mnu-grip" onpointerdown="mnuDragStart(event, this)" title="ลากเพื่อย้ายตำแหน่ง" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span>
+                <span class="mnu-row-ic"><i class="fa-solid ${it.icon}"></i></span>
+                <span class="mnu-row-t"><b>${it.short || it.title}</b><small>${hidden ? '<span class="mnu-tag">ซ่อนอยู่</span>' : ''}${pinned ? '<span class="mnu-tag gold">เมนูลัด</span>' : ''}${sub}</small></span>
+                <span class="mnu-row-act">
+                    <button type="button" onclick="mnuMove(${k}, 'top')" ${idx === 0 ? 'disabled' : ''} title="ย้ายไปบนสุด" aria-label="ย้ายไปบนสุด"><i class="fa-solid fa-angles-up"></i></button>
+                    <button type="button" onclick="mnuMove(${k}, -1)" ${idx === 0 ? 'disabled' : ''} title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น"><i class="fa-solid fa-chevron-up"></i></button>
+                    <button type="button" onclick="mnuMove(${k}, 1)" ${idx === total - 1 ? 'disabled' : ''} title="เลื่อนลง" aria-label="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></button>
+                    ${isSc ? `<button type="button" class="danger" onclick="mnuTogglePin('${id}')" title="นำออกจากเมนูลัด" aria-label="นำออกจากเมนูลัด"><i class="fa-solid fa-trash-can"></i></button>`
+                        : `<button type="button" class="${hidden ? 'off' : ''}" onclick="mnuToggleHide(${k})" title="${hidden ? 'แสดง' : 'ซ่อน'}" aria-label="${hidden ? 'แสดง' : 'ซ่อน'}"><i class="fa-regular ${hidden ? 'fa-eye-slash' : 'fa-eye'}"></i></button>`}
+                    ${!isSec && !isSc ? `<button type="button" class="${pinned ? 'gold' : ''}" onclick="mnuTogglePin('${id}')" title="${pinned ? 'นำออกจากเมนูลัด' : 'เพิ่มเป็นเมนูลัดหน้าแรก'}" aria-label="เมนูลัด"><i class="fa-${pinned ? 'solid' : 'regular'} fa-star"></i></button>` : ''}
+                </span>
+            </div>`;
+        }
+        function mnuDrawModal(focusId) {
+            const m = document.getElementById('mnuModal');
+            if (!m) return;
+            const { list, tab } = mnuUI;
+            const kind = list !== 'home' ? list : tab === 'sections' ? 'home_secs' : tab === 'main' ? 'home' : 'sc';
+            const ids = mnuGetList(kind);
+            const prevScroll = (m.querySelector('.mnu-dlg-body') || {}).scrollTop || 0;
+            const tabs = list === 'home' ? `<div class="mnu-tabs" role="tablist">
+                    ${[['sections', 'fa-layer-group', 'ส่วนของหน้าแรก'], ['main', 'fa-grip', 'เมนูหลัก'], ['shortcuts', 'fa-bolt', 'เมนูลัด']].map(([t, ic, l]) =>
+                        `<button type="button" role="tab" aria-selected="${tab === t}" class="${tab === t ? 'on' : ''}" onclick="mnuSetTab('${t}')"><i class="fa-solid ${ic}"></i>${l}</button>`).join('')}
+                </div>` : '';
+            const tip = kind === 'sc' ? 'ลาก <i class="fa-solid fa-grip-vertical"></i> หรือกดลูกศรเพื่อเรียงลำดับ • กด <i class="fa-solid fa-trash-can"></i> เพื่อนำออก • เพิ่มเมนูลัดได้จากรายการด้านล่าง'
+                : kind === 'home_secs' ? 'เลือกว่าจะให้ส่วนใดอยู่บนสุดหรือตรงไหนของหน้าแรก • ลาก <i class="fa-solid fa-grip-vertical"></i> หรือกดลูกศรเพื่อสลับตำแหน่ง • กด <i class="fa-regular fa-eye"></i> เพื่อซ่อน / แสดง'
+                : 'ลาก <i class="fa-solid fa-grip-vertical"></i> หรือกดลูกศรเพื่อสลับตำแหน่ง • <i class="fa-solid fa-angles-up"></i> ย้ายไปบนสุด • <i class="fa-regular fa-eye"></i> ซ่อน / แสดง • <i class="fa-regular fa-star"></i> เพิ่มเป็นเมนูลัดบนหน้าแรก';
+            let addHtml = '';
+            if (kind === 'sc') {
+                const pinned = new Set(ids);
+                const groups = Object.keys(MNU_GROUPS).map(g => {
+                    const its = Object.keys(MNU_ITEMS).filter(id => MNU_ITEMS[id].grp === g && !pinned.has(id));
+                    if (!its.length) return '';
+                    return `<div class="mnu-add-grp"><div class="mnu-add-h">${MNU_GROUPS[g]}</div><div class="mnu-add-list">${its.map(id => {
+                        const it = MNU_ITEMS[id];
+                        return `<button type="button" class="mnu-add-it" onclick="mnuTogglePin('${id}')"><span class="mnu-row-ic"><i class="fa-solid ${it.icon}"></i></span><span class="mnu-row-t"><b>${it.short || it.title}</b><small>${it.desc}</small></span><span class="mnu-add-plus"><i class="fa-solid fa-plus"></i></span></button>`;
+                    }).join('')}</div></div>`;
+                }).join('');
+                addHtml = `<div class="mnu-add"><div class="mnu-add-title"><i class="fa-solid fa-circle-plus"></i>เพิ่มเมนูลัด</div>${groups || '<div class="mnu-none">เพิ่มเมนูลัดครบทุกเมนูแล้ว</div>'}</div>`;
+            }
+            const title = list === 'home' ? 'จัดการหน้าแรก' : 'จัดการเมนู';
+            const sub = list === 'home' ? 'จัดลำดับส่วนต่างๆ เมนูหลัก และเมนูลัด' : (MNU_PAGES[list] || {}).title || '';
+            m.innerHTML = `<div class="mnu-dlg" role="dialog" aria-modal="true" aria-label="${title}" tabindex="-1">
+                <div class="mnu-dlg-head">
+                    <span class="mnu-ph-ic"><i class="fa-solid fa-sliders"></i></span>
+                    <div class="min-w-0 flex-grow"><h3>${title}</h3><p>${sub}</p></div>
+                    <button type="button" class="mnu-x" onclick="mnuClose()" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                ${tabs}
+                <div class="mnu-dlg-body">
+                    <div class="mnu-tip"><i class="fa-solid fa-circle-info"></i><span>${tip}</span></div>
+                    ${ids.length ? `<div class="mnu-list" data-kind="${kind}">${ids.map((id, i) => mnuRowHtml(kind, id, i, ids.length)).join('')}</div>` : '<div class="mnu-none">ยังไม่มีเมนูลัด — เลือกเพิ่มจากรายการด้านล่าง</div>'}
+                    ${addHtml}
+                </div>
+                <div class="mnu-dlg-foot">
+                    <button type="button" class="mnu-btn mnu-btn-ghost" onclick="mnuReset('${kind}')"><i class="fa-solid fa-rotate-left"></i>คืนค่าเริ่มต้น</button>
+                    <button type="button" class="mnu-btn mnu-btn-primary" onclick="mnuClose()"><i class="fa-solid fa-check"></i>เสร็จสิ้น</button>
+                </div>
+            </div>`;
+            const body = m.querySelector('.mnu-dlg-body');
+            if (body) body.scrollTop = prevScroll;
+            if (focusId) {
+                const r = m.querySelector(`.mnu-row[data-id="${focusId}"]`);
+                if (r) { r.classList.add('flash'); }
+            }
+        }
+        // ลากเพื่อย้ายตำแหน่ง (เมาส์ / นิ้ว) — สลับแถวทันทีเมื่อเลื่อนผ่านกึ่งกลางแถวอื่น
+        function mnuDragStart(e, grip) {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            const row = grip.closest('.mnu-row'), listEl = row && row.parentElement;
+            if (!row || !listEl) return;
+            e.preventDefault();
+            const kind = listEl.dataset.kind;
+            const body = listEl.closest('.mnu-dlg-body');
+            try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+            row.classList.add('dragging');
+            let lastY = e.clientY, raf = 0;
+            // ย้ายแถวข้างเคียงแทนการย้ายแถวที่ลาก (แถวที่ลากไม่หลุดจาก DOM จึงไม่เสีย pointer capture)
+            const place = () => {
+                let n;
+                while ((n = row.nextElementSibling) && lastY > n.getBoundingClientRect().top + n.offsetHeight / 2) listEl.insertBefore(n, row);
+                while ((n = row.previousElementSibling) && lastY < n.getBoundingClientRect().top + n.offsetHeight / 2) listEl.insertBefore(n, row.nextElementSibling);
+            };
+            const scrollTick = () => {
+                if (!body) return;
+                const b = body.getBoundingClientRect();
+                const sp = lastY < b.top + 40 ? -8 : lastY > b.bottom - 40 ? 8 : 0;
+                if (sp) { body.scrollTop += sp; place(); }
+                raf = requestAnimationFrame(scrollTick);
+            };
+            raf = requestAnimationFrame(scrollTick);
+            const move = ev => { lastY = ev.clientY; place(); };
+            const end = () => {
+                cancelAnimationFrame(raf);
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', end);
+                window.removeEventListener('pointercancel', end);
+                row.classList.remove('dragging');
+                const ids = [...listEl.children].map(r => r.dataset.id);
+                if (ids.join() !== mnuGetList(kind).join()) { mnuSetList(kind, ids); mnuRefresh(row.dataset.id); }
+                else mnuDrawModal();
+            };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', end);
+            window.addEventListener('pointercancel', end);
+        }
+        // แจ้งเตือนสั้นๆ (+ ปุ่มเลิกทำ)
+        let mnuToastT = 0;
+        function mnuToast(msg, undo) {
+            let el = document.getElementById('mnuToast');
+            if (!el) { el = document.createElement('div'); el.id = 'mnuToast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+            el.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>${msg}</span>${undo ? '<button type="button">เลิกทำ</button>' : ''}`;
+            if (undo) el.querySelector('button').onclick = () => { undo(); el.classList.remove('show'); };
+            el.classList.add('show');
+            clearTimeout(mnuToastT);
+            mnuToastT = setTimeout(() => el.classList.remove('show'), undo ? 5000 : 2600);
         }
     </script>
 </body>
