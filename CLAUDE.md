@@ -19,3 +19,8 @@ Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้น�
 
 ## รูปโปรไฟล์
 ใช้ `photoSrc(photo, name)` / `localAvatar(name)` — สร้างภาพตัวอักษรย่อในเครื่อง ห้ามดึงจาก ui-avatars.com (ลิงก์ ui-avatars ในข้อมูลเดิมถือเป็น "ไม่มีรูป")
+
+## เมนู (ตั้งแต่ v2.33.0 จัดเรียง / ซ่อน / ปักหมุดได้)
+- รายการเมนูทั้งหมดอยู่ใน `MNU_ITEMS` • เมนูของแต่ละหน้าอยู่ใน `MNU_PAGES` (home / duty / personnel / roster) • ส่วนต่างๆ ของหน้าแรกอยู่ใน `MNU_HOME_SECS`
+- เพิ่มเมนูใหม่: เพิ่มใน `MNU_ITEMS` แล้วใส่ id ใน `MNU_PAGES[...].ids` (ถ้าต้องการให้แสดงในหน้านั้น) — ทุกเมนูเลือกเป็นเมนูลัดได้อัตโนมัติ
+- หน้าเมนูวาดด้วย `mnuPageHeadHtml()` / `mnuSecHeadHtml()` / `mnuGridHtml()` • การตั้งค่าของผู้ใช้เก็บในเครื่อง `localStorage.hanuman_menu_prefs`
