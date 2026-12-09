@@ -40,3 +40,9 @@ Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้น�
 - จัดตารางเวรอัตโนมัติ: `dhaState.mode` = `'rotate'` (ลำดับทีม `rot.order` + ทีมแรกเริ่มขั้น `rot.first` + วันเปลี่ยนเวร `rot.wd`) → `dhaApplyRotation()` คำนวณขั้นเริ่มของแต่ละทีม (ทีมถัดไปขึ้นเวรขั้นแรกต่อจากทีมก่อนหน้า) • `'custom'` = ตั้งค่าแยกรายทีม (ขั้นสูง)
 - เช็คยอดกำลังพล: `rsDutyReady(T, date)` / `rsDutyReadyHtml()` = ยอดคงเหลือของทีมที่อยู่เวร High + Low (หักติดภารกิจ / ลา) ทีม Rest ไม่นับ
 - ปฏิทินภารกิจ (หน้าแรก / ตารางภารกิจ): หมายเหตุเวร `dhCellNoteHtml()` ซ่อน/แสดงได้ (`localStorage.hanuman_cal_dh`) • แตะภารกิจ/นัดหมาย → แก้ไขด่วน `hcalQuickEdit()` / `hcalQuickSubmit()` (modal type `hcalQuick`)
+
+## v2.37.0
+- เวรหนุมาน: เปลี่ยนเวรวันพุธ (`rot.wd` ค่าเริ่มต้น 3 • ค่าเก่าใน `hanuman_dh_auto` ที่ไม่มี `v >= 37` ปรับเป็นพุธครั้งเดียว) • รอบ High 7 → Rest 7 → Low 7 วนซ้ำ
+- ข้อมูลเก็บแบบรวมวันสุดท้าย (พุธ – อังคาร) แต่แสดงเป็น "รับเวร – ส่งเวร" (พุธ – พุธ) ด้วย `dhRangeTxt(start, end)`
+- ประชุมเปลี่ยนเวร = เย็นวันก่อนวันเปลี่ยนเวร: `dhIsMeetDay(iso)` (มีเวรเริ่มวันถัดไป) • `dhNextMeet(from)` • ป้าย `.dhc-meet` / `.dhc-meet-lg` (สไตล์ใน `<style id="v37Styles">`)
+- รูปแบบการแสดง (`localStorage.hanuman_dh_sort`): `status` (High บนสุด) / `cycle` (High → Rest → Low) / `order` (ลำดับการขึ้นเวร) / `team` / `top:X` (ทีม X บนสุด แล้ววนตามลำดับการขึ้นเวร) • ใช้ `dhCmp()` / `dhItemsOn(date)` / `dhStatusSeq()` / `dhSortIsTeam()` • ตารางการหมุนเวียน: `dhColsFor()` + `dhColCellsHtml()` (โหมดทีม = คอลัมน์ตามทีม) • ตัวเลือก `dhSortSelectHtml()`
