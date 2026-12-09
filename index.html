@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.38.0: ทุกหน้ามีหมายเหตุเล็กท้ายหน้า บอกวันที่และเวลาที่แก้ไขข้อมูลล่าสุด (แตะเพื่อดูเวลาแก้ไขของแต่ละส่วน และรายการที่แก้ไขล่าสุด พร้อมผู้แก้ไข) • หน้ารายละเอียดภารกิจแสดงเวลาแก้ไขของภารกิจนั้น">
-    <meta name="app-version" content="2.38.0">
+    <meta name="app-update-note" content="อัปเดต v2.39.0: รายงานผู้บังคับบัญชา ข้อ 4 – 7 ล็อกไว้กันเผลอแก้ไข (กดปุ่ม “แก้ไข” ก่อนจึงแก้ได้) • หมายเหตุการแก้ไขท้ายหน้าระบุส่วน / รายการที่แก้ไข และแก้ไขจากเครื่องอะไร (ตั้งชื่อเครื่องได้)">
+    <meta name="app-version" content="2.39.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1895,6 +1895,42 @@
         body.theme-dark .edit-stamp-pop .es-h { color: #e6c25b; }
         @media print { .edit-stamp { display: none !important; } }
     </style>
+    <style id="v39Styles">
+        /* v2.39.0: หมายเหตุการแก้ไข — ระบุส่วนที่แก้ไข / ชื่อเครื่อง (ข้อความยาวขึ้น ตัดบรรทัดได้) */
+        .edit-stamp-btn { border-radius: 14px; align-items: flex-start; }
+        .edit-stamp-btn > i:first-child { margin-top: 3px; }
+        .edit-stamp-btn .es-chev { margin-top: 4px; }
+        .edit-stamp-btn span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+        .edit-stamp-pop li b { text-align: right; }
+        .edit-stamp-pop li b em { display: block; white-space: normal; }
+        .edit-stamp-pop .es-dev { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; }
+        .edit-stamp-pop .es-dev i { color: #c5a059; margin-right: 5px; }
+        .edit-stamp-pop .es-dev b { color: #1e293b; font-weight: 600; }
+        .edit-stamp-pop .es-dev small { color: #94a3b8; font-size: 10px; }
+        .edit-stamp-pop .es-dev button { padding: 2px 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-weight: 600; font-size: 11px; }
+        .edit-stamp-pop .es-dev button:hover { border-color: #c5a059; background: #fffbeb; }
+        body.theme-dark .edit-stamp-pop .es-dev { border-color: #334155; color: #94a3b8; }
+        body.theme-dark .edit-stamp-pop .es-dev b { color: #f1f5f9; }
+        body.theme-dark .edit-stamp-pop .es-dev button { background: #0f172a; border-color: #475569; color: #e2e8f0; }
+
+        /* v2.39.0: รายงานผู้บังคับบัญชา — ล็อกข้อ 4 – 7 (กด "แก้ไข" ก่อนจึงแก้ได้) */
+        .cmd-lock-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+        .cmd-lock-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+        .cmd-lock-tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; white-space: nowrap; }
+        .cmd-lock-tag.on { color: #92400e; background: #fffbeb; border-color: #fcd34d; }
+        .cmd-lock-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #0b1a33; background: #fff; border: 1.5px solid #c5a059; box-shadow: 0 1px 2px rgba(15,23,42,.08); white-space: nowrap; transition: background .15s; }
+        .cmd-lock-btn:hover { background: #fffbeb; }
+        .cmd-lock-btn i { color: #b08a3e; font-size: 11px; }
+        .cmd-lock-btn.on { background: #0b1a33; color: #f5d98b; border-color: #0b1a33; }
+        .cmd-lock-btn.on i { color: #f5d98b; }
+        fieldset.cmd-lock { border: 0; margin: 0; padding: 0; min-width: 0; }
+        fieldset.cmd-lock:disabled input, fieldset.cmd-lock:disabled select { background-color: #f1f5f9 !important; color: #0b1a33; -webkit-text-fill-color: #0b1a33; opacity: 1; cursor: not-allowed; }
+        fieldset.cmd-lock:disabled button { cursor: not-allowed; opacity: .7; }
+        .cmd-unlocked { outline: 2px solid rgba(245,158,11,.6); outline-offset: 4px; border-radius: 16px; }
+        body.theme-dark .cmd-lock-tag { background: #1e293b; border-color: #334155; color: #94a3b8; }
+        body.theme-dark .cmd-lock-btn { background: #1e293b; color: #e2e8f0; }
+        body.theme-dark fieldset.cmd-lock:disabled input, body.theme-dark fieldset.cmd-lock:disabled select { background-color: #1e293b !important; color: #e2e8f0; -webkit-text-fill-color: #e2e8f0; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -2825,7 +2861,8 @@
         }
 
         // ---------- v2.38.0: หมายเหตุเวลาแก้ไขข้อมูล (ทุกส่วน) ----------
-        // db.editLog = { s: { ส่วน: { t: เวลา(ms), by: 'admin' | 'staff' } }, r: { 'ส่วน:รหัสรายการ': เวลา(ms) } }
+        // db.editLog = { s: { ส่วน: { t: เวลา(ms), by: 'admin' | 'staff', dev: 'ชื่อเครื่อง' } }, r: { 'ส่วน:รหัสรายการ': เวลา(ms) }, d: { 'ส่วน:รหัสรายการ': 'ชื่อเครื่อง' } }
+        // - v2.39.0: บันทึกชื่อเครื่องที่แก้ไข (editDevice) • หมายเหตุท้ายหน้าระบุส่วน / รายการที่แก้ไขในครั้งล่าสุด
         // - saveDB() เทียบข้อมูลกับครั้งก่อน (editTrack) → ส่วน / รายการที่เปลี่ยนได้เวลาแก้ไขใหม่
         // - ข้อมูลจาก Sheet / เครื่องอื่น ไม่นับเป็นการแก้ไขในเครื่อง (editSnapReset) • รวม editLog กับ Sheet แบบเวลาใหม่สุด (mergeEditLog)
         // - แสดงเป็นหมายเหตุเล็กท้ายทุกหน้า (#editStamp) แตะเพื่อดูเวลาแก้ไขแต่ละส่วน / รายการที่แก้ไขล่าสุด
@@ -2843,9 +2880,71 @@
             if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
             const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
             const ok = x => x && typeof x === 'object' && !Array.isArray(x);
-            return { s: ok(o.s) ? o.s : {}, r: ok(o.r) ? o.r : {} };
+            return { s: ok(o.s) ? o.s : {}, r: ok(o.r) ? o.r : {}, d: ok(o.d) ? o.d : {} };
         }
-        function editLogObj() { if (!db.editLog || typeof db.editLog !== 'object' || !db.editLog.s || !db.editLog.r) db.editLog = editParseLog(db.editLog); return db.editLog; }
+        function editLogObj() {
+            if (!db.editLog || typeof db.editLog !== 'object' || !db.editLog.s || !db.editLog.r) db.editLog = editParseLog(db.editLog);
+            if (!db.editLog.d || typeof db.editLog.d !== 'object' || Array.isArray(db.editLog.d)) db.editLog.d = {};
+            return db.editLog;
+        }
+
+        // ---- v2.39.0: ชื่อเครื่องที่แก้ไข — ตั้งชื่อเองได้ (localStorage.hanuman_device_name) ไม่เช่นนั้นใช้ชนิดเครื่อง • เบราว์เซอร์ ----
+        let _editDevAuto = '';
+        function editDeviceAuto() {
+            if (_editDevAuto) return _editDevAuto;
+            const ua = navigator.userAgent || '';
+            const touch = (navigator.maxTouchPoints || 0) > 1;
+            let model = '';
+            try { model = localStorage.getItem('hanuman_device_model') || ''; } catch (e) {}
+            let os;
+            if (/iPhone|iPod/.test(ua)) os = 'iPhone';
+            else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) os = 'iPad';
+            else if (/Android/.test(ua)) {
+                const m = ua.match(/Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|\))/);
+                const um = m && m[1] && !/^(K|wv|Linux|U)$/i.test(m[1].trim()) ? m[1].trim() : '';
+                os = (/Mobile/.test(ua) ? 'Android' : 'แท็บเล็ต Android') + ((model || um) ? ' ' + (model || um) : '');
+            }
+            else if (/CrOS/.test(ua)) os = 'Chromebook';
+            else if (/Windows/.test(ua)) os = 'คอมพิวเตอร์ Windows';
+            else if (/Macintosh|Mac OS X/.test(ua)) os = 'Mac';
+            else if (/Linux/.test(ua)) os = 'คอมพิวเตอร์ Linux';
+            else os = 'อุปกรณ์อื่น';
+            let br = '';
+            if (/\bLine\//i.test(ua)) br = 'LINE';
+            else if (/FBAN|FBAV/.test(ua)) br = 'Facebook';
+            else if (/EdgA?\/|Edg\//.test(ua)) br = 'Edge';
+            else if (/SamsungBrowser/.test(ua)) br = 'Samsung Internet';
+            else if (/OPR\/|Opera/.test(ua)) br = 'Opera';
+            else if (/FxiOS|Firefox\//.test(ua)) br = 'Firefox';
+            else if (/CriOS|Chrome\//.test(ua)) br = 'Chrome';
+            else if (/Safari\//.test(ua)) br = 'Safari';
+            let app = false;
+            try { app = !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) {}
+            _editDevAuto = os + (app ? ' • แอป' : br ? ' • ' + br : '');
+            return _editDevAuto;
+        }
+        function editDeviceName() { try { return (localStorage.getItem('hanuman_device_name') || '').trim(); } catch (e) { return ''; } }
+        function editDevice() { return (editDeviceName() || editDeviceAuto()).slice(0, 40); }
+        // Android (Chrome): ขอรุ่นเครื่องจริง (UA แบบย่อไม่บอกรุ่นแล้ว) — เก็บไว้ใช้ครั้งต่อไป
+        try {
+            if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues && /Android/.test(navigator.userAgent || '')) {
+                navigator.userAgentData.getHighEntropyValues(['model']).then(v => {
+                    const m = v && String(v.model || '').trim();
+                    if (m) { try { localStorage.setItem('hanuman_device_model', m.slice(0, 24)); } catch (e) {} _editDevAuto = ''; }
+                }).catch(() => {});
+            }
+        } catch (e) {}
+        function editDeviceRename() {
+            const cur = editDeviceName();
+            const v = window.prompt(`ตั้งชื่อเครื่องนี้ (แสดงในหมายเหตุการแก้ไข)\nเว้นว่าง = ใช้ชื่ออัตโนมัติ: ${editDeviceAuto()}`, cur);
+            if (v === null) return;
+            try {
+                const name = String(v).replace(/\s+/g, ' ').trim().slice(0, 40);
+                if (name) localStorage.setItem('hanuman_device_name', name); else localStorage.removeItem('hanuman_device_name');
+            } catch (e) {}
+            editStampOpen = true;
+            editStampSync();
+        }
         // รายการย่อยของส่วน: อาร์เรย์ที่ทุกรายการมี id / ออบเจ็กต์ที่ key เป็นวันที่ (ยอดรายวัน / รายงาน ทม.)
         function editItemsOf(v) {
             if (Array.isArray(v)) {
@@ -2875,15 +2974,15 @@
         function editTrack() {
             const snap = editSnapshot();
             if (!_editSnap) { _editSnap = snap; return false; }
-            const L = editLogObj(), now = Date.now(), by = (typeof authRole === 'function' && authRole()) || '';
+            const L = editLogObj(), now = Date.now(), by = (typeof authRole === 'function' && authRole()) || '', dev = editDevice();
             let changed = false;
             Object.keys(snap).forEach(k => {
                 const a = _editSnap[k], b = snap[k];
                 if (a && a.all === b.all) return;
-                L.s[k] = { t: now, by }; changed = true;
-                if (b.items) { const ai = (a && a.items) || {}; Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) L.r[k + ':' + id] = now; }); }
+                L.s[k] = { t: now, by, dev }; changed = true;
+                if (b.items) { const ai = (a && a.items) || {}; Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) { L.r[k + ':' + id] = now; L.d[k + ':' + id] = dev; } }); }
             });
-            Object.keys(_editSnap).forEach(k => { if (!snap[k]) { L.s[k] = { t: now, by }; changed = true; } }); // ทั้งส่วนถูกลบ
+            Object.keys(_editSnap).forEach(k => { if (!snap[k]) { L.s[k] = { t: now, by, dev }; changed = true; } }); // ทั้งส่วนถูกลบ
             if (changed) editLogPrune(L);
             _editSnap = snap;
             return changed;
@@ -2897,12 +2996,15 @@
                 return !!cache[k] && Object.prototype.hasOwnProperty.call(cache[k], key.slice(i + 1));
             }).sort((a, b) => b[1] - a[1]).slice(0, EDIT_LOG_MAX_REC);
             L.r = Object.fromEntries(ent);
+            const d = L.d || {}; L.d = {};
+            Object.keys(L.r).forEach(key => { if (d[key]) L.d[key] = d[key]; });
         }
         function mergeEditLog(localL, remoteL) {
             const A = editParseLog(localL), B = editParseLog(remoteL);
-            const out = { s: Object.assign({}, B.s), r: Object.assign({}, B.r) };
+            const out = { s: Object.assign({}, B.s), r: Object.assign({}, B.r), d: {} };
+            Object.keys(B.r).forEach(k => { if (B.d[k]) out.d[k] = B.d[k]; });
             Object.keys(A.s).forEach(k => { const a = A.s[k]; if (a && (!out.s[k] || (+a.t || 0) > (+out.s[k].t || 0))) out.s[k] = a; });
-            Object.keys(A.r).forEach(k => { if ((+A.r[k] || 0) > (+out.r[k] || 0)) out.r[k] = A.r[k]; });
+            Object.keys(A.r).forEach(k => { if ((+A.r[k] || 0) > (+out.r[k] || 0)) { out.r[k] = A.r[k]; if (A.d[k]) out.d[k] = A.d[k]; else delete out.d[k]; } });
             return out;
         }
 
@@ -2932,6 +3034,12 @@
             return `${d.getDate()} ${THAI_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear() + 543} เวลา ${p2(d.getHours())}:${p2(d.getMinutes())} น.`;
         }
         function editByTxt(by) { return by && typeof AUTH_LABEL !== 'undefined' && AUTH_LABEL[by] ? AUTH_LABEL[by] : ''; }
+        // "จาก iPhone • Safari (ผู้ดูแลระบบ)"
+        function editWhoTxt(e) {
+            if (!e) return '';
+            const dev = e.dev ? String(e.dev) : '', by = editByTxt(e.by);
+            return dev ? `จาก ${dev}${by ? ` (${by})` : ''}` : by;
+        }
         function editSecLabel(k) { return EDIT_SEC_LABEL[k] || k; }
         function editRecLabel(k, id) {
             if (EDIT_DATE_KEY.test(id)) return formatThaiDateFullYear(id);
@@ -2963,24 +3071,45 @@
             const L = editParseLog(db.editLog);
             const secs = info.secs.filter(k => L.s[k] && +L.s[k].t).sort((a, b) => L.s[b].t - L.s[a].t);
             if (!role || !secs.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+            const want = new Set(info.secs);
+            const secOf = key => key.slice(0, key.indexOf(':'));
+            const recLabel = key => { const i = key.indexOf(':'); return editRecLabel(key.slice(0, i), key.slice(i + 1)); };
             const recT = info.rec ? +L.r[info.rec] || 0 : 0;
             const top = L.s[secs[0]];
-            const mainTxt = recT ? `แก้ไขรายการนี้ล่าสุด ${editFmt(recT)}` : `แก้ไขล่าสุด ${editFmt(top.t)}`;
-            const sub = recT ? '' : ` • ${escHtml(editSecLabel(secs[0]))}${editByTxt(top.by) ? ' (' + editByTxt(top.by) + ')' : ''}`;
+            let mainTxt, who;
+            if (recT) {
+                mainTxt = `แก้ไขรายการนี้ล่าสุด ${editFmt(recT)}`;
+                who = L.d[info.rec] ? `จาก ${L.d[info.rec]}` : '';
+            } else {
+                // การแก้ไขครั้งล่าสุด: ทุกส่วน / รายการที่ประทับเวลาเดียวกัน (บันทึกพร้อมกัน)
+                const sameSecs = secs.filter(k => +L.s[k].t === +top.t);
+                const sameRecs = Object.keys(L.r).filter(key => +L.r[key] === +top.t && want.has(secOf(key)));
+                const parts = sameSecs.map(k => {
+                    const rs = sameRecs.filter(key => secOf(key) === k).map(recLabel);
+                    if (!rs.length) return editSecLabel(k);
+                    return `${editSecLabel(k)}: ${rs.slice(0, 2).join(', ')}${rs.length > 2 ? ` และอีก ${rs.length - 2} รายการ` : ''}`;
+                });
+                mainTxt = `แก้ไขล่าสุด ${editFmt(top.t)} • ${parts.join(' / ')}`;
+                who = editWhoTxt(top);
+            }
+            const mainHtml = `${escHtml(mainTxt)}${who ? ` • ${escHtml(who)}` : ''}`;
             let detail = '';
             if (editStampOpen) {
-                const secRows = secs.map(k => `<li><span>${escHtml(editSecLabel(k))}</span><b>${editFmt(L.s[k].t)}${editByTxt(L.s[k].by) ? ` <em>${editByTxt(L.s[k].by)}</em>` : ''}</b></li>`).join('');
-                const want = new Set(info.secs);
-                const recs = Object.keys(L.r).filter(key => want.has(key.slice(0, key.indexOf(':')))).sort((a, b) => L.r[b] - L.r[a]).slice(0, 10);
-                const recRows = recs.map(key => { const i = key.indexOf(':'), k = key.slice(0, i); return `<li><span>${escHtml(editRecLabel(k, key.slice(i + 1)))} <small>${escHtml(editSecLabel(k))}</small></span><b>${editFmt(L.r[key])}</b></li>`; }).join('');
+                const whoHtml = e => { const w = editWhoTxt(e); return w ? `<em>${escHtml(w)}</em>` : ''; };
+                const secRows = secs.map(k => `<li><span>${escHtml(editSecLabel(k))}</span><b>${editFmt(L.s[k].t)}${whoHtml(L.s[k])}</b></li>`).join('');
+                const recs = Object.keys(L.r).filter(key => want.has(secOf(key))).sort((a, b) => L.r[b] - L.r[a]).slice(0, 10);
+                const recRows = recs.map(key => `<li><span>${escHtml(recLabel(key))} <small>${escHtml(editSecLabel(secOf(key)))}</small></span><b>${editFmt(L.r[key])}${L.d[key] ? `<em>จาก ${escHtml(L.d[key])}</em>` : ''}</b></li>`).join('');
+                const myName = editDeviceName();
                 detail = `<div class="edit-stamp-pop" data-noswipe>
                     <div class="es-h">เวลาแก้ไขข้อมูลแต่ละส่วน</div><ul>${secRows}</ul>
                     ${recRows ? `<div class="es-h">รายการที่แก้ไขล่าสุด</div><ul>${recRows}</ul>` : ''}
+                    <div class="es-dev"><span><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(editDevice())}</b>${myName ? '' : ' <small>(อัตโนมัติ)</small>'}</span>
+                        <button type="button" onclick="editDeviceRename()">${myName ? 'เปลี่ยนชื่อเครื่อง' : 'ตั้งชื่อเครื่องนี้'}</button></div>
                 </div>`;
             }
             el.classList.remove('hidden');
             el.innerHTML = `<button type="button" class="edit-stamp-btn" onclick="editStampToggle()" title="แตะเพื่อดูเวลาแก้ไขข้อมูลแต่ละส่วน">
-                    <i class="fa-solid fa-pen-to-square"></i><span>${mainTxt}${sub}</span><i class="fa-solid fa-chevron-${editStampOpen ? 'up' : 'down'} es-chev"></i>
+                    <i class="fa-solid fa-pen-to-square"></i><span>${mainHtml}</span><i class="fa-solid fa-chevron-${editStampOpen ? 'up' : 'down'} es-chev"></i>
                 </button>${detail}`;
         }
         function editStampToggle() { editStampOpen = !editStampOpen; editStampSync(); }
@@ -3314,6 +3443,7 @@
             }
             activeThaiCalPicker = null;
             tmcPick = null;
+            if (currentRoute.page !== page) cmdLockOpen = {}; // v2.39.0: ออกจากหน้า = ล็อกข้อ 4 – 7 คืน
             if (page === 'personnel_list' && !params.keepSearch) {
                 personnelLocalSearchQuery = '';
             }
@@ -6909,6 +7039,35 @@
             `;
         }
 
+        // ---- v2.39.0: ล็อกข้อ 4 – 7 กันเผลอแก้ไข (กดปุ่ม "แก้ไข" ก่อนจึงแก้ได้ • เปลี่ยนหน้า / Esc = ล็อกคืน) ----
+        const CMD_LOCK_PICKERS = { s4: ['sec4EndDate'], s5: ['sec5EndDate'], s6: ['sec6EndDate'], s7: ['leader1StartDate', 'leader2StartDate'] };
+        let cmdLockOpen = {};
+        function cmdLocked(key) { return !cmdLockOpen[key]; }
+        function cmdLockClass(key) { return cmdLocked(key) ? 'cmd-locked' : 'cmd-unlocked'; }
+        function cmdLockHeadHtml(key, title) {
+            const locked = cmdLocked(key);
+            return `<div class="cmd-lock-head">
+                    <h3 class="font-bold text-navy-900 text-sm sm:text-base">${title}</h3>
+                    <div class="cmd-lock-tools">
+                        ${locked ? '<span class="cmd-lock-tag"><i class="fa-solid fa-lock"></i>ล็อกไว้</span>' : '<span class="cmd-lock-tag on"><i class="fa-solid fa-lock-open"></i>กำลังแก้ไข</span>'}
+                        <button type="button" onclick="cmdLockToggle('${key}')" class="cmd-lock-btn ${locked ? '' : 'on'}" title="${locked ? 'ปลดล็อกเพื่อแก้ไขข้อนี้' : 'ล็อกข้อนี้ (ป้องกันการเผลอแก้ไข)'}">
+                            <i class="fa-solid ${locked ? 'fa-pen' : 'fa-check'}"></i>${locked ? 'แก้ไข' : 'เสร็จสิ้น'}
+                        </button>
+                    </div>
+                </div>`;
+        }
+        function cmdLockToggle(key) {
+            cmdLockOpen[key] = !cmdLockOpen[key];
+            if (!cmdLockOpen[key] && (CMD_LOCK_PICKERS[key] || []).includes(activeThaiCalPicker)) activeThaiCalPicker = null;
+            render();
+        }
+        function cmdLockAll() {
+            if (!Object.keys(cmdLockOpen).some(k => cmdLockOpen[k])) return false;
+            cmdLockOpen = {};
+            if (Object.values(CMD_LOCK_PICKERS).some(a => a.includes(activeThaiCalPicker))) activeThaiCalPicker = null;
+            return true;
+        }
+
         function renderReportCommander(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
@@ -7213,8 +7372,9 @@
                             ${renderGrandTotalRow('sec3', T.s3Dead, T.s3Inj, st.sec3TotalAdjDead, st.sec3TotalAdjInjured)}
                         </div>
 
-                        <div class="glass-card gold-border-top rounded-2xl p-5 space-y-3">
-                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">4. ผลการปฏิบัติตั้งแต่ 17 ต.ค.68 ตั้งแต่เวลา 08.00 น.</h3>
+                        <div class="glass-card gold-border-top rounded-2xl p-5 space-y-3 ${cmdLockClass('s4')}">
+                            ${cmdLockHeadHtml('s4', '4. ผลการปฏิบัติตั้งแต่ 17 ต.ค.68 ตั้งแต่เวลา 08.00 น.')}
+                            <fieldset class="cmd-lock space-y-3" ${cmdLocked('s4') ? 'disabled' : ''}>
                             ${renderThaiDateTimeRow('ถึงวันที่', 'sec4EndDate', 'sec4EndTime', 'sec4EndCustomTime')}
 
                             <div class="grid grid-cols-12 gap-2 text-[11px] font-bold text-gray-500 pt-2 pb-1 border-b">
@@ -7225,11 +7385,13 @@
                             </div>
                             ${renderSec4AccumulatedRows()}
                             ${renderGrandTotalRow('sec4', T.s4Dead, T.s4Inj, st.sec4TotalAdjDead, st.sec4TotalAdjInjured)}
+                            </fieldset>
                         </div>
 
                         <div class="glass-card gold-border-top rounded-2xl p-5 space-y-4">
-                            <div class="space-y-3">
-                                <h3 class="font-bold text-navy-900 text-sm sm:text-base">5. ผลการปฏิบัติรวมตั้งแต่วันที่ 17 ส.ค.68 เวลา 15.00 น.</h3>
+                            <div class="space-y-3 ${cmdLockClass('s5')}">
+                                ${cmdLockHeadHtml('s5', '5. ผลการปฏิบัติรวมตั้งแต่วันที่ 17 ส.ค.68 เวลา 15.00 น.')}
+                                <fieldset class="cmd-lock space-y-3" ${cmdLocked('s5') ? 'disabled' : ''}>
                                 ${renderThaiDateTimeRow('ถึงวันที่', 'sec5EndDate', 'sec5EndTime', 'sec5EndCustomTime')}
                                 <div class="grid grid-cols-2 gap-3 bg-gray-50 p-3 rounded-xl border text-xs">
                                     <div>
@@ -7241,10 +7403,12 @@
                                         <input type="number" id="cmd_s5_inj_total" value="${currentS5Inj}" onchange="updateCmdSec5TotalOverride('injured', this.value)" class="w-full px-2.5 py-1.5 border rounded-lg bg-white font-bold text-navy-900">
                                     </div>
                                 </div>
+                                </fieldset>
                             </div>
 
-                            <div class="pt-3 border-t space-y-3">
-                                <h3 class="font-bold text-navy-900 text-sm sm:text-base">6. ผลการปฏิบัติในพระตำหนักราชฤทธิ์รุ่งโรจน์ (ตั้งแต่ 28 ส.ค.68)</h3>
+                            <div class="pt-3 border-t space-y-3 ${cmdLockClass('s6')}">
+                                ${cmdLockHeadHtml('s6', '6. ผลการปฏิบัติในพระตำหนักราชฤทธิ์รุ่งโรจน์ (ตั้งแต่ 28 ส.ค.68)')}
+                                <fieldset class="cmd-lock space-y-3" ${cmdLocked('s6') ? 'disabled' : ''}>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 p-3 rounded-xl border text-xs">
                                     <div>
                                         <label class="block text-gray-600 mb-1">ถึงวันที่ (เวลา ${st.sec5EndTime})</label>
@@ -7268,15 +7432,17 @@
                                         ${renderThaiMiniCalendar(st.sec6EndDate, thaiCalPickerView.month, thaiCalPickerView.year, 'selectCmdThaiDate', 'navThaiCalPickerMonth', 'sec6EndDate')}
                                     </div>
                                 ` : ''}
+                                </fieldset>
                             </div>
                         </div>
 
-                        <div class="glass-card gold-border-top rounded-2xl p-5 space-y-4">
-                            <h3 class="font-bold text-navy-900 text-sm sm:text-base">7. หัวหน้าชุดปฏิบัติประจำวัน (ดึงข้อมูลจากนายตำรวจ)</h3>
-                            
+                        <div class="glass-card gold-border-top rounded-2xl p-5 space-y-4 ${cmdLockClass('s7')}">
+                            ${cmdLockHeadHtml('s7', '7. หัวหน้าชุดปฏิบัติประจำวัน (ดึงข้อมูลจากนายตำรวจ)')}
+                            <fieldset class="cmd-lock space-y-4" ${cmdLocked('s7') ? 'disabled' : ''}>
                             <p class="text-[11px] text-gray-500"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>เลือกวันแรกของช่วง ระบบจะแสดงเป็น เช่น 14-15 พ.ย.69 และดึงชื่อ-เบอร์โทรจากตารางเวร ว.5 ของวันแรกให้อัตโนมัติ (ชุดที่ 2 จะเลื่อนเป็นวันถัดไปให้เมื่อเลือกชุดที่ 1)</p>
                             ${renderLeaderBlock(1)}
                             ${renderLeaderBlock(2)}
+                            </fieldset>
                         </div>
 
                         <div class="glass-card gold-border-top rounded-2xl p-5 space-y-3">
@@ -14561,6 +14727,7 @@ ${st.leader2Name}
                 if (orgChartFullscreen) return toggleOrgChartFullscreen(false);
                 const dd = document.getElementById('globalSearchResults');
                 if (dd) dd.classList.add('hidden');
+                if (currentRoute.page === 'report_commander' && cmdLockAll()) render(); // v2.39.0: Esc = ล็อกข้อ 4 – 7 คืน
             }
             if (e.key === '/' && currentRoute.page === 'home') {
                 const tag = (document.activeElement && document.activeElement.tagName) || '';
@@ -14765,7 +14932,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.38.0';
+        const APP_VERSION = '2.39.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
