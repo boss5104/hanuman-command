@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.35.0: ตราหน่วยใหม่ (หัวแอป / หน้าเข้าสู่ระบบ / ไอคอนแอป) • รายชื่อที่จัดในรายงาน ทม. นับเป็นยอด &quot;ติดภารกิจ&quot; ในเช็คยอดกำลังพลทันที • ปัดหน้าจอจากซ้ายไปขวาเพื่อย้อนกลับ • หน้าแรกเป็นปฏิทินภารกิจและนัดหมาย แตะดูรายละเอียดได้ • ปฏิทินเลือกวัน แตะปี/เดือนเพื่อเลือกได้เร็ว • ยอดประจำวันกระชับขึ้น ผู้ที่มาอยู่บน ติดภารกิจ/ลาอยู่ล่าง • รายการยาวแสดงประมาณ 10 แถวแล้วเลื่อนดู • นำปุ่มอัปโหลดหนังสือสั่งการ และคำบรรยายใต้หัวข้อออก">
-    <meta name="app-version" content="2.35.0">
+    <meta name="app-update-note" content="อัปเดต v2.36.0: เช็คยอดกำลังพลแสดง &quot;ยอดกำลังพลคงเหลือวันนี้&quot; คิดจากทีมที่อยู่เวร High + Low หักผู้ติดภารกิจ / ลา (ทีม Rest ไม่นับ) • ตารางเวรหนุมานแบบใหม่ ดูง่ายขึ้น: เวรวันนี้ ถึงวันไหน ถัดไปทีมไหน • ปฏิทินเวรและตารางการหมุนเวียนรายเดือน • จัดตารางเวรอัตโนมัติ เลือกได้ว่าทีมไหนขึ้นก่อน ทีมไหนตาม และเริ่มเวรอะไร (เช่น High 7 → Rest 7 → Low 7 เปลี่ยนเวรทุกวันอังคาร) • ปฏิทินภารกิจและนัดหมายมีหมายเหตุเวร H / L / R เล็ก ๆ ว่าทีมไหนเข้าเวรอะไร • แตะภารกิจในปฏิทินเพื่อแก้ไขด่วนได้ทันที">
+    <meta name="app-version" content="2.36.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1256,7 +1256,7 @@
         body.theme-dark .m-cardhead.bg-rose-50\/70 { background: rgba(159, 18, 57, .28); border-color: rgba(244, 63, 94, .3); }
     </style>
     <!-- Tailwind ต้องอยู่หลังสไตล์ใน <head> (ลำดับเดียวกับ CDN เดิมที่แทรกไว้ท้าย head) -->
-    <link rel="stylesheet" href="css/tailwind.css?v=7f4c16d04a">
+    <link rel="stylesheet" href="css/tailwind.css?v=16aa8b3030">
     <!-- ===== v2.32.0: ปรับโฉมให้ทันสมัย เป็นทางการ เรียบร้อย (ชั้นตกแต่งสุดท้าย — อยู่หลัง Tailwind จึงปรับปุ่ม/ระยะได้โดยไม่ต้องแก้ทุกหน้า) ===== -->
     <style id="v32Styles">
         html { -webkit-text-size-adjust: 100%; }
@@ -1721,6 +1721,130 @@
         #swipeBackInd { position: fixed; left: 0; top: 50%; z-index: 90; width: 46px; height: 46px; margin-top: -23px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
             background: #0a1128; color: #f3d98b; border: 2px solid #c5a059; box-shadow: 0 8px 22px -6px rgba(0,0,0,.5); pointer-events: none; opacity: 0; transform: translateX(-60px); }
         #swipeBackInd.go { background: #c5a059; color: #0a1128; }
+    </style>
+    <style id="v36Styles">
+        /* v2.36.0: เวรหนุมาน High / Low / Rest — สีกลางใช้ร่วมทุกหน้า */
+        .dh-c-h { --c: #b91c1c; --bg: #fef2f2; --bd: #fecaca; --s: #dc2626; }
+        .dh-c-l { --c: #a16207; --bg: #fffbeb; --bd: #fde68a; --s: #f59e0b; }
+        .dh-c-r { --c: #047857; --bg: #ecfdf5; --bd: #a7f3d0; --s: #059669; }
+        .dh-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; background: var(--bg); color: var(--c); border: 1px solid var(--bd); font-size: 12px; font-weight: 700; white-space: nowrap; line-height: 1.45; }
+        .dh-chip b { color: #0a1128; font-weight: 700; }
+        .dh-mini { display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--s); color: #fff; font-size: 10px; font-weight: 700; vertical-align: middle; }
+        /* เวรวันนี้ */
+        .dh-now-wrap { border-radius: 20px; padding: 12px; background: linear-gradient(180deg, #0f1b3d, #0a1128); border-bottom: 3px solid #c5a059; box-shadow: 0 10px 24px -14px rgba(10,17,40,.6); }
+        .dh-now-head { color: #f3d98b; font: 600 14px 'Prompt', sans-serif; margin: 0 2px 10px; }
+        .dh-now-head i { margin-right: 6px; }
+        .dh-now { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .dh-now-card { border-radius: 14px; background: #fff; padding: 10px 12px; border-top: 4px solid var(--s); min-width: 0; }
+        .dh-now-card .k { font: 700 12.5px 'Prompt', sans-serif; letter-spacing: .06em; color: var(--c); }
+        .dh-now-card .k span { font-weight: 500; letter-spacing: 0; color: #64748b; margin-left: 6px; font-size: 11.5px; }
+        .dh-now-card .t { font: 700 24px/1.25 'Prompt', sans-serif; color: #0a1128; margin: 2px 0; }
+        .dh-now-card .s { font-size: 12px; color: #475569; }
+        .dh-now-card .n { margin-top: 5px; padding-top: 5px; border-top: 1px dashed #e2e8f0; font-size: 11.5px; color: var(--c); font-weight: 600; }
+        .dh-now-card .n i { margin-right: 5px; }
+        /* ปฏิทินเวร */
+        .dhc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: linear-gradient(180deg, #0f1b3d, #0a1128); color: #fff; border-bottom: 2px solid #c5a059; }
+        .dhc-title { font: 700 19px 'Prompt', sans-serif; } .dhc-title span { font-size: 13px; font-weight: 500; color: #e6c25b; margin-left: 4px; }
+        .dhc-nav { width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); color: #f3d98b; }
+        .dhc-nav:hover { background: rgba(255,255,255,.16); }
+        .dhc-today { margin-top: 3px; padding: 1px 10px; border-radius: 999px; background: #c5a059; color: #0a1128; font-size: 11px; font-weight: 700; }
+        .dhc-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 8px 10px; background: #faf7ef; border-bottom: 1px solid #ece6d6; font-size: 11.5px; }
+        .dhc-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        .dhc-wk div { text-align: center; padding: 7px 0; font-size: 12px; font-weight: 700; color: #475569; background: #f8fafc; border-bottom: 1px solid #e5e7eb; }
+        .dhc-wk div.we { color: #b91c1c; }
+        .dhc-cell { min-height: 98px; padding: 5px; border-right: 1px solid #eef0f4; border-bottom: 1px solid #eef0f4; background: #fff; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .dhc-cell:nth-child(7n) { border-right: 0; }
+        .dhc-cell.pad { background: #fafafa; }
+        .dhc-cell.we:not(.today) { background: #fffdf8; }
+        .dhc-cell.today { background: #fdf3dc; box-shadow: inset 0 0 0 2px #c5a059; }
+        .dhc-num { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-height: 22px; }
+        .dhc-num b { font: 600 13px/1 'Prompt', sans-serif; color: #334155; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+        .dhc-cell.we .dhc-num b { color: #b91c1c; }
+        .dhc-cell.today .dhc-num b { background: #0a1128; color: #f3d98b; }
+        .dhc-chg { font-size: 10px; font-weight: 600; color: #a3803b; white-space: nowrap; overflow: hidden; } .dhc-chg i { margin-right: 3px; }
+        .dhc-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; padding: 2px 6px; border-radius: 6px; background: var(--bg); border-left: 3px solid var(--s); font-size: 11.5px; line-height: 1.3; text-align: left; white-space: nowrap; overflow: hidden; transition: filter .15s; }
+        .dhc-row:hover { filter: brightness(.96); }
+        .dhc-row i { font-style: normal; font-weight: 700; font-size: 10px; letter-spacing: .04em; color: var(--c); }
+        .dhc-row b { color: #0a1128; font-weight: 700; }
+        .dhc-row.st { box-shadow: inset 0 0 0 1px var(--bd); }
+        /* ตารางหมุนเวียน */
+        .dh-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .dh-tbl th { padding: 8px 10px; background: #f8fafc; color: #475569; font-size: 12px; text-align: center; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }
+        .dh-tbl td { padding: 8px 10px; text-align: center; border-bottom: 1px solid #f1f5f9; }
+        .dh-tbl .l { text-align: left; }
+        .dh-tbl tr.cur td { background: #fdf8ec; }
+        .dh-tbl tr.cur td:first-child { box-shadow: inset 4px 0 0 #c5a059; }
+        .dh-tbl-sm td, .dh-tbl-sm th { padding: 5px 6px; font-size: 12px; }
+        .dh-th { display: inline-block; padding: 1px 10px; border-radius: 999px; background: var(--s); color: #fff; font-weight: 700; letter-spacing: .05em; }
+        /* หมายเหตุเวรในปฏิทินภารกิจ */
+        .hcal-foot { margin-top: auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .hcal-foot .hcal-dots { margin-top: 0; }
+        .dh-note { display: flex; flex-wrap: wrap; gap: 2px; opacity: .9; }
+        .dh-note span { display: inline-flex; align-items: center; gap: 1px; padding: 0 3px; border-radius: 4px; background: var(--bg); color: var(--c); border: 1px solid var(--bd); font: 700 9.5px/1.35 'Prompt', sans-serif; }
+        .dh-note span b { color: #0a1128; font-weight: 700; }
+        .mcal-cell .dh-note { margin-top: 2px; }
+        .dh-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #64748b; padding: 1px 8px; border-radius: 999px; border: 1px dashed #d6dce4; background: #fff; }
+        .dh-legend > i { color: #a3803b; margin-right: 2px; }
+        .dh-legend span { display: inline-block; min-width: 14px; text-align: center; padding: 0 2px; border-radius: 4px; background: var(--bg); color: var(--c); border: 1px solid var(--bd); font-weight: 700; font-size: 9.5px; }
+        .dh-legend.off { opacity: .7; }
+        .dh-dayline { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: -2px 0 9px; }
+        .dh-dayline > span:first-child { font-size: 11.5px; color: #64748b; margin-right: 2px; }
+        .dh-dayline .dh-chip { font-size: 11.5px; padding: 1px 8px; }
+        .hcal-qe-sub { font-size: 13px; color: #475569; padding: 8px 10px; border-radius: 10px; background: #f8fafc; }
+        /* จัดตารางอัตโนมัติ: ลำดับทีม */
+        .dha-slots { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .dha-slot { flex: 1 1 88px; min-width: 88px; }
+        .dha-slot.off select { color: #94a3b8; font-weight: 500; }
+        .dha-slot-n { font-size: 10.5px; color: #64748b; margin-bottom: 2px; font-weight: 600; }
+        .dha-slot-arr { color: #c5a059; font-size: 11px; margin-top: 14px; }
+        .dha-first { padding: 5px 11px; border-radius: 10px; border: 1.5px solid var(--bd); background: #fff; color: var(--c); font-size: 13px; font-weight: 700; }
+        .dha-first.on { background: var(--s); border-color: var(--s); color: #fff; }
+        .dha-expl { font-size: 12px; color: #0a1128; padding: 8px 10px; border-radius: 10px; background: #f8fafc; border: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 2px; }
+        /* เช็คยอดกำลังพล: คงเหลือเวร High + Low */
+        .rsr { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid #ece6d6; border-left: 5px solid #c5a059; box-shadow: 0 8px 20px -14px rgba(10,17,40,.35); }
+        .rsr-empty { display: block; }
+        .rsr-main { flex: 1 1 210px; min-width: 0; }
+        .rsr-k { font: 600 14px 'Prompt', sans-serif; color: #0a1128; } .rsr-k i { color: #c5a059; }
+        .rsr-v { font: 700 34px/1.15 'Prompt', sans-serif; color: #047857; margin-top: 2px; }
+        .rsr-v span { font-size: 15px; font-weight: 500; color: #64748b; }
+        .rsr-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 6px 0 5px; }
+        .rsr-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #059669, #34d399); }
+        .rsr-f { font-size: 11.5px; color: #64748b; }
+        .rsr-list { flex: 2 1 300px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .rsr-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border-radius: 12px; border: 1px solid #eef0f4; background: #fafbfc; text-align: left; }
+        .rsr-row:hover { border-color: #c5a059; background: #fffbf0; }
+        .rsr-num { font-size: 13px; color: #475569; white-space: nowrap; } .rsr-num b { font-size: 16px; color: #047857; }
+        .rsr-sub { flex: 1; min-width: 0; font-size: 11.5px; color: #64748b; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rsr-rest { display: flex; align-items: center; gap: 8px; padding: 2px 10px; font-size: 11.5px; color: #94a3b8; }
+        .rsr-rest .dh-chip { opacity: .75; }
+        @media (max-width: 639px) {
+            .dh-now-wrap { padding: 10px 8px; border-radius: 16px; }
+            .dh-now { gap: 6px; }
+            .dh-now-card { padding: 7px 7px; border-radius: 12px; }
+            .dh-now-card .k span { display: block; margin-left: 0; font-size: 10px; }
+            .dh-now-card .t { font-size: 17px; }
+            .dh-now-card .s, .dh-now-card .n { font-size: 10.5px; }
+            .dhc-cell { min-height: 66px; padding: 3px 2px; gap: 2px; }
+            .dhc-row { justify-content: center; padding: 1px 0; border-left-width: 0; background: var(--s); border-radius: 4px; }
+            .dhc-row i { display: none; }
+            .dhc-row b { color: #fff; font-size: 10.5px; }
+            .dhc-num b { width: 20px; height: 20px; font-size: 12px; }
+            .hcal-foot { align-items: center; }
+            .dh-note { justify-content: center; }
+            .dh-note span { font-size: 8.5px; padding: 0 2px; }
+            .rsr-v { font-size: 28px; }
+            .rsr-sub { display: none; }
+            .rsr-num { margin-left: auto; }
+        }
+        body.theme-dark .dh-now-card, body.theme-dark .rsr, body.theme-dark .rsr-row, body.theme-dark .dh-legend { background: #1e293b; border-color: #334155; }
+        body.theme-dark .dh-now-card .t, body.theme-dark .rsr-k, body.theme-dark .dh-chip b, body.theme-dark .dh-note span b, body.theme-dark .dhc-row b { color: #f1f5f9; }
+        body.theme-dark .dhc-cell { background: #1e293b; border-color: #334155; }
+        body.theme-dark .dhc-cell.pad, body.theme-dark .dhc-cell.we:not(.today) { background: #172033; }
+        body.theme-dark .dhc-cell.today { background: rgba(197,160,89,.2); }
+        body.theme-dark .dhc-num b { color: #e2e8f0; }
+        body.theme-dark .dhc-legend, body.theme-dark .dhc-wk div, body.theme-dark .dh-tbl th, body.theme-dark .dha-expl, body.theme-dark .hcal-qe-sub { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+        body.theme-dark .dh-tbl td { border-color: #334155; }
+        body.theme-dark .dh-tbl tr.cur td { background: rgba(197,160,89,.15); }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -3341,6 +3465,52 @@
                 ${mnuGridHtml('duty')}
             `;
         }
+        // ---------- v2.36.0: เวรหนุมาน — ทีมไหนเข้าเวรอะไรในวันที่กำหนด (ใช้ร่วม: ตารางเวร / ปฏิทิน / เช็คยอดกำลังพล) ----------
+        const DH_ST = ['High', 'Low', 'Rest'];
+        const DH_META = {
+            High: { k: 'h', short: 'H', label: 'HIGH', th: 'เตรียมพร้อมสูงสุด' },
+            Low: { k: 'l', short: 'L', label: 'LOW', th: 'เวรสนับสนุน' },
+            Rest: { k: 'r', short: 'R', label: 'REST', th: 'พักเวร' }
+        };
+        function dhRecsOn(date) {
+            return (db.dutyHanuman || []).filter(d => d && d.startDate && DH_META[d.status] && date >= d.startDate && date <= (d.endDate || d.startDate))
+                .sort((a, b) => DH_ST.indexOf(a.status) - DH_ST.indexOf(b.status) || String(a.team).localeCompare(String(b.team)));
+        }
+        // { High: [{ team, rec }], Low: [...], Rest: [...] } — ทีมละ 1 สถานะ
+        function dhOn(date) {
+            const out = { High: [], Low: [], Rest: [] };
+            const seen = new Set();
+            dhRecsOn(date).forEach(d => { if (seen.has(d.team)) return; seen.add(d.team); out[d.status].push({ team: d.team, rec: d }); });
+            return out;
+        }
+        function dhTeamsTxt(list) { return list.map(x => x.team).join(', '); }
+        function dhChipHtml(st, text, extra = '') { const M = DH_META[st]; return `<span class="dh-chip dh-c-${M.k}" ${extra}>${text}</span>`; }
+        // บรรทัดสรุปเวรของวัน: HIGH ทีม A • LOW ทีม B • REST ทีม C
+        function dhLineHtml(date, opts = {}) {
+            const on = dhOn(date);
+            const parts = DH_ST.filter(s => on[s].length).map(s => dhChipHtml(s, `${opts.short ? DH_META[s].short : DH_META[s].label} <b>ทีม ${escHtml(dhTeamsTxt(on[s]))}</b>`, `title="${escHtml(s + ' (' + DH_META[s].th + ')')}"`));
+            return parts.join('');
+        }
+        // หมายเหตุเล็ก ๆ ในช่องปฏิทิน: H A • L B • R C
+        function dhCellNoteHtml(date) {
+            if (!dhCalNoteOn()) return '';
+            const on = dhOn(date);
+            const parts = DH_ST.filter(s => on[s].length).map(s => `<span class="dh-c-${DH_META[s].k}" title="${escHtml(`${s} (${DH_META[s].th}): ทีม ${dhTeamsTxt(on[s])}`)}">${DH_META[s].short}<b>${escHtml(on[s].map(x => x.team).join(''))}</b></span>`);
+            return parts.length ? `<span class="dh-note">${parts.join('')}</span>` : '';
+        }
+        function dhCalNoteOn() { try { return localStorage.getItem('hanuman_cal_dh') !== '0'; } catch (e) { return true; } }
+        function dhCalNoteToggle() {
+            try { localStorage.setItem('hanuman_cal_dh', dhCalNoteOn() ? '0' : '1'); } catch (e) {}
+            if (document.getElementById('homeCalBox')) homeCalRefresh(); else render();
+        }
+        function dhCalLegendHtml() {
+            const on = dhCalNoteOn();
+            return `<button type="button" onclick="event.stopPropagation(); dhCalNoteToggle()" class="dh-legend ${on ? '' : 'off'}" title="${on ? 'ซ่อน' : 'แสดง'}เวรหนุมานในปฏิทิน">
+                <i class="fa-solid ${on ? 'fa-eye' : 'fa-eye-slash'}"></i>เวรหนุมาน
+                ${on ? DH_ST.map(s => `<span class="dh-c-${DH_META[s].k}">${DH_META[s].short}</span>${s}`).join(' ') : '(ซ่อนอยู่)'}
+            </button>`;
+        }
+
         function renderDutyHanuman(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
@@ -3351,51 +3521,86 @@
             const now = new Date();
             const currentMonth = currentRoute.params.month !== undefined ? currentRoute.params.month : now.getMonth();
             const currentYear = currentRoute.params.year !== undefined ? currentRoute.params.year : now.getFullYear();
-
+            const today = todayIso();
+            const prefix = `${currentYear}-${pad2(currentMonth + 1)}-`;
             const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
             const firstDay = new Date(currentYear, currentMonth, 1).getDay();
             const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
+            // ----- วันนี้ใครเข้าเวรอะไร (ถึงวันไหน / ถัดไปทีมไหน) -----
+            const onToday = dhOn(today);
+            const nowCard = (s) => {
+                const M = DH_META[s], list = onToday[s];
+                const end = list.length ? list.map(x => x.rec.endDate || x.rec.startDate).sort()[0] : '';
+                const left = end ? Math.round((new Date(end + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000) + 1 : 0;
+                const next = end ? dhOn(isoAddDays(end, 1))[s] : [];
+                return `<div class="dh-now-card dh-c-${M.k}">
+                    <div class="k">${M.label}<span>${M.th}</span></div>
+                    <div class="t">${list.length ? 'ทีม ' + escHtml(dhTeamsTxt(list)) : '—'}</div>
+                    <div class="s">${list.length ? `ถึง ${escHtml(weekdayShort(end))} ${escHtml(fmtThaiDMY(end))} <span class="whitespace-nowrap">• เหลือ ${left} วัน</span>` : 'ยังไม่มีทีมเข้าเวร'}</div>
+                    ${next.length ? `<div class="n"><i class="fa-solid fa-arrow-right-long"></i>ถัดไป ทีม ${escHtml(dhTeamsTxt(next))}</div>` : ''}
+                </div>`;
+            };
+
+            // ----- ปฏิทิน -----
             let calendarCells = '';
-            for (let i = 0; i < firstDay; i++) {
-                calendarCells += `<div class="bg-gray-50/50 border border-gray-100 min-h-[80px] sm:min-h-[95px] p-1.5"></div>`;
-            }
-
+            for (let i = 0; i < firstDay; i++) calendarCells += '<div class="dhc-cell pad"></div>';
             for (let day = 1; day <= daysInMonth; day++) {
-                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const activeDuties = db.dutyHanuman.filter(d => dateStr >= d.startDate && dateStr <= d.endDate);
-                
-                const badges = activeDuties.map(d => {
-                    let colorClass = 'bg-gray-100 text-gray-800';
-                    if (d.status === 'High') colorClass = 'bg-red-600 text-white';
-                    if (d.status === 'Low') colorClass = 'bg-amber-500 text-navy-900 font-semibold';
-                    if (d.status === 'Rest') colorClass = 'bg-emerald-600 text-white';
-                    return `<div class="text-[10px] sm:text-[11px] px-1 sm:px-1.5 py-0.5 rounded mb-1 truncate text-center sm:text-left ${colorClass}" title="ทีม ${d.team} : ${d.status}"><span class="sm:hidden font-bold">${d.team}</span><span class="hidden sm:inline">ทีม ${d.team} : ${d.status}</span></div>`;
+                const iso = prefix + pad2(day);
+                const recs = dhRecsOn(iso);
+                const wd = (firstDay + day - 1) % 7;
+                const change = recs.some(d => d.startDate === iso);
+                const rows = recs.map(d => {
+                    const M = DH_META[d.status];
+                    return `<button type="button" onclick="openDutyHanumanModal('${escHtml(d.id)}')" class="dhc-row dh-c-${M.k} ${d.startDate === iso ? 'st' : ''}" title="ทีม ${escHtml(d.team)} : ${d.status} (${M.th}) • ${escHtml(fmtThaiRange(d.startDate, d.endDate))}${d.note ? ' • ' + escHtml(d.note) : ''}">
+                        <i>${M.label}</i><b><span class="hidden sm:inline">ทีม </span>${escHtml(d.team)}</b></button>`;
                 }).join('');
-
-                calendarCells += `
-                    <div class="bg-white border border-gray-200 min-h-[80px] sm:min-h-[95px] p-1 sm:p-1.5 hover:bg-blue-50/30 transition">
-                        <div class="text-right text-xs font-semibold text-gray-600 mb-1">${day}</div>
-                        <div>${badges}</div>
-                    </div>
-                `;
+                calendarCells += `<div class="dhc-cell ${iso === today ? 'today' : ''} ${wd === 0 || wd === 6 ? 'we' : ''}">
+                    <div class="dhc-num"><b>${day}</b>${change ? '<span class="dhc-chg" title="วันเปลี่ยนเวร"><i class="fa-solid fa-arrows-rotate"></i><span class="hidden sm:inline">เปลี่ยนเวร</span></span>' : ''}</div>
+                    ${rows}
+                </div>`;
             }
+            const rem = (7 - ((firstDay + daysInMonth) % 7)) % 7;
+            for (let i = 0; i < rem; i++) calendarCells += '<div class="dhc-cell pad"></div>';
 
-            const rowsHtml = db.dutyHanuman.map(item => {
-                let statusBadge = '';
-                if (item.status === 'High') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200">HIGH (เตรียมพร้อมสูงสุด)</span>';
-                if (item.status === 'Low') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">LOW (เวรสนับสนุน)</span>';
-                if (item.status === 'Rest') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">REST (พักเวร)</span>';
+            // ----- สรุปการหมุนเวียนในเดือนนี้ (ช่วงที่การจัดทีมเหมือนกัน รวมเป็นแถวเดียว) -----
+            const keyOf = (iso) => { const on = dhOn(iso); return DH_ST.map(s => on[s].map(x => x.team).join('')).join('|'); };
+            const segs = [];
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = prefix + pad2(day), key = keyOf(iso);
+                const last = segs[segs.length - 1];
+                if (last && last.key === key) last.end = iso; else segs.push({ key, start: iso, end: iso });
+            }
+            if (segs.length) {
+                const f = segs[0], l = segs[segs.length - 1];
+                for (let i = 0; i < 60 && keyOf(isoAddDays(f.start, -1)) === f.key; i++) f.start = isoAddDays(f.start, -1);
+                for (let i = 0; i < 60 && keyOf(isoAddDays(l.end, 1)) === l.key; i++) l.end = isoAddDays(l.end, 1);
+            }
+            const rotRows = segs.filter(sg => sg.key !== '||').map(sg => {
+                const on = dhOn(sg.start);
+                const cur = today >= sg.start && today <= sg.end;
+                const n = Math.round((new Date(sg.end + 'T00:00:00') - new Date(sg.start + 'T00:00:00')) / 86400000) + 1;
+                return `<tr class="${cur ? 'cur' : ''}">
+                    <td class="l"><div class="font-semibold text-navy-900 whitespace-nowrap">${escHtml(weekdayShort(sg.start))} ${escHtml(fmtThaiDMY(sg.start))} – ${escHtml(weekdayShort(sg.end))} ${escHtml(fmtThaiDMY(sg.end))}</div>
+                        <div class="text-[11px] text-gray-500">${n} วัน${cur ? ' • <b class="text-gold-600">ปัจจุบัน</b>' : ''}</div></td>
+                    ${DH_ST.map(s => `<td>${on[s].length ? dhChipHtml(s, 'ทีม ' + escHtml(dhTeamsTxt(on[s]))) : '<span class="text-gray-300">—</span>'}</td>`).join('')}
+                </tr>`;
+            }).join('');
 
+            // ----- รายการทั้งหมด (เรียงตามวันที่) -----
+            const list = (db.dutyHanuman || []).slice().sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)) || DH_ST.indexOf(a.status) - DH_ST.indexOf(b.status) || String(a.team).localeCompare(String(b.team)));
+            const rowsHtml = list.map(item => {
+                const M = DH_META[item.status];
+                const cur = today >= item.startDate && today <= item.endDate;
                 return `
-                    <tr id="dh-row-${item.id}" class="hover:bg-gray-50 border-b transition">
+                    <tr id="dh-row-${item.id}" class="hover:bg-gray-50 border-b transition ${cur ? 'bg-amber-50/60' : ''}">
                         ${isBulk('dutyHanuman') ? `<td class="m-cb pl-4 py-3 w-8">${bulkCbHtml('dutyHanuman', item.id)}</td>` : ''}
-                        <td class="px-4 py-3 font-bold text-navy-900 whitespace-nowrap">ทีม ${item.team}</td>
-                        <td class="px-4 py-3 whitespace-nowrap">${statusBadge}</td>
-                        <td class="m-line px-4 py-3 text-sm whitespace-nowrap" data-m="ตั้งแต่">${formatThaiDateFullYear(item.startDate)}</td>
-                        <td class="m-line px-4 py-3 text-sm whitespace-nowrap" data-m="ถึง">${formatThaiDateFullYear(item.endDate)}</td>
-                        <td class="m-line px-4 py-3 text-sm text-gray-600 ${item.note ? '' : 'm-hide'}">${item.note || '-'}</td>
-                        <td class="m-act px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                        <td class="px-4 py-2.5 font-bold text-navy-900 whitespace-nowrap">ทีม ${escHtml(item.team)}</td>
+                        <td class="px-4 py-2.5 whitespace-nowrap">${M ? dhChipHtml(item.status, `${M.label} <span class="font-normal">${M.th}</span>`) : escHtml(item.status || '-')}</td>
+                        <td class="m-line px-4 py-2.5 text-sm whitespace-nowrap" data-m="ตั้งแต่">${escHtml(weekdayShort(item.startDate))} ${formatThaiDateFullYear(item.startDate)}</td>
+                        <td class="m-line px-4 py-2.5 text-sm whitespace-nowrap" data-m="ถึง">${escHtml(weekdayShort(item.endDate))} ${formatThaiDateFullYear(item.endDate)}</td>
+                        <td class="m-line px-4 py-2.5 text-sm text-gray-600 ${item.note ? '' : 'm-hide'}">${escHtml(item.note || '-')}</td>
+                        <td class="m-act px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
                             <button onclick="openDutyHanumanModal('${item.id}')" class="text-amber-600 hover:text-amber-800"><i class="fa-solid fa-pen-to-square"></i></button>
                             <button onclick="deleteItem('dutyHanuman', '${item.id}')" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
                         </td>
@@ -3404,7 +3609,7 @@
             }).join('');
 
             container.innerHTML = `
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-bold text-navy-900">ตารางเวรหนุมาน (ทีม A / B / C / D)</h2>
                     </div>
@@ -3418,38 +3623,44 @@
                     </div>
                 </div>
 
-                <div class="glass-card rounded-2xl p-4 sm:p-6 mb-8">
-                    <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-                        <div class="flex items-center space-x-2 sm:space-x-3">
-                            <button onclick="changeCalMonth(-1)" class="p-2 rounded-lg border hover:bg-gray-100"><i class="fa-solid fa-chevron-left"></i></button>
-                            <h3 class="text-base sm:text-lg font-bold text-navy-900 min-w-[150px] sm:min-w-[180px] text-center">${monthNames[currentMonth]} พ.ศ. ${currentYear + 543}</h3>
-                            <button onclick="changeCalMonth(1)" class="p-2 rounded-lg border hover:bg-gray-100"><i class="fa-solid fa-chevron-right"></i></button>
-                        </div>
-                        <div class="flex items-center space-x-3 sm:space-x-4 text-xs">
-                            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-red-600 mr-1.5"></span> High</span>
-                            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-amber-500 mr-1.5"></span> Low</span>
-                            <span class="flex items-center"><span class="w-3 h-3 rounded-full bg-emerald-600 mr-1.5"></span> Rest</span>
-                        </div>
-                    </div>
+                <div class="dh-now-wrap mb-5">
+                    <div class="dh-now-head"><i class="fa-solid fa-shield-halved"></i>เวรวันนี้ • ${escHtml(weekdayShort(today))} ${escHtml(formatThaiDateFullYear(today))}</div>
+                    <div class="dh-now">${DH_ST.map(nowCard).join('')}</div>
+                </div>
 
-                    <div class="overflow-x-auto">
-                        <div class="sm:min-w-[600px]">
-                            <div class="grid grid-cols-7 bg-navy-900 text-white text-xs font-semibold text-center py-2.5 rounded-t-lg">
-                                <div class="text-red-300"><span class="sm:hidden">อา</span><span class="hidden sm:inline">อาทิตย์</span></div><div><span class="sm:hidden">จ</span><span class="hidden sm:inline">จันทร์</span></div><div><span class="sm:hidden">อ</span><span class="hidden sm:inline">อังคาร</span></div><div><span class="sm:hidden">พ</span><span class="hidden sm:inline">พุธ</span></div><div><span class="sm:hidden">พฤ</span><span class="hidden sm:inline">พฤหัสบดี</span></div><div><span class="sm:hidden">ศ</span><span class="hidden sm:inline">ศุกร์</span></div><div class="text-blue-300"><span class="sm:hidden">ส</span><span class="hidden sm:inline">เสาร์</span></div>
-                            </div>
-                            <div class="grid grid-cols-7 border-l border-t border-gray-200">
-                                ${calendarCells}
-                            </div>
+                <div class="glass-card rounded-2xl overflow-hidden mb-5">
+                    <div class="dhc-head">
+                        <button onclick="changeCalMonth(-1)" class="dhc-nav" title="เดือนก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+                        <div class="text-center">
+                            <div class="dhc-title">${monthNames[currentMonth]} <span>พ.ศ. ${currentYear + 543}</span></div>
+                            ${today.startsWith(prefix) ? '' : `<button type="button" onclick="navigate('duty_hanuman', {}, false)" class="dhc-today">กลับเดือนปัจจุบัน</button>`}
                         </div>
+                        <button onclick="changeCalMonth(1)" class="dhc-nav" title="เดือนถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                    <div class="dhc-legend">
+                        ${DH_ST.map(s => dhChipHtml(s, `${DH_META[s].label} <span class="font-normal">${DH_META[s].th}</span>`)).join('')}
+                        <span class="text-gray-500"><i class="fa-solid fa-arrows-rotate text-gold-600 mr-1"></i>วันเปลี่ยนเวร • แตะรายการเพื่อแก้ไข</span>
+                    </div>
+                    <div class="dhc-grid dhc-wk">${['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'].map((d, i) => `<div class="${i === 0 || i === 6 ? 'we' : ''}"><span class="sm:hidden">${['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][i]}</span><span class="hidden sm:inline">${d}</span></div>`).join('')}</div>
+                    <div class="dhc-grid">${calendarCells}</div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden mb-5">
+                    <div class="px-4 sm:px-6 py-3 bg-navy-900 text-white font-semibold text-sm sm:text-base"><i class="fa-solid fa-arrows-spin text-gold-400 mr-2"></i>การหมุนเวียนเวร เดือน${monthNames[currentMonth]} ${currentYear + 543}</div>
+                    <div class="overflow-x-auto">
+                        <table class="dh-tbl">
+                            <thead><tr><th class="l">ช่วงวันที่</th>${DH_ST.map(s => `<th><span class="dh-th dh-c-${DH_META[s].k}">${DH_META[s].label}</span></th>`).join('')}</tr></thead>
+                            <tbody>${rotRows || '<tr><td colspan="4" class="py-6 text-center text-gray-400">ยังไม่มีการจัดเวรในเดือนนี้ — กด "จัดตารางเวรอัตโนมัติ"</td></tr>'}</tbody>
+                        </table>
                     </div>
                 </div>
 
                 <div class="glass-card rounded-2xl overflow-hidden">
-                    <div class="px-6 py-4 bg-navy-900 text-white font-semibold flex flex-wrap gap-2 justify-between items-center text-sm sm:text-base">
-                        <span><i class="fa-solid fa-list-check text-gold-400 mr-2"></i>รายละเอียดกำหนดการเข้าเวรทั้งหมด</span>
+                    <div class="px-4 sm:px-6 py-3 bg-navy-900 text-white font-semibold flex flex-wrap gap-2 justify-between items-center text-sm sm:text-base">
+                        <span><i class="fa-solid fa-list-check text-gold-400 mr-2"></i>รายละเอียดกำหนดการเข้าเวรทั้งหมด <span class="text-xs font-normal text-gray-300">(${list.length} รายการ)</span></span>
                         ${bulkBarHtml('dutyHanuman', 'รายการ')}
                     </div>
-                    <div class="overflow-x-auto">
+                    <div class="overflow-x-auto scroll-10">
                         <table class="m-cards w-full text-left border-collapse" style="--m-act-w:80px">
                             <thead class="bg-gray-100 text-gray-700 text-xs uppercase">
                                 <tr>
@@ -3462,7 +3673,7 @@
                                     <th class="px-4 py-3 text-right">จัดการ</th>
                                 </tr>
                             </thead>
-                            <tbody class="font-body">${rowsHtml || '<tr><td colspan="6" class="text-center py-6 text-gray-400">ยังไม่มีข้อมูล</td></tr>'}</tbody>
+                            <tbody class="font-body">${rowsHtml || '<tr><td colspan="7" class="text-center py-6 text-gray-400">ยังไม่มีข้อมูล</td></tr>'}</tbody>
                         </table>
                     </div>
                 </div>
@@ -3504,11 +3715,9 @@
             const base = {
                 months: 3,
                 overwrite: true,
-                steps: [
-                    { status: 'High', days: 10, note: 'เตรียมพร้อมสูงสุด 100%' },
-                    { status: 'Low', days: 10, note: 'สนับสนุนภารกิจรอง' },
-                    { status: 'Rest', days: 10, note: 'พักเวร' }
-                ],
+                mode: 'rotate',
+                rot: { order: ['A', 'B', 'C'], first: '0', wd: 2 },
+                steps: DHA_PRESET_STEPS.map(x => ({ ...x })),
                 teams: {
                     A: { on: true, start: '0', day: 1 },
                     B: { on: true, start: '1', day: 1 },
@@ -3518,8 +3727,119 @@
             };
             const st = saved && Array.isArray(saved.steps) && saved.steps.length ? { ...base, ...saved } : base;
             st.teams = { ...base.teams, ...(st.teams || {}) };
-            st.start = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+            st.rot = { ...base.rot, ...(st.rot || {}) };
+            if (!Array.isArray(st.rot.order)) st.rot.order = base.rot.order.slice();
+            if (!st.mode) st.mode = saved && saved.teams ? 'custom' : 'rotate';
+            // v2.36.0: วันเริ่ม = วันเปลี่ยนเวร (เช่น วันอังคาร) — เดือนปัจจุบันเริ่มจากรอบที่ครอบคลุมวันนี้
+            const today = todayIso();
+            const first = `${y}-${String(m + 1).padStart(2, '0')}-01`;
+            st.start = today.startsWith(first.slice(0, 8)) ? dhaSnapWd(today, st.rot.wd, -1) : dhaSnapWd(first, st.rot.wd, 1);
+            if (st.mode === 'rotate') dhaApplyRotation(st);
             return st;
+        }
+
+        // ---------- v2.36.0: จัดแบบหมุนเวียนตามลำดับทีม (ทีมไหนขึ้นก่อน ทีมไหนตาม เริ่มเวรอะไร) ----------
+        const DHA_PRESET_STEPS = [
+            { status: 'High', days: 7, note: 'เตรียมพร้อมสูงสุด 100%' },
+            { status: 'Rest', days: 7, note: 'พักเวร' },
+            { status: 'Low', days: 7, note: 'สนับสนุนภารกิจรอง' }
+        ];
+        const DHA_WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+        // เลื่อนไปวันในสัปดาห์ที่กำหนด (dir -1 = วันนั้นหรือก่อนหน้า, 1 = วันนั้นหรือถัดไป)
+        function dhaSnapWd(iso, wd, dir) {
+            wd = ((parseInt(wd, 10) || 0) % 7 + 7) % 7;
+            const cur = new Date(iso + 'T00:00:00').getDay();
+            const diff = dir < 0 ? -(((cur - wd) % 7 + 7) % 7) : (((wd - cur) % 7 + 7) % 7);
+            return dhaAdd(iso, diff);
+        }
+        function dhaRotOrder(st) { return (st.rot.order || []).filter((t, i, a) => t && DHA_TEAMS.includes(t) && a.indexOf(t) === i); }
+        // ทีมลำดับที่ k ขึ้นเวรขั้นแรก ต่อจากทีมลำดับก่อนหน้าพอดี (เลื่อนตำแหน่งในรอบไปทีละ "จำนวนวันของขั้นนั้น")
+        function dhaApplyRotation(st) {
+            const days = st.steps.map(x => Math.max(1, parseInt(x.days, 10) || 1));
+            const n = days.length, C = days.reduce((a, b) => a + b, 0);
+            const s0 = Math.min(n - 1, Math.max(0, parseInt(st.rot.first, 10) || 0));
+            const pos0 = days.slice(0, s0).reduce((a, b) => a + b, 0), D = days[s0];
+            DHA_TEAMS.forEach(t => { st.teams[t] = { ...(st.teams[t] || {}), on: false }; });
+            dhaRotOrder(st).forEach((t, k) => {
+                let p = (((pos0 - k * D) % C) + C) % C, idx = 0;
+                while (idx < n - 1 && p >= days[idx]) { p -= days[idx]; idx++; }
+                st.teams[t] = { on: true, start: String(idx), day: p + 1 };
+            });
+        }
+        function dhaRotHtml() {
+            const st = dhaState, order = st.rot.order;
+            const slots = [0, 1, 2, 3].map(i => {
+                const v = order[i] || '';
+                return `<div class="dha-slot ${v ? '' : 'off'}">
+                    <div class="dha-slot-n">${i === 0 ? 'ขึ้นก่อน' : 'ลำดับ ' + (i + 1)}</div>
+                    <select onchange="dhaSetRotOrder(${i}, this.value)" class="w-full border rounded-lg px-2 py-1.5 text-sm bg-white font-bold text-navy-900">
+                        <option value="">— ไม่จัด —</option>
+                        ${DHA_TEAMS.map(t => `<option value="${t}" ${v === t ? 'selected' : ''}>ทีม ${t}</option>`).join('')}
+                    </select>
+                </div>${i < 3 ? '<i class="fa-solid fa-chevron-right dha-slot-arr"></i>' : ''}`;
+            }).join('');
+            const firstBtns = st.steps.map((s, i) => {
+                const M = DH_META[s.status] || DH_META.High;
+                const on = String(st.rot.first) === String(i);
+                return `<button type="button" onclick="dhaSetRot('first', '${i}')" class="dha-first dh-c-${M.k} ${on ? 'on' : ''}">${on ? '<i class="fa-solid fa-check mr-1"></i>' : ''}${escHtml(s.status)} <span class="font-normal">${escHtml(String(s.days))} วัน</span></button>`;
+            }).join('');
+            const ord = dhaRotOrder(st);
+            const cycle = st.steps.map(s => `${s.status} ${s.days} วัน`).join(' → ');
+            const expl = ord.map((t, k) => {
+                const tm = st.teams[t], i = parseInt(tm.start, 10) || 0;
+                const seq = st.steps.map((_, j) => st.steps[(i + j) % st.steps.length].status);
+                return `<div><b>ทีม ${t}</b> เริ่ม <b>${escHtml(st.steps[i].status)}</b>${tm.day > 1 ? ` (วันที่ ${tm.day})` : ''} → ${escHtml(seq.slice(1).join(' → '))}${k ? ` <span class="text-gray-500">• ขึ้น ${escHtml(st.steps[parseInt(st.rot.first, 10) || 0].status)} ต่อจากทีม ${ord[k - 1]}</span>` : ''}</div>`;
+            }).join('');
+            return `
+                ${st.mode !== 'rotate' ? `<div class="mb-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><i class="fa-solid fa-circle-info mr-1"></i>ตอนนี้ใช้การตั้งค่าแยกรายทีม (ขั้นสูง) — เลือกลำดับทีมด้านล่างเพื่อกลับมาจัดแบบหมุนเวียน</div>` : ''}
+                <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                    <span class="text-xs font-semibold text-navy-900">เปลี่ยนเวรทุกวัน</span>
+                    <select onchange="dhaSetRot('wd', this.value)" class="border rounded-lg px-2 py-1.5 text-sm bg-white font-semibold">${DHA_WD.map((d, i) => `<option value="${i}" ${String(st.rot.wd) === String(i) ? 'selected' : ''}>${d}</option>`).join('')}</select>
+                    <button type="button" onclick="dhaPresetSteps()" class="px-2.5 py-1.5 rounded-lg border border-gold-500 text-navy-900 hover:bg-amber-50 text-xs font-semibold" title="ตั้งรอบเวรเป็น High 7 วัน → Rest 7 วัน → Low 7 วัน">ใช้รอบ High 7 → Rest 7 → Low 7</button>
+                </div>
+                <div class="text-xs font-semibold text-navy-900 mb-1">ลำดับการขึ้นเวร (ทีมไหนขึ้นก่อน ทีมไหนตาม)</div>
+                <div class="dha-slots mb-2.5">${slots}</div>
+                <div class="text-xs font-semibold text-navy-900 mb-1">ทีมที่ขึ้นก่อน เริ่มที่เวร</div>
+                <div class="flex flex-wrap gap-1.5 mb-2.5">${firstBtns}</div>
+                <div class="dha-expl">
+                    <div class="text-[11px] text-gray-500 mb-0.5"><i class="fa-solid fa-arrows-spin mr-1"></i>รอบเวร: ${escHtml(cycle)} (วนซ้ำ)</div>
+                    ${expl || '<div class="text-red-600">กรุณาเลือกอย่างน้อย 1 ทีม</div>'}
+                    ${ord.length > st.steps.length ? `<div class="text-amber-700 mt-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>จำนวนทีมมากกว่าขั้นของรอบเวร — จะมีบางทีมเข้าเวรเดียวกันพร้อมกัน</div>` : ''}
+                </div>`;
+        }
+        function dhaSetRotOrder(i, val) {
+            const o = dhaState.rot.order.slice();
+            while (o.length < 4) o.push('');
+            const j = val ? o.indexOf(val) : -1;
+            if (j >= 0 && j !== i) o[j] = o[i];
+            o[i] = val;
+            // ไม่เว้นช่อง: เลื่อนทีมที่เลือกขึ้นมาต่อกัน
+            dhaState.rot.order = o.filter(Boolean);
+            dhaState.mode = 'rotate';
+            dhaRefresh(['teams']);
+        }
+        function dhaSetRot(key, val) {
+            dhaState.rot[key] = key === 'wd' ? parseInt(val, 10) : val;
+            dhaState.mode = 'rotate';
+            if (key === 'wd') dhaSetStartIso(dhaSnapWd(dhaState.start, val, -1), true);
+            dhaRefresh(['teams']);
+        }
+        function dhaPresetSteps() {
+            dhaState.steps = DHA_PRESET_STEPS.map(x => ({ ...x }));
+            dhaState.rot.first = '0';
+            dhaState.mode = 'rotate';
+            dhaRefresh(['steps', 'teams']);
+        }
+        function dhaSetStartIso(iso, quiet) {
+            dhaState.start = iso;
+            const h = document.getElementById('dha_start'); if (h) h.value = iso;
+            const d = document.getElementById('dha_start_disp'); if (d) d.innerHTML = fmtThaiDMY(iso);
+            if (!quiet) dhaRefresh([]);
+        }
+        function dhaStartShift(dir) {
+            const wd = dhaState.rot.wd;
+            const cur = dhaState.start || todayIso();
+            dhaSetStartIso(dir === 0 ? dhaSnapWd(todayIso(), wd, -1) : dhaSnapWd(dhaAdd(cur, dir), wd, dir));
         }
 
         function dhaEndDate(st) {
@@ -3671,6 +3991,17 @@
                         <div class="flex flex-wrap gap-1">${chips || '<span class="text-[11px] text-gray-400">ไม่มีช่วงที่ต้องสร้าง</span>'}${p.segs.length > 8 ? `<span class="text-[11px] text-gray-500">… อีก ${p.segs.length - 8} ช่วง</span>` : ''}</div>
                     </div>`;
             }).join('');
+            // v2.36.0: ตารางตัวอย่างแบบช่วงต่อช่วง — แต่ละช่วงทีมไหนเข้าเวรอะไร
+            const stAt = (p, iso) => { const sg = p.segs.find(x => iso >= x.startDate && iso <= x.endDate); return sg ? sg.status : ''; };
+            const bounds = Array.from(new Set(plan.reduce((a, p) => a.concat(p.segs.map(x => x.startDate)), [S]))).sort();
+            const mRows = bounds.slice(0, 12).map((b, i) => {
+                const e = i + 1 < bounds.length ? dhaAdd(bounds[i + 1], -1) : E;
+                const cells = DH_ST.map(s => {
+                    const ts = plan.filter(p => stAt(p, b) === s).map(p => p.team);
+                    return `<td>${ts.length ? dhChipHtml(s, 'ทีม ' + ts.join(', ')) : '<span class="text-gray-300">—</span>'}</td>`;
+                }).join('');
+                return `<tr><td class="l whitespace-nowrap"><b>${escHtml(weekdayShort(b))} ${escHtml(fmtThaiDMY(b))}</b> – ${escHtml(weekdayShort(e))} ${escHtml(fmtThaiDMY(e))}</td>${cells}</tr>`;
+            }).join('');
             return `
                 <div class="text-xs text-navy-900 mb-2">
                     <i class="fa-regular fa-calendar-check text-gold-600 mr-1"></i>
@@ -3679,11 +4010,18 @@
                     ${replaced ? `• แทนที่/ตัดเวรเดิม <b class="text-red-600">${replaced}</b> รายการ` : ''}
                     ${kept ? `• คงเวรเดิมไว้ ${kept} รายการ` : ''}
                 </div>
-                <div class="max-h-60 overflow-y-auto pr-1">${rows}</div>`;
+                <div class="overflow-x-auto max-h-64 overflow-y-auto">
+                    <table class="dh-tbl dh-tbl-sm"><thead><tr><th class="l">ช่วงวันที่</th>${DH_ST.map(s => `<th><span class="dh-th dh-c-${DH_META[s].k}">${DH_META[s].label}</span></th>`).join('')}</tr></thead>
+                    <tbody>${mRows}</tbody></table>
+                    ${bounds.length > 12 ? `<div class="text-[11px] text-gray-500 text-center py-1">… และอีก ${bounds.length - 12} ช่วง</div>` : ''}
+                </div>
+                <details class="mt-2"><summary class="text-[11px] text-gray-500 cursor-pointer">ดูแยกรายทีม</summary><div class="max-h-60 overflow-y-auto pr-1">${rows}</div></details>`;
         }
 
         function dhaRefresh(parts = 'all') {
             const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+            if (dhaState.mode === 'rotate') dhaApplyRotation(dhaState);
+            set('dhaRot', dhaRotHtml());
             if (parts === 'all' || parts.includes('steps')) set('dhaSteps', dhaStepsHtml());
             if (parts === 'all' || parts.includes('teams')) set('dhaTeams', dhaTeamsHtml());
             set('dhaPreview', dhaPreviewHtml());
@@ -3715,6 +4053,7 @@
             dhaRefresh(['steps', 'teams']);
         }
         function dhaSetTeam(team, key, val, rerender = true) {
+            dhaState.mode = 'custom';
             dhaState.teams[team][key] = val;
             if (key === 'start') dhaState.teams[team].day = 1;
             dhaRefresh(rerender ? ['teams'] : []);
@@ -3725,6 +4064,7 @@
         }
         // แบ่งทีมเริ่มคนละขั้นอัตโนมัติ (A ขั้น 1, B ขั้น 2, ...)
         function dhaSpreadTeams() {
+            dhaState.mode = 'custom';
             let k = 0;
             DHA_TEAMS.forEach(t => {
                 const tm = dhaState.teams[t];
@@ -3734,6 +4074,7 @@
             dhaRefresh(['teams']);
         }
         function dhaAllAuto() {
+            dhaState.mode = 'custom';
             DHA_TEAMS.forEach(t => { dhaState.teams[t].start = 'auto'; dhaState.teams[t].day = 1; });
             dhaRefresh(['teams']);
         }
@@ -3743,13 +4084,18 @@
             openModal('จัดตารางเวรหนุมานอัตโนมัติ', `
                 <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-navy-900">
                     <i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i>
-                    กำหนด <b>รอบเวร</b> ว่าเข้าเวรอะไรกี่วัน แล้วต่อด้วยเวรอะไรกี่วัน (ครบแล้ววนซ้ำ) • เลือกว่าแต่ละทีมเริ่มที่ขั้นไหน • เลือกวันเริ่มและจำนวนเดือน แล้วกด "จัดตารางเวร"
+                    เลือก <b>ทีมไหนขึ้นก่อน ทีมไหนตาม</b> และ <b>ทีมแรกเริ่มเวรอะไร</b> • ตัวอย่าง: ทีม A High 7 วัน (อังคาร–อังคาร) → Rest 7 วัน → Low 7 วัน แล้ววนซ้ำ • เลือกวันเริ่มและจำนวนเดือน แล้วกด "จัดตารางเวร"
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-sm font-medium mb-1">เริ่มวันที่</label>
                         ${thaiDateBtnHtml('dha_start', dhaState.start, 'dhaStartPicked', 'เลือกวันที่', { noClear: true })}
+                        <div class="flex flex-wrap gap-1 mt-1 text-[11px]">
+                            <button type="button" onclick="dhaStartShift(-1)" class="px-2 py-0.5 rounded-lg border hover:bg-gray-100"><i class="fa-solid fa-chevron-left mr-1"></i>รอบก่อน</button>
+                            <button type="button" onclick="dhaStartShift(0)" class="px-2 py-0.5 rounded-lg border hover:bg-gray-100">รอบปัจจุบัน</button>
+                            <button type="button" onclick="dhaStartShift(1)" class="px-2 py-0.5 rounded-lg border hover:bg-gray-100">รอบถัดไป<i class="fa-solid fa-chevron-right ml-1"></i></button>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium mb-1">ระยะเวลา</label>
@@ -3760,6 +4106,11 @@
                     </div>
                 </div>
 
+                <div class="rounded-xl border-2 border-navy-900/15 bg-white p-3">
+                    <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-people-arrows text-gold-600 mr-1"></i>ลำดับทีม และเวรเริ่มต้น</div>
+                    <div id="dhaRot">${dhaRotHtml()}</div>
+                </div>
+
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="text-sm font-bold text-navy-900"><i class="fa-solid fa-arrows-spin text-gold-600 mr-1"></i>รอบเวร (เรียงตามลำดับ)</label>
@@ -3768,16 +4119,17 @@
                     <div id="dhaSteps" class="space-y-2">${dhaStepsHtml()}</div>
                 </div>
 
-                <div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <label class="text-sm font-bold text-navy-900"><i class="fa-solid fa-people-group text-gold-600 mr-1"></i>ทีมที่จัด และขั้นเริ่มต้น</label>
+                <details class="rounded-xl border border-gray-200 bg-gray-50/60 p-3" ${dhaState.mode === 'custom' ? 'open' : ''}>
+                    <summary class="text-sm font-bold text-navy-900 cursor-pointer"><i class="fa-solid fa-sliders text-gold-600 mr-1"></i>ตั้งค่าแยกรายทีม (ขั้นสูง)</summary>
+                    <div class="flex flex-wrap items-center justify-between gap-2 my-2">
+                        <span class="text-[11px] text-gray-500">กำหนดเองว่าแต่ละทีมเริ่มขั้นไหน / ต่อจากเวรเดิม (จะไม่ใช้ลำดับทีมด้านบน)</span>
                         <div class="flex gap-1.5 text-xs">
-                            <button type="button" onclick="dhaSpreadTeams()" class="px-2.5 py-1 rounded-lg border hover:bg-gray-100">แบ่งทีมคนละขั้น</button>
-                            <button type="button" onclick="dhaAllAuto()" class="px-2.5 py-1 rounded-lg border hover:bg-gray-100">ต่อจากเวรเดิมทุกทีม</button>
+                            <button type="button" onclick="dhaSpreadTeams()" class="px-2.5 py-1 rounded-lg border bg-white hover:bg-gray-100">แบ่งทีมคนละขั้น</button>
+                            <button type="button" onclick="dhaAllAuto()" class="px-2.5 py-1 rounded-lg border bg-white hover:bg-gray-100">ต่อจากเวรเดิมทุกทีม</button>
                         </div>
                     </div>
                     <div id="dhaTeams" class="space-y-2">${dhaTeamsHtml()}</div>
-                </div>
+                </details>
 
                 <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
                     <input type="checkbox" ${dhaState.overwrite ? 'checked' : ''} onchange="dhaSetField('overwrite', this.checked)" class="w-4 h-4 mt-0.5 accent-navy-900">
@@ -11302,6 +11654,7 @@ ${st.leader2Name}
             if (type === 'aiSettings') { submitAiSettings(); return; }
             if (type === 'cmdRestore') { submitCmdRestore(); return; }
             if (type === 'rsLeave') { rsSubmitLeave(); return; }
+            if (type === 'hcalQuick') { hcalQuickSubmit(); return; }
             if (type === 'rpjItem') { rpjSubmitItem(); return; }
             if (type === 'rpjBulk') { rpjSubmitBulk(); return; }
             if (type === 'rpjCopy') { rpjSubmitCopy(); return; }
@@ -14080,7 +14433,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.35.0';
+        const APP_VERSION = '2.36.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -15906,11 +16259,12 @@ ${st.leader2Name}
                     <div class="text-[11px] font-bold ${iso === today ? 'inline-flex w-6 h-6 rounded-full bg-navy-900 text-gold-400 items-center justify-center' : 'text-gray-500'}">${d}</div>
                     ${list.slice(0, 4).map(x => {
                         if (x.kind === 'g') return `<button type="button" onclick="${x.e.link ? `window.open('${escHtml(x.e.link)}','_blank')` : ''}" class="mcal-ev" style="background:${escHtml(x.e.color)}22;color:#1e3a8a;border-left:3px solid ${escHtml(x.e.color)}" title="${escHtml(x.e.name)} (${escHtml(x.e.calName)})">${x.e.time ? x.e.time + ' ' : ''}${escHtml(x.e.name)}</button>`;
-                        if (x.kind === 'a') return `<button type="button" onclick="navigate('mission_detail', { id: '${x.m.id}' })" class="mcal-ev bg-indigo-50 text-indigo-800" title="${escHtml(APPT_KIND[x.a.kind] || '')}: ${escHtml(x.m.name)}"><i class="fa-regular fa-clock mr-0.5"></i>${x.a.time ? x.a.time + ' ' : ''}${escHtml(APPT_KIND[x.a.kind] || '')} ${escHtml(x.m.name)}</button>`;
+                        if (x.kind === 'a') return `<button type="button" onclick="homeCalOpen('a', '${x.m.id}', '${iso}', ${Math.max(0, (x.m.analysis.appointments || []).indexOf(x.a))})" class="mcal-ev bg-indigo-50 text-indigo-800" title="${escHtml(APPT_KIND[x.a.kind] || '')}: ${escHtml(x.m.name)}"><i class="fa-regular fa-clock mr-0.5"></i>${x.a.time ? x.a.time + ' ' : ''}${escHtml(APPT_KIND[x.a.kind] || '')} ${escHtml(x.m.name)}</button>`;
                         const st = missionIsStruck(x.m);
-                        return `<button type="button" onclick="navigate('mission_detail', { id: '${x.m.id}' })" class="mcal-ev ${st ? 'bg-gray-200 text-gray-500 line-through' : 'bg-navy-900 text-gold-300'}" title="${escHtml(x.m.name)}">${escHtml(x.m.name)}</button>`;
+                        return `<button type="button" onclick="homeCalOpen('m', '${x.m.id}', '${iso}', 0)" class="mcal-ev ${st ? 'bg-gray-200 text-gray-500 line-through' : 'bg-navy-900 text-gold-300'}" title="${escHtml(x.m.name)} — แตะเพื่อแก้ไขด่วน">${escHtml(x.m.name)}</button>`;
                     }).join('')}
                     ${list.length > 4 ? `<div class="text-[10px] text-gray-500 mt-0.5">+${list.length - 4} รายการ</div>` : ''}
+                    ${dhCellNoteHtml(iso)}
                 </div>`;
             }
             const rem = (7 - ((first + days) % 7)) % 7;
@@ -15920,7 +16274,7 @@ ${st.leader2Name}
                     <div class="flex items-center justify-between gap-2 px-3 sm:px-4 py-3 border-b">
                         <button type="button" onclick="missionCalNav(-1)" class="w-9 h-9 rounded-xl border hover:bg-gray-100 text-navy-900"><i class="fa-solid fa-chevron-left"></i></button>
                         <div class="text-center"><div class="text-base sm:text-lg font-bold text-navy-900">${THAI_MONTHS_FULL[month]} ${year + 543}</div>
-                            <div class="text-[11px] text-gray-500 flex flex-wrap justify-center gap-x-3"><span><span class="gcal-dot bg-navy-900"></span> ภารกิจ</span><span><span class="gcal-dot bg-indigo-300"></span> นัดหมาย/ประชุม</span><span><span class="gcal-dot" style="background:#4285f4"></span> Google Calendar</span></div></div>
+                            <div class="text-[11px] text-gray-500 flex flex-wrap justify-center gap-x-3"><span><span class="gcal-dot bg-navy-900"></span> ภารกิจ</span><span><span class="gcal-dot bg-indigo-300"></span> นัดหมาย/ประชุม</span><span><span class="gcal-dot" style="background:#4285f4"></span> Google Calendar</span></div><div class="mt-0.5">${dhCalLegendHtml()}</div></div>
                         <button type="button" onclick="missionCalNav(1)" class="w-9 h-9 rounded-xl border hover:bg-gray-100 text-navy-900"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                     <div class="mcal-grid text-center text-[11px] font-semibold text-gray-500 bg-gray-50 border-b">${['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'].map(d => `<div class="py-1.5">${d}</div>`).join('')}</div>
@@ -15986,8 +16340,8 @@ ${st.leader2Name}
                 const kinds = ['m', 'a', 'g'].filter(k => list.some(x => x.kind === k));
                 cells += `<button type="button" onclick="homeCalPick('${iso}')" class="hcal-cell ${iso === today ? 'today' : ''} ${iso === st.sel ? 'sel' : ''} ${wd === 0 || wd === 6 ? 'we' : ''} ${list.length ? 'has' : ''}" aria-label="${escHtml(fmtThaiDMY(iso))}${list.length ? ' มี ' + list.length + ' รายการ' : ''}">
                     <span class="hcal-num">${d}</span>
-                    ${list.length ? `<span class="hcal-evs">${list.slice(0, 2).map(x => `<span class="hcal-ev k-${x.kind} ${x.kind === 'm' && missionIsStruck(x.m) ? 'struck' : ''}">${escHtml(x.title)}</span>`).join('')}${list.length > 2 ? `<span class="hcal-more">+${list.length - 2}</span>` : ''}</span>
-                    <span class="hcal-dots">${kinds.map(k => `<i class="k-${k}"></i>`).join('')}${list.length > 1 ? `<b>${list.length}</b>` : ''}</span>` : ''}
+                    ${list.length ? `<span class="hcal-evs">${list.slice(0, 2).map(x => `<span class="hcal-ev k-${x.kind} ${x.kind === 'm' && missionIsStruck(x.m) ? 'struck' : ''}">${escHtml(x.title)}</span>`).join('')}${list.length > 2 ? `<span class="hcal-more">+${list.length - 2}</span>` : ''}</span>` : ''}
+                    <span class="hcal-foot">${list.length ? `<span class="hcal-dots">${kinds.map(k => `<i class="k-${k}"></i>`).join('')}${list.length > 1 ? `<b>${list.length}</b>` : ''}</span>` : ''}${dhCellNoteHtml(iso)}</span>
                 </button>`;
             }
             const rem = (7 - ((first + days) % 7)) % 7;
@@ -16008,9 +16362,10 @@ ${st.leader2Name}
                 </div>
                 <div class="hcal-grid hcal-wk">${['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'].map((d, i) => `<div class="${i === 0 || i === 6 ? 'we' : ''}">${d}</div>`).join('')}</div>
                 <div class="hcal-grid">${cells}</div>
-                <div class="hcal-legend"><span><i class="k-m"></i>ภารกิจ</span><span><i class="k-a"></i>นัดหมาย / ประชุม</span><span><i class="k-g"></i>Google Calendar</span></div>
+                <div class="hcal-legend"><span><i class="k-m"></i>ภารกิจ</span><span><i class="k-a"></i>นัดหมาย / ประชุม</span><span><i class="k-g"></i>Google Calendar</span>${dhCalLegendHtml()}</div>
                 <div class="hcal-day">
                     <div class="hcal-day-head"><i class="fa-regular fa-calendar-check mr-1.5"></i>${escHtml(dName)}ที่ ${escHtml(formatThaiDateFullYear(st.sel).replace(' พ.ศ.', ''))}${st.sel === today ? ' <span class="hcal-badge">วันนี้</span>' : ''}</div>
+                    ${dhCalNoteOn() && dhLineHtml(st.sel) ? `<div class="dh-dayline"><span>เวรหนุมาน</span>${dhLineHtml(st.sel)}</div>` : ''}
                     ${selList.length ? `<div class="hcal-list">${selList.map(x => homeCalItemHtml(x, false)).join('')}</div>` : '<div class="hcal-empty">ไม่มีภารกิจหรือนัดหมายในวันนี้</div>'}
                 </div>
                 ${monthList.length ? `<details class="hcal-month">
@@ -16031,30 +16386,106 @@ ${st.leader2Name}
                     ${e.link ? `<a href="${escHtml(e.link)}" target="_blank" rel="noopener" class="hcal-dt-go"><i class="fa-solid fa-up-right-from-square mr-1.5"></i>เปิดใน Google Calendar</a>` : ''}
                 </div>`, { type: 'hcalView' });
             } else {
-                const m = db.missions.find(x => x.id === id);
-                if (!m) return;
-                const o = m.ops || {};
-                const a = kind === 'a' ? ((m.analysis && m.analysis.appointments) || [])[ai] : null;
-                const crew = (o.crew || []).length;
-                const st = missionIsCancelled(m) ? '<span class="text-red-700 font-semibold">ยกเลิก</span>' : missionIsPast(m) ? 'ผ่านไปแล้ว' : '<span class="text-emerald-700 font-semibold">กำลังจะถึง</span>';
-                openModal(a ? `${APPT_KIND[a.kind] || 'นัดหมาย'}: ${m.name || ''}` : (m.name || 'ภารกิจ'), `<div class="hcal-dt">
-                    ${a ? `${row('fa-calendar', 'วันที่นัดหมาย', escHtml(formatThaiDateFullYear(a.date)))}${row('fa-clock', 'เวลา', a.time ? escHtml(fmtTime(a.time)) : '')}${row('fa-location-dot', 'สถานที่', escHtml(a.place || ''))}${row('fa-align-left', 'รายละเอียด', escHtml(a.text || a.detail || a.note || ''))}<div class="hcal-dt-sep">ภารกิจ</div>` : ''}
-                    ${row('fa-crosshairs', 'ภารกิจ', `<b>${escHtml(m.name || '-')}</b>`)}
-                    ${row('fa-calendar', 'วันที่ปฏิบัติ', escHtml(isIsoDate(m.endDate) && m.endDate > m.date ? fmtThaiRange(m.date, m.endDate) : formatThaiDateFullYear(m.date)))}
-                    ${row('fa-flag', 'สถานะ', st)}
-                    ${row('fa-clock', 'นัดหมาย / รวมพล', escHtml([o.apptTime ? fmtTime(o.apptTime) : '', o.apptPlace || '', o.apptTime || o.apptPlace ? '' : (m.appointmentSchedule || '')].filter(Boolean).join(' • ')))}
-                    ${row('fa-people-group', 'ประชุม', escHtml(m.meetingSchedule || ''))}
-                    ${row('fa-map-location-dot', 'พื้นที่', escHtml(o.area || ''))}
-                    ${row('fa-building-shield', 'หน่วยสนับสนุน', escHtml(m.supportUnit || ''))}
-                    ${row('fa-user-tie', 'ผู้ควบคุม', escHtml(m.commander || ''))}
-                    ${row('fa-users', 'กำลังพล', crew ? `${crew} นาย` : (m.personnelCount ? `${escHtml(String(m.personnelCount))} นาย` : ''))}
-                    ${row('fa-truck-field', 'ยานพาหนะ', escHtml(typeof opsVehicleNames === 'function' ? opsVehicleNames(o).join(', ') : ''))}
-                    ${row('fa-note-sticky', 'หมายเหตุ', escHtml(m.note || ''))}
-                    <button type="button" onclick="closeModal(); navigate('mission_detail', { id: '${escHtml(m.id)}' })" class="hcal-dt-go"><i class="fa-solid fa-up-right-from-square mr-1.5"></i>เปิดหน้าภารกิจ</button>
-                </div>`, { type: 'hcalView' });
+                // v2.36.0: แตะภารกิจ / นัดหมายในปฏิทิน → แก้ไขด่วนได้ทันที
+                hcalQuickEdit(kind, id, ai);
+                return;
             }
             document.getElementById('modalSaveBtn').classList.add('hidden');
             const cb = document.querySelector('#modalFooter > button'); if (cb) cb.textContent = 'ปิด';
+        }
+        // ---------- v2.36.0: แก้ไขด่วนจากปฏิทิน (ชื่อ / วันที่ / เวลา / สถานที่ / สถานะ ...) ----------
+        function hcalQuickEdit(kind, id, ai) {
+            const m = db.missions.find(x => x.id === id);
+            if (!m) return;
+            const o = m.ops || {};
+            const a = kind === 'a' ? ((m.analysis && m.analysis.appointments) || [])[ai] : null;
+            if (kind === 'a' && !a) return;
+            const inp = (fid, label, val, ph = '', type = 'text') => `<div><label class="block text-xs font-semibold text-gray-600 mb-1">${label}</label><input type="${type}" id="${fid}" value="${escHtml(val || '')}" placeholder="${escHtml(ph)}" class="w-full border rounded-xl px-3 py-2 text-sm"></div>`;
+            const crew = (o.crew || []).length;
+            const veh = typeof opsVehicleNames === 'function' ? opsVehicleNames(o).join(', ') : '';
+            const dutyLine = (d) => dhLineHtml(d) ? `<div class="dh-dayline mb-1"><span>เวรหนุมานวันนั้น</span>${dhLineHtml(d)}</div>` : '';
+            let body;
+            if (a) {
+                body = `
+                    <div class="hcal-qe-sub"><i class="fa-solid fa-crosshairs mr-1"></i>ภารกิจ: <b>${escHtml(m.name || '-')}</b></div>
+                    ${dutyLine(a.date || m.date)}
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-gray-600 mb-1">ประเภท</label>
+                            <select id="qe_akind" class="w-full border rounded-xl px-3 py-2 text-sm">${Object.keys(APPT_KIND).map(k => `<option value="${k}" ${a.kind === k ? 'selected' : ''}>${APPT_KIND[k]}</option>`).join('')}</select></div>
+                        ${inp('qe_time', 'เวลา', a.time || '', '', 'time')}
+                    </div>
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">วันที่</label>${thaiDateBtnHtml('qe_date', a.date || m.date || '', '', 'เลือกวันที่', { noClear: true })}</div>
+                    ${inp('qe_place', 'สถานที่', a.place || '', 'เช่น ห้องประชุม บก.')}
+                    <div><label class="block text-xs font-semibold text-gray-600 mb-1">รายละเอียด</label><textarea id="qe_detail" rows="2" class="w-full border rounded-xl px-3 py-2 text-sm">${escHtml(a.detail || a.text || a.note || '')}</textarea></div>`;
+            } else {
+                body = `
+                    ${dutyLine(m.date)}
+                    ${inp('qe_name', 'ชื่อภารกิจ', m.name || '')}
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-gray-600 mb-1">วันที่ปฏิบัติ</label>${thaiDateBtnHtml('qe_date', m.date || '', '', 'เลือกวันที่', { noClear: true })}</div>
+                        <div><label class="block text-xs font-semibold text-gray-600 mb-1">สถานะ</label>
+                            <select id="qe_status" class="w-full border rounded-xl px-3 py-2 text-sm ${missionIsCancelled(m) ? 'text-red-700 font-semibold' : ''}">
+                                <option value="" ${missionIsCancelled(m) ? '' : 'selected'}>ปกติ</option>
+                                <option value="cancelled" ${missionIsCancelled(m) ? 'selected' : ''}>ยกเลิกภารกิจ</option>
+                            </select></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        ${inp('qe_time', 'เวลานัดหมาย / รวมพล', o.apptTime || '', '', 'time')}
+                        ${inp('qe_place', 'สถานที่นัดหมาย', o.apptPlace || '', 'เช่น หน้าอาคาร')}
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        ${inp('qe_area', 'พื้นที่ปฏิบัติ', o.area || '')}
+                        ${inp('qe_support', 'หน่วยสนับสนุน', m.supportUnit || '')}
+                    </div>
+                    ${inp('qe_cmd', 'ผู้ควบคุม', m.commander || '')}
+                    ${inp('qe_note', 'หมายเหตุ', m.note || '')}
+                    ${crew || veh ? `<div class="text-[11px] text-gray-500"><i class="fa-solid fa-users mr-1"></i>${crew ? `กำลังพล ${crew} นาย` : ''}${crew && veh ? ' • ' : ''}${veh ? 'ยานพาหนะ: ' + escHtml(veh) : ''} — แก้ไขได้ที่หน้าภารกิจ</div>` : ''}`;
+            }
+            openModal(a ? `แก้ไขด่วน: ${APPT_KIND[a.kind] || 'นัดหมาย'}` : 'แก้ไขด่วน: ภารกิจ', `<div class="space-y-3">
+                ${body}
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="closeModal(); navigate('mission_detail', { id: '${escHtml(m.id)}' })" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-gray-300 text-navy-900 text-sm font-semibold hover:bg-gray-50"><i class="fa-solid fa-up-right-from-square mr-1.5"></i>เปิดหน้าภารกิจ</button>
+                    ${a ? '' : `<button type="button" onclick="openMissionModal('${escHtml(m.id)}')" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-gold-500 text-navy-900 text-sm font-semibold hover:bg-amber-50"><i class="fa-solid fa-pen-to-square mr-1.5"></i>แก้ไขแบบเต็ม</button>`}
+                </div>
+            </div>`, { type: 'hcalQuick', id: m.id, kind, ai });
+            document.getElementById('modalSaveBtn').innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึก';
+        }
+        function hcalQuickSubmit() {
+            const c = currentModalContext || {};
+            const m = db.missions.find(x => x.id === c.id);
+            if (!m) { closeModal(); return; }
+            const date = fv('qe_date');
+            if (!isIsoDate(date)) { showStatusPopup('ยังไม่ได้เลือกวันที่', 'กรุณาเลือกวันที่', 'edit', 2000); return; }
+            if (c.kind === 'a') {
+                const list = (m.analysis && m.analysis.appointments) || [];
+                const a = list[c.ai];
+                if (!a) { closeModal(); return; }
+                Object.assign(a, { kind: fv('qe_akind') || a.kind, date, time: fv('qe_time'), place: fv('qe_place').trim(), detail: fv('qe_detail').trim() });
+            } else {
+                const name = fv('qe_name').trim();
+                if (!name) { showStatusPopup('ยังไม่ได้ระบุชื่อภารกิจ', 'กรุณากรอกชื่อภารกิจ', 'edit', 2000); return; }
+                const oldDate = m.date;
+                m.name = name;
+                m.date = date;
+                m.status = fv('qe_status') === 'cancelled' ? 'cancelled' : '';
+                m.supportUnit = fv('qe_support').trim();
+                m.commander = fv('qe_cmd').trim();
+                m.note = fv('qe_note').trim();
+                const t = fv('qe_time'), pl = fv('qe_place').trim(), ar = fv('qe_area').trim();
+                if (m.ops || t || pl || ar) {
+                    if (!m.ops) m.ops = emptyOps(m);
+                    if (!m.ops.apptDate || m.ops.apptDate === oldDate) m.ops.apptDate = date;
+                    m.ops.apptTime = t; m.ops.apptPlace = pl; m.ops.area = ar;
+                    m.ops.updatedAt = new Date().toISOString();
+                }
+                if (isIsoDate(m.endDate) && m.endDate < date) m.endDate = date;
+            }
+            saveDB();
+            closeModal();
+            if (typeof gcalQueueMission === 'function') gcalQueueMission(m.id, true);
+            if (typeof homeCal !== 'undefined' && homeCal && c.kind !== 'a') { homeCal.sel = date; homeCal.y = +date.slice(0, 4); homeCal.m = +date.slice(5, 7) - 1; }
+            render();
+            showStatusPopup('แก้ไขเรียบร้อย', 'บันทึกและซิงค์ลง Google Sheet แล้ว', 'edit', 1800);
         }
         function homeUpcomingHtml() {
             return `${mnuSecHeadHtml('fa-calendar-days', 'ปฏิทินภารกิจและนัดหมาย', '', `
@@ -18199,6 +18630,57 @@ ${st.leader2Name}
             return { teams, total: sum('total'), leave: sum('leave'), duty: sum('duty'), remain: sum('remain') };
         }
 
+
+        // ---------- v2.36.0: ยอดกำลังพลคงเหลือวันนี้ = ทีมที่อยู่เวร High + Low (หักผู้ติดภารกิจ / ลา) • ทีม Rest ไม่นับ ----------
+        function rsDutyReady(T, date) {
+            const on = dhOn(date);
+            const rows = [];
+            ['High', 'Low'].forEach(s => on[s].forEach(x => { const t = T.teams.find(tt => tt.key === x.team); if (t) rows.push({ st: s, t, rec: x.rec }); }));
+            const sum = (f) => rows.reduce((a, r) => a + f(r.t), 0);
+            return {
+                rows, rest: on.Rest.map(x => x.team), has: DH_ST.some(s => on[s].length),
+                total: sum(t => t.total), duty: sum(t => t.duty.length), leave: sum(t => t.leave.length), remain: sum(t => t.remain)
+            };
+        }
+        function rsDutyReadyHtml(T, date, opts = {}) {
+            const R = rsDutyReady(T, date);
+            const isToday = date === todayIso();
+            const title = isToday ? 'ยอดกำลังพลคงเหลือวันนี้' : `ยอดกำลังพลคงเหลือ ${fmtThaiDMY(date)}`;
+            if (!R.rows.length) {
+                return `<div class="rsr rsr-empty ${opts.cls || ''}">
+                    <div class="rsr-k"><i class="fa-solid fa-shield-halved mr-1.5"></i>${escHtml(title)} (เวร High + Low)</div>
+                    <div class="text-sm text-gray-600 mt-1">${R.has ? 'ไม่มีทีมอยู่เวร High / Low ในวันนี้' : 'ยังไม่มีตารางเวรหนุมานของวันนี้'} — <button type="button" onclick="navigate('duty_hanuman')" class="font-semibold text-gold-600 hover:underline">ไปที่ตารางเวรหนุมาน</button></div>
+                </div>`;
+            }
+            const pct = R.total ? Math.round(R.remain * 100 / R.total) : 0;
+            const row = (r) => {
+                const M = DH_META[r.st];
+                return `<button type="button" onclick="rsOpenTeam('${r.t.key}', '${date}')" class="rsr-row" title="แตะเพื่อจัดการรายชื่อ${escHtml(r.t.label)}">
+                    ${dhChipHtml(r.st, `${M.label} <b>ทีม ${escHtml(r.t.key)}</b>`)}
+                    <span class="rsr-num">เหลือ <b>${r.t.remain}</b>/${r.t.total}</span>
+                    <span class="rsr-sub">${r.t.duty.length ? `ติดภารกิจ ${r.t.duty.length}` : ''}${r.t.duty.length && r.t.leave.length ? ' • ' : ''}${r.t.leave.length ? `ลา ${r.t.leave.length}` : ''}${r.t.duty.length || r.t.leave.length ? '' : 'อยู่ครบ'}</span>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-gold-500"></i>
+                </button>`;
+            };
+            return `<div class="rsr ${opts.cls || ''}">
+                <div class="rsr-main">
+                    <div class="rsr-k"><i class="fa-solid fa-shield-halved mr-1.5"></i>${escHtml(title)}</div>
+                    <div class="rsr-v">${R.remain}<span> / ${R.total} นาย</span></div>
+                    <div class="rsr-bar"><i style="width:${pct}%"></i></div>
+                    <div class="rsr-f">เวร High + Low • ติดภารกิจ ${R.duty} • ลา ${R.leave}</div>
+                </div>
+                <div class="rsr-list">
+                    ${R.rows.map(row).join('')}
+                    ${R.rest.length ? `<div class="rsr-rest">${dhChipHtml('Rest', 'REST <b>ทีม ' + escHtml(R.rest.join(', ')) + '</b>')}<span>พักเวร — ไม่นับรวม</span></div>` : ''}
+                </div>
+            </div>`;
+        }
+        // ป้ายสถานะเวรต่อท้ายชื่อทีมในตาราง
+        function rsTeamDhTag(key, date) {
+            const s = (dhRecsOn(date).find(d => d.team === key) || {}).status;
+            return s ? ' ' + dhChipHtml(s, DH_META[s].short, `title="${escHtml(s + ' (' + DH_META[s].th + ')')}" style="padding:0 6px;font-size:10.5px"`) : '';
+        }
+
         // ---------- ส่วนประกอบหน้าจอ ----------
         function rsCrumbs(label) {
             updateBreadcrumbs([
@@ -18422,10 +18904,11 @@ ${st.leader2Name}
                     ${rsTileHtml('ลา', T.leave, RS_CAT.leave.color)}
                     ${rsTileHtml('คงเหลือ', T.remain, '#059669')}
                 </div>
+                ${rsDutyReadyHtml(T, today, { cls: 'mb-4' })}
                 <div class="glass-card rounded-2xl p-3 sm:p-4 mb-5 overflow-x-auto">
                     <table class="rs-tbl">
                         <thead><tr><th>ทีม</th><th>ยอด</th><th>ติดภารกิจ</th><th>ลา</th><th>คงเหลือ</th></tr></thead>
-                        <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}</td><td>${t.total}</td><td>${t.duty.length}</td><td>${t.leave.length}</td><td class="font-bold text-emerald-700">${t.remain}</td></tr>`).join('')}
+                        <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}${rsTeamDhTag(t.key, today)}</td><td>${t.total}</td><td>${t.duty.length}</td><td>${t.leave.length}</td><td class="font-bold text-emerald-700">${t.remain}</td></tr>`).join('')}
                             <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.remain}</td></tr></tbody>
                     </table>
                     <div class="mt-2 flex flex-wrap items-center justify-between gap-2">${rsHqToggleHtml()}<span class="text-[11px] text-gray-500">คำนวณจากข้อมูลการลา ตารางผู้ติดภารกิจ และกำลังพลในตารางภารกิจของวันนี้</span></div>
@@ -18442,6 +18925,7 @@ ${st.leader2Name}
         function homeRosterHtml() {
             const today = todayIso();
             const T = rsTally(rsGroups().groups, rsEntriesOn(today));
+            const R = rsDutyReady(T, today);
             const roll = rsRollLive(today);
             const rt = roll ? rsRollTotals(roll) : null;
             const stat = (l, v, c) => `<div class="text-center px-2"><div class="text-[11px] text-gray-300">${l}</div><div class="text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></div>`;
@@ -18454,11 +18938,11 @@ ${st.leader2Name}
                 <div onclick="navigate('roster_status')" class="vc-hero cursor-pointer mb-3">
                     <div class="relative z-10 flex flex-col md:flex-row md:items-center gap-4">
                         <div class="flex items-center justify-around md:justify-start md:gap-6 bg-white/5 rounded-2xl py-2 px-2 border border-white/10">
-                            ${stat('ยอดทั้งหมด', T.total, '#ffffff')}${stat('ติดภารกิจ', T.duty, '#a5b4fc')}${stat('ลา', T.leave, '#fda4af')}${stat('คงเหลือ', T.remain, '#6ee7b7')}
+                            ${stat('ยอดทั้งหมด', T.total, '#ffffff')}${stat('ติดภารกิจ', T.duty, '#a5b4fc')}${stat('ลา', T.leave, '#fda4af')}${stat('คงเหลือ', T.remain, '#6ee7b7')}${R.rows.length ? stat('เวร H+L เหลือ', `${R.remain}<span class="text-xs text-gray-300">/${R.total}</span>`, '#f3d98b') : ''}
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-grow">
                             ${T.teams.map(t => `<div onclick="event.stopPropagation(); rsOpenTeam('${t.key}', todayIso())" class="rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-2 text-center">
-                                <div class="text-xs font-bold text-gold-300">${escHtml(t.label)}</div>
+                                <div class="text-xs font-bold text-gold-300">${escHtml(t.label)}${(() => { const s = (dhRecsOn(today).find(d => d.team === t.key) || {}).status; return s ? ` <span class="dh-mini dh-c-${DH_META[s].k}">${s}</span>` : ''; })()}</div>
                                 <div class="text-[11px] text-gray-300">เหลือ <b class="text-white text-sm">${t.remain}</b>/${t.total}${t.duty.length || t.leave.length ? ` • ภารกิจ ${t.duty.length} ลา ${t.leave.length}` : ''}</div></div>`).join('')}
                         </div>
                     </div>
@@ -18583,11 +19067,12 @@ ${st.leader2Name}
                     ${rsTileHtml('ลา', T.leave, RS_CAT.leave.color)}
                     ${rsTileHtml('คงเหลือ', T.remain, '#059669', 'นาย', T.total ? `คิดเป็น ${Math.round(T.remain * 100 / T.total)}%` : '')}
                 </div>
+                ${rsDutyReadyHtml(T, date, { cls: 'mb-4' })}
                 <div class="glass-card rounded-2xl p-3 sm:p-4 mb-4 overflow-x-auto">
                     <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-table-list text-gold-600 mr-1.5"></i>สรุปยอดแยกทีม ประจำวันที่ ${escHtml(formatThaiDateFullYear(date))}</div>
                     <table class="rs-tbl">
                         <thead><tr><th>ทีม</th><th>ยอด</th><th>ติดภารกิจ</th><th>ลา</th><th>คงเหลือ</th></tr></thead>
-                        <tbody>${T.teams.map(t => `<tr class="cursor-pointer hover:bg-amber-50" onclick="rsOpenTeam('${t.key}', '${date}')" title="แตะเพื่อจัดการรายชื่อ${escHtml(t.label)}"><td class="font-bold text-navy-900">${escHtml(t.label)} <i class="fa-solid fa-chevron-right text-[10px] text-gold-500 ml-1"></i></td><td>${t.total}</td><td class="text-indigo-700 font-semibold">${t.duty.length}</td><td class="text-rose-700 font-semibold">${t.leave.length}</td><td class="font-bold text-emerald-700">${t.remain}</td></tr>`).join('')}
+                        <tbody>${T.teams.map(t => `<tr class="cursor-pointer hover:bg-amber-50" onclick="rsOpenTeam('${t.key}', '${date}')" title="แตะเพื่อจัดการรายชื่อ${escHtml(t.label)}"><td class="font-bold text-navy-900">${escHtml(t.label)}${rsTeamDhTag(t.key, date)} <i class="fa-solid fa-chevron-right text-[10px] text-gold-500 ml-1"></i></td><td>${t.total}</td><td class="text-indigo-700 font-semibold">${t.duty.length}</td><td class="text-rose-700 font-semibold">${t.leave.length}</td><td class="font-bold text-emerald-700">${t.remain}</td></tr>`).join('')}
                             <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.remain}</td></tr></tbody>
                     </table>
                 </div>
@@ -19265,6 +19750,11 @@ ${st.leader2Name}
             const T = rsStatusExportData();
             const L = ['เรียน ผู้บังคับบัญชา', '', `       รายงานยอดสถานะกำลังพล ประจำวันที่ ${formatThaiDateFullYear(rsXpDate)}`];
             if (o.summary) L.push(`ยอดทั้งหมด ${T.total} นาย | ติดภารกิจ ${T.duty} | ลา ${T.leave} | คงเหลือ ${T.remain} นาย`);
+            // v2.36.0: ยอดคงเหลือของทีมที่อยู่เวร High + Low
+            const R = !rsXpTeam ? rsDutyReady(T, rsXpDate) : null;
+            if (o.summary && R && R.rows.length) {
+                L.push(`🛡️ คงเหลือเวร High + Low ${R.remain}/${R.total} นาย (${R.rows.map(r => `${r.st} ทีม ${r.t.key} เหลือ ${r.t.remain}/${r.t.total}`).join(' • ')})${R.rest.length ? ` • Rest ทีม ${R.rest.join(', ')} พักเวร` : ''}`);
+            }
             L.push('');
             T.teams.forEach(t => {
                 if (o.team) L.push(`▪️ ${t.label}  ยอด ${t.total} | ติดภารกิจ ${t.duty.length} | ลา ${t.leave.length} | คงเหลือ ${t.remain}`);
@@ -19298,6 +19788,7 @@ ${st.leader2Name}
                     ${rsXpTile('ติดภารกิจ', T.duty, '#4338ca', '#eef2ff')}
                     ${rsXpTile('ลา', T.leave, '#be123c', '#fff1f2')}
                     ${rsXpTile('คงเหลือ', T.remain, '#047857', '#ecfdf5')}
+                    ${(() => { const R = !rsXpTeam ? rsDutyReady(T, rsXpDate) : null; return R && R.rows.length ? rsXpTile('คงเหลือเวร High+Low', `${R.remain}/${R.total}`, '#a3803b', '#fdf8ec') : ''; })()}
                 </div>` : ''}
                 ${o.team ? `<div class="xp-sec">ยอดกำลังพลแยกทีม</div>
                 <table class="xp-table">
