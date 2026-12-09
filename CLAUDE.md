@@ -46,3 +46,8 @@ Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้น�
 - ข้อมูลเก็บแบบรวมวันสุดท้าย (พุธ – อังคาร) แต่แสดงเป็น "รับเวร – ส่งเวร" (พุธ – พุธ) ด้วย `dhRangeTxt(start, end)`
 - ประชุมเปลี่ยนเวร = เย็นวันก่อนวันเปลี่ยนเวร: `dhIsMeetDay(iso)` (มีเวรเริ่มวันถัดไป) • `dhNextMeet(from)` • ป้าย `.dhc-meet` / `.dhc-meet-lg` (สไตล์ใน `<style id="v37Styles">`)
 - รูปแบบการแสดง (`localStorage.hanuman_dh_sort`): `status` (High บนสุด) / `cycle` (High → Rest → Low) / `order` (ลำดับการขึ้นเวร) / `team` / `top:X` (ทีม X บนสุด แล้ววนตามลำดับการขึ้นเวร) • ใช้ `dhCmp()` / `dhItemsOn(date)` / `dhStatusSeq()` / `dhSortIsTeam()` • ตารางการหมุนเวียน: `dhColsFor()` + `dhColCellsHtml()` (โหมดทีม = คอลัมน์ตามทีม) • ตัวเลือก `dhSortSelectHtml()`
+
+## v2.38.0
+- หมายเหตุเวลาแก้ไขข้อมูล: `db.editLog = { s: { ส่วน: { t, by } }, r: { 'ส่วน:รหัส': t } }` — `saveDB()` เรียก `editTrack()` เทียบลายเซ็นกับครั้งก่อน (`editSnapshot()`) แล้วประทับเวลาส่วน / รายการที่เปลี่ยน (เก็บรายการล่าสุดไม่เกิน `EDIT_LOG_MAX_REC`)
+- ข้อมูลจาก Sheet / เครื่องอื่นไม่นับเป็นการแก้ไขในเครื่อง: เปลี่ยน `db` โดยไม่ผ่าน `saveDB()` แล้วต้องเรียก `editSnapReset()` • รวมกับ Sheet ด้วย `mergeEditLog()` (เวลาใหม่สุด)
+- แสดงท้ายทุกหน้า `#editStamp` (วาดใน `editStampSync()` หลัง `render()` / `saveDB()`) • ส่วนข้อมูลของแต่ละหน้าอยู่ใน `EDIT_PAGE_SECS` / ชื่อส่วน `EDIT_SEC_LABEL` — เพิ่มหน้า / ส่วนข้อมูลใหม่ให้เพิ่มในสองตัวนี้ • สไตล์ใน `<style id="v38Styles">`

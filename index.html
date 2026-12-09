@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.37.0: ตารางเวรหนุมานเปลี่ยนเวรวันพุธ (พุธ – พุธ) รอบเวร High 7 วัน → Rest 7 วัน → Low 7 วัน → High วนไปเรื่อย ๆ • แสดงประชุมเปลี่ยนเวรเย็นวันอังคารในปฏิทินและเวรวันนี้ • เลือกรูปแบบการแสดงได้: เวร High บนสุด / ตามรอบเวร / ตามลำดับการขึ้นเวร / ตามชื่อทีม / เลือกทีมไว้บนสุด (ใช้ทั้งปฏิทินเวร ตารางการหมุนเวียน และหมายเหตุเวรในปฏิทินภารกิจ)">
-    <meta name="app-version" content="2.37.0">
+    <meta name="app-update-note" content="อัปเดต v2.38.0: ทุกหน้ามีหมายเหตุเล็กท้ายหน้า บอกวันที่และเวลาที่แก้ไขข้อมูลล่าสุด (แตะเพื่อดูเวลาแก้ไขของแต่ละส่วน และรายการที่แก้ไขล่าสุด พร้อมผู้แก้ไข) • หน้ารายละเอียดภารกิจแสดงเวลาแก้ไขของภารกิจนั้น">
+    <meta name="app-version" content="2.38.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1870,6 +1870,31 @@
         body.theme-dark .dh-sortbar { background: #1e293b; color: #e2e8f0; border-color: #334155; }
         body.theme-dark .dh-sortbar select { background: #0f172a; color: #e2e8f0; border-color: #334155; }
     </style>
+    <style id="v38Styles">
+        /* v2.38.0: หมายเหตุเวลาแก้ไขข้อมูล (ท้ายทุกหน้า) */
+        .edit-stamp { margin-top: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+        .edit-stamp-btn { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px; border-radius: 999px; border: 1px dashed #cbd5e1; background: rgba(255,255,255,.6); color: #64748b; font-size: 11px; line-height: 1.5; cursor: pointer; text-align: left; transition: background .15s, color .15s; }
+        .edit-stamp-btn:hover { background: #fff; color: #1e293b; border-color: #c5a059; }
+        .edit-stamp-btn > i:first-child { color: #c5a059; font-size: 10.5px; }
+        .edit-stamp-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .edit-stamp-btn .es-chev { font-size: 8.5px; opacity: .6; }
+        .edit-stamp-pop { width: min(460px, 100%); background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px 10px; box-shadow: 0 6px 18px rgba(15,23,42,.08); font-size: 12px; color: #334155; }
+        .edit-stamp-pop .es-h { font-size: 11px; font-weight: 700; color: #8a6d2f; margin: 6px 0 3px; }
+        .edit-stamp-pop ul { margin: 0; padding: 0; list-style: none; }
+        .edit-stamp-pop li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dotted #e2e8f0; }
+        .edit-stamp-pop li:last-child { border-bottom: 0; }
+        .edit-stamp-pop li span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .edit-stamp-pop li small { color: #94a3b8; font-size: 10px; margin-left: 4px; }
+        .edit-stamp-pop li b { font-weight: 600; white-space: nowrap; color: #1e293b; }
+        .edit-stamp-pop li em { font-style: normal; font-weight: 500; color: #94a3b8; font-size: 10.5px; }
+        body.theme-dark .edit-stamp-btn { background: rgba(15,23,42,.6); border-color: #475569; color: #94a3b8; }
+        body.theme-dark .edit-stamp-btn:hover { background: #1e293b; color: #e2e8f0; }
+        body.theme-dark .edit-stamp-pop { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+        body.theme-dark .edit-stamp-pop li { border-color: #334155; }
+        body.theme-dark .edit-stamp-pop li b { color: #f1f5f9; }
+        body.theme-dark .edit-stamp-pop .es-h { color: #e6c25b; }
+        @media print { .edit-stamp { display: none !important; } }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1935,6 +1960,7 @@
     <!-- Main Content Container -->
     <main id="appMain" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div id="appContent"></div>
+        <div id="editStamp" class="edit-stamp hidden" aria-live="polite"></div>
     </main>
 
     <!-- Footer -->
@@ -2635,6 +2661,7 @@
             if (!db.routineCfg || typeof db.routineCfg !== 'object' || Array.isArray(db.routineCfg)) db.routineCfg = {};
             db.appConfig = parse(db.appConfig, {});
             if (!db.appConfig || typeof db.appConfig !== 'object' || Array.isArray(db.appConfig)) db.appConfig = {};
+            db.editLog = editParseLog(db.editLog); // v2.38.0: เวลาแก้ไขข้อมูลแต่ละส่วน / รายการ
         }
 
         // State สำหรับรายงาน ทม.
@@ -2777,6 +2804,7 @@
             if (_ohSig !== null && sig !== _ohSig && db.orgHierarchy) db.orgHierarchy.updatedAt = Date.now();
             _ohSig = sig;
             dbEditSeq++;
+            try { editTrack(); } catch (e) { console.warn('edit track', e); } // v2.38.0: บันทึกเวลาแก้ไข
             try {
                 localStorage.setItem('hanuman_db', JSON.stringify(db));
             } catch (err) {
@@ -2789,11 +2817,173 @@
             }
             setDirty(true);
             setSyncStatus('pending');
+            setTimeout(() => { try { editStampSync(); } catch (e) {} }, 0);
             if (GAS_WEB_APP_URL) {
                 clearTimeout(syncTimer);
                 syncTimer = setTimeout(() => syncToGoogleSheets(false), 900);
             }
         }
+
+        // ---------- v2.38.0: หมายเหตุเวลาแก้ไขข้อมูล (ทุกส่วน) ----------
+        // db.editLog = { s: { ส่วน: { t: เวลา(ms), by: 'admin' | 'staff' } }, r: { 'ส่วน:รหัสรายการ': เวลา(ms) } }
+        // - saveDB() เทียบข้อมูลกับครั้งก่อน (editTrack) → ส่วน / รายการที่เปลี่ยนได้เวลาแก้ไขใหม่
+        // - ข้อมูลจาก Sheet / เครื่องอื่น ไม่นับเป็นการแก้ไขในเครื่อง (editSnapReset) • รวม editLog กับ Sheet แบบเวลาใหม่สุด (mergeEditLog)
+        // - แสดงเป็นหมายเหตุเล็กท้ายทุกหน้า (#editStamp) แตะเพื่อดูเวลาแก้ไขแต่ละส่วน / รายการที่แก้ไขล่าสุด
+        const EDIT_LOG_MAX_REC = 300;
+        const EDIT_DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+        let _editSnap = null, editStampOpen = false, editStampPage = '';
+        function editHash(str) { // cyrb53 — ลายเซ็นสั้น ไม่ต้องเก็บสำเนาข้อมูลทั้งก้อน
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + ':' + str.length;
+        }
+        function editParseLog(v) {
+            if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+            const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+            const ok = x => x && typeof x === 'object' && !Array.isArray(x);
+            return { s: ok(o.s) ? o.s : {}, r: ok(o.r) ? o.r : {} };
+        }
+        function editLogObj() { if (!db.editLog || typeof db.editLog !== 'object' || !db.editLog.s || !db.editLog.r) db.editLog = editParseLog(db.editLog); return db.editLog; }
+        // รายการย่อยของส่วน: อาร์เรย์ที่ทุกรายการมี id / ออบเจ็กต์ที่ key เป็นวันที่ (ยอดรายวัน / รายงาน ทม.)
+        function editItemsOf(v) {
+            if (Array.isArray(v)) {
+                if (!v.every(x => x && typeof x === 'object' && x.id != null)) return null;
+                const m = {}; v.forEach(x => { m[String(x.id)] = x; }); return m;
+            }
+            if (v && typeof v === 'object') { const ks = Object.keys(v); return ks.length && ks.every(k => EDIT_DATE_KEY.test(k)) ? v : null; }
+            return null;
+        }
+        function editSnapshot() {
+            const snap = {};
+            Object.keys(db).forEach(k => {
+                if (k === 'editLog') return;
+                const items = editItemsOf(db[k]);
+                if (items) {
+                    const isig = {};
+                    Object.keys(items).forEach(id => { let s = ''; try { s = JSON.stringify(items[id]); } catch (e) {} isig[id] = editHash(s); });
+                    snap[k] = { all: editHash(Object.keys(isig).map(id => id + '=' + isig[id]).join('|')), items: isig };
+                } else {
+                    let s = ''; try { s = JSON.stringify(db[k]); } catch (e) {}
+                    snap[k] = { all: editHash(s), items: null };
+                }
+            });
+            return snap;
+        }
+        function editSnapReset() { try { _editSnap = editSnapshot(); } catch (e) { console.warn('edit snap', e); } }
+        function editTrack() {
+            const snap = editSnapshot();
+            if (!_editSnap) { _editSnap = snap; return false; }
+            const L = editLogObj(), now = Date.now(), by = (typeof authRole === 'function' && authRole()) || '';
+            let changed = false;
+            Object.keys(snap).forEach(k => {
+                const a = _editSnap[k], b = snap[k];
+                if (a && a.all === b.all) return;
+                L.s[k] = { t: now, by }; changed = true;
+                if (b.items) { const ai = (a && a.items) || {}; Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) L.r[k + ':' + id] = now; }); }
+            });
+            Object.keys(_editSnap).forEach(k => { if (!snap[k]) { L.s[k] = { t: now, by }; changed = true; } }); // ทั้งส่วนถูกลบ
+            if (changed) editLogPrune(L);
+            _editSnap = snap;
+            return changed;
+        }
+        // เก็บเฉพาะรายการที่ยังอยู่ และไม่เกิน EDIT_LOG_MAX_REC รายการล่าสุด (กันข้อมูลโตจนเกินช่อง Sheet)
+        function editLogPrune(L) {
+            const cache = {};
+            const ent = Object.entries(L.r).filter(([key, t]) => {
+                const i = key.indexOf(':'); if (i < 1 || !(+t)) return false;
+                const k = key.slice(0, i); if (!(k in cache)) cache[k] = editItemsOf(db[k]);
+                return !!cache[k] && Object.prototype.hasOwnProperty.call(cache[k], key.slice(i + 1));
+            }).sort((a, b) => b[1] - a[1]).slice(0, EDIT_LOG_MAX_REC);
+            L.r = Object.fromEntries(ent);
+        }
+        function mergeEditLog(localL, remoteL) {
+            const A = editParseLog(localL), B = editParseLog(remoteL);
+            const out = { s: Object.assign({}, B.s), r: Object.assign({}, B.r) };
+            Object.keys(A.s).forEach(k => { const a = A.s[k]; if (a && (!out.s[k] || (+a.t || 0) > (+out.s[k].t || 0))) out.s[k] = a; });
+            Object.keys(A.r).forEach(k => { if ((+A.r[k] || 0) > (+out.r[k] || 0)) out.r[k] = A.r[k]; });
+            return out;
+        }
+
+        const EDIT_SEC_LABEL = {
+            personnel: 'กำลังพล', missions: 'ภารกิจ', missionBills: 'บิล / ใบเสร็จภารกิจ', vehicles: 'ยานพาหนะ',
+            vehicleChecks: 'ผลตรวจเช็คสภาพรถ', vehicleRepairs: 'ประวัติการซ่อมรถ', vehicleProfiles: 'รายละเอียดรถ',
+            dutyHanuman: 'ตารางเวรหนุมาน', dutyW5: 'ตารางเวร ว.5', dutyBusy: 'ผู้ติดภารกิจ', leaves: 'การลา',
+            dailyRoll: 'ยอดประจำวัน', cmdDaily: 'รายงานผู้บังคับบัญชา', tmRoster: 'รายชื่อรายงาน ทม.',
+            orgHierarchy: 'แผนภาพสายการบังคับบัญชา', routine: 'ระเบียบปฏิบัติประจำ (รปจ.)', routineCfg: 'ตั้งค่า รปจ.',
+            presets: 'ตัวเลือกที่ตั้งไว้', appConfig: 'ตั้งค่าระบบ'
+        };
+        // ส่วนข้อมูลที่เกี่ยวกับแต่ละหน้า (หน้าที่ไม่อยู่ในรายการ = ทุกส่วน)
+        const EDIT_PAGE_SECS = {
+            duty_menu: ['dutyHanuman', 'dutyW5', 'dutyBusy', 'tmRoster', 'cmdDaily'],
+            duty_hanuman: ['dutyHanuman'], duty_w5: ['dutyW5', 'dutyBusy'], report_tm: ['tmRoster'],
+            report_commander: ['cmdDaily'], present: [],
+            missions_list: ['missions', 'missionBills'], mission_detail: ['missions', 'missionBills'], mission_expenses: ['missions', 'missionBills'],
+            personnel_menu: ['personnel', 'orgHierarchy'], personnel_list: ['personnel'], personnel_chart: ['orgHierarchy', 'personnel'],
+            vehicles: ['vehicles', 'vehicleRepairs', 'vehicleProfiles'], vcheck: ['vehicleChecks'], vcheck_history: ['vehicleChecks'],
+            roster_menu: ['leaves', 'dailyRoll', 'dutyBusy', 'tmRoster'], roster_status: ['leaves', 'dutyBusy', 'tmRoster'],
+            roster_team: ['personnel', 'leaves'], roster_daily: ['dailyRoll'], roster_stats: ['leaves'],
+            routine: ['routine', 'routineCfg']
+        };
+        function editFmt(t) {
+            const d = new Date(+t); if (!(+t) || isNaN(d)) return '-';
+            const p2 = n => String(n).padStart(2, '0');
+            return `${d.getDate()} ${THAI_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear() + 543} เวลา ${p2(d.getHours())}:${p2(d.getMinutes())} น.`;
+        }
+        function editByTxt(by) { return by && typeof AUTH_LABEL !== 'undefined' && AUTH_LABEL[by] ? AUTH_LABEL[by] : ''; }
+        function editSecLabel(k) { return EDIT_SEC_LABEL[k] || k; }
+        function editRecLabel(k, id) {
+            if (EDIT_DATE_KEY.test(id)) return formatThaiDateFullYear(id);
+            const items = editItemsOf(db[k]), x = items && items[id];
+            if (!x) return id;
+            const person = pid => { const p = pid && (db.personnel || []).find(q => q.id === pid); return p ? personFullName(p) : ''; };
+            const veh = vid => { const v = vid && (db.vehicles || []).find(q => q.id === vid); return v ? [v.brand || v.type, v.plate].filter(Boolean).join(' ') : ''; };
+            if (k === 'personnel') return personFullName(x) || id;
+            if (k === 'vehicles') return veh(x.id) || id;
+            if (k === 'dutyHanuman') return `ทีม ${x.team || '-'} • ${x.status || '-'} • ${formatThaiDateFullYear(x.startDate)}`;
+            if (k === 'missionBills') { const m = (db.missions || []).find(q => q.id === x.missionId); return (x.name || x.fileName || 'บิล') + (m ? ' • ' + m.name : ''); }
+            const who = x.name || person(x.personnelId || x.pid) || x.officer || veh(x.vehicleId);
+            const what = x.title || x.task || x.type || x.label || '';
+            const when = x.date || x.startDate ? formatThaiDateFullYear(x.date || x.startDate) : '';
+            return [who, what, when].filter(Boolean).join(' • ') || (x.deleted ? 'รายการที่ลบ' : id);
+        }
+        function editPageInfo() {
+            const r = currentRoute || { page: 'home', params: {} }, page = r.page, params = r.params || {};
+            const secs = EDIT_PAGE_SECS[page] || Object.keys(EDIT_SEC_LABEL);
+            const rec = (page === 'mission_detail' || page === 'mission_expenses') && params.id ? 'missions:' + params.id : '';
+            return { page, secs, rec };
+        }
+        function editStampSync() {
+            const el = document.getElementById('editStamp');
+            if (!el) return;
+            const role = typeof authRole === 'function' ? authRole() : 'admin';
+            const info = editPageInfo();
+            if (info.page !== editStampPage) { editStampPage = info.page; editStampOpen = false; }
+            const L = editParseLog(db.editLog);
+            const secs = info.secs.filter(k => L.s[k] && +L.s[k].t).sort((a, b) => L.s[b].t - L.s[a].t);
+            if (!role || !secs.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+            const recT = info.rec ? +L.r[info.rec] || 0 : 0;
+            const top = L.s[secs[0]];
+            const mainTxt = recT ? `แก้ไขรายการนี้ล่าสุด ${editFmt(recT)}` : `แก้ไขล่าสุด ${editFmt(top.t)}`;
+            const sub = recT ? '' : ` • ${escHtml(editSecLabel(secs[0]))}${editByTxt(top.by) ? ' (' + editByTxt(top.by) + ')' : ''}`;
+            let detail = '';
+            if (editStampOpen) {
+                const secRows = secs.map(k => `<li><span>${escHtml(editSecLabel(k))}</span><b>${editFmt(L.s[k].t)}${editByTxt(L.s[k].by) ? ` <em>${editByTxt(L.s[k].by)}</em>` : ''}</b></li>`).join('');
+                const want = new Set(info.secs);
+                const recs = Object.keys(L.r).filter(key => want.has(key.slice(0, key.indexOf(':')))).sort((a, b) => L.r[b] - L.r[a]).slice(0, 10);
+                const recRows = recs.map(key => { const i = key.indexOf(':'), k = key.slice(0, i); return `<li><span>${escHtml(editRecLabel(k, key.slice(i + 1)))} <small>${escHtml(editSecLabel(k))}</small></span><b>${editFmt(L.r[key])}</b></li>`; }).join('');
+                detail = `<div class="edit-stamp-pop" data-noswipe>
+                    <div class="es-h">เวลาแก้ไขข้อมูลแต่ละส่วน</div><ul>${secRows}</ul>
+                    ${recRows ? `<div class="es-h">รายการที่แก้ไขล่าสุด</div><ul>${recRows}</ul>` : ''}
+                </div>`;
+            }
+            el.classList.remove('hidden');
+            el.innerHTML = `<button type="button" class="edit-stamp-btn" onclick="editStampToggle()" title="แตะเพื่อดูเวลาแก้ไขข้อมูลแต่ละส่วน">
+                    <i class="fa-solid fa-pen-to-square"></i><span>${mainTxt}${sub}</span><i class="fa-solid fa-chevron-${editStampOpen ? 'up' : 'down'} es-chev"></i>
+                </button>${detail}`;
+        }
+        function editStampToggle() { editStampOpen = !editStampOpen; editStampSync(); }
 
         function syncPersonnelToOrgChart() {
             ensureOrgHierarchy();
@@ -2916,6 +3106,8 @@
             remoteData.vehicleRepairs = vrMerge.list;
             const vpMerge = mergeLeaves(db.vehicleProfiles, remoteData.vehicleProfiles);
             remoteData.vehicleProfiles = vpMerge.list;
+            // v2.38.0: เวลาแก้ไขข้อมูล — รวมทีละส่วน / ทีละรายการ ใช้เวลาใหม่สุด (Sheet ไม่มีข้อมูลนี้ = ใช้ของในเครื่อง)
+            remoteData.editLog = mergeEditLog(db.editLog, remoteData.editLog);
             db = remoteData;
             ensureOrgHierarchy();
             ensureExtraCollections();
@@ -2927,6 +3119,8 @@
             }
             syncPersonnelToOrgChart();
             _ohSig = orgSigNow();
+            try { editLogPrune(editLogObj()); } catch (e) {}
+            editSnapReset(); // ข้อมูลจาก Sheet / เครื่องอื่น ไม่นับเป็นการแก้ไขในเครื่องนี้
             try { localStorage.setItem('hanuman_db', JSON.stringify(db)); } catch (err) {}
             render();
             if (typeof vehDetailRefresh === 'function') vehDetailRefresh();
@@ -3200,6 +3394,7 @@
         function render() {
             const app = document.getElementById('appContent');
             if (typeof mnuEditSync === 'function') mnuEditSync();
+            queueMicrotask(() => { try { editStampSync(); } catch (e) {} }); // v2.38.0: หมายเหตุเวลาแก้ไขท้ายหน้า
             // v2.4: ต้องเข้าสู่ระบบก่อน / เจ้าหน้าที่เห็นเฉพาะเมนูของเจ้าหน้าที่
             if (typeof authRole === 'function') {
                 const role = authRole();
@@ -14557,6 +14752,7 @@ ${st.leader2Name}
             const savedTheme = localStorage.getItem('hanuman_theme') || 'light';
             setAppTheme(savedTheme);
             try { syncPersonnelToOrgChart(); _ohSig = orgSigNow(); } catch (e) { console.warn('org init', e); }
+            editSnapReset(); // v2.38.0: จุดเริ่มเทียบการแก้ไข
             render();
             restoreScrollOnce();
             if (GAS_WEB_APP_URL) {
@@ -14569,7 +14765,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.37.0';
+        const APP_VERSION = '2.38.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -16967,7 +17163,7 @@ ${st.leader2Name}
                 const m = mergeVehicleChecks(db.vehicleChecks, remote.vehicleChecks);
                 db.vehicleChecks = m.list;
                 if (m.localWins) saveDB();
-                else { try { localStorage.setItem('hanuman_db', JSON.stringify(db)); } catch (e) {} }
+                else { try { localStorage.setItem('hanuman_db', JSON.stringify(db)); } catch (e) {} if (typeof editSnapReset === 'function') editSnapReset(); }
                 if (JSON.stringify(db.vehicleChecks) !== before && currentRoute && (currentRoute.page === 'vcheck_history' || (currentRoute.page === 'vcheck' && vcDraft.step !== 'form')) && !document.querySelector('#vc_insp_q:focus')) vcRerender();
             } catch (e) { console.warn('vcReconcile', e); }
             finally {
