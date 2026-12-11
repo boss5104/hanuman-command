@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.42.0: ปฏิทินแสดงเวรหนุมานเป็นแถบเล็ก ๆ แนวตั้งชิดซ้ายของช่องวัน (ทีมละช่อง สีแดง High / ส้ม Low / เขียว Rest) อ่านง่าย ไม่รกช่องวัน">
-    <meta name="app-version" content="2.42.0">
+    <meta name="app-update-note" content="อัปเดต v2.42.1: รายการที่ผู้ดูแลลบจะไม่กลับมาอีก — เครื่องหมายลบเก็บถาวร ไม่มีวันหมดอายุ (ข้อมูลจริงไม่ถูกลบอัตโนมัติ ลบเฉพาะเมื่อผู้ดูแลกดลบ) • ต้องอัปเดตโค้ด Apps Script เป็น v4: ตั้งค่า › คัดลอกโค้ด Apps Script ล่าสุด">
+    <meta name="app-version" content="2.42.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -2127,7 +2127,7 @@
                         <span id="gsVerLabel" class="text-[11px]"></span>
                     </div>
                     <button type="button" onclick="copyGasCode()" class="w-full py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold">
-                        <i class="fa-regular fa-copy mr-1"></i> คัดลอกโค้ด Apps Script ล่าสุด (v3)
+                        <i class="fa-regular fa-copy mr-1"></i> คัดลอกโค้ด Apps Script ล่าสุด (v4)
                     </button>
                     <div class="gs-steps">เปิด Google Sheet › ส่วนขยาย › Apps Script › วางทับโค้ดเดิมทั้งหมด › บันทึก › การทำให้ใช้งานได้ › จัดการการทำให้ใช้งานได้ › ✏️ แก้ไข › เวอร์ชัน: <b>เวอร์ชันใหม่</b> › ทำให้ใช้งานได้ (URL เดิมไม่เปลี่ยน)</div>
                 </div>
@@ -2939,7 +2939,7 @@
         // - saveDB() เทียบข้อมูลกับครั้งก่อน (editTrack) → ส่วน / รายการที่เปลี่ยนได้เวลาแก้ไขใหม่
         // - ข้อมูลจาก Sheet / เครื่องอื่น ไม่นับเป็นการแก้ไขในเครื่อง (editSnapReset) • รวม editLog กับ Sheet แบบเวลาใหม่สุด (mergeEditLog)
         // - แสดงเป็นหมายเหตุเล็กท้ายทุกหน้า (#editStamp) แตะเพื่อดูเวลาแก้ไขแต่ละส่วน / รายการที่แก้ไขล่าสุด
-        const EDIT_LOG_MAX_REC = 1000, EDIT_LOG_MAX_TOMB = 1000; // v2.41.0: เพิ่มจาก 300 — Apps Script v3 ใช้เวลาแก้ไขรายการรวมข้อมูลหลายเครื่อง
+        const EDIT_LOG_MAX_REC = 1000, EDIT_LOG_MAX_TOMB = 5000; // v2.41.0: เพิ่มจาก 300 — Apps Script v3 ใช้เวลาแก้ไขรายการรวมข้อมูลหลายเครื่อง
         const EDIT_DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
         let _editSnap = null, editStampOpen = false, editStampPage = '';
         function editHash(str) { // cyrb53 — ลายเซ็นสั้น ไม่ต้องเก็บสำเนาข้อมูลทั้งก้อน
@@ -3078,9 +3078,9 @@
             L.r = Object.fromEntries(ent);
             const d = L.d || {}; L.d = {};
             Object.keys(L.r).forEach(key => { if (d[key]) L.d[key] = d[key]; });
-            // v2.41.0: เครื่องหมายลบ — เก็บ 120 วัน / ไม่เกิน EDIT_LOG_MAX_TOMB • สร้างรายการรหัสเดิมใหม่ภายหลัง = ยกเลิกเครื่องหมายลบ
-            const cut = Date.now() - 120 * 86400000, X = L.x || {};
-            L.x = Object.fromEntries(Object.entries(X).filter(([key, t]) => +t >= cut && !((+L.r[key] || 0) > +t)).sort((a, b) => b[1] - a[1]).slice(0, EDIT_LOG_MAX_TOMB));
+            // v2.41.1: เครื่องหมายลบเก็บถาวร (ไม่มีวันหมดอายุ — รายการที่ผู้ดูแลลบจะไม่กลับมาอีก) • สร้างรายการรหัสเดิมใหม่ภายหลัง = ยกเลิกเครื่องหมายลบ
+            const X = L.x || {};
+            L.x = Object.fromEntries(Object.entries(X).filter(([key, t]) => +t > 0 && !((+L.r[key] || 0) > +t)).sort((a, b) => b[1] - a[1]).slice(0, EDIT_LOG_MAX_TOMB));
         }
         function mergeEditLog(localL, remoteL) {
             const A = editParseLog(localL), B = editParseLog(remoteL);
@@ -3485,10 +3485,8 @@
                 const k = keyOf(a), b = out.get(k);
                 if (!b || ts(a) > ts(b)) { out.set(k, a); localWins = true; }
             });
-            // ล้างเครื่องหมายลบที่เก่ากว่า 120 วัน
-            const cutoff = Date.now() - 120 * 86400000;
-            const list = Array.from(out.values()).filter(r => !(r.deleted && ts(r) < cutoff));
-            return { list, localWins };
+            // v2.41.1: เครื่องหมายลบเก็บถาวร (เดิมล้างเมื่อเก่ากว่า 120 วัน) — ผลตรวจที่ลบแล้วไม่กลับมาอีก
+            return { list: Array.from(out.values()), localWins };
         }
 
         // v2.9.0: บันทึกการลา — รวมทีละรายการตาม id ใช้ฉบับที่แก้ไขล่าสุด (รายการที่ลบมีเครื่องหมายลบ จึงไม่ฟื้นกลับ)
@@ -3500,12 +3498,12 @@
             R.forEach(r => { const o = out.get(r.id); if (!o || ts(r) > ts(o)) out.set(r.id, r); });
             let localWins = false;
             L.forEach(a => { const b = out.get(a.id); if (!b || ts(a) > ts(b)) { out.set(a.id, a); localWins = true; } });
-            const cutoff = Date.now() - 180 * 86400000;
-            return { list: Array.from(out.values()).filter(r => !(r.deleted && ts(r) < cutoff)), localWins };
+            // v2.41.1: เครื่องหมายลบเก็บถาวร (เดิมล้างเมื่อเก่ากว่า 180 วัน)
+            return { list: Array.from(out.values()), localWins };
         }
 
         // ---------- v2.41.0: ตรวจเวอร์ชัน Apps Script (Code.gs) — v3 รวมข้อมูลหลายเครื่องทีละรายการ / รายการที่ลบไม่ฟื้นกลับ ----------
-        const GS_VER_NEED = 3;
+        const GS_VER_NEED = 4;
         function gsVerKnown() { const v = localStorage.getItem('hanuman_gs_ver'); return v === null ? null : (+v || 0); }
         function gsNoteVer(r) {
             if (!r || typeof r !== 'object') return;
@@ -15270,7 +15268,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.42.0';
+        const APP_VERSION = '2.42.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
