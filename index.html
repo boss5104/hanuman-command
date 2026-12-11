@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.44.0: เมนูใหม่ &quot;รายการเบิก-ยืม&quot; บนหน้าแรก — บันทึกหมายเลขเครื่อง วันที่เบิก / คืน (ปฏิทินไทย) ผู้เบิก (ค้นจากกำลังพล / ชื่อใหม่ / นอกหน่วย) ที่เก็บ หมายเหตุ • ติ๊กคืนแล้วพร้อมระบุผู้คืน / ผู้รับคืน • แสดงแบบละเอียด / ย่อ / ด่วน • นำเข้าจากไฟล์หรือข้อความอัตโนมัติ • บันทึกชื่อผู้แก้ไขของเครื่องนี้ได้">
-    <meta name="app-version" content="2.44.0">
+    <meta name="app-update-note" content="อัปเดต v2.45.0: รายการเบิก-ยืม — หน้ารายการดูง่ายขึ้น ไม่รก (ตัวกรองแบบชิป / ตารางคอลัมน์น้อยลง / รวมปุ่มไว้ที่ &quot;เพิ่มเติม&quot;) • ติ๊กเลือกได้หลายรายการพร้อมกัน แล้วกด &quot;บันทึกคืน&quot; ทีเดียว • ไม่บังคับใส่ข้อมูล (หมายเลขเครื่อง / ผู้เบิก / ผู้คืน / ผู้รับคืน เว้นว่างได้)">
+    <meta name="app-version" content="2.45.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -2327,6 +2327,88 @@
             .bw-cl-it { padding: 10px; gap: 10px; }
             .bw-qgrid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
         }
+    <style id="v45Styles">
+        /* v2.45.0: รายการเบิก-ยืม — หน้ารายการดูง่ายขึ้น (ชิปตัวกรอง / ตารางคอลัมน์น้อยลง / ปุ่มรวมใน "เพิ่มเติม") + ติ๊กเลือกหลายรายการ */
+        .bw-bar { gap: 8px 10px; }
+        .bw-fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .bw-fchips.bw-sum { margin-bottom: 14px; }
+        .bw-fchips > button, .bw-fchips > span { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 6px 0 13px; border-radius: 999px; border: 1.5px solid #e2e8f0; background: #fff; font-weight: 600; font-size: 13px; color: #334155; white-space: nowrap; transition: all .15s; }
+        .bw-fchips > button:hover { border-color: #c5a059; }
+        .bw-fchips b { font: 700 13px/1 'Prompt', sans-serif; min-width: 26px; padding: 5px 8px; border-radius: 999px; background: #f1f5f9; color: #0a1128; text-align: center; }
+        .bw-fchips .f-out b { background: #fef3c7; color: #92400e; } .bw-fchips .f-over b { background: #fee2e2; color: #b91c1c; } .bw-fchips .f-back b { background: #d1fae5; color: #047857; }
+        .bw-fchips .f-over { color: #b91c1c; }
+        .bw-fchips > button.on { background: #0a1128; border-color: #0a1128; color: #fff; }
+        .bw-fchips > button.on b { background: #c5a059; color: #0a1128; }
+        .bw-bar .bw-search { flex: 1 1 220px; height: 40px; }
+        .bw-tbl td { padding: 10px 8px; }
+        .bw-tbl th.c-no, .bw-tbl td.c-no { width: 34px; }
+        .bw-tbl th.c-chk, .bw-tbl td.c-chk { width: 52px; }
+        .bw-tbl .c-note { max-width: 240px; white-space: normal; color: #334155; }
+        .bw-tbl .c-note small { display: block; font-size: 11.5px; color: #64748b; }
+        .bw-sn.none, .bw-tbl tr.st-back .bw-sn.none { font: 500 12.5px 'Sarabun', sans-serif; color: #94a3b8; }
+        .bw-who.mut { color: #94a3b8; font-size: 12.5px; }
+        .bw-cl-t { gap: 4px 10px; }
+        .bw-cl-t .bw-cl-s { margin: 0; font-size: 13.5px; }
+        .bw-cl-t .bw-who { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 5px; }
+        .bw-cl-d .ok { color: #059669; font-weight: 600; } .bw-cl-d b.over { color: #dc2626; }
+        .bw-cl-it.st-back { background: #fafafa; }
+        .bw-chk.sm span { width: 22px; height: 22px; border-radius: 7px; font-size: 11px; }
+        .bw-tbl th .bw-chk span { border-color: rgba(243,217,139,.7); background: transparent; }
+        .bw-tbl th .bw-chk input:checked + span { background: #c5a059; border-color: #c5a059; color: #0a1128; }
+        .bw-selall-row { display: flex; align-items: center; gap: 10px; padding: 0 12px 8px; font-size: 12.5px; color: #475569; }
+        /* ติ๊กเลือก (ยังไม่ยืนยัน) = สีน้ำเงิน • เลือกยกเลิกคืน = กรอบแดงประ */
+        .bw-chk.pend input:checked + span { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .bw-chk.pend input:not(:checked) + span { background: #fef2f2; border: 2px dashed #dc2626; }
+        .bw-tbl tbody tr.bw-sel td, .bw-cl-it.bw-sel { background: #eff6ff !important; }
+        .bw-tbl tbody tr.bw-sel td:first-child, .bw-cl-it.bw-sel { box-shadow: inset 3px 0 0 #2563eb; }
+        .bw-q { position: relative; }
+        .bw-q.bw-sel { outline: 3px solid #2563eb; outline-offset: 1px; }
+        .bw-q.bw-sel::after { content: '\f00c'; font: 900 11px/22px 'Font Awesome 6 Free'; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 999px; background: #2563eb; color: #fff; text-align: center; box-shadow: 0 0 0 2px #fff; }
+        .bw-q.st-back.bw-sel::after { content: '\f2ea'; background: #dc2626; }
+        /* แถบรายการที่เลือก (ล่างจอ) */
+        .bw-selbar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 48; width: min(680px, calc(100% - 20px)); animation: bwSelIn .18s ease-out; }
+        @keyframes bwSelIn { from { transform: translate(-50%, 14px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+        .bw-selbar-in { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; border-radius: 18px; background: #0a1128; color: #fff; border: 1px solid rgba(197,160,89,.55); box-shadow: 0 18px 40px -14px rgba(0,0,0,.6); }
+        .bw-selbar-n { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+        .bw-selbar-n b { font: 700 14.5px 'Prompt', sans-serif; color: #f3d98b; }
+        .bw-selbar-n small { font-size: 11.5px; color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bw-selbar-b { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .bw-selbar-b button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 13px; border-radius: 12px; font-weight: 700; font-size: 13px; white-space: nowrap; }
+        .bw-selbar-b .pri { background: #059669; color: #fff; } .bw-selbar-b .pri:hover { background: #047857; }
+        .bw-selbar-b .ghost { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.22); } .bw-selbar-b .ghost:hover { background: rgba(255,255,255,.16); }
+        .bw-selbar-b .x { width: 38px; padding: 0; justify-content: center; color: #cbd5e1; } .bw-selbar-b .x:hover { color: #fff; background: rgba(255,255,255,.1); }
+        body.bw-sel-on #appContent { padding-bottom: 96px; }
+        /* หน้าต่างคืนหลายรายการ */
+        .bwr-list { padding: 10px 12px; border-radius: 14px; background: #fffbeb; border: 1px solid #fde68a; display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+        .bwr-li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #0f172a; padding: 2px 0; }
+        .bwr-li > i { width: 18px; text-align: center; color: #b8860b; font-size: 12px; }
+        .bwr-li b { font-family: 'Prompt', sans-serif; } .bwr-li span { color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bwr-li em { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 700; color: #dc2626; white-space: nowrap; }
+        /* โหมดมืด */
+        body.theme-dark .bw-fchips > button, body.theme-dark .bw-fchips > span { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .bw-fchips b { background: #1e293b; color: #f1f5f9; }
+        body.theme-dark .bw-fchips .f-out b { background: rgba(251,191,36,.18); color: #fde68a; } body.theme-dark .bw-fchips .f-over b { background: rgba(239,68,68,.2); color: #fecaca; } body.theme-dark .bw-fchips .f-back b { background: rgba(16,185,129,.18); color: #a7f3d0; }
+        body.theme-dark .bw-fchips > button.on { background: #c5a059; border-color: #c5a059; color: #0a1128; } body.theme-dark .bw-fchips > button.on b { background: #0a1128; color: #f3d98b; }
+        body.theme-dark .bw-tbl .c-note { color: #cbd5e1; }
+        body.theme-dark .bw-cl-it.st-back { background: rgba(255,255,255,.02); }
+        body.theme-dark .bw-tbl tbody tr.bw-sel td, body.theme-dark .bw-cl-it.bw-sel { background: rgba(37,99,235,.16) !important; }
+        body.theme-dark .bw-chk.pend input:not(:checked) + span { background: rgba(220,38,38,.12); }
+        body.theme-dark .bwr-list { background: rgba(197,160,89,.1); border-color: #78350f; } body.theme-dark .bwr-li { color: #e2e8f0; } body.theme-dark .bwr-li span { color: #cbd5e1; }
+        body.theme-dark .bw-selall-row { color: #cbd5e1; }
+        @media (max-width: 639px) {
+            .bw-fchips { width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+            .bw-fchips::-webkit-scrollbar { display: none; }
+            .bw-fchips > button, .bw-fchips > span { height: 36px; font-size: 12.5px; flex: none; }
+            .bw-bar .bw-search { flex-basis: 100%; }
+            .bw-views button span { font-size: 12px; }
+            .bw-selbar-in { flex-wrap: wrap; padding: 9px 10px; }
+            .bw-selbar-n { flex-basis: calc(100% - 50px); }
+            .bw-selbar-b { flex: 1 1 100%; }
+            .bw-selbar-b button:not(.x) { flex: 1; justify-content: center; padding: 0 8px; }
+            .bw-selbar-b .x { position: absolute; top: 8px; right: 8px; }
+            .bw-selbar-in { position: relative; }
+            .bw-cl-d { font-size: 11.5px; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -4127,6 +4209,7 @@
             const app = document.getElementById('appContent');
             if (typeof mnuEditSync === 'function') mnuEditSync();
             queueMicrotask(() => { try { editStampSync(); } catch (e) {} }); // v2.38.0: หมายเหตุเวลาแก้ไขท้ายหน้า
+            queueMicrotask(() => { try { if (typeof bwSelSync === 'function') bwSelSync(); } catch (e) {} }); // v2.45.0: แถบรายการที่เลือก (เบิก-ยืม)
             // v2.4: ต้องเข้าสู่ระบบก่อน / เจ้าหน้าที่เห็นเฉพาะเมนูของเจ้าหน้าที่
             if (typeof authRole === 'function') {
                 const role = authRole();
@@ -15637,7 +15720,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.44.0';
+        const APP_VERSION = '2.45.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -28421,6 +28504,9 @@ ${st.leader2Name}
             return { view: window.innerWidth < 640 ? 'compact' : 'detail', filter: 'all' }; // มือถือเริ่มที่แบบย่อ
         })();
         let bwQ = '', bwManageOn = false, bwManagePage = '', bwLastVis = [], bwEditorSkipped = false;
+        // v2.45.0: ติ๊กเลือกได้หลายรายการ (bwSel) → แถบยืนยันด้านล่าง #bwSelBar • bwSelPool = รายการที่ยังไม่คืนที่แสดงอยู่ (เลือกทั้งหมด)
+        const bwSel = new Set();
+        let bwSelPage = '', bwSelPool = [];
         function bwUiSave() { try { localStorage.setItem(BW_UI_KEY, JSON.stringify(bwUi)); } catch (e) {} }
 
         // ---------- ข้อมูล ----------
@@ -28487,8 +28573,8 @@ ${st.leader2Name}
             const w = bwWhoTxt(o);
             return `<span class="bw-ed ${cls}" title="แก้ไขล่าสุด ${escHtml(bwFmtT(o.updatedAt))}${o.updatedDev ? ' • ' + escHtml(o.updatedDev) : ''}"><i class="fa-solid fa-pen-to-square"></i>${escHtml(bwFmtT(o.updatedAt))}${w ? ` • ${escHtml(w)}` : ''}</span>`;
         }
-        // ต้องมีชื่อผู้แก้ไขก่อนบันทึก (ถามครั้งเดียว — กด "ข้าม" ได้)
-        function bwNeedEditor(cb) { if (bwEditor() || bwEditorSkipped) return cb(); editEditorPick(cb, { skip: true }); }
+        // v2.45.0: ไม่บังคับใส่ข้อมูล — ไม่ถามชื่อผู้แก้ไขก่อนบันทึก (ตั้งชื่อเองได้จากปุ่ม "ผู้แก้ไข" — ไม่ตั้ง = แสดงชื่อเครื่อง)
+        function bwNeedEditor(cb) { return cb(); }
 
         // ---------- ป๊อปอัพเล็ก (ซ้อนบนหน้าต่างฟอร์มได้) ----------
         function bwPopOpen(html, wide) {
@@ -28516,6 +28602,7 @@ ${st.leader2Name}
         document.addEventListener('keydown', e => {
             if (e.key !== 'Escape') return;
             if (bwPopIsOpen()) { e.stopImmediatePropagation(); bwPopClose(); return; }
+            if (bwSel.size && /^borrow/.test(currentRoute.page) && !isModalOpen('formModal')) { e.stopImmediatePropagation(); bwSelClear(); return; }
             if (bwManageOn && /^borrow/.test(currentRoute.page) && !isModalOpen('formModal')) { bwManageOn = false; render(); }
         }, true);
 
@@ -28539,7 +28626,6 @@ ${st.leader2Name}
             let name = v;
             if (name === undefined) name = bwPfVal('edp').name;
             name = bwStr(name).slice(0, 60);
-            if (v === undefined && !name) { const i = document.getElementById('edp_name'); if (i) { i.focus(); i.classList.add('bw-shake'); setTimeout(() => i.classList.remove('bw-shake'), 500); } return; }
             editEditorSet(name);
             const cb = _edPickCb; _edPickCb = null;
             bwPopClose();
@@ -28727,6 +28813,11 @@ ${st.leader2Name}
             const inner = `<span class="l">${label}</span><span class="v">${val}</span>`;
             return act ? `<button type="button" class="bw-tile t-${k} ${on ? 'on' : ''}" onclick="${act}" aria-pressed="${on ? 'true' : 'false'}">${inner}</button>` : `<div class="bw-tile t-${k}">${inner}</div>`;
         }
+        // v2.45.0: ปุ่มตัวกรอง / สรุปยอดแบบชิปเล็ก (แทนช่องตัวเลขใหญ่ 4 ช่อง)
+        function bwChipHtml(k, label, val, act, on) {
+            const inner = `<span>${label}</span><b>${val}</b>`;
+            return act ? `<button type="button" class="f-${k} ${on ? 'on' : ''}" onclick="${act}" aria-pressed="${on ? 'true' : 'false'}">${inner}</button>` : `<span class="f-${k}">${inner}</span>`;
+        }
         function bwPillHtml(st) { const m = BW_ST[st]; return `<span class="bw-pill p-${st}"><i class="fa-solid ${m.icon}"></i>${m.short}</span>`; }
         function bwLastEdit(listId) {
             let best = bwList(listId);
@@ -28735,18 +28826,18 @@ ${st.leader2Name}
         }
         function renderBorrow(app) {
             bwManageCheck('lists');
+            bwSelCheck('lists');
             bwCrumbs('');
             const today = todayIso(), lists = bwLists(), all = bwAllRecs(), C = bwCounts(all, today);
             const man = bwManageOn;
             const card = (L, i) => {
-                const recs = all.filter(r => r.listId === L.id), c = bwCounts(recs, today), le = bwLastEdit(L.id);
+                const recs = all.filter(r => r.listId === L.id), c = bwCounts(recs, today);
                 return `<div role="button" tabindex="0" class="bw-lc nav-btn-card glass-card ${man ? 'man' : ''}" onclick="${man ? `bwOpenListForm('${L.id}')` : `navigate('borrow_list', { id: '${L.id}' })`}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.click()}">
                     <span class="bw-lc-ic"><i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i></span>
                     <div class="bw-lc-b">
                         <b class="bw-lc-t">${escHtml(L.name)}</b>
                         ${L.note || L.defLoc ? `<small class="bw-lc-s">${escHtml(L.note || ('ที่เก็บ: ' + L.defLoc))}</small>` : ''}
-                        <div class="bw-lc-n"><span class="n-out">ยืมอยู่ <b>${c.out}</b></span>${c.over ? `<span class="n-over"><i class="fa-solid fa-triangle-exclamation"></i>เกินกำหนด <b>${c.over}</b></span>` : ''}<span class="n-all">ทั้งหมด ${c.all}</span></div>
-                        ${le && le.updatedAt ? `<div class="bw-lc-e">${bwEditedHtml(le)}</div>` : ''}
+                        <div class="bw-lc-n">${c.out ? `<span class="n-out">ยังไม่คืน <b>${c.out}</b></span>` : ''}${c.over ? `<span class="n-over"><i class="fa-solid fa-triangle-exclamation"></i>เกินกำหนด <b>${c.over}</b></span>` : ''}<span class="n-all">${c.all ? `ทั้งหมด ${c.all}` : 'ยังไม่มีอุปกรณ์'}</span></div>
                     </div>
                     ${man ? `<div class="bw-act" onclick="event.stopPropagation()">
                         <button type="button" onclick="bwListMove('${L.id}', -1)" ${i === 0 ? 'disabled' : ''} title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น"><i class="fa-solid fa-chevron-up"></i></button>
@@ -28759,6 +28850,8 @@ ${st.leader2Name}
                 const oa = bwStatus(a, today) === 'over' ? 0 : 1, ob = bwStatus(b, today) === 'over' ? 0 : 1;
                 return oa - ob || String(a.returnDate || '9999').localeCompare(String(b.returnDate || '9999')) || String(a.borrowDate || '').localeCompare(String(b.borrowDate || ''));
             });
+            bwSelPool = outs.map(r => r.id);
+            const goOut = "document.getElementById('bwOutSec').scrollIntoView({ behavior: 'smooth', block: 'start' })";
             const empty = `<div class="bw-empty">
                     <i class="fa-solid fa-hand-holding-hand"></i>
                     <b>ยังไม่มีรายการเบิก-ยืม</b>
@@ -28768,20 +28861,22 @@ ${st.leader2Name}
             app.innerHTML = `
                 ${bwHeroHtml('fa-hand-holding-hand', 'รายการเบิก-ยืม', `อุปกรณ์ที่เบิก-ยืม • ข้อมูล ณ ${escHtml(formatThaiDateFullYear(today))}`,
                     `<button type="button" onclick="bwOpenListForm()" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มรายการเบิก-ยืม</button>${bwEditorChipHtml(true)}`)}
-                ${all.length ? `<div class="bw-tiles">
-                    ${bwTileHtml('all', 'อุปกรณ์ทั้งหมด', C.all)}
-                    ${bwTileHtml('out', 'ยังไม่คืน', C.out, C.out ? "document.getElementById('bwOutSec').scrollIntoView({ behavior: 'smooth', block: 'start' })" : '')}
-                    ${bwTileHtml('over', 'เกินกำหนดคืน', C.over, C.over ? "document.getElementById('bwOutSec').scrollIntoView({ behavior: 'smooth', block: 'start' })" : '')}
-                    ${bwTileHtml('back', 'คืนแล้ว', C.back)}
+                ${all.length ? `<div class="bw-fchips bw-sum">
+                    ${bwChipHtml('all', 'อุปกรณ์ทั้งหมด', C.all)}
+                    ${bwChipHtml('out', 'ยังไม่คืน', C.out, C.out ? goOut : '')}
+                    ${C.over ? bwChipHtml('over', 'เกินกำหนดคืน', C.over, goOut) : ''}
+                    ${bwChipHtml('back', 'คืนแล้ว', C.back)}
                 </div>` : ''}
                 ${mnuSecHeadHtml('fa-layer-group', 'รายการเบิก-ยืม', '', lists.length ? `<button type="button" onclick="bwManageToggle()" class="mnu-btn ${man ? 'mnu-btn-primary' : 'mnu-btn-ghost'}"><i class="fa-solid ${man ? 'fa-check' : 'fa-sliders'}"></i>${man ? 'เสร็จสิ้น' : 'จัดการ'}</button>` : '')}
                 ${man ? '<div class="bw-manbar"><i class="fa-solid fa-circle-info"></i>กด <b>▲ ▼</b> เลื่อนตำแหน่ง • <b>✎</b> แก้ไขชื่อ / ไอคอน • <b>🗑</b> ลบ • แตะการ์ดเพื่อแก้ไข</div>' : ''}
                 ${lists.length ? `<div class="bw-lgrid">${lists.map(card).join('')}
                     <button type="button" class="bw-lc-add" onclick="bwOpenListForm()"><i class="fa-solid fa-plus"></i><span>เพิ่มรายการเบิก-ยืม</span></button></div>` : empty}
                 ${outs.length ? `<section id="bwOutSec" class="mt-6">
-                    ${mnuSecHeadHtml('fa-clock-rotate-left', `ยังไม่คืน (${outs.length})`, '', `<button type="button" onclick="bwCopyOutstanding()" class="mnu-btn mnu-btn-ghost"><i class="fa-regular fa-copy"></i><span class="hidden sm:inline">คัดลอกส่ง LINE</span></button>`)}
+                    ${mnuSecHeadHtml('fa-clock-rotate-left', `ยังไม่คืน (${outs.length})`, '', `${outs.length > 1 ? `<button type="button" onclick="bwSelAllToggle()" class="mnu-btn mnu-btn-ghost"><i class="fa-regular fa-square-check"></i><span class="hidden sm:inline">เลือกทั้งหมด</span></button>` : ''}<button type="button" onclick="bwCopyOutstanding()" class="mnu-btn mnu-btn-ghost"><i class="fa-regular fa-copy"></i><span class="hidden sm:inline">คัดลอกส่ง LINE</span></button>`)}
+                    <div class="bw-qhint"><i class="fa-solid fa-square-check"></i>ติ๊กช่องหน้ารายการที่คืนแล้ว (เลือกได้หลายรายการ) แล้วกด “บันทึกคืน” ด้านล่าง</div>
                     <div class="bw-card ${outs.length > 10 ? 'scroll-10' : ''}"><div class="bw-cl">${outs.map(r => bwCompactRowHtml(r, today, { showList: true })).join('')}</div></div>
                 </section>` : ''}`;
+            bwSelSync();
         }
 
         // ---------- หน้า: รายการภายในหมวด ----------
@@ -28789,49 +28884,130 @@ ${st.leader2Name}
             const L = bwList(id);
             if (!L) { currentRoute = { page: 'borrow', params: {} }; return renderBorrow(app); }
             bwManageCheck('list:' + id);
+            bwSelCheck('list:' + id);
             if ((currentRoute.params || {}).highlightId) { bwUi.filter = 'all'; bwQ = ''; }
             bwCrumbs(L.name);
             const today = todayIso(), recs = bwRecs(id), C = bwCounts(recs, today), man = bwManageOn;
             const f = bwUi.filter;
+            const le = bwLastEdit(id);
             app.innerHTML = `
-                ${bwHeroHtml(L.icon || 'fa-box', escHtml(L.name), `${L.note ? escHtml(L.note) + ' • ' : ''}${L.defLoc ? 'ที่เก็บ: ' + escHtml(L.defLoc) + ' • ' : ''}${bwEditedHtml(bwLastEdit(id), 'light') || 'ยังไม่มีการแก้ไข'}`,
+                ${bwHeroHtml(L.icon || 'fa-box', escHtml(L.name), [L.note ? escHtml(L.note) : '', L.defLoc ? 'ที่เก็บ: ' + escHtml(L.defLoc) : '', le && le.updatedAt ? bwEditedHtml(le, 'light') : ''].filter(Boolean).join(' • '),
                     `<button type="button" onclick="bwOpenRec(null, { listId: '${id}' })" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เบิกอุปกรณ์</button>
-                     <button type="button" onclick="bwOpenImport('${id}')" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-import mr-1.5"></i>นำเข้าไฟล์ / ข้อความ</button>
-                     <button type="button" onclick="bwCopyList('${id}')" class="${RS_BTN_GHOST}"><i class="fa-regular fa-copy mr-1.5"></i>คัดลอกส่ง LINE</button>
-                     <button type="button" onclick="bwExportCsv('${id}')" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-excel mr-1.5"></i>ส่งออก Excel</button>
-                     ${bwEditorChipHtml(true)}`)}
-                <div class="bw-tiles">
-                    ${bwTileHtml('all', 'ทั้งหมด', C.all, "bwSetFilter('all')", f === 'all')}
-                    ${bwTileHtml('out', 'ยังไม่คืน', C.out, "bwSetFilter('out')", f === 'out')}
-                    ${bwTileHtml('over', 'เกินกำหนดคืน', C.over, "bwSetFilter('over')", f === 'over')}
-                    ${bwTileHtml('back', 'คืนแล้ว', C.back, "bwSetFilter('back')", f === 'back')}
-                </div>
-                <div class="bw-bar">
+                     <button type="button" onclick="bwMoreMenu('${id}')" class="${RS_BTN_GHOST}"><i class="fa-solid fa-ellipsis mr-1.5"></i>เพิ่มเติม</button>`)}
+                ${recs.length ? `<div class="bw-bar">
+                    <div class="bw-fchips" role="group" aria-label="ตัวกรอง">
+                        ${bwChipHtml('all', 'ทั้งหมด', C.all, "bwSetFilter('all')", f === 'all')}
+                        ${bwChipHtml('out', 'ยังไม่คืน', C.out, "bwSetFilter('out')", f === 'out')}
+                        ${C.over || f === 'over' ? bwChipHtml('over', 'เกินกำหนด', C.over, "bwSetFilter('over')", f === 'over') : ''}
+                        ${bwChipHtml('back', 'คืนแล้ว', C.back, "bwSetFilter('back')", f === 'back')}
+                    </div>
                     <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="search" id="bwSearch" value="${escHtml(bwQ)}" oninput="bwSetQ(this.value)" placeholder="ค้นหา หมายเลขเครื่อง / ชื่อ / หน่วย / ที่เก็บ" autocomplete="off">
+                        <input type="search" id="bwSearch" value="${escHtml(bwQ)}" oninput="bwSetQ(this.value)" placeholder="ค้นหา หมายเลข / ชื่อ / ที่เก็บ" autocomplete="off">
                         <button type="button" id="bwSearchX" class="${bwQ ? '' : 'bw-hide'}" onclick="const i = document.getElementById('bwSearch'); i.value = ''; bwSetQ(''); i.focus()" aria-label="ล้างคำค้น"><i class="fa-solid fa-xmark"></i></button></div>
                     <div class="rs-seg bw-views" role="group" aria-label="รูปแบบการแสดงผล">${Object.keys(BW_VIEWS).map(k => `<button type="button" onclick="bwSetView('${k}')" class="${bwUi.view === k ? 'on' : ''}" title="แสดงแบบ${BW_VIEWS[k].label}"><i class="fa-solid ${BW_VIEWS[k].icon}"></i><span>${BW_VIEWS[k].label}</span></button>`).join('')}</div>
-                    <button type="button" onclick="bwManageToggle()" class="mnu-btn ${man ? 'mnu-btn-primary' : 'mnu-btn-ghost'} bw-man-btn"><i class="fa-solid ${man ? 'fa-check' : 'fa-screwdriver-wrench'}"></i>${man ? 'เสร็จสิ้น' : 'จัดการอุปกรณ์'}</button>
-                </div>
+                </div>` : ''}
                 ${man ? `<div class="bw-manbar"><span><i class="fa-solid fa-circle-info"></i>กด <b>▲ ▼</b> เลื่อนตำแหน่ง • <b>✎</b> แก้ไข • <b>🗑</b> ลบ</span>
                     <span class="bw-manbar-r">เรียงอัตโนมัติ:
                         <button type="button" onclick="bwRecSort('${id}', 'serial')">หมายเลขเครื่อง</button>
                         <button type="button" onclick="bwRecSort('${id}', 'date')">วันที่เบิก</button>
                         <button type="button" onclick="bwRecSort('${id}', 'status')">ยังไม่คืนก่อน</button>
-                        <button type="button" onclick="bwOpenRec(null, { listId: '${id}' })" class="add"><i class="fa-solid fa-plus"></i>เพิ่มอุปกรณ์</button>
-                        <button type="button" onclick="bwOpenListForm('${id}')"><i class="fa-solid fa-pen"></i>แก้ไขชื่อรายการ</button></span></div>` : ''}
+                        <button type="button" onclick="bwOpenListForm('${id}')"><i class="fa-solid fa-pen"></i>แก้ไขชื่อรายการ</button>
+                        <button type="button" onclick="bwManageToggle()" class="add"><i class="fa-solid fa-check"></i>เสร็จสิ้น</button></span></div>` : ''}
                 <div id="bwResults"></div>`;
             bwRefreshResults();
+        }
+        // เครื่องมือเพิ่มเติมของหน้ารายการ (รวมปุ่มไว้ที่เดียว — หน้าหลักดูไม่รก)
+        function bwMoreMenu(id) {
+            const L = bwList(id); if (!L) return;
+            const ed = bwEditor();
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i></span><div><b>${escHtml(L.name)}</b><small>เครื่องมือเพิ่มเติม</small></div></div>
+                <div class="bwp-menu">
+                    <button type="button" onclick="bwPopClose(); bwOpenImport('${id}')"><i class="fa-solid fa-file-import"></i><span><b>นำเข้าไฟล์ / ข้อความ</b><small>Excel / CSV / วางข้อความ — แยกลงตารางให้อัตโนมัติ</small></span></button>
+                    <button type="button" onclick="bwPopClose(); bwCopyList('${id}')"><i class="fa-regular fa-copy"></i><span><b>คัดลอกส่ง LINE</b><small>รายการที่แสดงอยู่ (ตามตัวกรอง / คำค้น)</small></span></button>
+                    <button type="button" onclick="bwPopClose(); bwExportCsv('${id}')"><i class="fa-solid fa-file-excel"></i><span><b>ส่งออก Excel</b><small>ไฟล์ CSV — นำเข้ากลับได้</small></span></button>
+                    <button type="button" onclick="bwPopClose(); if (!bwManageOn) bwManageToggle()"><i class="fa-solid fa-screwdriver-wrench"></i><span><b>จัดการอุปกรณ์</b><small>เลื่อนตำแหน่ง / เรียงอัตโนมัติ / ลบ</small></span></button>
+                    <button type="button" onclick="bwPopClose(); bwOpenListForm('${id}')"><i class="fa-solid fa-pen"></i><span><b>แก้ไขชื่อรายการ</b><small>ชื่อ / ไอคอน / ที่เก็บเริ่มต้น</small></span></button>
+                    <button type="button" onclick="editEditorPick()"><i class="fa-solid fa-user-pen"></i><span><b>ผู้แก้ไขบนเครื่องนี้</b><small>${ed ? escHtml(ed) : 'ยังไม่ระบุ (ไม่บังคับ)'}</small></span></button>
+                </div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>`);
         }
         function bwSetFilter(k) { bwUi.filter = bwUi.filter === k && k !== 'all' ? 'all' : k; bwUiSave(); render(); }
         function bwSetView(k) { bwUi.view = k; bwUiSave(); render(); }
         function bwSetQ(v) { bwQ = String(v || ''); const x = document.getElementById('bwSearchX'); if (x) x.classList.toggle('bw-hide', !bwQ); bwRefreshResults(); }
         function bwRowClick(e, id) {
             if (e && e.target && e.target.closest('button, a, input, label')) return;
+            if (bwSel.size && !bwManageOn) return bwSelToggle(id); // กำลังเลือกอยู่ → แตะแถว = เลือก / ไม่เลือก
             bwOpenRec(id);
         }
+
+        // ---------- v2.45.0: ติ๊กเลือกหลายรายการ → แถบยืนยันด้านล่าง ----------
+        //  ช่องติ๊ก = สถานะ "คืนแล้ว" ที่จะเป็นหลังยืนยัน: ติ๊กรายการที่ยังไม่คืน = เลือกเพื่อบันทึกคืน • เอาติ๊กออกจากรายการที่คืนแล้ว = เลือกเพื่อยกเลิกสถานะคืน
+        function bwSelCheck(key) { if (bwSelPage !== key) { bwSel.clear(); bwSelPage = key; } }
+        function bwSelToggle(id) {
+            if (!bwRec(id)) return;
+            if (bwSel.has(id)) bwSel.delete(id); else bwSel.add(id);
+            bwSelPaint(id); bwSelSync();
+        }
+        function bwSelPaint(id) {
+            const r = bwRec(id), on = bwSel.has(id);
+            document.querySelectorAll(`[data-bw-id="${id}"]`).forEach(el => {
+                el.classList.toggle('bw-sel', on);
+                const lab = el.querySelector('.bw-chk'); if (lab) lab.classList.toggle('pend', on);
+                const c = el.querySelector('.bw-chk input'); if (c && r) c.checked = !!r.returned !== on;
+            });
+        }
+        function bwSelClear() { const ids = [...bwSel]; bwSel.clear(); ids.forEach(bwSelPaint); bwSelSync(); }
+        function bwSelAllToggle() {
+            const pool = bwSelPool.filter(id => bwRec(id));
+            if (!pool.length) return;
+            const all = pool.every(id => bwSel.has(id));
+            pool.forEach(id => { if (all) bwSel.delete(id); else bwSel.add(id); bwSelPaint(id); });
+            bwSelSync();
+        }
+        function bwSelRecs() { return [...bwSel].map(bwRec).filter(Boolean); }
+        function bwSelSync() {
+            const onPage = /^borrow/.test((currentRoute || {}).page || '');
+            if (!onPage && bwSel.size) { bwSel.clear(); bwSelPage = ''; }
+            [...bwSel].forEach(id => { if (!bwRec(id)) bwSel.delete(id); });
+            const pool = bwSelPool.filter(id => bwRec(id));
+            document.querySelectorAll('[data-bw-selall]').forEach(c => { c.checked = !!pool.length && pool.every(id => bwSel.has(id)); });
+            let bar = document.getElementById('bwSelBar');
+            if (!onPage || !bwSel.size) { if (bar) bar.classList.add('bw-hide'); document.body.classList.remove('bw-sel-on'); return; }
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'bwSelBar'; bar.className = 'bw-selbar bw-hide'; bar.setAttribute('data-noswipe', '');
+                bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'รายการที่เลือก');
+                document.body.appendChild(bar);
+            }
+            const recs = bwSelRecs(), toRet = recs.filter(r => !r.returned), toUndo = recs.filter(r => r.returned);
+            const one = recs.length === 1 ? recs[0] : null;
+            bar.innerHTML = `<div class="bw-selbar-in">
+                <span class="bw-selbar-n"><b>เลือก ${recs.length} รายการ</b><small>${recs.slice(0, 5).map(r => escHtml(r.serial || bwNick(r) || '-')).join(', ')}${recs.length > 5 ? ' …' : ''}</small></span>
+                <div class="bw-selbar-b">
+                    ${one ? `<button type="button" class="ghost" onclick="bwSelEdit()" title="ดู / แก้ไขรายละเอียด"><i class="fa-solid fa-pen"></i><span>แก้ไข</span></button>` : ''}
+                    ${one && one.returned ? `<button type="button" class="ghost" onclick="bwSelReBorrow()" title="เบิกหมายเลขเครื่องนี้อีกครั้ง"><i class="fa-solid fa-rotate-right"></i><span>เบิกอีกครั้ง</span></button>` : ''}
+                    ${toUndo.length ? `<button type="button" class="ghost" onclick="bwSelUndo()"><i class="fa-solid fa-arrow-rotate-left"></i><span>ยกเลิกคืน ${toUndo.length}</span></button>` : ''}
+                    ${toRet.length ? `<button type="button" class="pri" onclick="bwSelReturn()"><i class="fa-solid fa-circle-check"></i><span>บันทึกคืน ${toRet.length}</span></button>` : ''}
+                    <button type="button" class="x" onclick="bwSelClear()" title="ล้างที่เลือก (Esc)" aria-label="ล้างที่เลือก"><i class="fa-solid fa-xmark"></i></button>
+                </div></div>`;
+            bar.classList.remove('bw-hide');
+            document.body.classList.add('bw-sel-on');
+        }
+        function bwSelEdit() { const r = bwSelRecs()[0]; if (!r) return; bwSelClear(); bwOpenRec(r.id); }
+        function bwSelReBorrow() { const r = bwSelRecs()[0]; if (!r) return; bwSelClear(); bwReBorrow(r.id); }
+        function bwSelReturn() { const ids = bwSelRecs().filter(r => !r.returned).map(r => r.id); if (ids.length) bwOpenReturn(ids); }
+        function bwSelUndo() {
+            const recs = bwSelRecs().filter(r => r.returned); if (!recs.length) return;
+            bwConfirm('ยกเลิกสถานะ “คืนแล้ว”', `${recs.length} รายการ: ${recs.slice(0, 6).map(r => r.serial || bwName(r) || '-').join(', ')}${recs.length > 6 ? ' …' : ''} • เปลี่ยนกลับเป็น “ยังไม่คืน” ใช่หรือไม่?`, 'ยกเลิกสถานะคืน', () => bwNeedEditor(() => {
+                recs.forEach(r => { bwUndoReturn(r.id, true); bwSel.delete(r.id); });
+                saveDB(); render();
+                showStatusPopup('เปลี่ยนเป็นยังไม่คืนแล้ว', `${recs.length} รายการ`, 'edit', 1500);
+            }));
+        }
+
         function bwChkHtml(r) {
-            return `<label class="bw-chk" onclick="event.stopPropagation()" title="${r.returned ? 'คืนแล้ว — แตะเพื่อยกเลิก' : 'แตะเมื่อคืนแล้ว'}"><input type="checkbox" ${r.returned ? 'checked' : ''} onclick="event.preventDefault(); bwOpenReturn('${r.id}')" aria-label="คืนแล้ว"><span><i class="fa-solid fa-check"></i></span></label>`;
+            const sel = bwSel.has(r.id);
+            return `<label class="bw-chk ${sel ? 'pend' : ''}" onclick="event.stopPropagation()" title="${r.returned ? 'คืนแล้ว — เอาติ๊กออกเพื่อเลือกยกเลิกสถานะคืน' : 'ติ๊กเพื่อเลือก (เลือกได้หลายรายการ) แล้วกด “บันทึกคืน”'}"><input type="checkbox" ${!!r.returned !== sel ? 'checked' : ''} onchange="bwSelToggle('${r.id}')" aria-label="เลือก ${escHtml(r.serial || bwName(r) || '')}"><span><i class="fa-solid fa-check"></i></span></label>`;
         }
         function bwActHtml(r, i, n) {
             return `<div class="bw-act" onclick="event.stopPropagation()">
@@ -28840,27 +29016,35 @@ ${st.leader2Name}
                 <button type="button" onclick="bwOpenRec('${r.id}')" title="แก้ไข" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="del" onclick="bwDelRec('${r.id}')" title="ลบ" aria-label="ลบ"><i class="fa-solid fa-trash-can"></i></button></div>`;
         }
+        function bwSnHtml(r) { return r.serial ? `<b class="bw-sn">${escHtml(r.serial)}</b>` : '<b class="bw-sn none">ไม่ระบุหมายเลข</b>'; }
         function bwWhoHtml(r) {
-            const p = bwPerson(r.pid), nick = p ? bwStr(p.nickname) : '';
-            return `<span class="bw-who"><b>${escHtml(bwName(r) || '-')}</b>${nick ? ` <small>(${escHtml(nick)})</small>` : ''}${r.ext ? `<span class="bw-ext"><i class="fa-solid fa-building-shield"></i>นอกหน่วย${r.unit ? ': ' + escHtml(r.unit) : ''}</span>` : ''}</span>`;
+            const p = bwPerson(r.pid), nick = p ? bwStr(p.nickname) : '', name = bwName(r);
+            if (!name) return '<span class="bw-who mut">ไม่ระบุผู้เบิก</span>';
+            return `<span class="bw-who"><b>${escHtml(name)}</b>${nick ? ` <small>(${escHtml(nick)})</small>` : ''}${r.ext ? `<span class="bw-ext"><i class="fa-solid fa-building-shield"></i>นอกหน่วย${r.unit ? ': ' + escHtml(r.unit) : ''}</span>` : ''}</span>`;
         }
+        // สถานะการคืน (คอลัมน์เดียว: คืนแล้ว / เกินกำหนด / กำหนดคืน / ยืมอยู่)
         function bwDueHtml(r, today) {
-            if (r.returned) return `<span class="bw-d ok"><i class="fa-solid fa-circle-check"></i>${fmtThaiDMY(r.returnedOn)}</span>${r.returnDate && r.returnDate !== r.returnedOn ? `<small class="bw-d-s">กำหนด ${fmtThaiDMY(r.returnDate)}</small>` : ''}`;
-            if (!r.returnDate) return '<span class="bw-d mut">ไม่กำหนด</span>';
+            if (r.returned) {
+                const by = r.returnedBy && r.returnedBy !== bwName(r) ? 'ผู้คืน ' + r.returnedBy : '';
+                const sub = [by, r.receivedBy ? 'รับคืน: ' + r.receivedBy : ''].filter(Boolean).join(' • ');
+                return `<span class="bw-d ok"><i class="fa-solid fa-circle-check"></i>คืน ${r.returnedOn ? fmtThaiDMY(r.returnedOn) : 'แล้ว'}</span>${sub ? `<small class="bw-d-s">${escHtml(sub)}</small>` : ''}`;
+            }
+            if (!r.returnDate) return '<span class="bw-d mut">ยืมอยู่</span>';
             const d = bwDayDiff(today, r.returnDate);
-            return `<span class="bw-d ${d < 0 ? 'over' : ''}">${fmtThaiDMY(r.returnDate)}</span>${d < 0 ? `<small class="bw-d-s over">เกิน ${-d} วัน</small>` : d === 0 ? '<small class="bw-d-s soon">ครบกำหนดวันนี้</small>' : d <= 2 ? `<small class="bw-d-s soon">อีก ${d} วัน</small>` : ''}`;
+            if (d < 0) return `<span class="bw-d over"><i class="fa-solid fa-triangle-exclamation"></i>เกิน ${-d} วัน</span><small class="bw-d-s">กำหนด ${fmtThaiDMY(r.returnDate)}</small>`;
+            return `<span class="bw-d">กำหนด ${fmtThaiDMY(r.returnDate)}</span>${d === 0 ? '<small class="bw-d-s soon">ครบกำหนดวันนี้</small>' : d <= 2 ? `<small class="bw-d-s soon">อีก ${d} วัน</small>` : ''}`;
         }
         function bwCompactRowHtml(r, today, o = {}) {
             const st = bwStatus(r, today), L = o.showList ? bwList(r.listId) : null;
-            return `<div id="bw-row-${r.id}" class="bw-cl-it st-${st}" onclick="bwRowClick(event, '${r.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)bwOpenRec('${r.id}')">
+            const due = r.returned ? `<span class="ok">คืน ${r.returnedOn ? fmtThaiDMY(r.returnedOn) : 'แล้ว'}${r.receivedBy ? ` • รับคืน: ${escHtml(r.receivedBy)}` : ''}</span>`
+                : r.returnDate ? `กำหนดคืน ${fmtThaiDMY(r.returnDate)}${st === 'over' ? ` <b class="over">เกิน ${-bwDayDiff(today, r.returnDate)} วัน</b>` : ''}` : '';
+            return `<div id="bw-row-${r.id}" data-bw-id="${r.id}" class="bw-cl-it st-${st} ${bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="bwRowClick(event, '${r.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)bwOpenRec('${r.id}')">
                 ${bwChkHtml(r)}
                 <div class="bw-cl-m">
-                    <div class="bw-cl-t">${L ? `<span class="bw-cl-l"><i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i>${escHtml(L.name)}</span>` : ''}<b class="bw-sn">${escHtml(r.serial || '-')}</b>${bwPillHtml(st)}</div>
-                    <div class="bw-cl-s">${bwWhoHtml(r)}</div>
-                    <div class="bw-cl-d">เบิก ${fmtThaiDMY(r.borrowDate)} → ${r.returned ? `คืน ${fmtThaiDMY(r.returnedOn)}${r.receivedBy ? ` (รับคืน: ${escHtml(r.receivedBy)})` : ''}` : r.returnDate ? `กำหนดคืน ${fmtThaiDMY(r.returnDate)}${st === 'over' ? ` <b class="over">เกิน ${-bwDayDiff(today, r.returnDate)} วัน</b>` : ''}` : 'ไม่กำหนดวันคืน'}${r.location ? ` • <i class="fa-solid fa-warehouse"></i> ${escHtml(r.location)}` : ''}</div>
-                    ${o.edited !== false ? `<div class="bw-cl-e">${bwEditedHtml(r)}</div>` : ''}
+                    <div class="bw-cl-t">${L ? `<span class="bw-cl-l"><i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i>${escHtml(L.name)}</span>` : ''}${bwSnHtml(r)}<span class="bw-cl-s">${bwWhoHtml(r)}</span></div>
+                    <div class="bw-cl-d">เบิก ${r.borrowDate ? fmtThaiDMY(r.borrowDate) : '-'}${due ? ' • ' + due : ''}${r.location ? ` • ${escHtml(r.location)}` : ''}</div>
                 </div>
-                ${o.man ? bwActHtml(r, o.i, o.n) : '<i class="fa-solid fa-chevron-right bw-cl-go"></i>'}
+                ${o.man ? bwActHtml(r, o.i, o.n) : ''}
             </div>`;
         }
         function bwRefreshResults() {
@@ -28869,6 +29053,7 @@ ${st.leader2Name}
             const today = todayIso(), all = bwRecs(id), man = bwManageOn;
             const vis = all.filter(r => bwMatchFilter(r, bwUi.filter, today) && bwMatchQ(r, bwQ));
             bwLastVis = vis.map(r => r.id);
+            bwSelPool = vis.filter(r => !r.returned).map(r => r.id);
             const n = vis.length;
             if (!all.length) {
                 box.innerHTML = `<div class="bw-empty">
@@ -28876,58 +29061,48 @@ ${st.leader2Name}
                     <span>กรอกข้อมูลทีละรายการ หรือนำเข้าจากไฟล์ Excel / ข้อความ (ระบบแยกลงตารางให้อัตโนมัติ)</span>
                     <div class="bw-sugs"><button type="button" onclick="bwOpenRec(null, { listId: '${id}' })" class="pri"><i class="fa-solid fa-plus"></i>เบิกอุปกรณ์</button>
                     <button type="button" onclick="bwOpenImport('${id}')"><i class="fa-solid fa-file-import"></i>นำเข้าไฟล์ / ข้อความ</button></div></div>`;
+                bwSelSync();
                 return;
             }
             if (!n) {
                 box.innerHTML = `<div class="bw-empty sm"><i class="fa-solid fa-filter-circle-xmark"></i><b>ไม่พบรายการ</b><span>${bwQ ? `คำค้น “${escHtml(bwQ)}” • ` : ''}ตัวกรอง: ${BW_FILTERS[bwUi.filter]}</span>
                     <div class="bw-sugs"><button type="button" onclick="bwQ=''; bwSetFilter('all')"><i class="fa-solid fa-rotate-left"></i>แสดงทั้งหมด</button></div></div>`;
+                bwSelSync();
                 return;
             }
+            const selAll = bwSelPool.length > 1 ? `<label class="bw-chk sm" onclick="event.stopPropagation()" title="เลือกทุกรายการที่ยังไม่คืน"><input type="checkbox" data-bw-selall onchange="bwSelAllToggle()" aria-label="เลือกทุกรายการที่ยังไม่คืน"><span><i class="fa-solid fa-check"></i></span></label>` : '';
             let html = '';
             if (bwUi.view === 'quick') {
-                html = `<div class="bw-qhint"><i class="fa-solid fa-hand-pointer"></i>${man ? 'โหมดจัดการ: แตะช่องเพื่อแก้ไข' : 'แตะช่องที่ยังไม่คืนเพื่อบันทึกการคืน • แตะช่องที่คืนแล้วเพื่อเบิกอีกครั้ง / ยกเลิก'}</div>
+                html = `<div class="bw-qhint"><i class="fa-solid fa-hand-pointer"></i>${man ? 'โหมดจัดการ: แตะช่องเพื่อแก้ไข' : 'แตะช่องเพื่อเลือก (เลือกได้หลายช่อง) แล้วกด “บันทึกคืน” ด้านล่าง • ช่องที่คืนแล้ว = ยกเลิกคืน / เบิกอีกครั้ง'}</div>
                     <div class="bw-qgrid">${vis.map(r => {
                         const st = bwStatus(r, today);
-                        return `<button type="button" id="bw-row-${r.id}" class="bw-q st-${st}" onclick="${man ? `bwOpenRec('${r.id}')` : `bwQuickTap('${r.id}')`}" title="${escHtml(`${r.serial} — ${bwName(r)}`)}">
+                        return `<button type="button" id="bw-row-${r.id}" data-bw-id="${r.id}" class="bw-q st-${st} ${bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="${man ? `bwOpenRec('${r.id}')` : `bwSelToggle('${r.id}')`}" title="${escHtml(`${r.serial || '-'} — ${bwName(r) || '-'}`)}">
                             <span class="sn">${escHtml(r.serial || '-')}</span><span class="nm">${escHtml(bwNick(r) || '-')}</span>
-                            <span class="dd"><i class="fa-solid ${BW_ST[st].icon}"></i>${st === 'back' ? fmtThaiDMY(r.returnedOn) : st === 'over' ? `เกิน ${-bwDayDiff(today, r.returnDate)} วัน` : r.returnDate ? 'คืน ' + fmtThaiDMY(r.returnDate) : 'ยืมอยู่'}</span></button>`;
+                            <span class="dd"><i class="fa-solid ${BW_ST[st].icon}"></i>${st === 'back' ? (r.returnedOn ? fmtThaiDMY(r.returnedOn) : 'คืนแล้ว') : st === 'over' ? `เกิน ${-bwDayDiff(today, r.returnDate)} วัน` : r.returnDate ? 'คืน ' + fmtThaiDMY(r.returnDate) : 'ยืมอยู่'}</span></button>`;
                     }).join('')}</div>`;
             } else if (bwUi.view === 'compact') {
-                html = `<div class="bw-card ${n > 10 ? 'scroll-10' : ''}"><div class="bw-cl">${vis.map((r, i) => bwCompactRowHtml(r, today, { man, i, n, edited: false })).join('')}</div></div>`;
+                html = `${selAll ? `<div class="bw-selall-row">${selAll}<span>เลือกทุกรายการที่ยังไม่คืน (${bwSelPool.length})</span></div>` : ''}
+                    <div class="bw-card ${n > 10 ? 'scroll-10' : ''}"><div class="bw-cl">${vis.map((r, i) => bwCompactRowHtml(r, today, { man, i, n })).join('')}</div></div>`;
             } else {
+                const hasMore = vis.some(r => r.location || r.note);
                 html = `<div class="bw-card"><div class="bw-tbl-wrap ${n > 10 ? 'scroll-10' : ''}"><table class="bw-tbl">
-                    <thead><tr><th class="c-chk">คืนแล้ว</th><th>#</th><th class="l">หมายเลขเครื่อง</th><th class="l">ผู้เบิก</th><th>วันที่เบิก</th><th>วันที่คืน</th><th class="l">สถานที่จัดเก็บ</th><th class="l">หมายเหตุ</th><th class="l">ผู้คืน / ผู้รับคืน</th><th class="l">แก้ไขล่าสุด</th>${man ? '<th>จัดการ</th>' : ''}</tr></thead>
+                    <thead><tr><th class="c-chk">${selAll || 'คืน'}</th><th class="c-no">#</th><th class="l">หมายเลขเครื่อง</th><th class="l">ผู้เบิก</th><th>วันที่เบิก</th><th class="l">การคืน</th>${hasMore ? '<th class="l">ที่เก็บ / หมายเหตุ</th>' : ''}${man ? '<th>จัดการ</th>' : ''}</tr></thead>
                     <tbody>${vis.map((r, i) => {
                         const st = bwStatus(r, today);
-                        return `<tr id="bw-row-${r.id}" class="st-${st}" onclick="bwRowClick(event, '${r.id}')">
+                        return `<tr id="bw-row-${r.id}" data-bw-id="${r.id}" class="st-${st} ${bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="bwRowClick(event, '${r.id}')">
                             <td class="c-chk">${bwChkHtml(r)}</td>
                             <td class="c-no">${i + 1}</td>
-                            <td class="l"><b class="bw-sn">${escHtml(r.serial || '-')}</b><div>${bwPillHtml(st)}</div></td>
+                            <td class="l">${bwSnHtml(r)}</td>
                             <td class="l">${bwWhoHtml(r)}</td>
-                            <td class="nw">${fmtThaiDMY(r.borrowDate)}<small class="bw-d-s">${weekdayShort(r.borrowDate)}</small></td>
-                            <td class="nw">${bwDueHtml(r, today)}</td>
-                            <td class="l">${escHtml(r.location || '-')}</td>
-                            <td class="l c-note">${escHtml(r.note || '-')}</td>
-                            <td class="l c-ret">${r.returned ? `<div><span>คืน:</span> ${escHtml(r.returnedBy || '-')}</div><div><span>รับ:</span> ${escHtml(r.receivedBy || '-')}</div>${r.returnNote ? `<small>${escHtml(r.returnNote)}</small>` : ''}` : '<span class="mut">-</span>'}</td>
-                            <td class="l">${bwEditedHtml(r, 'col')}</td>
+                            <td class="nw">${r.borrowDate ? fmtThaiDMY(r.borrowDate) : '-'}</td>
+                            <td class="l nw" ${r.returnNote ? `title="${escHtml('หมายเหตุการคืน: ' + r.returnNote)}"` : ''}>${bwDueHtml(r, today)}</td>
+                            ${hasMore ? `<td class="l c-note">${escHtml(r.location || '')}${r.note ? `<small>${escHtml(r.note)}</small>` : ''}</td>` : ''}
                             ${man ? `<td>${bwActHtml(r, i, n)}</td>` : ''}
                         </tr>`;
                     }).join('')}</tbody></table></div></div>`;
             }
             box.innerHTML = html + `<div class="bw-foot">แสดง ${n} จาก ${all.length} รายการ${bwUi.filter !== 'all' ? ` • ตัวกรอง: ${BW_FILTERS[bwUi.filter]}` : ''}${bwQ ? ` • ค้นหา “${escHtml(bwQ)}”` : ''}</div>`;
-        }
-        // แบบด่วน: แตะช่อง
-        function bwQuickTap(id) {
-            const r = bwRec(id); if (!r) return;
-            if (!r.returned) return bwOpenReturn(id);
-            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic green"><i class="fa-solid fa-circle-check"></i></span><div><b>${escHtml(r.serial)} — คืนแล้ว</b>
-                    <small>ผู้เบิก ${escHtml(bwName(r))} • คืน ${fmtThaiDMY(r.returnedOn)}${r.returnedBy ? ' โดย ' + escHtml(r.returnedBy) : ''}${r.receivedBy ? ' • รับคืน: ' + escHtml(r.receivedBy) : ''}</small></div></div>
-                <div class="bwp-menu">
-                    <button type="button" onclick="bwPopClose(); bwReBorrow('${id}')"><i class="fa-solid fa-rotate-right"></i><span><b>เบิกอีกครั้ง</b><small>สร้างรายการเบิกใหม่ของหมายเลขเครื่องนี้</small></span></button>
-                    <button type="button" onclick="bwPopClose(); bwNeedEditor(() => bwUndoReturn('${id}'))"><i class="fa-solid fa-arrow-rotate-left"></i><span><b>ยกเลิกสถานะคืนแล้ว</b><small>เปลี่ยนกลับเป็นยังไม่คืน</small></span></button>
-                    <button type="button" onclick="bwPopClose(); bwOpenRec('${id}')"><i class="fa-solid fa-pen"></i><span><b>ดู / แก้ไขรายละเอียด</b><small>ประวัติการแก้ไข และประวัติหมายเลขเครื่อง</small></span></button>
-                </div>
-                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>`);
+            bwSelSync();
         }
         function bwReBorrow(id) {
             const r = bwRec(id); if (!r) return;
@@ -28942,7 +29117,7 @@ ${st.leader2Name}
             const v = L || { name: sg ? sg.name : '', icon: sg ? sg.icon : 'fa-box', note: '', defLoc: '' };
             openModal(L ? 'แก้ไขรายการเบิก-ยืม' : 'เพิ่มรายการเบิก-ยืม', `
                 <div class="bwf">
-                    <div><label class="bwf-l">เป็นรายการเบิก-ยืมอะไร <i class="req">*</i></label>
+                    <div><label class="bwf-l">เป็นรายการเบิก-ยืมอะไร</label>
                         <input type="text" id="bwl_name" value="${escHtml(v.name)}" class="bw-inp lg" placeholder="เช่น วิทยุสื่อสาร, อาวุธปืน, เสื้อเกราะ" maxlength="60">
                         ${L ? '' : `<div class="bw-sugs sm">${BW_SUGGEST.map(s => `<button type="button" onclick="document.getElementById('bwl_name').value='${s.name}'; bwlPickIcon('${s.icon}')"><i class="fa-solid ${s.icon}"></i>${s.name}</button>`).join('')}</div>`}</div>
                     <div><label class="bwf-l">ไอคอน</label><input type="hidden" id="bwl_icon" value="${escHtml(v.icon || 'fa-box')}">
@@ -28963,9 +29138,11 @@ ${st.leader2Name}
         }
         function bwSubmitList() {
             const ctx = currentModalContext || {};
-            const name = bwStr(fv('bwl_name')).slice(0, 60);
-            if (!name) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุว่าเป็นรายการเบิก-ยืมอะไร', 'edit', 2000); return; }
-            if (bwLists().some(l => l.id !== ctx.id && l.name.replace(/\s+/g, '') === name.replace(/\s+/g, ''))) { showStatusPopup('ชื่อซ้ำ', `มีรายการ “${name}” อยู่แล้ว`, 'edit', 2200); return; }
+            let name = bwStr(fv('bwl_name')).slice(0, 60);
+            // v2.45.0: ไม่บังคับใส่ชื่อ — เว้นว่าง = ชื่อเดิม / ตั้งชื่อให้อัตโนมัติ
+            const taken = n => bwLists().some(l => l.id !== ctx.id && l.name.replace(/\s+/g, '') === n.replace(/\s+/g, ''));
+            if (!name) { const old = ctx.id ? bwList(ctx.id) : null; if (old) name = old.name; else { let k = bwLists().length + 1; do { name = `รายการเบิก-ยืม ${k++}`; } while (taken(name)); } }
+            if (taken(name)) { showStatusPopup('ชื่อซ้ำ', `มีรายการ “${name}” อยู่แล้ว`, 'edit', 2200); return; }
             bwNeedEditor(() => {
                 const fields = { name, icon: fv('bwl_icon') || 'fa-box', defLoc: bwStr(fv('bwl_loc')), note: bwStr(fv('bwl_note')) };
                 let L = ctx.id ? bwList(ctx.id) : null;
@@ -29065,9 +29242,9 @@ ${st.leader2Name}
                     ${added ? `<div class="bwf-ok"><i class="fa-solid fa-circle-check"></i>บันทึกแล้ว: ${added.map(escHtml).join(', ')} — กรอกรายการถัดไปได้เลย</div>` : ''}
                     <div class="bwf-2">
                         <div><label class="bwf-l">รายการเบิก-ยืม</label><select id="bw_list" class="bw-inp" onchange="bwSerialCheck()">${lists.map(l => `<option value="${l.id}" ${l.id === L.id ? 'selected' : ''}>${escHtml(l.name)}</option>`).join('')}</select></div>
-                        <div><label class="bwf-l">หมายเลขเครื่อง <i class="req">*</i></label>
+                        <div><label class="bwf-l">หมายเลขเครื่อง</label>
                             <input type="text" id="bw_serial" value="${escHtml(v.serial || '')}" class="bw-inp lg" list="bw_serial_dl" oninput="bwSerialCheck()" placeholder="เช่น 123456 / HT-01" autocomplete="off">
-                            ${r ? '' : '<div class="bwf-h">ใส่หลายหมายเลขพร้อมกันได้ คั่นด้วย , (ผู้เบิกและวันที่เดียวกัน)</div>'}
+                            ${r ? '' : '<div class="bwf-h">ใส่หลายหมายเลขพร้อมกันได้ คั่นด้วย , • ไม่มีหมายเลขเว้นว่างได้</div>'}
                             <div id="bw_serial_warn"></div></div>
                     </div>
                     <div class="bwf-2">
@@ -29076,7 +29253,7 @@ ${st.leader2Name}
                             <div class="bw-quick">${[[1, '+1 วัน'], [3, '+3 วัน'], [7, '+7 วัน'], [30, '+30 วัน']].map(([n, t]) => `<button type="button" onclick="bwRdQuick(${n})">${t}</button>`).join('')}</div>
                             <div id="bw_rd_hint" class="bwf-h"></div></div>
                     </div>
-                    <div><label class="bwf-l">ชื่อผู้เบิก <i class="req">*</i></label>${bwPfHtml('bwb', { pid: v.pid, name: v.name, ext: v.ext, unit: v.unit }, { ext: true, add: true, hint: 'ค้นหาจากข้อมูลกำลังพล — ไม่มีในรายชื่อพิมพ์ชื่อได้เลย / บุคคลนอกหน่วยติ๊กด้านล่าง' })}</div>
+                    <div><label class="bwf-l">ชื่อผู้เบิก</label>${bwPfHtml('bwb', { pid: v.pid, name: v.name, ext: v.ext, unit: v.unit }, { ext: true, add: true, hint: 'ค้นหาจากข้อมูลกำลังพล — ไม่มีในรายชื่อพิมพ์ชื่อได้เลย / บุคคลนอกหน่วยติ๊กด้านล่าง' })}</div>
                     <div class="bwf-2">
                         <div><label class="bwf-l">สถานที่จัดเก็บ</label><input type="text" id="bw_loc" value="${escHtml(v.location || '')}" class="bw-inp" list="bw_loc_dl" placeholder="เช่น คลังอาวุธ / ตู้ 2"></div>
                         <div><label class="bwf-l">หมายเหตุ</label><input type="text" id="bw_note" value="${escHtml(v.note || '')}" class="bw-inp" placeholder="เช่น พร้อมแบตเตอรี่ 2 ก้อน"></div>
@@ -29103,7 +29280,7 @@ ${st.leader2Name}
                             ${r.returned ? `<button type="button" onclick="bwReBorrow('${r.id}')"><i class="fa-solid fa-rotate-right"></i>เบิกอีกครั้ง</button>` : ''}
                             <button type="button" class="bwf-del" onclick="bwDelRec('${r.id}')"><i class="fa-solid fa-trash-can"></i>ลบรายการนี้</button></div>
                     </div>` : ''}
-                    <div class="bwf-who">${bwEditorChipHtml()}<span>บันทึกเวลาแก้ไขและชื่อผู้แก้ไขอัตโนมัติ</span></div>
+                    <div class="bwf-who">${bwEditorChipHtml()}<span>ทุกช่องไม่บังคับ — กรอกเท่าที่มี แก้ไขเพิ่มภายหลังได้</span></div>
                     ${bwDatalist('bw_serial_dl', listRecs.map(x => x.serial))}
                     ${bwDatalist('bw_loc_dl', [L.defLoc, ...allLive.map(x => x.location)])}
                     ${bwDatalist('bw_unit_dl', allLive.filter(x => x.ext).map(x => x.unit))}
@@ -29140,18 +29317,17 @@ ${st.leader2Name}
             const listId = fv('bw_list');
             if (!bwList(listId)) { showStatusPopup('ไม่พบรายการ', 'กรุณาเลือกรายการเบิก-ยืม', 'edit', 2000); return; }
             const raw = fv('bw_serial');
-            const serials = ctx.id ? [bwStr(raw)].filter(Boolean) : [...new Set(raw.split(/[,;\n]+/).map(bwStr).filter(Boolean))];
-            if (!serials.length) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุหมายเลขเครื่อง', 'edit', 2000); const i = document.getElementById('bw_serial'); if (i) i.focus(); return; }
+            // v2.45.0: ไม่บังคับใส่ข้อมูล — หมายเลขเครื่อง / ผู้เบิก เว้นว่างได้ (ต้องมีอย่างน้อยหนึ่งช่องสำหรับรายการใหม่)
+            let serials = ctx.id ? [bwStr(raw)] : [...new Set(raw.split(/[,;\n]+/).map(bwStr).filter(Boolean))];
+            if (!serials.length) serials = [''];
             const who = bwPfVal('bwb');
-            if (!who.name) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุชื่อผู้เบิก', 'edit', 2000); const i = document.getElementById('bwb_name'); if (i) i.focus(); return; }
             const bd = fv('bw_bd') || todayIso(), rd = fv('bw_rd');
-            if (rd && rd < bd) { showStatusPopup('วันที่ไม่ถูกต้อง', 'วันที่คืนต้องไม่อยู่ก่อนวันที่เบิก', 'edit', 2200); return; }
+            if (!ctx.id && !serials[0] && !who.name && !bwStr(fv('bw_note')) && !bwStr(fv('bw_loc'))) { showStatusPopup('ยังไม่มีข้อมูล', 'กรอกอย่างน้อยหนึ่งช่อง เช่น หมายเลขเครื่อง หรือชื่อผู้เบิก', 'edit', 2200); const i = document.getElementById('bw_serial'); if (i) i.focus(); return; }
             const retEl = document.getElementById('bw_returned');
             let ret = null;
             if (ctx.id && retEl && retEl.checked) {
                 const rb = bwPfVal('bwrb'), rc = bwPfVal('bwrc');
                 ret = { on: fv('bw_ron') || todayIso(), rb, rc, note: bwStr(fv('bw_rnote')) };
-                if (ret.on < bd) { showStatusPopup('วันที่ไม่ถูกต้อง', 'วันที่คืนจริงต้องไม่อยู่ก่อนวันที่เบิก', 'edit', 2200); return; }
             }
             const more = !ctx.id && !!(document.getElementById('bw_more') || {}).checked;
             bwNeedEditor(() => {
@@ -29164,7 +29340,7 @@ ${st.leader2Name}
                     Object.assign(r, base, { serial: serials[0] });
                     if (ret) {
                         Object.assign(r, { returned: true, returnedOn: ret.on, returnedBy: ret.rb.name, returnedByPid: ret.rb.pid, receivedBy: ret.rc.name, receivedByPid: ret.rc.pid, returnNote: ret.note });
-                        bwHist(r, wasRet ? 'แก้ไขข้อมูล' : `คืนแล้ว — ผู้คืน ${ret.rb.name || '-'} / ผู้รับคืน ${ret.rc.name || '-'}`);
+                        bwHist(r, wasRet ? 'แก้ไขข้อมูล' : bwRetHistTxt(ret.rb.name, ret.rc.name));
                     } else {
                         if (wasRet) { ['returnedOn', 'returnedBy', 'returnedByPid', 'receivedBy', 'receivedByPid', 'returnNote'].forEach(k => delete r[k]); r.returned = false; bwHist(r, 'ยกเลิกสถานะคืนแล้ว'); }
                         else bwHist(r, 'แก้ไขข้อมูล');
@@ -29180,74 +29356,90 @@ ${st.leader2Name}
                 saveDB();
                 closeModal();
                 render();
-                if (more) bwOpenRec(null, Object.assign({}, base, { note: '', _more: true, _added: serials }));
-                else showStatusPopup(ctx.id ? 'แก้ไขเรียบร้อย' : 'บันทึกการเบิกเรียบร้อย', ctx.id ? `หมายเลขเครื่อง ${serials[0]}` : `${serials.length} รายการ — ${who.name}`, ctx.id ? 'edit' : 'success', 1600);
+                if (more) bwOpenRec(null, Object.assign({}, base, { note: '', _more: true, _added: serials.map(s => s || 'ไม่ระบุหมายเลข') }));
+                else showStatusPopup(ctx.id ? 'แก้ไขเรียบร้อย' : 'บันทึกการเบิกเรียบร้อย', ctx.id ? `หมายเลขเครื่อง ${serials[0] || '-'}` : `${serials.length} รายการ${who.name ? ' — ' + who.name : ''}`, ctx.id ? 'edit' : 'success', 1600);
                 if (!ctx.id && !more) setTimeout(() => { const el = document.getElementById('bw-row-' + (bwArr('borrows')[bwArr('borrows').length - 1] || {}).id); if (el) highlightTargetElement(el.id); }, 200);
             });
         }
 
-        // ---------- ติ๊ก "คืนแล้ว" → ป๊อปอัพ ผู้คืน / ผู้รับคืน ----------
-        function bwOpenReturn(id) {
-            const r = bwRec(id); if (!r) return;
-            if (r.returned) {
-                bwConfirm('ยกเลิกสถานะ “คืนแล้ว”', `${r.serial} — คืนเมื่อ ${fmtThaiDMY(r.returnedOn)}${r.returnedBy ? ' โดย ' + r.returnedBy : ''}${r.receivedBy ? ' (รับคืน: ' + r.receivedBy + ')' : ''} • เปลี่ยนกลับเป็น “ยังไม่คืน” ใช่หรือไม่?`, 'ยกเลิกสถานะคืน', () => bwNeedEditor(() => bwUndoReturn(id)));
+        // ---------- บันทึกการคืน (รายการเดียว / หลายรายการที่ติ๊กเลือก) — ไม่บังคับใส่ผู้คืน / ผู้รับคืน ----------
+        function bwRetHistTxt(rb, rc) { return 'คืนแล้ว' + (rb || rc ? ' — ' + [rb ? 'ผู้คืน ' + rb : '', rc ? 'ผู้รับคืน ' + rc : ''].filter(Boolean).join(' / ') : ''); }
+        function bwOpenReturn(idOrIds) {
+            const ids = (Array.isArray(idOrIds) ? idOrIds : [idOrIds]).filter(id => bwRec(id));
+            if (!ids.length) return;
+            if (ids.length === 1 && bwRec(ids[0]).returned) {
+                const r = bwRec(ids[0]), id = r.id;
+                bwConfirm('ยกเลิกสถานะ “คืนแล้ว”', `${r.serial || bwName(r) || '-'} — คืนเมื่อ ${fmtThaiDMY(r.returnedOn)}${r.returnedBy ? ' โดย ' + r.returnedBy : ''}${r.receivedBy ? ' (รับคืน: ' + r.receivedBy + ')' : ''} • เปลี่ยนกลับเป็น “ยังไม่คืน” ใช่หรือไม่?`, 'ยกเลิกสถานะคืน', () => bwNeedEditor(() => bwUndoReturn(id)));
                 return;
             }
-            const today = todayIso(), L = bwList(r.listId), st = bwStatus(r, today);
-            const others = bwAllRecs().filter(x => x.id !== r.id && !x.returned && bwSamePerson(x, r));
+            const recs = ids.map(bwRec).filter(r => r && !r.returned);
+            if (!recs.length) return;
+            const today = todayIso(), r = recs[0], multi = recs.length > 1;
+            const same = recs.every(x => bwSamePerson(x, r));
+            const idSet = new Set(recs.map(x => x.id));
+            const others = bwAllRecs().filter(x => !idSet.has(x.id) && !x.returned && recs.some(y => bwSamePerson(x, y)));
             const ed = bwEditor(), edP = ed ? (db.personnel || []).find(p => personFullName(p) === ed) : null;
-            openModal('บันทึกการคืน', `
-                <div class="bwf">
-                    <div class="bwr-sum st-${st}">
+            const L = bwList(r.listId), st = bwStatus(r, today);
+            const sum = multi ? `<div class="bwr-list"><div class="bwf-l"><i class="fa-solid fa-list-check"></i>คืน ${recs.length} รายการ</div>
+                    ${recs.map(x => { const xl = bwList(x.listId), xs = bwStatus(x, today); return `<div class="bwr-li st-${xs}"><i class="fa-solid ${escHtml((xl && xl.icon) || 'fa-box')}"></i><b>${escHtml(x.serial || 'ไม่ระบุหมายเลข')}</b><span>${escHtml(bwName(x) || '-')}</span>${xs === 'over' ? `<em>เกิน ${-bwDayDiff(today, x.returnDate)} วัน</em>` : ''}</div>`; }).join('')}</div>`
+                : `<div class="bwr-sum st-${st}">
                         <span class="bwr-ic"><i class="fa-solid ${escHtml((L && L.icon) || 'fa-box')}"></i></span>
-                        <div class="min-w-0"><div class="bwr-t">${escHtml(L ? L.name : '')} • <b>${escHtml(r.serial || '-')}</b></div>
-                            <div class="bwr-s">ผู้เบิก ${escHtml(bwName(r) || '-')}${r.ext && r.unit ? ` (${escHtml(r.unit)})` : ''} • เบิก ${fmtThaiDMY(r.borrowDate)}${r.returnDate ? ` • กำหนดคืน ${fmtThaiDMY(r.returnDate)}` : ''}</div>
+                        <div class="min-w-0"><div class="bwr-t">${escHtml(L ? L.name : '')} • <b>${escHtml(r.serial || 'ไม่ระบุหมายเลข')}</b></div>
+                            <div class="bwr-s">ผู้เบิก ${escHtml(bwName(r) || '-')}${r.ext && r.unit ? ` (${escHtml(r.unit)})` : ''} • เบิก ${r.borrowDate ? fmtThaiDMY(r.borrowDate) : '-'}${r.returnDate ? ` • กำหนดคืน ${fmtThaiDMY(r.returnDate)}` : ''}</div>
                             ${st === 'over' ? `<div class="bwr-over"><i class="fa-solid fa-triangle-exclamation"></i>เกินกำหนดคืน ${-bwDayDiff(today, r.returnDate)} วัน</div>` : ''}</div>
-                    </div>
+                    </div>`;
+            openModal(multi ? `บันทึกการคืน ${recs.length} รายการ` : 'บันทึกการคืน', `
+                <div class="bwf">
+                    ${sum}
                     <div class="bwf-2">
-                        <div><label class="bwf-l">ผู้คืน <i class="req">*</i></label>${bwPfHtml('bwrb', { pid: r.pid, name: bwName(r) }, {})}</div>
-                        <div><label class="bwf-l">ผู้รับคืน <i class="req">*</i></label>${bwPfHtml('bwrc', { pid: edP ? edP.id : '', name: ed }, { ph: 'เช่น เจ้าหน้าที่คลัง' })}
-                            ${ed ? '' : '<label class="bwf-more sm"><input type="checkbox" id="bw_rem" checked>จำชื่อผู้รับคืนเป็นผู้แก้ไขของเครื่องนี้</label>'}</div>
+                        <div><label class="bwf-l">ผู้คืน</label>${bwPfHtml('bwrb', same ? { pid: r.pid, name: bwName(r) } : {}, { hint: 'เว้นว่าง = ผู้เบิกของแต่ละรายการ' })}</div>
+                        <div><label class="bwf-l">ผู้รับคืน</label>${bwPfHtml('bwrc', { pid: edP ? edP.id : '', name: ed }, { ph: 'เช่น เจ้าหน้าที่คลัง (ไม่บังคับ)' })}
+                            ${ed ? '' : '<label class="bwf-more sm"><input type="checkbox" id="bw_rem">จำชื่อผู้รับคืนเป็นผู้แก้ไขของเครื่องนี้</label>'}</div>
                     </div>
                     <div class="bwf-2">
                         <div><label class="bwf-l">วันที่คืน</label>${thaiDateBtnHtml('bw_ron', today, '', 'เลือกวันที่', { noClear: true })}</div>
                         <div><label class="bwf-l">หมายเหตุการคืน</label><input type="text" id="bw_rnote" class="bw-inp" placeholder="เช่น สภาพปกติ / อุปกรณ์ครบ"></div>
                     </div>
-                    ${others.length ? `<div class="bwr-oth"><div class="bwf-l"><i class="fa-solid fa-layer-group"></i>คืนพร้อมกัน — รายการอื่นของ ${escHtml(bwName(r))} ที่ยังไม่คืน (${others.length})</div>
-                        ${others.map(x => { const xl = bwList(x.listId); return `<label><input type="checkbox" name="bw_oth" value="${x.id}"><span><b>${escHtml(x.serial || '-')}</b> • ${escHtml(xl ? xl.name : '')} <small>เบิก ${fmtThaiDMY(x.borrowDate)}${bwStatus(x, today) === 'over' ? ' • เกินกำหนด' : ''}</small></span></label>`; }).join('')}
+                    ${others.length ? `<div class="bwr-oth"><div class="bwf-l"><i class="fa-solid fa-layer-group"></i>คืนพร้อมกัน — รายการอื่นของผู้เบิกเดียวกันที่ยังไม่คืน (${others.length})</div>
+                        ${others.map(x => { const xl = bwList(x.listId); return `<label><input type="checkbox" name="bw_oth" value="${x.id}"><span><b>${escHtml(x.serial || 'ไม่ระบุหมายเลข')}</b> • ${escHtml(xl ? xl.name : '')}${same ? '' : ` • ${escHtml(bwName(x) || '-')}`} <small>เบิก ${x.borrowDate ? fmtThaiDMY(x.borrowDate) : '-'}${bwStatus(x, today) === 'over' ? ' • เกินกำหนด' : ''}</small></span></label>`; }).join('')}
                         ${others.length > 1 ? `<button type="button" onclick="document.querySelectorAll('input[name=bw_oth]').forEach(c => c.checked = true)">เลือกทั้งหมด</button>` : ''}</div>` : ''}
-                </div>`, { type: 'bwReturn', id });
-            const sb = document.getElementById('modalSaveBtn'); if (sb) sb.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> ยืนยันการคืน';
+                </div>`, { type: 'bwReturn', id: r.id, ids: recs.map(x => x.id) });
+            const sb = document.getElementById('modalSaveBtn'); if (sb) sb.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> ยืนยันการคืน${multi ? ' ' + recs.length + ' รายการ' : ''}`;
         }
         function bwSubmitReturn() {
-            const ctx = currentModalContext || {}, r = bwRec(ctx.id); if (!r) { closeModal(); return; }
+            const ctx = currentModalContext || {};
+            const base = (Array.isArray(ctx.ids) ? ctx.ids : [ctx.id]).filter(id => bwRec(id));
+            if (!base.length) { closeModal(); return; }
             const rb = bwPfVal('bwrb'), rc = bwPfVal('bwrc');
-            if (!rb.name) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุผู้คืน', 'edit', 2000); return; }
-            if (!rc.name) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุผู้รับคืน', 'edit', 2000); return; }
             const on = fv('bw_ron') || todayIso();
-            if (on < (r.borrowDate || '')) { showStatusPopup('วันที่ไม่ถูกต้อง', 'วันที่คืนต้องไม่อยู่ก่อนวันที่เบิก', 'edit', 2200); return; }
             const note = bwStr(fv('bw_rnote'));
             const rem = document.getElementById('bw_rem');
-            if (rem && rem.checked && !bwEditor()) { editEditorSet(rc.name); try { editStampSync(); } catch (e) {} }
-            const ids = [r.id, ...[...document.querySelectorAll('input[name="bw_oth"]:checked')].map(c => c.value)];
+            if (rem && rem.checked && rc.name && !bwEditor()) { editEditorSet(rc.name); try { editStampSync(); } catch (e) {} }
+            const ids = [...new Set([...base, ...[...document.querySelectorAll('input[name="bw_oth"]:checked')].map(c => c.value)])];
             bwNeedEditor(() => {
+                let n = 0;
                 ids.forEach(id => {
                     const x = bwRec(id); if (!x || x.returned) return;
-                    Object.assign(x, { returned: true, returnedOn: on, returnedBy: rb.name, returnedByPid: rb.pid, receivedBy: rc.name, receivedByPid: rc.pid, returnNote: note });
-                    bwStamp(x); bwHist(x, `คืนแล้ว — ผู้คืน ${rb.name} / ผู้รับคืน ${rc.name}`);
+                    const by = rb.name ? rb : { name: bwName(x), pid: x.pid || '' }; // ผู้คืนเว้นว่าง = ผู้เบิก
+                    Object.assign(x, { returned: true, returnedOn: on, returnedBy: by.name, returnedByPid: by.pid, receivedBy: rc.name, receivedByPid: rc.pid, returnNote: note });
+                    bwStamp(x); bwHist(x, bwRetHistTxt(by.name, rc.name));
+                    bwSel.delete(id); n++;
                 });
                 saveDB();
                 closeModal();
                 render();
-                showStatusPopup('บันทึกการคืนเรียบร้อย', `${ids.length > 1 ? ids.length + ' รายการ • ' : r.serial + ' • '}ผู้คืน ${rb.name} • ผู้รับคืน ${rc.name}`, 'success', 2000);
+                const one = bwRec(ids[0]);
+                showStatusPopup('บันทึกการคืนเรียบร้อย', `${n > 1 ? n + ' รายการ' : (one && one.serial) || '1 รายการ'}${rb.name ? ' • ผู้คืน ' + rb.name : ''}${rc.name ? ' • ผู้รับคืน ' + rc.name : ''}`, 'success', 2000);
             });
         }
-        function bwUndoReturn(id) {
+        function bwUndoReturn(id, batch) {
             const r = bwRec(id); if (!r) return;
             const was = `${fmtThaiDMY(r.returnedOn)}${r.returnedBy ? ' ' + r.returnedBy : ''}${r.receivedBy ? ' / ' + r.receivedBy : ''}`;
             ['returnedOn', 'returnedBy', 'returnedByPid', 'receivedBy', 'receivedByPid', 'returnNote'].forEach(k => delete r[k]);
             r.returned = false;
             bwStamp(r); bwHist(r, `ยกเลิกสถานะคืนแล้ว (เดิม ${was})`);
+            if (batch) return;
+            bwSel.delete(id);
             saveDB(); render();
             showStatusPopup('เปลี่ยนเป็นยังไม่คืนแล้ว', r.serial || '', 'edit', 1400);
         }
@@ -29539,8 +29731,8 @@ ${st.leader2Name}
             const out = [];
             body.forEach(r => {
                 const x = map ? bwFromMapped(r, map) : (r.filter(c => c instanceof Date || bwStr(c)).length === 1 ? bwFromFree(String(r.find(c => bwStr(c)) || '')) : bwFromCells(r));
-                if (!x || (!x.serial && !x.pid)) return;
-                out.push(Object.assign({ inc: !!x.serial }, x));
+                if (!x || (!x.serial && !x.pid && !(map && bwStr(x.name)))) return;
+                out.push(Object.assign({ inc: !!(x.serial || x.pid || bwStr(x.name)) }, x)); // v2.45.0: ไม่มีหมายเลขเครื่องก็นำเข้าได้
             });
             bwImp.rows = out;
             bwImp.src = src;
@@ -29551,13 +29743,13 @@ ${st.leader2Name}
             const box = document.getElementById('bwImpPrev'); if (!box || !bwImp) return;
             const sb = document.getElementById('modalSaveBtn');
             const rows = bwImp.rows;
-            const n = rows.filter(x => x.inc && bwStr(x.serial)).length;
+            const n = rows.filter(x => x.inc).length;
             if (sb) { sb.disabled = !n; sb.classList.toggle('opacity-50', !n); sb.innerHTML = `<i class="fa-solid fa-file-import mr-1.5"></i> นำเข้า ${n} รายการ`; }
-            if (!rows.length) { box.innerHTML = bwImp.src ? `<div class="bwf-warn"><i class="fa-solid fa-circle-info"></i>ไม่พบรายการที่มีหมายเลขเครื่อง — ตรวจสอบข้อมูลอีกครั้ง</div>` : ''; return; }
+            if (!rows.length) { box.innerHTML = bwImp.src ? `<div class="bwf-warn"><i class="fa-solid fa-circle-info"></i>ไม่พบรายการ — ตรวจสอบข้อมูลอีกครั้ง</div>` : ''; return; }
             const live = bwArr('borrows').filter(x => x && !x.deleted && x.listId === bwImp.listId && !x.returned);
             const seen = {};
             const warnOf = x => {
-                const k = bwStr(x.serial).toLowerCase(); if (!k) return 'ไม่มีหมายเลขเครื่อง';
+                const k = bwStr(x.serial).toLowerCase(); if (!k) return 'ไม่มีหมายเลข (นำเข้าได้)';
                 if (seen[k]++) return 'ซ้ำในข้อมูลที่นำเข้า';
                 return live.some(y => bwStr(y.serial).toLowerCase() === k) ? 'ยังไม่คืน (มีในระบบแล้ว)' : '';
             };
@@ -29580,7 +29772,7 @@ ${st.leader2Name}
         function bwImpName(i, v) { const x = bwImp && bwImp.rows[i]; if (!x) return; Object.assign(x, bwPersonFrom(v, x.ext ? x.unit : '')); bwImpRender(); }
         function bwSubmitImport() {
             if (!bwImp) return;
-            const rows = bwImp.rows.filter(x => x.inc && bwStr(x.serial));
+            const rows = bwImp.rows.filter(x => x.inc);
             if (!rows.length) { showStatusPopup('ยังไม่มีข้อมูล', 'ลากไฟล์มาวาง หรือวางข้อความก่อน', 'edit', 2000); return; }
             const bd = fv('bwi_bd') || todayIso(), loc = bwStr(fv('bwi_loc')), listId = bwImp.listId, src = bwImp.src;
             bwNeedEditor(() => {
