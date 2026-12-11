@@ -1,5 +1,5 @@
 /**
- * HANUMAN TACTICAL COMMAND — Google Apps Script backend (v3)
+ * HANUMAN TACTICAL COMMAND — Google Apps Script backend (v4)
  *
  * • เก็บฐานข้อมูลหลักทั้งหมดในแผ่นงาน "Database_JSON" แบบแบ่งชิ้น (ไม่ติดเพดาน 50,000 ตัวอักษร/เซลล์)
  * • แผ่นงาน "สถานะกำลังพล" และ "สถานะยานพาหนะ" ซิงค์ 2 ทาง
@@ -9,21 +9,21 @@
  * • แผ่นงาน ตารางเวรหนุมาน / ตารางเวร_ว5 / ตารางภารกิจ = แสดงผล (แก้ไขผ่านแอป)
  * • ตอบกลับเป็น JSON ที่อ่านผลได้จริง (แอปรู้ว่าบันทึกสำเร็จหรือไม่)
  *
- * v3 (ใช้คู่กับแอป v2.41.0 ขึ้นไป — แอปเวอร์ชันเก่ายังใช้ได้ตามเดิม):
+ * v3–v4 (ใช้คู่กับแอป v2.41.1 ขึ้นไป — แอปเวอร์ชันเก่ายังใช้ได้ตามเดิม):
  * • รวมข้อมูลจากหลายเครื่องทีละรายการตามเวลาแก้ไข (db.editLog) — เครื่องที่มีข้อมูลเก่าไม่ทับการแก้ไขล่าสุดของเครื่องอื่นอีกต่อไป
  *   (เดิม: เครื่องที่ยังไม่ได้โหลดข้อมูลล่าสุด ส่งข้อมูลทั้งก้อนทับ => เบอร์โทร / ข้อมูลที่เพิ่งแก้ในเครื่องอื่นหาย)
  * • รายการที่ลบแล้วไม่ฟื้นกลับ (เครื่องหมายลบ editLog.x) — เดิมรายการที่ลบ (เช่น เวรเดิมที่ถูกแทนที่) กลับมาซ้อน ทำให้ตารางเวรซ้ำ
+ * • v4: เครื่องหมายลบเก็บถาวร ไม่มีวันหมดอายุ (v3 เก็บ 120 วัน) — ข้อมูลจริงไม่มีการลบอัตโนมัติ ลบเฉพาะเมื่อผู้ดูแลกดลบในแอป
  * • แผ่นงาน "ตารางเวรหนุมาน" แสดงตารางที่จัดระเบียบแล้ว (ทีมละ 1 เวรต่อวัน ใช้รายการที่บันทึกล่าสุด)
  * • ตอบกลับ gsVer เพื่อให้แอปตรวจว่าใช้ Apps Script เวอร์ชันล่าสุดหรือไม่
  *
  * ติดตั้ง: Extensions › Apps Script › วางทับ Code.gs เดิมทั้งหมด › บันทึก
  *         Deploy › Manage deployments › ✏️ แก้ไข › Version: New version › Deploy (URL เดิมไม่เปลี่ยน)
  */
-var GS_VER = 3;
+var GS_VER = 4;
 var DB_SHEET = 'Database_JSON';
 var CHUNK = 45000;
 var DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
-var TOMB_MAX_AGE = 120 * 86400000;
 
 /* ---------- mapping หัวตาราง (รองรับชื่อหัวตารางหลายแบบ) ---------- */
 var PERSONNEL_SPEC = {
@@ -285,9 +285,7 @@ function mergeLog_(A, B) { // ใช้เวลาใหม่สุดขอ�
     Object.keys(L.r).forEach(function (k) { if ((+L.r[k] || 0) > (+out.r[k] || 0)) { out.r[k] = +L.r[k]; if (L.d[k]) out.d[k] = L.d[k]; } });
     Object.keys(L.x).forEach(function (k) { if ((+L.x[k] || 0) > (+out.x[k] || 0)) out.x[k] = +L.x[k]; });
   });
-  var cut = Date.now() - TOMB_MAX_AGE;
-  Object.keys(out.x).forEach(function (k) { if (out.x[k] < cut) delete out.x[k]; });
-  return out;
+  return out; // v4: เครื่องหมายลบเก็บถาวร (ไม่ตัดตามอายุ)
 }
 function tsOf_(v) {
   if (v == null || v === '') return 0;
@@ -356,8 +354,8 @@ function mergeStale_(server, client) {
   db.editLog = ML;
   return db;
 }
-// เก็บเวลาแก้ไขเฉพาะรายการที่ยังอยู่ (ล่าสุดไม่เกิน LOG_MAX_REC) + เครื่องหมายลบไม่เกิน TOMB_MAX — กันข้อมูลโตไม่จำกัด
-var LOG_MAX_REC = 1500, TOMB_MAX = 1500;
+// เก็บเวลาแก้ไขเฉพาะรายการที่ยังอยู่ (ล่าสุดไม่เกิน LOG_MAX_REC) • เครื่องหมายลบเก็บถาวร (เพดาน TOMB_MAX รายการล่าสุด กันข้อมูลโตผิดปกติ)
+var LOG_MAX_REC = 1500, TOMB_MAX = 5000;
 function pruneLog_(db) {
   if (!db.editLog) return;
   var L = parseLog_(db.editLog), cache = {};
@@ -374,8 +372,7 @@ function pruneLog_(db) {
   var r = Object.keys(L.r).filter(function (k) { var i = k.indexOf(':'); return i > 0 && has(k.slice(0, i), k.slice(i + 1)); })
     .sort(function (a, b) { return L.r[b] - L.r[a]; }).slice(0, LOG_MAX_REC);
   var nr = {}, nd = {}; r.forEach(function (k) { nr[k] = L.r[k]; if (L.d[k]) nd[k] = L.d[k]; });
-  var cut = Date.now() - TOMB_MAX_AGE;
-  var x = Object.keys(L.x).filter(function (k) { return L.x[k] >= cut && !((+nr[k] || 0) > L.x[k]); })
+  var x = Object.keys(L.x).filter(function (k) { return L.x[k] > 0 && !((+nr[k] || 0) > L.x[k]); })
     .sort(function (a, b) { return L.x[b] - L.x[a]; }).slice(0, TOMB_MAX);
   var nx = {}; x.forEach(function (k) { nx[k] = L.x[k]; });
   db.editLog = { s: L.s, r: nr, d: nd, x: nx };
