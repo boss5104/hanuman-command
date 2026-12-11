@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.41.0: แก้ต้นเหตุข้อมูลหาย / ตารางเวรซ้ำ — ข้อมูลจากหลายเครื่องรวมกันทีละรายการตามเวลาแก้ไข และรายการที่ลบไม่กลับมาอีก (ต้องอัปเดตโค้ด Apps Script เป็น v3: ตั้งค่า › คัดลอกโค้ด Apps Script ล่าสุด)">
-    <meta name="app-version" content="2.41.0">
+    <meta name="app-update-note" content="อัปเดต v2.42.0: ปฏิทินแสดงเวรหนุมานเป็นแถบเล็ก ๆ แนวตั้งชิดซ้ายของช่องวัน (ทีมละช่อง สีแดง High / ส้ม Low / เขียว Rest) อ่านง่าย ไม่รกช่องวัน">
+    <meta name="app-version" content="2.42.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1975,6 +1975,21 @@
         body.theme-dark .dh-note > span > b { color: var(--c); }
         body.theme-dark .dha-first:not(.on) { background: #0f172a; }
         body.theme-dark .dh-legend { color: #cbd5e1; }
+    </style>
+    <style id="v42Styles">
+        /* v2.42.0: เวรหนุมานในปฏิทิน = แถบแนวตั้งเล็ก ๆ ชิดซ้ายของช่องวัน (ทีมละช่อง สีตามเวร) */
+        .dh-c-h { --sq: #dc2626; } .dh-c-l { --sq: #d97706; } .dh-c-r { --sq: #059669; }
+        .hcal-cell.dh-on, .mcal-cell.dh-on { position: relative; padding-left: 21px; }
+        .dh-side { position: absolute; top: 5px; left: 3px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }
+        .dh-side i { display: block; width: 15px; height: 15px; border-radius: 4px; background: var(--sq); color: #fff;
+            font: 700 9.5px/15px 'Prompt', sans-serif; font-style: normal; text-align: center; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+        .dh-legend span { background: var(--sq); border-color: var(--sq); }
+        body.theme-dark .dh-side i { box-shadow: none; }
+        @media (max-width: 639px) {
+            .hcal-cell.dh-on, .mcal-cell.dh-on { padding-left: 15px; }
+            .dh-side { top: 4px; left: 2px; gap: 1px; }
+            .dh-side i { width: 12px; height: 12px; border-radius: 3px; font-size: 8px; line-height: 12px; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -4152,20 +4167,18 @@
             if (dhSortIsTeam()) return dhItemsOn(date).map(x => dhChipHtml(x.status, `${lab(x.status)} <b>ทีม ${escHtml(x.team)}</b>`, tip(x.status))).join('');
             return dhStatusSeq().filter(s => on[s].length).map(s => dhChipHtml(s, `${lab(s)} <b>ทีม ${escHtml(dhTeamsTxt(on[s]))}</b>`, tip(s))).join('');
         }
-        // หมายเหตุในช่องปฏิทิน — v2.40.0: แถวละสถานะ [H | ทีม A] [L | ทีม B C] [R | ทีม D] อ่านง่ายทั้งมือถือ / จอใหญ่ / โหมดมืด
-        function dhNoteRowHtml(st, teams) {
-            const M = DH_META[st];
-            const tip = `${st} (${M.th}): ทีม ${teams.join(', ')}`;
-            return `<span class="dh-c-${M.k}" title="${escHtml(tip)}" aria-label="${escHtml(tip)}"><i><span class="dhn-s">${M.short}</span><span class="dhn-l">${M.label}</span></i><b><span class="dhn-l">ทีม </span>${teams.map(escHtml).join(' ')}</b></span>`;
-        }
+        // v2.42.0: แถบแนวตั้งเล็ก ๆ ชิดซ้ายของช่องวัน — ทีมละช่อง สีตามเวร (แดง High / ส้ม Low / เขียว Rest) ไม่รกช่องวัน
         function dhCellNoteHtml(date) {
             if (!dhCalNoteOn()) return '';
             const on = dhOn(date);
-            const parts = dhSortIsTeam()
-                ? dhItemsOn(date).map(x => dhNoteRowHtml(x.status, [x.team]))
-                : dhStatusSeq().filter(s => on[s].length).map(s => dhNoteRowHtml(s, on[s].map(x => x.team)));
-            return parts.length ? `<span class="dh-note">${parts.join('')}</span>` : '';
+            const items = dhSortIsTeam()
+                ? dhItemsOn(date).map(x => ({ st: x.status, team: x.team }))
+                : dhStatusSeq().reduce((a, s) => a.concat(on[s].map(x => ({ st: s, team: x.team }))), []);
+            if (!items.length) return '';
+            const tip = items.map(x => `${x.st}: ทีม ${x.team}`).join(' • ');
+            return `<span class="dh-side" title="${escHtml(tip)}" aria-label="${escHtml('เวรหนุมาน ' + tip)}">${items.map(x => `<i class="dh-c-${DH_META[x.st].k}">${escHtml(x.team)}</i>`).join('')}</span>`;
         }
+        function dhCellHasNote(date) { return dhCalNoteOn() && dhRecsOn(date).length > 0; }
         function dhCalNoteOn() { try { return localStorage.getItem('hanuman_cal_dh') !== '0'; } catch (e) { return true; } }
         function dhCalNoteToggle() {
             try { localStorage.setItem('hanuman_cal_dh', dhCalNoteOn() ? '0' : '1'); } catch (e) {}
@@ -15257,7 +15270,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.41.0';
+        const APP_VERSION = '2.42.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -17079,7 +17092,7 @@ ${st.leader2Name}
             for (let d = 1; d <= days; d++) {
                 const iso = prefix + pad2(d);
                 const list = (evs[iso] || []).sort((a, b) => (a.kind === 'g') - (b.kind === 'g'));
-                cells += `<div class="mcal-cell ${iso === today ? 'mcal-today' : ''}">
+                cells += `<div class="mcal-cell ${iso === today ? 'mcal-today' : ''} ${dhCellHasNote(iso) ? 'dh-on' : ''}">
                     <div class="text-[11px] font-bold ${iso === today ? 'inline-flex w-6 h-6 rounded-full bg-navy-900 text-gold-400 items-center justify-center' : 'text-gray-500'}">${d}</div>
                     ${list.slice(0, 4).map(x => {
                         if (x.kind === 'g') return `<button type="button" onclick="${x.e.link ? `window.open('${escHtml(x.e.link)}','_blank')` : ''}" class="mcal-ev" style="background:${escHtml(x.e.color)}22;color:#1e3a8a;border-left:3px solid ${escHtml(x.e.color)}" title="${escHtml(x.e.name)} (${escHtml(x.e.calName)})">${x.e.time ? x.e.time + ' ' : ''}${escHtml(x.e.name)}</button>`;
@@ -17162,10 +17175,11 @@ ${st.leader2Name}
                 const iso = prefix + pad2(d), list = evs[iso] || [];
                 const wd = (first + d - 1) % 7;
                 const kinds = ['m', 'a', 'g'].filter(k => list.some(x => x.kind === k));
-                cells += `<button type="button" onclick="homeCalPick('${iso}')" class="hcal-cell ${iso === today ? 'today' : ''} ${iso === st.sel ? 'sel' : ''} ${wd === 0 || wd === 6 ? 'we' : ''} ${list.length ? 'has' : ''}" aria-label="${escHtml(fmtThaiDMY(iso))}${list.length ? ' มี ' + list.length + ' รายการ' : ''}">
+                cells += `<button type="button" onclick="homeCalPick('${iso}')" class="hcal-cell ${iso === today ? 'today' : ''} ${iso === st.sel ? 'sel' : ''} ${wd === 0 || wd === 6 ? 'we' : ''} ${list.length ? 'has' : ''} ${dhCellHasNote(iso) ? 'dh-on' : ''}" aria-label="${escHtml(fmtThaiDMY(iso))}${list.length ? ' มี ' + list.length + ' รายการ' : ''}">
                     <span class="hcal-num">${d}</span>
                     ${list.length ? `<span class="hcal-evs">${list.slice(0, 2).map(x => `<span class="hcal-ev k-${x.kind} ${x.kind === 'm' && missionIsStruck(x.m) ? 'struck' : ''}">${escHtml(x.title)}</span>`).join('')}${list.length > 2 ? `<span class="hcal-more">+${list.length - 2}</span>` : ''}</span>` : ''}
-                    <span class="hcal-foot">${list.length ? `<span class="hcal-dots">${kinds.map(k => `<i class="k-${k}"></i>`).join('')}${list.length > 1 ? `<b>${list.length}</b>` : ''}</span>` : ''}${dhCellNoteHtml(iso)}</span>
+                    <span class="hcal-foot">${list.length ? `<span class="hcal-dots">${kinds.map(k => `<i class="k-${k}"></i>`).join('')}${list.length > 1 ? `<b>${list.length}</b>` : ''}</span>` : ''}</span>
+                    ${dhCellNoteHtml(iso)}
                 </button>`;
             }
             const rem = (7 - ((first + days) % 7)) % 7;
