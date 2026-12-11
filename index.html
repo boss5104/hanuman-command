@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.43.0: เช็คยอดกำลังพล — แตะยอด &quot;คงเหลือ&quot; (ช่องสรุป / ตารางแยกทีม / การ์ดทีม / เวร High + Low / หน้าแรก) เพื่อดูแบบเร็วว่าเหลือใครบ้าง เลือกดูทั้งหมด / เวร H+L / รายทีม และคัดลอกรายชื่อส่ง LINE ได้">
-    <meta name="app-version" content="2.43.0">
+    <meta name="app-update-note" content="อัปเดต v2.44.0: เมนูใหม่ &quot;รายการเบิก-ยืม&quot; บนหน้าแรก — บันทึกหมายเลขเครื่อง วันที่เบิก / คืน (ปฏิทินไทย) ผู้เบิก (ค้นจากกำลังพล / ชื่อใหม่ / นอกหน่วย) ที่เก็บ หมายเหตุ • ติ๊กคืนแล้วพร้อมระบุผู้คืน / ผู้รับคืน • แสดงแบบละเอียด / ย่อ / ด่วน • นำเข้าจากไฟล์หรือข้อความอัตโนมัติ • บันทึกชื่อผู้แก้ไขของเครื่องนี้ได้">
+    <meta name="app-version" content="2.44.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1256,7 +1256,7 @@
         body.theme-dark .m-cardhead.bg-rose-50\/70 { background: rgba(159, 18, 57, .28); border-color: rgba(244, 63, 94, .3); }
     </style>
     <!-- Tailwind ต้องอยู่หลังสไตล์ใน <head> (ลำดับเดียวกับ CDN เดิมที่แทรกไว้ท้าย head) -->
-    <link rel="stylesheet" href="css/tailwind.css?v=16aa8b3030">
+    <link rel="stylesheet" href="css/tailwind.css?v=0e197c57aa">
     <!-- ===== v2.32.0: ปรับโฉมให้ทันสมัย เป็นทางการ เรียบร้อย (ชั้นตกแต่งสุดท้าย — อยู่หลัง Tailwind จึงปรับปุ่ม/ระยะได้โดยไม่ต้องแก้ทุกหน้า) ===== -->
     <style id="v32Styles">
         html { -webkit-text-size-adjust: 100%; }
@@ -2033,6 +2033,300 @@
         body.theme-dark .rsrm-out { background: #0f172a; border-color: #334155; color: #94a3b8; }
         body.theme-dark .rs-rm-num, body.theme-dark .rsr-num-act { background: rgba(5,150,105,.15); border-color: #065f46; color: #6ee7b7; }
         @media (max-width: 639px) { .rsrm-list { grid-template-columns: 1fr; } }
+    </style>
+    <style id="v44Styles">
+        /* v2.44.0: รายการเบิก-ยืม */
+        .bw-hide { display: none !important; }
+        .bw-hero-in { display: flex; flex-direction: column; gap: 14px; }
+        @media (min-width: 1024px) { .bw-hero-in { flex-direction: row; align-items: center; justify-content: space-between; } }
+        .bw-hero-l { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        .bw-hero-ic { width: 56px; height: 56px; flex: none; border-radius: 16px; background: rgba(255,255,255,.1); border: 1px solid rgba(197,160,89,.45); color: #f3d98b; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .bw-hero-t { font: 700 22px/1.3 'Prompt', sans-serif; }
+        .bw-hero-s { margin-top: 3px; font-size: 12.5px; color: #cbd5e1; }
+        .bw-hero-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        @media (min-width: 1024px) { .bw-hero-btns { justify-content: flex-end; max-width: 64%; } }
+        .bw-ed-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font-size: 12.5px; border: 1px dashed #c5a059; background: #fffbeb; color: #0a1128; cursor: pointer; max-width: 100%; }
+        .bw-ed-chip i { color: #b8860b; }
+        .bw-ed-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bw-ed-chip em { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: #c5a059; color: #0a1128; }
+        .bw-ed-chip.dark { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(230,194,91,.6); }
+        .bw-ed-chip.dark i { color: #e6c25b; }
+        .bw-ed-chip:hover { border-style: solid; }
+        .bw-ed { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #64748b; }
+        .bw-ed i { font-size: 10px; color: #b8860b; }
+        .bw-ed.light { color: #cbd5e1; } .bw-ed.light i { color: #e6c25b; }
+        .bw-ed.col { display: block; white-space: normal; min-width: 120px; line-height: 1.4; }
+        .bw-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+        @media (max-width: 639px) { .bw-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+        .bw-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 10px 8px; border-radius: 16px; border: 1.5px solid #e2e8f0; background: #fff; text-align: center; transition: all .15s; }
+        button.bw-tile { cursor: pointer; } button.bw-tile:hover { border-color: #c5a059; }
+        .bw-tile .l { font-size: 12px; color: #64748b; font-weight: 600; }
+        .bw-tile .v { font: 700 26px/1.1 'Prompt', sans-serif; color: #0a1128; }
+        .bw-tile.t-out .v { color: #b45309; } .bw-tile.t-over .v { color: #dc2626; } .bw-tile.t-back .v { color: #059669; }
+        .bw-tile.on { border-color: #0a1128; box-shadow: 0 0 0 2px rgba(197,160,89,.55); background: #fffbeb; }
+        .bw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .bw-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 42px; border-radius: 12px; border: 1.5px solid #d1d5db; background: #fff; }
+        .bw-search:focus-within { border-color: #c5a059; box-shadow: 0 0 0 3px rgba(197,160,89,.2); }
+        .bw-search > i { color: #94a3b8; }
+        .bw-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 14.5px; color: #0a1128; }
+        .bw-search button { width: 28px; height: 28px; border-radius: 999px; color: #64748b; }
+        .bw-views button { display: inline-flex; align-items: center; gap: 6px; }
+        .bw-man-btn { height: 42px; }
+        .bw-manbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; margin-bottom: 10px; border-radius: 12px; background: #fffbeb; border: 1px dashed #c5a059; font-size: 12.5px; color: #78350f; }
+        .bw-manbar > span > i, .bw-manbar > i { margin-right: 6px; color: #b8860b; }
+        .bw-manbar-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .bw-manbar-r button { padding: 4px 10px; border-radius: 9px; border: 1px solid #e5d3a6; background: #fff; font-weight: 600; color: #0a1128; display: inline-flex; align-items: center; gap: 5px; }
+        .bw-manbar-r button:hover { border-color: #c5a059; }
+        .bw-manbar-r button.add { background: #0a1128; color: #e6c25b; border-color: #0a1128; }
+        .bw-card { border-radius: 16px; border: 1px solid #e5e7eb; background: #fff; overflow: hidden; }
+        .bw-tbl-wrap { overflow: auto; -webkit-overflow-scrolling: touch; }
+        .bw-tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+        .bw-tbl th { position: sticky; top: 0; z-index: 2; background: #0a1128; color: #f3d98b; font-weight: 600; font-size: 12.5px; padding: 9px 8px; text-align: center; white-space: nowrap; }
+        .bw-tbl td { padding: 8px; text-align: center; vertical-align: middle; border-bottom: 1px solid #eef1f6; color: #0f172a; }
+        .bw-tbl th.l, .bw-tbl td.l { text-align: left; }
+        .bw-tbl td.nw { white-space: nowrap; }
+        .bw-tbl tbody tr { cursor: pointer; transition: background .12s; }
+        .bw-tbl tbody tr:hover td { background: #fffbeb; }
+        .bw-tbl tr.st-back td { color: #64748b; }
+        .bw-tbl tr.st-over td { background: #fff5f5; }
+        .bw-tbl .c-no { color: #94a3b8; font-size: 12px; }
+        .bw-tbl .c-note { max-width: 220px; white-space: normal; }
+        .bw-tbl .c-ret { font-size: 12.5px; line-height: 1.45; white-space: nowrap; }
+        .bw-tbl .c-ret span { color: #94a3b8; }
+        .bw-tbl .c-ret small { display: block; color: #64748b; white-space: normal; max-width: 180px; }
+        .bw-sn { font: 700 14.5px/1.25 'Prompt', sans-serif; color: #0a1128; letter-spacing: .01em; }
+        .bw-tbl tr.st-back .bw-sn { color: #475569; }
+        .bw-who { display: inline-flex; flex-direction: column; line-height: 1.35; }
+        .bw-who small { color: #64748b; }
+        .bw-ext { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; width: fit-content; padding: 0 7px; border-radius: 999px; background: #eef2ff; color: #4338ca; font-size: 10.5px; font-weight: 600; }
+        .bw-d { font-weight: 600; } .bw-d.ok { color: #059669; } .bw-d.over { color: #dc2626; } .bw-d.mut, .bw-card .mut, .bwi-tbl .mut { color: #94a3b8; font-weight: 500; }
+        .bw-d i { margin-right: 4px; }
+        .bw-d-s { display: block; font-size: 11px; color: #94a3b8; }
+        .bw-d-s.over, .bw-cl-d b.over { color: #dc2626; } .bw-d-s.soon { color: #b45309; font-weight: 600; }
+        .bw-pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+        .bw-pill.p-out { background: #fef3c7; color: #92400e; } .bw-pill.p-over { background: #fee2e2; color: #b91c1c; } .bw-pill.p-back { background: #d1fae5; color: #047857; }
+        .bw-chk { position: relative; display: inline-flex; cursor: pointer; }
+        .bw-chk input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+        .bw-chk span { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #cbd5e1; background: #fff; display: flex; align-items: center; justify-content: center; color: transparent; font-size: 13px; transition: all .15s; }
+        .bw-chk:hover span { border-color: #059669; }
+        .bw-chk input:checked + span { background: #059669; border-color: #059669; color: #fff; }
+        .bw-chk input:focus-visible + span { box-shadow: 0 0 0 3px rgba(5,150,105,.35); }
+        .bw-act { display: inline-flex; gap: 4px; flex: none; }
+        .bw-act button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #e2e8f0; background: #fff; color: #0a1128; font-size: 12px; }
+        .bw-act button:hover:not(:disabled) { border-color: #c5a059; background: #fffbeb; }
+        .bw-act button:disabled { opacity: .3; cursor: default; }
+        .bw-act button.del { color: #dc2626; } .bw-act button.del:hover { background: #fef2f2; border-color: #fca5a5; }
+        .bw-cl { display: flex; flex-direction: column; }
+        .bw-cl-it { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #eef1f6; cursor: pointer; transition: background .12s; }
+        .bw-cl-it:last-child { border-bottom: 0; }
+        .bw-cl-it:hover { background: #fffbeb; }
+        .bw-cl-it.st-over { background: #fff5f5; box-shadow: inset 3px 0 0 #dc2626; }
+        .bw-cl-it.st-back .bw-sn { color: #64748b; }
+        .bw-cl-m { flex: 1; min-width: 0; }
+        .bw-cl-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .bw-cl-l { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: #475569; padding: 0 8px; border-radius: 999px; background: #f1f5f9; }
+        .bw-cl-s { font-size: 13.5px; color: #0f172a; margin-top: 1px; }
+        .bw-cl-s .bw-who { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+        .bw-cl-d { font-size: 12px; color: #64748b; margin-top: 1px; }
+        .bw-cl-d i { font-size: 10.5px; color: #94a3b8; }
+        .bw-cl-e { margin-top: 2px; }
+        .bw-cl-go { color: #cbd5e1; font-size: 12px; }
+        .bw-qhint { font-size: 12px; color: #64748b; margin: 0 2px 8px; } .bw-qhint i { color: #c5a059; margin-right: 6px; }
+        .bw-qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+        .bw-q { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 11px; border-radius: 14px; border: 2px solid; text-align: left; min-height: 82px; transition: transform .1s, box-shadow .15s; }
+        .bw-q:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgba(10,17,40,.5); }
+        .bw-q:active { transform: scale(.98); }
+        .bw-q .sn { font: 700 16px/1.2 'Prompt', sans-serif; word-break: break-all; }
+        .bw-q .nm { font-size: 12.5px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bw-q .dd { margin-top: auto; font-size: 11px; font-weight: 600; opacity: .9; } .bw-q .dd i { margin-right: 4px; }
+        .bw-q.st-out { background: #fffbeb; border-color: #fbbf24; color: #78350f; }
+        .bw-q.st-over { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+        .bw-q.st-back { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+        .bw-foot { margin-top: 8px; font-size: 11.5px; color: #94a3b8; text-align: right; }
+        .bw-flash { animation: bwFlash 1s ease; }
+        @keyframes bwFlash { 0% { background: #fde68a; } 100% { background: transparent; } }
+        .bw-lgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+        .bw-lc { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 18px; cursor: pointer; position: relative; }
+        .bw-lc-ic { width: 48px; height: 48px; flex: none; border-radius: 14px; background: linear-gradient(135deg, #0a1128, #1c335e); color: #e6c25b; display: flex; align-items: center; justify-content: center; font-size: 21px; border: 1px solid rgba(197,160,89,.4); }
+        .bw-lc-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .bw-lc-t { font: 700 16.5px/1.3 'Prompt', sans-serif; color: #0a1128; }
+        .bw-lc-s { font-size: 12px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .bw-lc-n { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+        .bw-lc-n span { padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #f1f5f9; color: #475569; }
+        .bw-lc-n .n-out { background: #fef3c7; color: #92400e; } .bw-lc-n .n-over { background: #fee2e2; color: #b91c1c; } .bw-lc-n .n-over i { margin-right: 3px; }
+        .bw-lc-e { margin-top: 2px; }
+        .bw-lc-go { align-self: center; color: #c5a059; }
+        .bw-lc.man { outline: 2px dashed rgba(197,160,89,.6); outline-offset: -2px; }
+        .bw-lc .bw-act { align-self: center; flex-wrap: wrap; justify-content: flex-end; max-width: 72px; }
+        .bw-lc-add { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 96px; border-radius: 18px; border: 2px dashed #d6c08f; color: #8a6d2a; font-weight: 700; background: rgba(255,251,235,.6); }
+        .bw-lc-add:hover { border-color: #c5a059; background: #fffbeb; }
+        .bw-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 30px 16px; border-radius: 18px; border: 2px dashed #e5d3a6; background: rgba(255,251,235,.55); color: #475569; }
+        .bw-empty > i { font-size: 34px; color: #c5a059; margin-bottom: 4px; }
+        .bw-empty > b { font: 700 17px 'Prompt', sans-serif; color: #0a1128; }
+        .bw-empty > span { font-size: 13px; max-width: 520px; }
+        .bw-empty.sm { padding: 20px 14px; } .bw-empty.sm > i { font-size: 24px; }
+        .bw-sugs { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 8px; }
+        .bw-sugs button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; border: 1px solid #e5d3a6; background: #fff; font-weight: 600; font-size: 13px; color: #0a1128; }
+        .bw-sugs button i { color: #b8860b; }
+        .bw-sugs button:hover { border-color: #c5a059; background: #fffbeb; }
+        .bw-sugs button.pri { background: #0a1128; color: #e6c25b; border-color: #0a1128; } .bw-sugs button.pri i { color: #e6c25b; }
+        .bw-sugs.sm { justify-content: flex-start; margin-top: 6px; } .bw-sugs.sm button { padding: 4px 10px; font-size: 12px; }
+        /* ฟอร์ม */
+        .bwf { display: flex; flex-direction: column; gap: 14px; }
+        .bwf-l { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #0a1128; margin-bottom: 5px; }
+        .bwf-l i { color: #b8860b; } .bwf-l .req, i.req { color: #dc2626; font-style: normal; }
+        .bwf-2 { display: grid; gap: 12px; grid-template-columns: 1fr; }
+        @media (min-width: 640px) { .bwf-2 { grid-template-columns: 1fr 1fr; } }
+        .bw-inp { width: 100%; padding: .5rem .75rem; border: 1px solid #d1d5db; border-radius: .75rem; background: #fff; color: #0a1128; font-size: 14.5px; }
+        .bw-inp:focus { outline: 0; border-color: #c5a059; box-shadow: 0 0 0 3px rgba(197,160,89,.2); }
+        .bw-inp.lg { font: 600 16px 'Prompt', sans-serif; }
+        textarea.bw-inp { font-size: 13.5px; line-height: 1.5; resize: vertical; }
+        .bwf-h { margin-top: 4px; font-size: 11.5px; color: #64748b; } .bwf-h i { margin-right: 4px; color: #94a3b8; } .bwf-h .over { color: #dc2626; font-weight: 600; }
+        .bwf-warn { margin-top: 6px; padding: 7px 10px; border-radius: 10px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 12.5px; line-height: 1.5; }
+        .bwf-warn i { margin-right: 6px; }
+        .bwf-ok { padding: 8px 12px; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 13px; font-weight: 600; }
+        .bwf-ok i { margin-right: 6px; }
+        .bw-quick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+        .bw-quick button { padding: 2px 10px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 11.5px; font-weight: 600; color: #0a1128; }
+        .bw-quick button:hover { border-color: #c5a059; background: #fffbeb; }
+        .bwf-more { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; cursor: pointer; }
+        .bwf-more input { width: 16px; height: 16px; accent-color: #0a1128; }
+        .bwf-more.sm { margin-top: 6px; font-size: 12px; }
+        .bwf-ret { border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; }
+        .bwf-ret.on { border-color: #6ee7b7; background: #f0fdf8; }
+        .bwf-rc { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; position: relative; }
+        .bwf-rc input { position: absolute; opacity: 0; }
+        .bwf-rc span { width: 24px; height: 24px; border-radius: 7px; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; color: transparent; font-size: 12px; background: #fff; }
+        .bwf-rc input:checked + span { background: #059669; border-color: #059669; color: #fff; }
+        .bwf-retf { display: none; margin-top: 10px; flex-direction: column; gap: 10px; }
+        .bwf-ret.on .bwf-retf { display: flex; }
+        .bwf-meta { padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #eef1f6; font-size: 12px; color: #475569; display: flex; flex-direction: column; gap: 4px; }
+        .bwf-meta i { margin-right: 5px; color: #b8860b; }
+        .bwf-meta details summary { cursor: pointer; font-weight: 600; color: #0a1128; margin-top: 4px; }
+        .bwf-meta ul { margin: 4px 0 0; padding: 0; list-style: none; max-height: 180px; overflow-y: auto; }
+        .bwf-meta li { padding: 3px 0; border-bottom: 1px dashed #e5e7eb; }
+        .bwf-meta li > span { display: inline-block; min-width: 118px; color: #64748b; margin-right: 6px; }
+        .bwf-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+        .bwf-acts button, .bwf-del { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; font-weight: 600; color: #0a1128; font-size: 12.5px; }
+        .bwf-del { color: #dc2626 !important; border-color: #fecaca !important; margin-left: auto; }
+        .bwf-del:hover { background: #fef2f2 !important; }
+        .bwf-del i { color: #dc2626 !important; }
+        .bwf-who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11.5px; color: #94a3b8; }
+        .bw-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; }
+        .bw-icons button { height: 42px; border-radius: 11px; border: 1.5px solid #e2e8f0; background: #fff; color: #334155; font-size: 17px; }
+        .bw-icons button.on { background: #0a1128; color: #e6c25b; border-color: #0a1128; }
+        /* ช่องเลือกบุคคล */
+        .bwpf-box { display: flex; align-items: center; gap: 8px; padding: 0 6px 0 11px; height: 44px; border: 1px solid #d1d5db; border-radius: .75rem; background: #fff; }
+        .bwpf-box:focus-within { border-color: #c5a059; box-shadow: 0 0 0 3px rgba(197,160,89,.2); }
+        .bwpf-box > i { color: #94a3b8; font-size: 13px; }
+        .bwpf-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; font-weight: 600; color: #0a1128; }
+        .bwpf-box input:focus, .bw-search input:focus { outline: 0 !important; box-shadow: none !important; border: 0 !important; }
+        .bwpf-x { width: 30px; height: 30px; border-radius: 999px; color: #94a3b8; }
+        .bwpf-x:hover { background: #f1f5f9; color: #dc2626; }
+        .bwpf-sug { margin-top: 4px; border: 1px solid #e5d3a6; border-radius: 12px; background: #fff; max-height: 240px; overflow-y: auto; box-shadow: 0 10px 24px -16px rgba(10,17,40,.5); }
+        .bwpf-it { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; text-align: left; border-bottom: 1px solid #f1f5f9; font-size: 13.5px; color: #0a1128; }
+        .bwpf-it:last-child { border-bottom: 0; }
+        .bwpf-it > i { width: 18px; color: #b8860b; text-align: center; }
+        .bwpf-it span { display: flex; flex-direction: column; min-width: 0; }
+        .bwpf-it small { font-size: 11px; color: #64748b; }
+        .bwpf-it.act, .bwpf-it:hover { background: #fffbeb; }
+        .bwpf-it.new > i { color: #059669; }
+        .bwpf-st { margin-top: 5px; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+        .bwpf-st:empty { display: none; }
+        .bwpf-st i { margin-right: 4px; }
+        .bwpf-st .ok { color: #047857; font-weight: 600; } .bwpf-st .new { color: #b45309; font-weight: 600; } .bwpf-st .ext { color: #4338ca; font-weight: 600; } .bwpf-st .mut { color: #94a3b8; }
+        .bwpf-add { display: inline-flex; align-items: center; gap: 6px; color: #334155; cursor: pointer; }
+        .bwpf-add input { width: 15px; height: 15px; accent-color: #0a1128; }
+        .bwpf-extw { margin-top: 7px; display: flex; flex-direction: column; gap: 6px; }
+        .bwpf-ext { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #334155; cursor: pointer; width: fit-content; }
+        .bwpf-ext input { width: 16px; height: 16px; accent-color: #4338ca; }
+        .bwpf-ext i { color: #4338ca; margin-right: 5px; }
+        /* ป๊อปอัพเล็ก */
+        .bw-pop { position: fixed; inset: 0; z-index: 66; background: rgba(5,10,25,.62); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .bw-pop.hidden { display: none; }
+        .bw-pop-box { width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 22px; padding: 18px; border: 1px solid rgba(197,160,89,.45); box-shadow: 0 24px 60px -20px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 12px; animation: bwPopIn .16s ease-out; }
+        .bw-pop-box.wide { max-width: 640px; }
+        @keyframes bwPopIn { from { transform: translateY(8px) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+        .bwp-h { display: flex; gap: 12px; align-items: flex-start; }
+        .bwp-h > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .bwp-h b { font: 700 16.5px/1.35 'Prompt', sans-serif; color: #0a1128; }
+        .bwp-h small { font-size: 12.5px; color: #64748b; line-height: 1.5; }
+        .bwp-ic { width: 42px; height: 42px; flex: none; border-radius: 13px; background: #fef3c7; color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .bwp-ic.red { background: #fee2e2; color: #dc2626; } .bwp-ic.green { background: #d1fae5; color: #047857; }
+        .bwp-note { font-size: 12px; color: #64748b; } .bwp-note i { margin-right: 6px; color: #94a3b8; }
+        .bwp-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+        .bwp-b { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 12px; font-weight: 600; font-size: 13.5px; border: 1px solid transparent; }
+        .bwp-b.pri { background: #0a1128; color: #e6c25b; } .bwp-b.pri:hover { background: #1c335e; }
+        .bwp-b.ghost { border-color: #d1d5db; color: #334155; background: #fff; } .bwp-b.ghost:hover { background: #f8fafc; }
+        .bwp-b.danger { background: #dc2626; color: #fff; } .bwp-b.danger:hover { background: #b91c1c; }
+        .bwp-menu { display: flex; flex-direction: column; gap: 6px; }
+        .bwp-menu button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid #e2e8f0; text-align: left; background: #fff; }
+        .bwp-menu button:hover { border-color: #c5a059; background: #fffbeb; }
+        .bwp-menu button > i { width: 32px; height: 32px; flex: none; border-radius: 10px; background: #f1f5f9; color: #0a1128; display: flex; align-items: center; justify-content: center; }
+        .bwp-menu button span { display: flex; flex-direction: column; } .bwp-menu b { color: #0a1128; font-size: 14px; } .bwp-menu small { color: #64748b; font-size: 11.5px; }
+        .bw-shake { animation: bwShake .4s; }
+        @keyframes bwShake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+        /* ป๊อปอัพคืน */
+        .bwr-sum { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: #fffbeb; border: 1px solid #fde68a; }
+        .bwr-sum.st-over { background: #fef2f2; border-color: #fecaca; }
+        .bwr-ic { width: 42px; height: 42px; flex: none; border-radius: 12px; background: #0a1128; color: #e6c25b; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .bwr-t { font-size: 14px; color: #0a1128; } .bwr-t b { font-family: 'Prompt', sans-serif; font-size: 16px; }
+        .bwr-s { font-size: 12px; color: #64748b; }
+        .bwr-over { margin-top: 2px; font-size: 12px; font-weight: 700; color: #dc2626; } .bwr-over i { margin-right: 4px; }
+        .bwr-oth { padding: 10px 12px; border-radius: 14px; border: 1px dashed #a7f3d0; background: #f0fdf8; display: flex; flex-direction: column; gap: 4px; }
+        .bwr-oth label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #0f172a; cursor: pointer; padding: 3px 0; }
+        .bwr-oth label input { width: 16px; height: 16px; accent-color: #059669; flex: none; }
+        .bwr-oth small { color: #64748b; margin-left: 4px; }
+        .bwr-oth > button { align-self: flex-start; font-size: 12px; font-weight: 700; color: #047857; }
+        /* นำเข้า */
+        .bw-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 14px; border-radius: 16px; border: 2px dashed #c5a059; background: rgba(255,251,235,.7); text-align: center; cursor: pointer; transition: all .15s; color: #475569; }
+        .bw-drop > i { font-size: 30px; color: #b8860b; margin-bottom: 4px; }
+        .bw-drop > b { color: #0a1128; font-size: 14.5px; }
+        .bw-drop > small { font-size: 12px; }
+        .bw-drop:hover, .bw-drop.on { background: #fef3c7; border-color: #0a1128; transform: scale(1.005); }
+        .bwi-or { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #94a3b8; }
+        .bwi-or::before, .bwi-or::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+        .bwi-load { padding: 14px; text-align: center; color: #475569; font-size: 13px; } .bwi-load i { margin-right: 8px; color: #b8860b; }
+        .bwi-sum { margin-bottom: 8px; font-size: 13px; color: #0a1128; }
+        .bwi-sum small { display: block; font-size: 11.5px; color: #64748b; }
+        .bwi-tbl td { padding: 5px 6px; } .bwi-tbl tbody tr { cursor: default; }
+        .bwi-tbl tr.off td { opacity: .45; }
+        .bwi-in { width: 100%; min-width: 92px; padding: 4px 7px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; background: #fff; color: #0a1128; }
+        .bwi-in.w { min-width: 150px; }
+        .bwi-in:focus { outline: 0; border-color: #c5a059; }
+        .bwi-tbl small { display: block; font-size: 10.5px; margin-top: 2px; }
+        .bwi-ok { color: #047857; } .bwi-new { color: #b45309; } .bwi-w { color: #dc2626; font-weight: 600; }
+        .bwi-ok i { margin-right: 3px; }
+        /* โหมดมืด */
+        body.theme-dark .bw-tile, body.theme-dark .bw-card, body.theme-dark .bw-search, body.theme-dark .bw-act button, body.theme-dark .bwpf-box, body.theme-dark .bwpf-sug, body.theme-dark .bw-inp, body.theme-dark .bwi-in, body.theme-dark .bw-pop-box, body.theme-dark .bwp-menu button, body.theme-dark .bw-icons button, body.theme-dark .bw-sugs button, body.theme-dark .bwp-b.ghost, body.theme-dark .bw-chk span, body.theme-dark .bw-quick button, body.theme-dark .bwf-acts button, body.theme-dark .bw-manbar-r button { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .bw-tile.t-all .v, body.theme-dark .bw-sn, body.theme-dark .bw-lc-t, body.theme-dark .bwf-l, body.theme-dark .bwp-h b, body.theme-dark .bwp-menu b, body.theme-dark .bw-empty > b, body.theme-dark .bwpf-box input, body.theme-dark .bw-search input, body.theme-dark .bw-cl-s, body.theme-dark .bwpf-it, body.theme-dark .bwr-t, body.theme-dark .bwi-sum, body.theme-dark .bw-drop > b { color: #f1f5f9; }
+        body.theme-dark .bw-chk input:checked + span { background: #059669; border-color: #059669; color: #fff; }
+        body.theme-dark .bw-tile.t-out .v { color: #fbbf24; } body.theme-dark .bw-tile.t-over .v { color: #f87171; } body.theme-dark .bw-tile.t-back .v { color: #34d399; }
+        body.theme-dark .bw-tile.on { background: rgba(197,160,89,.14); border-color: #c5a059; }
+        body.theme-dark .bw-tbl td { border-color: #1e293b; color: #e2e8f0; }
+        body.theme-dark .bw-tbl tbody tr:hover td, body.theme-dark .bw-cl-it:hover, body.theme-dark .bwpf-it.act, body.theme-dark .bwpf-it:hover { background: rgba(197,160,89,.1); }
+        body.theme-dark .bw-tbl tr.st-over td, body.theme-dark .bw-cl-it.st-over { background: rgba(220,38,38,.1); }
+        body.theme-dark .bw-cl-it, body.theme-dark .bwpf-it { border-color: #1e293b; }
+        body.theme-dark .bw-manbar, body.theme-dark .bw-empty, body.theme-dark .bw-drop, body.theme-dark .bw-lc-add { background: rgba(197,160,89,.07); color: #e2e8f0; }
+        body.theme-dark .bw-ed-chip:not(.dark) { background: rgba(197,160,89,.12); color: #f1f5f9; }
+        body.theme-dark .bw-q.st-out { background: rgba(251,191,36,.12); color: #fde68a; }
+        body.theme-dark .bw-q.st-over { background: rgba(239,68,68,.14); color: #fecaca; }
+        body.theme-dark .bw-q.st-back { background: rgba(16,185,129,.12); color: #a7f3d0; }
+        body.theme-dark .bwf-meta, body.theme-dark .bwf-ret { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+        body.theme-dark .bwf-ret.on, body.theme-dark .bwr-oth { background: rgba(16,185,129,.08); border-color: #065f46; }
+        body.theme-dark .bwr-sum { background: rgba(197,160,89,.1); border-color: #78350f; }
+        body.theme-dark .bwf-meta details summary { color: #f1f5f9; }
+        body.theme-dark .bw-cl-l, body.theme-dark .bw-lc-n span { background: #1e293b; color: #cbd5e1; }
+        @media (max-width: 639px) {
+            .bw-hero-t { font-size: 19px; }
+            .bw-hero-ic { width: 46px; height: 46px; font-size: 20px; }
+            .bw-hero-btns > button { flex: 1 1 auto; }
+            .bw-views { width: 100%; display: flex; } .bw-views button { flex: 1; justify-content: center; }
+            .bw-man-btn { flex: 1; justify-content: center; }
+            .bw-tile .v { font-size: 22px; }
+            .bw-cl-it { padding: 10px; gap: 10px; }
+            .bw-qgrid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2813,6 +3107,11 @@
             if (!db.appConfig || typeof db.appConfig !== 'object' || Array.isArray(db.appConfig)) db.appConfig = {};
             // v2.40.0: เบอร์โทรที่เลข 0 ข้างหน้าหาย (Sheet แปลงเป็นตัวเลข) => เติมคืน
             db.personnel.forEach(p => { if (p && typeof p === 'object' && p.phone !== undefined && p.phone !== null) p.phone = fixPhoneVal(p.phone); });
+            // v2.44.0: รายการเบิก-ยืม (หมวด / อุปกรณ์)
+            ['borrowLists', 'borrows'].forEach(k => {
+                db[k] = parse(db[k], []); if (!Array.isArray(db[k])) db[k] = [];
+                db[k] = db[k].filter(x => x && typeof x === 'object' && x.id);
+            });
             db.editLog = editParseLog(db.editLog); // v2.38.0: เวลาแก้ไขข้อมูลแต่ละส่วน / รายการ
         }
 
@@ -3042,6 +3341,13 @@
         }
         function editDeviceName() { try { return (localStorage.getItem('hanuman_device_name') || '').trim(); } catch (e) { return ''; } }
         function editDevice() { return (editDeviceName() || editDeviceAuto()).slice(0, 40); }
+        // v2.44.0: ชื่อผู้แก้ไขของเครื่องนี้ (localStorage.hanuman_editor_name) — บันทึกครั้งเดียว การแก้ไขครั้งต่อไปแสดงชื่อผู้แก้ไขทันที (editEditorPick)
+        function editEditorName() { try { return (localStorage.getItem('hanuman_editor_name') || '').trim(); } catch (e) { return ''; } }
+        function editEditorSet(name) {
+            try { name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (name) localStorage.setItem('hanuman_editor_name', name); else localStorage.removeItem('hanuman_editor_name'); } catch (e) {}
+        }
+        // editLog.d = 'ชื่อผู้แก้ไข | เครื่อง' (v2.44.0) หรือ 'เครื่อง' (เดิม)
+        function editDTxt(v) { const s = String(v || ''), i = s.indexOf(' | '); return i > 0 ? `โดย ${s.slice(0, i)} • จาก ${s.slice(i + 3)}` : s ? `จาก ${s}` : ''; }
         // Android (Chrome): ขอรุ่นเครื่องจริง (UA แบบย่อไม่บอกรุ่นแล้ว) — เก็บไว้ใช้ครั้งต่อไป
         try {
             if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues && /Android/.test(navigator.userAgent || '')) {
@@ -3092,20 +3398,21 @@
             const snap = editSnapshot();
             if (!_editSnap) { _editSnap = snap; return false; }
             const L = editLogObj(), now = Date.now(), by = (typeof authRole === 'function' && authRole()) || '', dev = editDevice();
+            const who = editEditorName(), dTxt = who ? `${who} | ${dev}` : dev, sEnt = () => who ? { t: now, by, dev, who } : { t: now, by, dev };
             let changed = false;
             Object.keys(snap).forEach(k => {
                 const a = _editSnap[k], b = snap[k];
                 if (a && a.all === b.all) return;
-                L.s[k] = { t: now, by, dev }; changed = true;
+                L.s[k] = sEnt(); changed = true;
                 if (b.items) {
                     const ai = (a && a.items) || {};
-                    Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) { L.r[k + ':' + id] = now; L.d[k + ':' + id] = dev; pendMark(k, id, now, false); } });
+                    Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) { L.r[k + ':' + id] = now; L.d[k + ':' + id] = dTxt; pendMark(k, id, now, false); } });
                     // v2.40.0: รายการที่ลบในเครื่อง • v2.41.0: เครื่องหมายลบ (editLog.x) ให้ Apps Script v3 ไม่นำรายการที่ลบกลับมา
                     Object.keys(ai).forEach(id => { if (!(id in b.items)) { pendMark(k, id, now, true); L.x[k + ':' + id] = now; } });
                 }
             });
             pendFlush();
-            Object.keys(_editSnap).forEach(k => { if (!snap[k]) { L.s[k] = { t: now, by, dev }; changed = true; } }); // ทั้งส่วนถูกลบ
+            Object.keys(_editSnap).forEach(k => { if (!snap[k]) { L.s[k] = sEnt(); changed = true; } }); // ทั้งส่วนถูกลบ
             if (changed) editLogPrune(L);
             _editSnap = snap;
             return changed;
@@ -3228,7 +3535,8 @@
             dutyHanuman: 'ตารางเวรหนุมาน', dutyW5: 'ตารางเวร ว.5', dutyBusy: 'ผู้ติดภารกิจ', leaves: 'การลา',
             dailyRoll: 'ยอดประจำวัน', cmdDaily: 'รายงานผู้บังคับบัญชา', tmRoster: 'รายชื่อรายงาน ทม.',
             orgHierarchy: 'แผนภาพสายการบังคับบัญชา', routine: 'ระเบียบปฏิบัติประจำ (รปจ.)', routineCfg: 'ตั้งค่า รปจ.',
-            presets: 'ตัวเลือกที่ตั้งไว้', appConfig: 'ตั้งค่าระบบ'
+            presets: 'ตัวเลือกที่ตั้งไว้', appConfig: 'ตั้งค่าระบบ',
+            borrowLists: 'รายการเบิก-ยืม', borrows: 'อุปกรณ์เบิก-ยืม'
         };
         // ส่วนข้อมูลที่เกี่ยวกับแต่ละหน้า (หน้าที่ไม่อยู่ในรายการ = ทุกส่วน)
         const EDIT_PAGE_SECS = {
@@ -3240,7 +3548,8 @@
             vehicles: ['vehicles', 'vehicleRepairs', 'vehicleProfiles'], vcheck: ['vehicleChecks'], vcheck_history: ['vehicleChecks'],
             roster_menu: ['leaves', 'dailyRoll', 'dutyBusy', 'tmRoster'], roster_status: ['leaves', 'dutyBusy', 'tmRoster'],
             roster_team: ['personnel', 'leaves'], roster_daily: ['dailyRoll'], roster_stats: ['leaves'],
-            routine: ['routine', 'routineCfg']
+            routine: ['routine', 'routineCfg'],
+            borrow: ['borrowLists', 'borrows'], borrow_list: ['borrows', 'borrowLists']
         };
         function editFmt(t) {
             const d = new Date(+t); if (!(+t) || isNaN(d)) return '-';
@@ -3251,8 +3560,9 @@
         // "จาก iPhone • Safari (ผู้ดูแลระบบ)"
         function editWhoTxt(e) {
             if (!e) return '';
-            const dev = e.dev ? String(e.dev) : '', by = editByTxt(e.by);
-            return dev ? `จาก ${dev}${by ? ` (${by})` : ''}` : by;
+            const dev = e.dev ? String(e.dev) : '', by = editByTxt(e.by), who = e.who ? String(e.who) : '';
+            const base = dev ? `จาก ${dev}${by ? ` (${by})` : ''}` : by;
+            return who ? `โดย ${who}${base ? ' • ' + base : ''}` : base; // v2.44.0: ชื่อผู้แก้ไข
         }
         function editSecLabel(k) { return EDIT_SEC_LABEL[k] || k; }
         function editRecLabel(k, id) {
@@ -3264,6 +3574,8 @@
             if (k === 'personnel') return personFullName(x) || id;
             if (k === 'vehicles') return veh(x.id) || id;
             if (k === 'dutyHanuman') return `ทีม ${x.team || '-'} • ${x.status || '-'} • ${formatThaiDateFullYear(x.startDate)}`;
+            if (k === 'borrowLists') return x.name || (x.deleted ? 'รายการที่ลบ' : id);
+            if (k === 'borrows') { const bl = (db.borrowLists || []).find(q => q.id === x.listId); return [x.serial, x.deleted ? 'ลบแล้ว' : (person(x.pid) || x.name), bl && bl.name].filter(Boolean).join(' • ') || id; }
             if (k === 'missionBills') { const m = (db.missions || []).find(q => q.id === x.missionId); return (x.name || x.fileName || 'บิล') + (m ? ' • ' + m.name : ''); }
             const who = x.name || person(x.personnelId || x.pid) || x.officer || veh(x.vehicleId);
             const what = x.title || x.task || x.type || x.label || '';
@@ -3293,7 +3605,7 @@
             let mainTxt, who;
             if (recT) {
                 mainTxt = `แก้ไขรายการนี้ล่าสุด ${editFmt(recT)}`;
-                who = L.d[info.rec] ? `จาก ${L.d[info.rec]}` : '';
+                who = editDTxt(L.d[info.rec]);
             } else {
                 // การแก้ไขครั้งล่าสุด: ทุกส่วน / รายการที่ประทับเวลาเดียวกัน (บันทึกพร้อมกัน)
                 const sameSecs = secs.filter(k => +L.s[k].t === +top.t);
@@ -3312,13 +3624,15 @@
                 const whoHtml = e => { const w = editWhoTxt(e); return w ? `<em>${escHtml(w)}</em>` : ''; };
                 const secRows = secs.map(k => `<li><span>${escHtml(editSecLabel(k))}</span><b>${editFmt(L.s[k].t)}${whoHtml(L.s[k])}</b></li>`).join('');
                 const recs = Object.keys(L.r).filter(key => want.has(secOf(key))).sort((a, b) => L.r[b] - L.r[a]).slice(0, 10);
-                const recRows = recs.map(key => `<li><span>${escHtml(recLabel(key))} <small>${escHtml(editSecLabel(secOf(key)))}</small></span><b>${editFmt(L.r[key])}${L.d[key] ? `<em>จาก ${escHtml(L.d[key])}</em>` : ''}</b></li>`).join('');
+                const recRows = recs.map(key => `<li><span>${escHtml(recLabel(key))} <small>${escHtml(editSecLabel(secOf(key)))}</small></span><b>${editFmt(L.r[key])}${L.d[key] ? `<em>${escHtml(editDTxt(L.d[key]))}</em>` : ''}</b></li>`).join('');
                 const myName = editDeviceName();
                 detail = `<div class="edit-stamp-pop" data-noswipe>
                     <div class="es-h">เวลาแก้ไขข้อมูลแต่ละส่วน</div><ul>${secRows}</ul>
                     ${recRows ? `<div class="es-h">รายการที่แก้ไขล่าสุด</div><ul>${recRows}</ul>` : ''}
                     <div class="es-dev"><span><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(editDevice())}</b>${myName ? '' : ' <small>(อัตโนมัติ)</small>'}</span>
                         <button type="button" onclick="editDeviceRename()">${myName ? 'เปลี่ยนชื่อเครื่อง' : 'ตั้งชื่อเครื่องนี้'}</button></div>
+                    <div class="es-dev"><span><i class="fa-solid fa-user-pen"></i>ผู้แก้ไขบนเครื่องนี้: <b>${escHtml(editEditorName() || 'ยังไม่ระบุ')}</b></span>
+                        <button type="button" onclick="editEditorPick()">${editEditorName() ? 'เปลี่ยนชื่อผู้แก้ไข' : 'บันทึกชื่อผู้แก้ไข'}</button></div>
                 </div>`;
             }
             el.classList.remove('hidden');
@@ -3434,7 +3748,7 @@
                     });
                 });
             }
-            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll', 'routine', 'routineCfg', 'vehicleRepairs', 'vehicleProfiles', 'tmRoster'].forEach(k => {
+            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll', 'routine', 'routineCfg', 'vehicleRepairs', 'vehicleProfiles', 'tmRoster', 'borrowLists', 'borrows'].forEach(k => {
                 const rv = remoteData[k];
                 if (rv === undefined || rv === null || rv === '') remoteData[k] = db[k];
             });
@@ -3465,6 +3779,11 @@
             remoteData.vehicleRepairs = vrMerge.list;
             const vpMerge = mergeLeaves(db.vehicleProfiles, remoteData.vehicleProfiles);
             remoteData.vehicleProfiles = vpMerge.list;
+            // v2.44.0: รายการเบิก-ยืม — รวมทีละรายการ (ฉบับที่แก้ไขล่าสุด ลบแล้วไม่ฟื้น)
+            const bwlMerge = mergeLeaves(db.borrowLists, remoteData.borrowLists);
+            remoteData.borrowLists = bwlMerge.list;
+            const bwMerge = mergeLeaves(db.borrows, remoteData.borrows);
+            remoteData.borrows = bwMerge.list;
             // v2.38.0: เวลาแก้ไขข้อมูล — รวมทีละส่วน / ทีละรายการ ใช้เวลาใหม่สุด (Sheet ไม่มีข้อมูลนี้ = ใช้ของในเครื่อง)
             // v2.40.0: รายการที่แก้ไขในเครื่องแต่ Sheet ยังส่งฉบับเก่ามา => คงฉบับในเครื่องแล้วส่งขึ้นใหม่
             let pendMerge = { localWins: false, stuck: [] };
@@ -3475,7 +3794,7 @@
             ensureOrgHierarchy();
             ensureExtraCollections();
             pendWarnStuck(pendMerge.stuck, missingCols);
-            if (pendMerge.localWins || cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins || tmrMerge.localWins || ohMerge.localWins || rpjMerge.localWins || rpjCfgMerge.localWins || vrMerge.localWins || vpMerge.localWins) {
+            if (pendMerge.localWins || cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins || tmrMerge.localWins || ohMerge.localWins || rpjMerge.localWins || rpjCfgMerge.localWins || vrMerge.localWins || vpMerge.localWins || bwlMerge.localWins || bwMerge.localWins) {
                 if (cmdMerge.localWins) { try { cmdRechain(); } catch (e) { console.warn('cmd rechain', e); } }
                 setDirty(true);
                 clearTimeout(syncTimer);
@@ -3845,6 +4164,8 @@
                 case 'roster_daily': renderRosterDaily(app); break;
                 case 'roster_stats': renderRosterStats(app); break;
                 case 'routine': renderRoutine(app); break;
+                case 'borrow': renderBorrow(app); break;
+                case 'borrow_list': renderBorrowList(app, params.id); break;
                 default: renderHome(app);
             }
         }
@@ -3971,6 +4292,7 @@
             });
 
             if (typeof rpjSearchItems === 'function') items.push(...rpjSearchItems());
+            if (typeof bwSearchItems === 'function') { try { items.push(...bwSearchItems()); } catch (e) {} } // v2.44.0
 
             return items;
         }
@@ -12532,6 +12854,10 @@ ${st.leader2Name}
             if (type === 'rpjClear') { rpjSubmitClear(); return; }
             if (type === 'vehRepair') { submitVehRepair(); return; }
             if (type === 'vehProfile') { submitVehProfile(); return; }
+            if (type === 'bwRec') { bwSubmitRec(); return; }
+            if (type === 'bwReturn') { bwSubmitReturn(); return; }
+            if (type === 'bwList') { bwSubmitList(); return; }
+            if (type === 'bwImport') { bwSubmitImport(); return; }
             if (String(type).startsWith('vc') && typeof vcHandleModalSubmit === 'function') { vcHandleModalSubmit(currentModalContext); return; }
             let afterSaveNav = null;
             let afterMission = null;
@@ -15311,7 +15637,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.43.0';
+        const APP_VERSION = '2.44.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -28060,6 +28386,1237 @@ ${st.leader2Name}
             });
         }
     </script>
+    <!-- ===== v2.44.0: รายการเบิก-ยืม ===== -->
+    <script>
+        // =====================================================================
+        // v2.44.0: รายการเบิก-ยืม
+        //  - db.borrowLists = [{ id, name, icon, note, defLoc, order, rowOrder: [รหัสอุปกรณ์], createdAt, createdBy, updatedAt, updatedBy, updatedDev, deleted? }]
+        //    (หมวด "เบิกยืมอะไร" เช่น วิทยุสื่อสาร / อาวุธปืน — rowOrder = ลำดับอุปกรณ์ที่จัดเรียงเอง)
+        //  - db.borrows = [{ id, listId, serial, borrowDate, returnDate (วันที่คืน/กำหนดคืน), pid, name, ext (นอกหน่วย), unit, location, note,
+        //                    returned, returnedOn, returnedBy, returnedByPid, receivedBy, receivedByPid, returnNote,
+        //                    createdAt, createdBy, updatedAt, updatedBy, updatedDev, hist: [{ t, by, a }], deleted? }]
+        //  - ลบ = เก็บเครื่องหมาย deleted (รวมข้อมูลหลายเครื่องด้วย mergeLeaves ตาม updatedAt — รายการที่ลบไม่ฟื้นกลับ)
+        //  - ผู้แก้ไข = ชื่อที่บันทึกไว้ในเครื่องนี้ (editEditorName / editEditorPick) — ทุกการแก้ไขจากเครื่องนี้แสดงชื่อทันที
+        //  - แสดงผล 3 แบบ: ละเอียด (ตาราง) / ย่อ (รายการ) / ด่วน (ช่องสถานะ แตะเพื่อคืน) • การตั้งค่าในเครื่อง localStorage.hanuman_bw_ui
+        // =====================================================================
+        const BW_ICONS = ['fa-walkie-talkie', 'fa-gun', 'fa-vest', 'fa-shield-halved', 'fa-helmet-safety', 'fa-camera', 'fa-binoculars', 'fa-headset',
+            'fa-mobile-screen-button', 'fa-laptop', 'fa-battery-full', 'fa-key', 'fa-car', 'fa-toolbox', 'fa-kit-medical', 'fa-box', 'fa-boxes-stacked', 'fa-clipboard-list'];
+        const BW_SUGGEST = [
+            { name: 'วิทยุสื่อสาร', icon: 'fa-walkie-talkie' }, { name: 'อาวุธปืน', icon: 'fa-gun' }, { name: 'เสื้อเกราะ', icon: 'fa-vest' },
+            { name: 'กล้องติดตัว', icon: 'fa-camera' }, { name: 'กุญแจรถ', icon: 'fa-key' }, { name: 'อุปกรณ์สนาม', icon: 'fa-toolbox' }
+        ];
+        const BW_ST = {
+            out: { label: 'ยืมอยู่', short: 'ยืมอยู่', icon: 'fa-hand-holding' },
+            over: { label: 'เกินกำหนดคืน', short: 'เกินกำหนด', icon: 'fa-triangle-exclamation' },
+            back: { label: 'คืนแล้ว', short: 'คืนแล้ว', icon: 'fa-circle-check' }
+        };
+        const BW_VIEWS = { detail: { label: 'ละเอียด', icon: 'fa-table-list' }, compact: { label: 'ย่อ', icon: 'fa-list' }, quick: { label: 'ด่วน', icon: 'fa-bolt' } };
+        const BW_FILTERS = { all: 'ทั้งหมด', out: 'ยังไม่คืน', over: 'เกินกำหนดคืน', back: 'คืนแล้ว' };
+        const BW_UI_KEY = 'hanuman_bw_ui';
+        let bwUi = (() => {
+            try {
+                const o = JSON.parse(localStorage.getItem(BW_UI_KEY) || 'null');
+                if (o && typeof o === 'object') return { view: BW_VIEWS[o.view] ? o.view : 'detail', filter: BW_FILTERS[o.filter] ? o.filter : 'all' };
+            } catch (e) {}
+            return { view: window.innerWidth < 640 ? 'compact' : 'detail', filter: 'all' }; // มือถือเริ่มที่แบบย่อ
+        })();
+        let bwQ = '', bwManageOn = false, bwManagePage = '', bwLastVis = [], bwEditorSkipped = false;
+        function bwUiSave() { try { localStorage.setItem(BW_UI_KEY, JSON.stringify(bwUi)); } catch (e) {} }
+
+        // ---------- ข้อมูล ----------
+        function bwArr(k) { if (!Array.isArray(db[k])) db[k] = []; return db[k]; }
+        function bwNow() { return new Date().toISOString(); }
+        function bwNewId(p) { return p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+        function bwStr(v) { return v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); }
+        function bwTs(o) { return Date.parse((o && (o.updatedAt || o.createdAt)) || '') || 0; }
+        function bwLists() {
+            return bwArr('borrowLists').filter(l => l && !l.deleted && l.id)
+                .sort((a, b) => (+a.order || 0) - (+b.order || 0) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+        }
+        function bwList(id) { return id ? bwArr('borrowLists').find(l => l && l.id === id && !l.deleted) || null : null; }
+        function bwRec(id) { return id ? bwArr('borrows').find(r => r && r.id === id && !r.deleted) || null : null; }
+        function bwAllRecs() { const live = new Set(bwLists().map(l => l.id)); return bwArr('borrows').filter(r => r && !r.deleted && live.has(r.listId)); }
+        function bwRecs(listId) {
+            const L = bwList(listId); if (!L) return [];
+            const pos = new Map((Array.isArray(L.rowOrder) ? L.rowOrder : []).map((id, i) => [id, i]));
+            const P = r => pos.has(r.id) ? pos.get(r.id) : 1e9;
+            return bwArr('borrows').filter(r => r && !r.deleted && r.listId === listId)
+                .sort((a, b) => P(a) - P(b) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || String(a.id).localeCompare(String(b.id)));
+        }
+        function bwDayDiff(a, b) { const p = s => { const x = String(s).split('-').map(Number); return Date.UTC(x[0], x[1] - 1, x[2]); }; return Math.round((p(b) - p(a)) / 86400000); }
+        function bwAddDays(iso, n) { const x = String(iso).split('-').map(Number); const d = new Date(x[0], x[1] - 1, x[2] + n); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+        function bwStatus(r, today = todayIso()) { return r.returned ? 'back' : (r.returnDate && r.returnDate < today ? 'over' : 'out'); }
+        function bwPerson(pid) { return pid ? (db.personnel || []).find(p => p && p.id === pid) || null : null; }
+        function bwName(r) { const p = bwPerson(r && r.pid); return p ? personFullName(p) : bwStr(r && r.name); }
+        function bwNick(r) { const p = bwPerson(r && r.pid); return p ? (bwStr(p.nickname) || bwStr(p.firstName)) : bwStr(r && r.name); }
+        function bwCounts(recs, today = todayIso()) {
+            const c = { all: recs.length, out: 0, over: 0, back: 0 };
+            recs.forEach(r => { const s = bwStatus(r, today); if (s === 'back') c.back++; else { c.out++; if (s === 'over') c.over++; } });
+            return c;
+        }
+        function bwMatchFilter(r, f, today) { return f === 'all' || (f === 'out' && !r.returned) || (f === 'back' && !!r.returned) || (f === 'over' && bwStatus(r, today) === 'over'); }
+        function bwMatchQ(r, q) {
+            const t = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+            if (!t.length) return true;
+            const p = bwPerson(r.pid);
+            const hay = [r.serial, bwName(r), r.name, p && p.nickname, p && teamLabelOf(p.team), r.unit, r.location, r.note, r.returnedBy, r.receivedBy, r.returnNote, fmtThaiDMY(r.borrowDate), r.returnDate && fmtThaiDMY(r.returnDate)]
+                .map(bwStr).join(' ').toLowerCase();
+            const flat = hay.replace(/\s+/g, '');
+            return t.every(w => hay.includes(w) || flat.includes(w));
+        }
+        function bwSamePerson(a, b) {
+            if (a.pid && b.pid) return a.pid === b.pid;
+            const n = x => bwName(x).replace(/\s+/g, '');
+            return !!n(a) && n(a) === n(b);
+        }
+        // ประทับเวลา + ผู้แก้ไข / ประวัติรายการ
+        function bwEditor() { return typeof editEditorName === 'function' ? editEditorName() : ''; }
+        function bwStamp(o, isNew) {
+            const t = bwNow(), by = bwEditor();
+            if (isNew) { o.createdAt = t; o.createdBy = by; }
+            o.updatedAt = t; o.updatedBy = by; o.updatedDev = typeof editDevice === 'function' ? editDevice() : '';
+        }
+        function bwHist(r, a) { r.hist = (Array.isArray(r.hist) ? r.hist : []).concat([{ t: Date.now(), by: bwEditor() || (typeof editDevice === 'function' ? editDevice() : ''), a }]).slice(-12); }
+        function bwFmtT(t) {
+            const d = new Date(typeof t === 'number' ? t : Date.parse(t || '')); if (isNaN(d)) return '-';
+            return `${d.getDate()} ${THAI_MONTHS_SHORT[d.getMonth()]}${String(d.getFullYear() + 543).slice(-2)} ${pad2(d.getHours())}:${pad2(d.getMinutes())} น.`;
+        }
+        function bwWhoTxt(o) { return bwStr(o && o.updatedBy) || bwStr(o && o.updatedDev); }
+        function bwEditedHtml(o, cls = '') {
+            if (!o || !o.updatedAt) return '';
+            const w = bwWhoTxt(o);
+            return `<span class="bw-ed ${cls}" title="แก้ไขล่าสุด ${escHtml(bwFmtT(o.updatedAt))}${o.updatedDev ? ' • ' + escHtml(o.updatedDev) : ''}"><i class="fa-solid fa-pen-to-square"></i>${escHtml(bwFmtT(o.updatedAt))}${w ? ` • ${escHtml(w)}` : ''}</span>`;
+        }
+        // ต้องมีชื่อผู้แก้ไขก่อนบันทึก (ถามครั้งเดียว — กด "ข้าม" ได้)
+        function bwNeedEditor(cb) { if (bwEditor() || bwEditorSkipped) return cb(); editEditorPick(cb, { skip: true }); }
+
+        // ---------- ป๊อปอัพเล็ก (ซ้อนบนหน้าต่างฟอร์มได้) ----------
+        function bwPopOpen(html, wide) {
+            let el = document.getElementById('bwPop');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'bwPop'; el.className = 'bw-pop hidden'; el.setAttribute('data-noswipe', '');
+                el.onclick = e => { if (e.target === el) bwPopClose(); };
+                el.innerHTML = '<div class="bw-pop-box" id="bwPopBox" role="dialog" aria-modal="true"></div>';
+                document.body.appendChild(el);
+            }
+            const box = document.getElementById('bwPopBox');
+            box.classList.toggle('wide', !!wide);
+            box.innerHTML = html;
+            el.classList.remove('hidden');
+        }
+        function bwPopClose() { const el = document.getElementById('bwPop'); if (el) el.classList.add('hidden'); _edPickCb = null; }
+        function bwPopIsOpen() { const el = document.getElementById('bwPop'); return !!el && !el.classList.contains('hidden'); }
+        function bwConfirm(title, desc, okLabel, fn, danger) {
+            window._bwConfirmFn = fn;
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic ${danger ? 'red' : ''}"><i class="fa-solid ${danger ? 'fa-trash-can' : 'fa-circle-question'}"></i></span><div><b>${escHtml(title)}</b><small>${escHtml(desc)}</small></div></div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ยกเลิก</button>
+                <button type="button" class="bwp-b ${danger ? 'danger' : 'pri'}" onclick="const f = window._bwConfirmFn; window._bwConfirmFn = null; bwPopClose(); if (f) f();">${okLabel}</button></div>`);
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            if (bwPopIsOpen()) { e.stopImmediatePropagation(); bwPopClose(); return; }
+            if (bwManageOn && /^borrow/.test(currentRoute.page) && !isModalOpen('formModal')) { bwManageOn = false; render(); }
+        }, true);
+
+        // ---------- ผู้แก้ไขของเครื่องนี้ (กดเพื่อบันทึกชื่อ — การแก้ไขครั้งต่อไปแสดงชื่อทันที) ----------
+        let _edPickCb = null;
+        function editEditorPick(cb, opts = {}) {
+            const cur = editEditorName();
+            const curP = (db.personnel || []).find(p => personFullName(p) === cur);
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-user-pen"></i></span><div><b>ผู้แก้ไขบนเครื่องนี้</b><small>บันทึกชื่อไว้ในเครื่องนี้ — การแก้ไขข้อมูลครั้งต่อไปจากเครื่องนี้จะแสดงว่าใครเป็นผู้แก้ไขทันที</small></div></div>
+                ${bwPfHtml('edp', { pid: curP ? curP.id : '', name: cur }, { ph: 'ค้นหาจากข้อมูลกำลังพล หรือพิมพ์ชื่อ' })}
+                <div class="bwp-note"><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(typeof editDevice === 'function' ? editDevice() : '-')}</b>${cur ? ` • ผู้แก้ไขปัจจุบัน: <b>${escHtml(cur)}</b>` : ''}</div>
+                <div class="bwp-btns">
+                    ${opts.skip ? '<button type="button" class="bwp-b ghost" onclick="bwEditorSkip()">ข้าม (ไม่ระบุชื่อ)</button>' : '<button type="button" class="bwp-b ghost" onclick="bwPopClose()">ยกเลิก</button>'}
+                    ${cur && !opts.skip ? `<button type="button" class="bwp-b danger" onclick="editEditorSave('')">ล้างชื่อ</button>` : ''}
+                    <button type="button" class="bwp-b pri" onclick="editEditorSave()"><i class="fa-solid fa-floppy-disk"></i>บันทึกชื่อ${opts.skip ? 'แล้วบันทึกข้อมูล' : ''}</button>
+                </div>`);
+            _edPickCb = typeof cb === 'function' ? cb : null;
+            setTimeout(() => { const i = document.getElementById('edp_name'); if (i) { i.focus(); i.select(); } }, 60);
+        }
+        function editEditorSave(v) {
+            let name = v;
+            if (name === undefined) name = bwPfVal('edp').name;
+            name = bwStr(name).slice(0, 60);
+            if (v === undefined && !name) { const i = document.getElementById('edp_name'); if (i) { i.focus(); i.classList.add('bw-shake'); setTimeout(() => i.classList.remove('bw-shake'), 500); } return; }
+            editEditorSet(name);
+            const cb = _edPickCb; _edPickCb = null;
+            bwPopClose();
+            try { editStampSync(); } catch (e) {}
+            bwSyncEditorChips();
+            if (cb) cb();
+            else showStatusPopup(name ? 'บันทึกชื่อผู้แก้ไขแล้ว' : 'ล้างชื่อผู้แก้ไขแล้ว', name ? `การแก้ไขจากเครื่องนี้จะแสดงว่า "${name}" เป็นผู้แก้ไข` : 'การแก้ไขจะแสดงเฉพาะชื่อเครื่อง', 'success', 2200);
+        }
+        function bwEditorSkip() { bwEditorSkipped = true; const cb = _edPickCb; _edPickCb = null; bwPopClose(); if (cb) cb(); }
+        function bwEditorChipHtml(dark) {
+            return `<button type="button" data-bw-editor onclick="editEditorPick()" class="bw-ed-chip ${dark ? 'dark' : ''}" title="กดเพื่อบันทึก / เปลี่ยนชื่อผู้แก้ไขของเครื่องนี้">${bwEditorChipInner()}</button>`;
+        }
+        function bwEditorChipInner() {
+            const n = bwEditor();
+            return `<i class="fa-solid fa-user-pen"></i><span>ผู้แก้ไข: <b>${n ? escHtml(n) : 'ยังไม่ระบุ'}</b></span>${n ? '' : '<em>ตั้งชื่อ</em>'}`;
+        }
+        function bwSyncEditorChips() { document.querySelectorAll('[data-bw-editor]').forEach(el => { el.innerHTML = bwEditorChipInner(); }); }
+
+        // ---------- ช่องเลือกบุคคล: ค้นหาจากข้อมูลกำลังพล / ชื่อที่เคยใช้ / พิมพ์ชื่อใหม่ (+ นอกหน่วย / หน่วย) ----------
+        const bwPfOpts = {}, bwPfSug = {};
+        let _bwPk = null;
+        function bwPeopleKeys() {
+            const arr = db.personnel || [];
+            if (_bwPk && _bwPk.ref === arr && _bwPk.n === arr.length) return _bwPk.keys;
+            const pre = typeof tmPastePrefixList === 'function' ? tmPastePrefixList() : [];
+            const keys = typeof tmPersonKeys === 'function' ? sortPersonnelByRank(arr).map(p => ({ p, k: tmPersonKeys(p, pre) })) : [];
+            _bwPk = { ref: arr, n: arr.length, keys, pre };
+            return keys;
+        }
+        // จับคู่ชื่อกับข้อมูลกำลังพล (ตรงทั้งชื่อ / ชื่อเล่น / ออกเสียงเหมือน) — ไม่มั่นใจ = null
+        function bwMatchPerson(raw) {
+            const s = bwStr(raw); if (s.length < 2) return null;
+            const flat = s.replace(/\s+/g, '');
+            const ex = (db.personnel || []).find(p => personFullName(p).replace(/\s+/g, '') === flat || `${p.firstName || ''}${p.lastName || ''}` === flat);
+            if (ex) return ex;
+            if (typeof tmMatchName !== 'function' || typeof tmNormName !== 'function') return null;
+            const keys = bwPeopleKeys();
+            const m = tmMatchName(tmNormName(s), keys, _bwPk ? _bwPk.pre : [], []);
+            if (!m || !m.candidates.length) return null;
+            if (m.score >= 85 && m.candidates.length === 1) return m.candidates[0];
+            return null;
+        }
+        function bwPfHtml(px, v = {}, o = {}) {
+            bwPfOpts[px] = o;
+            const p = bwPerson(v.pid);
+            const name = p ? personFullName(p) : bwStr(v.name);
+            return `<div class="bwpf" id="${px}_wrap">
+                <input type="hidden" id="${px}_pid" value="${escHtml(p ? p.id : '')}">
+                <div class="bwpf-box"><i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="${px}_name" value="${escHtml(name)}" placeholder="${escHtml(o.ph || 'ค้นหา ยศ / ชื่อ / ชื่อเล่น หรือพิมพ์ชื่อใหม่')}" autocomplete="off" enterkeyhint="done"
+                        oninput="bwPfInput('${px}', true)" onfocus="bwPfInput('${px}')" onblur="setTimeout(() => bwPfHide('${px}'), 160)" onkeydown="bwPfKey(event, '${px}')">
+                    <button type="button" class="bwpf-x" onclick="bwPfClear('${px}')" title="ล้าง" aria-label="ล้างชื่อ"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="bwpf-sug bw-hide" id="${px}_sug" onmousedown="event.preventDefault()"></div>
+                <div class="bwpf-st" id="${px}_st">${bwPfStatusHtml(px, p, name, !!v.ext, false)}</div>
+                ${o.ext ? `<div class="bwpf-extw"><label class="bwpf-ext"><input type="checkbox" id="${px}_ext" ${v.ext && !p ? 'checked' : ''} onchange="bwPfExt('${px}')"><span><i class="fa-solid fa-building-shield"></i>บุคคลนอกหน่วย</span></label>
+                    <input type="text" id="${px}_unit" value="${escHtml(v.unit || '')}" placeholder="มาจากหน่วยไหน เช่น กก.1 บก.ตชด.ภาค 1" class="bw-inp ${v.ext && !p ? '' : 'bw-hide'}" list="bw_unit_dl"></div>` : ''}
+            </div>`;
+        }
+        function bwPfStatusHtml(px, p, name, ext, addChecked) {
+            const o = bwPfOpts[px] || {};
+            if (p) return `<span class="ok"><i class="fa-solid fa-circle-check"></i>ข้อมูลกำลังพล • ${escHtml(teamLabelOf(p.team) || 'ไม่ระบุสังกัด')}${p.nickname ? ' • ' + escHtml(p.nickname) : ''}${p.phone ? ' • โทร ' + escHtml(p.phone) : ''}</span>`;
+            if (!bwStr(name)) return o.hint ? `<span class="mut">${o.hint}</span>` : '';
+            if (ext) return `<span class="ext"><i class="fa-solid fa-building-shield"></i>บุคคลนอกหน่วย — ระบุหน่วยด้านล่าง</span>`;
+            return `<span class="new"><i class="fa-solid fa-user-plus"></i>ชื่อใหม่ — ไม่มีในข้อมูลกำลังพล</span>${o.add ? `<label class="bwpf-add"><input type="checkbox" id="${px}_add" ${addChecked ? 'checked' : ''}>เพิ่มชื่อนี้ในข้อมูลกำลังพล</label>` : ''}`;
+        }
+        function bwPfRenderStatus(px) {
+            const st = document.getElementById(px + '_st'); if (!st) return;
+            const add = document.getElementById(px + '_add');
+            const ext = document.getElementById(px + '_ext');
+            st.innerHTML = bwPfStatusHtml(px, bwPerson(fv(px + '_pid')), fv(px + '_name'), !!(ext && ext.checked), !!(add && add.checked));
+        }
+        function bwPfExt(px) {
+            const ext = document.getElementById(px + '_ext'), unit = document.getElementById(px + '_unit');
+            if (ext && ext.checked) { document.getElementById(px + '_pid').value = ''; }
+            if (unit) { unit.classList.toggle('bw-hide', !(ext && ext.checked)); if (ext && ext.checked) unit.focus(); }
+            bwPfRenderStatus(px);
+        }
+        function bwPfKnownNames() {
+            const m = new Map();
+            bwArr('borrows').forEach(r => {
+                if (!r || r.deleted) return;
+                if (!r.pid && bwStr(r.name)) m.set(bwStr(r.name), { name: bwStr(r.name), unit: r.ext ? bwStr(r.unit) : '' });
+                [['returnedByPid', 'returnedBy'], ['receivedByPid', 'receivedBy']].forEach(([pk, nk]) => { if (!r[pk] && bwStr(r[nk]) && !m.has(bwStr(r[nk]))) m.set(bwStr(r[nk]), { name: bwStr(r[nk]), unit: '' }); });
+            });
+            const ed = bwEditor(); if (ed && !m.has(ed)) m.set(ed, { name: ed, unit: '' });
+            return [...m.values()];
+        }
+        function bwPfInput(px, typed) {
+            const inp = document.getElementById(px + '_name'), pidEl = document.getElementById(px + '_pid'), box = document.getElementById(px + '_sug');
+            if (!inp || !box) return;
+            const q = bwStr(inp.value);
+            if (typed) { const p = bwPerson(pidEl.value); if (p && personFullName(p) !== q) pidEl.value = ''; }
+            bwPfRenderStatus(px);
+            if (!q || (!typed && bwPerson(pidEl.value))) { box.classList.add('bw-hide'); box.innerHTML = ''; return; }
+            const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+            const hit = hay => { const h = hay.toLowerCase(), f = h.replace(/\s+/g, ''); return toks.every(t => h.includes(t) || f.includes(t)); };
+            let people = sortPersonnelByRank(db.personnel || []).filter(p => hit([personFullName(p), p.nickname, teamLabelOf(p.team), p.position].map(bwStr).join(' ')));
+            if (!people.length) { const m = bwMatchPerson(q); if (m) people = [m]; }
+            const names = bwPfKnownNames().filter(n => hit(n.name + ' ' + n.unit)).slice(0, 4);
+            const items = people.slice(0, 7).map(p => ({ t: 'p', id: p.id }))
+                .concat(names.filter(n => !people.some(p => personFullName(p) === n.name)).map(n => ({ t: 'n', name: n.name, unit: n.unit })));
+            if (!items.some(it => (it.t === 'p' ? personFullName(bwPerson(it.id)) : it.name) === q)) items.push({ t: 'new', name: q });
+            bwPfSug[px] = items;
+            box.innerHTML = items.map((it, i) => {
+                if (it.t === 'p') {
+                    const p = bwPerson(it.id);
+                    return `<button type="button" class="bwpf-it ${i === 0 ? 'act' : ''}" onclick="bwPfPick('${px}', ${i})"><i class="fa-solid fa-user-shield"></i><span><b>${escHtml(personFullName(p))}</b>${p.nickname ? ` (${escHtml(p.nickname)})` : ''}<small>${escHtml(teamLabelOf(p.team) || 'ไม่ระบุสังกัด')}${p.position ? ' • ' + escHtml(p.position) : ''}</small></span></button>`;
+                }
+                if (it.t === 'n') return `<button type="button" class="bwpf-it ${i === 0 ? 'act' : ''}" onclick="bwPfPick('${px}', ${i})"><i class="fa-solid fa-clock-rotate-left"></i><span><b>${escHtml(it.name)}</b><small>ชื่อที่เคยใช้${it.unit ? ' • นอกหน่วย: ' + escHtml(it.unit) : ''}</small></span></button>`;
+                return `<button type="button" class="bwpf-it new ${i === 0 ? 'act' : ''}" onclick="bwPfPick('${px}', ${i})"><i class="fa-solid fa-plus"></i><span><b>ใช้ชื่อ “${escHtml(it.name)}”</b><small>ไม่มีในข้อมูลกำลังพล</small></span></button>`;
+            }).join('');
+            box.classList.remove('bw-hide');
+        }
+        function bwPfHide(px) { const b = document.getElementById(px + '_sug'); if (b) b.classList.add('bw-hide'); }
+        function bwPfKey(e, px) {
+            const box = document.getElementById(px + '_sug');
+            if (e.key === 'Enter') { e.preventDefault(); if (box && !box.classList.contains('bw-hide')) { const a = box.querySelector('.act'); if (a) a.click(); } else if (px === 'edp') editEditorSave(); return; }
+            if (e.key === 'Escape' && box && !box.classList.contains('bw-hide')) { e.preventDefault(); e.stopPropagation(); bwPfHide(px); return; }
+            if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && box && !box.classList.contains('bw-hide')) {
+                e.preventDefault();
+                const its = [...box.querySelectorAll('.bwpf-it')]; if (!its.length) return;
+                let i = its.findIndex(x => x.classList.contains('act'));
+                its.forEach(x => x.classList.remove('act'));
+                i = (i + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length;
+                its[i].classList.add('act'); its[i].scrollIntoView({ block: 'nearest' });
+            }
+        }
+        function bwPfPick(px, i) {
+            const it = (bwPfSug[px] || [])[i]; if (!it) return;
+            const inp = document.getElementById(px + '_name'), pidEl = document.getElementById(px + '_pid');
+            const ext = document.getElementById(px + '_ext'), unit = document.getElementById(px + '_unit');
+            if (it.t === 'p') {
+                const p = bwPerson(it.id); inp.value = personFullName(p); pidEl.value = p.id;
+                if (ext) { ext.checked = false; if (unit) unit.classList.add('bw-hide'); }
+            } else {
+                inp.value = it.name; pidEl.value = '';
+                if (it.unit && ext) { ext.checked = true; if (unit) { unit.value = it.unit; unit.classList.remove('bw-hide'); } }
+            }
+            bwPfHide(px); bwPfRenderStatus(px);
+            const o = bwPfOpts[px] || {};
+            if (o.onPick && typeof window[o.onPick] === 'function') window[o.onPick](px);
+        }
+        function bwPfClear(px) {
+            const inp = document.getElementById(px + '_name'); if (!inp) return;
+            inp.value = ''; document.getElementById(px + '_pid').value = '';
+            bwPfHide(px); bwPfRenderStatus(px); inp.focus();
+        }
+        function bwPfVal(px) {
+            const p = bwPerson(fv(px + '_pid'));
+            const extEl = document.getElementById(px + '_ext'), addEl = document.getElementById(px + '_add');
+            const ext = !p && !!(extEl && extEl.checked);
+            let pid = p ? p.id : '', name = p ? personFullName(p) : bwStr(fv(px + '_name'));
+            if (!pid && name && !ext) { const flat = name.replace(/\s+/g, ''); const ex = (db.personnel || []).find(q => personFullName(q).replace(/\s+/g, '') === flat); if (ex) { pid = ex.id; name = personFullName(ex); } }
+            return { pid, name, ext, unit: ext ? bwStr(fv(px + '_unit')) : '', add: !pid && !ext && !!(addEl && addEl.checked) };
+        }
+        // เพิ่มชื่อใหม่เข้าข้อมูลกำลังพล (แยกยศ / ชื่อ / นามสกุล อัตโนมัติ)
+        function bwAddPersonnel(full) {
+            const ranks = ['พล.ต.อ.', 'พล.ต.ท.', 'พล.ต.ต.', 'พ.ต.อ.', 'พ.ต.ท.', 'พ.ต.ต.', 'ร.ต.อ.', 'ร.ต.ท.', 'ร.ต.ต.', 'ด.ต.', 'จ.ส.ต.', 'ส.ต.อ.', 'ส.ต.ท.', 'ส.ต.ต.', 'นางสาว', 'นาง', 'นาย'];
+            let s = bwStr(full), rank = '';
+            for (const r of ranks) if (s.startsWith(r)) { rank = r; s = s.slice(r.length).trim(); break; }
+            const parts = s.split(' ');
+            const p = { id: 'p_' + Date.now() + Math.floor(Math.random() * 1000), category: rank && getRankOrder(rank) <= 8.5 ? 'officer' : 'trooper', team: '', photo: '',
+                rank: /^นา/.test(rank) ? '' : rank, firstName: parts.shift() || s, lastName: parts.join(' '), nickname: '', position: '', phone: '', note: 'เพิ่มจากรายการเบิก-ยืม' };
+            db.personnel.push(p);
+            return p;
+        }
+
+        // ---------- หน้า: รายการเบิก-ยืมทั้งหมด ----------
+        function bwManageCheck(key) { if (bwManagePage !== key) { bwManageOn = false; bwManagePage = key; } }
+        function bwManageToggle() { bwManageOn = !bwManageOn; render(); }
+        function bwCrumbs(label) {
+            updateBreadcrumbs([{ label: 'หน้าหลัก', action: "navigate('home')" }, label ? { label: 'รายการเบิก-ยืม', action: "navigate('borrow')" } : { label: 'รายการเบิก-ยืม' }, ...(label ? [{ label: escHtml(label) }] : [])]);
+        }
+        function bwHeroHtml(icon, title, sub, buttons) {
+            return `<div class="vc-hero bw-hero mb-4">
+                <div class="relative z-10 bw-hero-in">
+                    <div class="bw-hero-l"><span class="bw-hero-ic"><i class="fa-solid ${icon}"></i></span>
+                        <div class="min-w-0"><h2 class="bw-hero-t">${title}</h2>${sub ? `<div class="bw-hero-s">${sub}</div>` : ''}</div></div>
+                    <div class="bw-hero-btns">${buttons}</div>
+                </div>
+            </div>`;
+        }
+        function bwTileHtml(k, label, val, act, on) {
+            const inner = `<span class="l">${label}</span><span class="v">${val}</span>`;
+            return act ? `<button type="button" class="bw-tile t-${k} ${on ? 'on' : ''}" onclick="${act}" aria-pressed="${on ? 'true' : 'false'}">${inner}</button>` : `<div class="bw-tile t-${k}">${inner}</div>`;
+        }
+        function bwPillHtml(st) { const m = BW_ST[st]; return `<span class="bw-pill p-${st}"><i class="fa-solid ${m.icon}"></i>${m.short}</span>`; }
+        function bwLastEdit(listId) {
+            let best = bwList(listId);
+            bwArr('borrows').forEach(r => { if (r && r.listId === listId && bwTs(r) > bwTs(best)) best = r; });
+            return best;
+        }
+        function renderBorrow(app) {
+            bwManageCheck('lists');
+            bwCrumbs('');
+            const today = todayIso(), lists = bwLists(), all = bwAllRecs(), C = bwCounts(all, today);
+            const man = bwManageOn;
+            const card = (L, i) => {
+                const recs = all.filter(r => r.listId === L.id), c = bwCounts(recs, today), le = bwLastEdit(L.id);
+                return `<div role="button" tabindex="0" class="bw-lc nav-btn-card glass-card ${man ? 'man' : ''}" onclick="${man ? `bwOpenListForm('${L.id}')` : `navigate('borrow_list', { id: '${L.id}' })`}" onkeydown="if(event.key==='Enter'){event.preventDefault();this.click()}">
+                    <span class="bw-lc-ic"><i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i></span>
+                    <div class="bw-lc-b">
+                        <b class="bw-lc-t">${escHtml(L.name)}</b>
+                        ${L.note || L.defLoc ? `<small class="bw-lc-s">${escHtml(L.note || ('ที่เก็บ: ' + L.defLoc))}</small>` : ''}
+                        <div class="bw-lc-n"><span class="n-out">ยืมอยู่ <b>${c.out}</b></span>${c.over ? `<span class="n-over"><i class="fa-solid fa-triangle-exclamation"></i>เกินกำหนด <b>${c.over}</b></span>` : ''}<span class="n-all">ทั้งหมด ${c.all}</span></div>
+                        ${le && le.updatedAt ? `<div class="bw-lc-e">${bwEditedHtml(le)}</div>` : ''}
+                    </div>
+                    ${man ? `<div class="bw-act" onclick="event.stopPropagation()">
+                        <button type="button" onclick="bwListMove('${L.id}', -1)" ${i === 0 ? 'disabled' : ''} title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น"><i class="fa-solid fa-chevron-up"></i></button>
+                        <button type="button" onclick="bwListMove('${L.id}', 1)" ${i === lists.length - 1 ? 'disabled' : ''} title="เลื่อนลง" aria-label="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></button>
+                        <button type="button" onclick="bwOpenListForm('${L.id}')" title="แก้ไข" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" class="del" onclick="bwDelList('${L.id}')" title="ลบ" aria-label="ลบ"><i class="fa-solid fa-trash-can"></i></button></div>` : '<i class="fa-solid fa-chevron-right bw-lc-go"></i>'}
+                </div>`;
+            };
+            const outs = all.filter(r => !r.returned).sort((a, b) => {
+                const oa = bwStatus(a, today) === 'over' ? 0 : 1, ob = bwStatus(b, today) === 'over' ? 0 : 1;
+                return oa - ob || String(a.returnDate || '9999').localeCompare(String(b.returnDate || '9999')) || String(a.borrowDate || '').localeCompare(String(b.borrowDate || ''));
+            });
+            const empty = `<div class="bw-empty">
+                    <i class="fa-solid fa-hand-holding-hand"></i>
+                    <b>ยังไม่มีรายการเบิก-ยืม</b>
+                    <span>เริ่มจากเพิ่มว่าเป็นรายการเบิก-ยืมอะไร — แตะตัวอย่างด้านล่าง หรือกด “เพิ่มรายการเบิก-ยืม”</span>
+                    <div class="bw-sugs">${BW_SUGGEST.map((s, i) => `<button type="button" onclick="bwOpenListForm(null, ${i})"><i class="fa-solid ${s.icon}"></i>${s.name}</button>`).join('')}</div>
+                </div>`;
+            app.innerHTML = `
+                ${bwHeroHtml('fa-hand-holding-hand', 'รายการเบิก-ยืม', `อุปกรณ์ที่เบิก-ยืม • ข้อมูล ณ ${escHtml(formatThaiDateFullYear(today))}`,
+                    `<button type="button" onclick="bwOpenListForm()" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มรายการเบิก-ยืม</button>${bwEditorChipHtml(true)}`)}
+                ${all.length ? `<div class="bw-tiles">
+                    ${bwTileHtml('all', 'อุปกรณ์ทั้งหมด', C.all)}
+                    ${bwTileHtml('out', 'ยังไม่คืน', C.out, C.out ? "document.getElementById('bwOutSec').scrollIntoView({ behavior: 'smooth', block: 'start' })" : '')}
+                    ${bwTileHtml('over', 'เกินกำหนดคืน', C.over, C.over ? "document.getElementById('bwOutSec').scrollIntoView({ behavior: 'smooth', block: 'start' })" : '')}
+                    ${bwTileHtml('back', 'คืนแล้ว', C.back)}
+                </div>` : ''}
+                ${mnuSecHeadHtml('fa-layer-group', 'รายการเบิก-ยืม', '', lists.length ? `<button type="button" onclick="bwManageToggle()" class="mnu-btn ${man ? 'mnu-btn-primary' : 'mnu-btn-ghost'}"><i class="fa-solid ${man ? 'fa-check' : 'fa-sliders'}"></i>${man ? 'เสร็จสิ้น' : 'จัดการ'}</button>` : '')}
+                ${man ? '<div class="bw-manbar"><i class="fa-solid fa-circle-info"></i>กด <b>▲ ▼</b> เลื่อนตำแหน่ง • <b>✎</b> แก้ไขชื่อ / ไอคอน • <b>🗑</b> ลบ • แตะการ์ดเพื่อแก้ไข</div>' : ''}
+                ${lists.length ? `<div class="bw-lgrid">${lists.map(card).join('')}
+                    <button type="button" class="bw-lc-add" onclick="bwOpenListForm()"><i class="fa-solid fa-plus"></i><span>เพิ่มรายการเบิก-ยืม</span></button></div>` : empty}
+                ${outs.length ? `<section id="bwOutSec" class="mt-6">
+                    ${mnuSecHeadHtml('fa-clock-rotate-left', `ยังไม่คืน (${outs.length})`, '', `<button type="button" onclick="bwCopyOutstanding()" class="mnu-btn mnu-btn-ghost"><i class="fa-regular fa-copy"></i><span class="hidden sm:inline">คัดลอกส่ง LINE</span></button>`)}
+                    <div class="bw-card ${outs.length > 10 ? 'scroll-10' : ''}"><div class="bw-cl">${outs.map(r => bwCompactRowHtml(r, today, { showList: true })).join('')}</div></div>
+                </section>` : ''}`;
+        }
+
+        // ---------- หน้า: รายการภายในหมวด ----------
+        function renderBorrowList(app, id) {
+            const L = bwList(id);
+            if (!L) { currentRoute = { page: 'borrow', params: {} }; return renderBorrow(app); }
+            bwManageCheck('list:' + id);
+            if ((currentRoute.params || {}).highlightId) { bwUi.filter = 'all'; bwQ = ''; }
+            bwCrumbs(L.name);
+            const today = todayIso(), recs = bwRecs(id), C = bwCounts(recs, today), man = bwManageOn;
+            const f = bwUi.filter;
+            app.innerHTML = `
+                ${bwHeroHtml(L.icon || 'fa-box', escHtml(L.name), `${L.note ? escHtml(L.note) + ' • ' : ''}${L.defLoc ? 'ที่เก็บ: ' + escHtml(L.defLoc) + ' • ' : ''}${bwEditedHtml(bwLastEdit(id), 'light') || 'ยังไม่มีการแก้ไข'}`,
+                    `<button type="button" onclick="bwOpenRec(null, { listId: '${id}' })" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เบิกอุปกรณ์</button>
+                     <button type="button" onclick="bwOpenImport('${id}')" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-import mr-1.5"></i>นำเข้าไฟล์ / ข้อความ</button>
+                     <button type="button" onclick="bwCopyList('${id}')" class="${RS_BTN_GHOST}"><i class="fa-regular fa-copy mr-1.5"></i>คัดลอกส่ง LINE</button>
+                     <button type="button" onclick="bwExportCsv('${id}')" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-excel mr-1.5"></i>ส่งออก Excel</button>
+                     ${bwEditorChipHtml(true)}`)}
+                <div class="bw-tiles">
+                    ${bwTileHtml('all', 'ทั้งหมด', C.all, "bwSetFilter('all')", f === 'all')}
+                    ${bwTileHtml('out', 'ยังไม่คืน', C.out, "bwSetFilter('out')", f === 'out')}
+                    ${bwTileHtml('over', 'เกินกำหนดคืน', C.over, "bwSetFilter('over')", f === 'over')}
+                    ${bwTileHtml('back', 'คืนแล้ว', C.back, "bwSetFilter('back')", f === 'back')}
+                </div>
+                <div class="bw-bar">
+                    <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="search" id="bwSearch" value="${escHtml(bwQ)}" oninput="bwSetQ(this.value)" placeholder="ค้นหา หมายเลขเครื่อง / ชื่อ / หน่วย / ที่เก็บ" autocomplete="off">
+                        <button type="button" id="bwSearchX" class="${bwQ ? '' : 'bw-hide'}" onclick="const i = document.getElementById('bwSearch'); i.value = ''; bwSetQ(''); i.focus()" aria-label="ล้างคำค้น"><i class="fa-solid fa-xmark"></i></button></div>
+                    <div class="rs-seg bw-views" role="group" aria-label="รูปแบบการแสดงผล">${Object.keys(BW_VIEWS).map(k => `<button type="button" onclick="bwSetView('${k}')" class="${bwUi.view === k ? 'on' : ''}" title="แสดงแบบ${BW_VIEWS[k].label}"><i class="fa-solid ${BW_VIEWS[k].icon}"></i><span>${BW_VIEWS[k].label}</span></button>`).join('')}</div>
+                    <button type="button" onclick="bwManageToggle()" class="mnu-btn ${man ? 'mnu-btn-primary' : 'mnu-btn-ghost'} bw-man-btn"><i class="fa-solid ${man ? 'fa-check' : 'fa-screwdriver-wrench'}"></i>${man ? 'เสร็จสิ้น' : 'จัดการอุปกรณ์'}</button>
+                </div>
+                ${man ? `<div class="bw-manbar"><span><i class="fa-solid fa-circle-info"></i>กด <b>▲ ▼</b> เลื่อนตำแหน่ง • <b>✎</b> แก้ไข • <b>🗑</b> ลบ</span>
+                    <span class="bw-manbar-r">เรียงอัตโนมัติ:
+                        <button type="button" onclick="bwRecSort('${id}', 'serial')">หมายเลขเครื่อง</button>
+                        <button type="button" onclick="bwRecSort('${id}', 'date')">วันที่เบิก</button>
+                        <button type="button" onclick="bwRecSort('${id}', 'status')">ยังไม่คืนก่อน</button>
+                        <button type="button" onclick="bwOpenRec(null, { listId: '${id}' })" class="add"><i class="fa-solid fa-plus"></i>เพิ่มอุปกรณ์</button>
+                        <button type="button" onclick="bwOpenListForm('${id}')"><i class="fa-solid fa-pen"></i>แก้ไขชื่อรายการ</button></span></div>` : ''}
+                <div id="bwResults"></div>`;
+            bwRefreshResults();
+        }
+        function bwSetFilter(k) { bwUi.filter = bwUi.filter === k && k !== 'all' ? 'all' : k; bwUiSave(); render(); }
+        function bwSetView(k) { bwUi.view = k; bwUiSave(); render(); }
+        function bwSetQ(v) { bwQ = String(v || ''); const x = document.getElementById('bwSearchX'); if (x) x.classList.toggle('bw-hide', !bwQ); bwRefreshResults(); }
+        function bwRowClick(e, id) {
+            if (e && e.target && e.target.closest('button, a, input, label')) return;
+            bwOpenRec(id);
+        }
+        function bwChkHtml(r) {
+            return `<label class="bw-chk" onclick="event.stopPropagation()" title="${r.returned ? 'คืนแล้ว — แตะเพื่อยกเลิก' : 'แตะเมื่อคืนแล้ว'}"><input type="checkbox" ${r.returned ? 'checked' : ''} onclick="event.preventDefault(); bwOpenReturn('${r.id}')" aria-label="คืนแล้ว"><span><i class="fa-solid fa-check"></i></span></label>`;
+        }
+        function bwActHtml(r, i, n) {
+            return `<div class="bw-act" onclick="event.stopPropagation()">
+                <button type="button" onclick="bwRecMove('${r.id}', -1)" ${i === 0 ? 'disabled' : ''} title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น"><i class="fa-solid fa-chevron-up"></i></button>
+                <button type="button" onclick="bwRecMove('${r.id}', 1)" ${i === n - 1 ? 'disabled' : ''} title="เลื่อนลง" aria-label="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></button>
+                <button type="button" onclick="bwOpenRec('${r.id}')" title="แก้ไข" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="del" onclick="bwDelRec('${r.id}')" title="ลบ" aria-label="ลบ"><i class="fa-solid fa-trash-can"></i></button></div>`;
+        }
+        function bwWhoHtml(r) {
+            const p = bwPerson(r.pid), nick = p ? bwStr(p.nickname) : '';
+            return `<span class="bw-who"><b>${escHtml(bwName(r) || '-')}</b>${nick ? ` <small>(${escHtml(nick)})</small>` : ''}${r.ext ? `<span class="bw-ext"><i class="fa-solid fa-building-shield"></i>นอกหน่วย${r.unit ? ': ' + escHtml(r.unit) : ''}</span>` : ''}</span>`;
+        }
+        function bwDueHtml(r, today) {
+            if (r.returned) return `<span class="bw-d ok"><i class="fa-solid fa-circle-check"></i>${fmtThaiDMY(r.returnedOn)}</span>${r.returnDate && r.returnDate !== r.returnedOn ? `<small class="bw-d-s">กำหนด ${fmtThaiDMY(r.returnDate)}</small>` : ''}`;
+            if (!r.returnDate) return '<span class="bw-d mut">ไม่กำหนด</span>';
+            const d = bwDayDiff(today, r.returnDate);
+            return `<span class="bw-d ${d < 0 ? 'over' : ''}">${fmtThaiDMY(r.returnDate)}</span>${d < 0 ? `<small class="bw-d-s over">เกิน ${-d} วัน</small>` : d === 0 ? '<small class="bw-d-s soon">ครบกำหนดวันนี้</small>' : d <= 2 ? `<small class="bw-d-s soon">อีก ${d} วัน</small>` : ''}`;
+        }
+        function bwCompactRowHtml(r, today, o = {}) {
+            const st = bwStatus(r, today), L = o.showList ? bwList(r.listId) : null;
+            return `<div id="bw-row-${r.id}" class="bw-cl-it st-${st}" onclick="bwRowClick(event, '${r.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)bwOpenRec('${r.id}')">
+                ${bwChkHtml(r)}
+                <div class="bw-cl-m">
+                    <div class="bw-cl-t">${L ? `<span class="bw-cl-l"><i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i>${escHtml(L.name)}</span>` : ''}<b class="bw-sn">${escHtml(r.serial || '-')}</b>${bwPillHtml(st)}</div>
+                    <div class="bw-cl-s">${bwWhoHtml(r)}</div>
+                    <div class="bw-cl-d">เบิก ${fmtThaiDMY(r.borrowDate)} → ${r.returned ? `คืน ${fmtThaiDMY(r.returnedOn)}${r.receivedBy ? ` (รับคืน: ${escHtml(r.receivedBy)})` : ''}` : r.returnDate ? `กำหนดคืน ${fmtThaiDMY(r.returnDate)}${st === 'over' ? ` <b class="over">เกิน ${-bwDayDiff(today, r.returnDate)} วัน</b>` : ''}` : 'ไม่กำหนดวันคืน'}${r.location ? ` • <i class="fa-solid fa-warehouse"></i> ${escHtml(r.location)}` : ''}</div>
+                    ${o.edited !== false ? `<div class="bw-cl-e">${bwEditedHtml(r)}</div>` : ''}
+                </div>
+                ${o.man ? bwActHtml(r, o.i, o.n) : '<i class="fa-solid fa-chevron-right bw-cl-go"></i>'}
+            </div>`;
+        }
+        function bwRefreshResults() {
+            const box = document.getElementById('bwResults'); if (!box) return;
+            const id = (currentRoute.params || {}).id, L = bwList(id); if (!L) return;
+            const today = todayIso(), all = bwRecs(id), man = bwManageOn;
+            const vis = all.filter(r => bwMatchFilter(r, bwUi.filter, today) && bwMatchQ(r, bwQ));
+            bwLastVis = vis.map(r => r.id);
+            const n = vis.length;
+            if (!all.length) {
+                box.innerHTML = `<div class="bw-empty">
+                    <i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i><b>ยังไม่มีอุปกรณ์ใน “${escHtml(L.name)}”</b>
+                    <span>กรอกข้อมูลทีละรายการ หรือนำเข้าจากไฟล์ Excel / ข้อความ (ระบบแยกลงตารางให้อัตโนมัติ)</span>
+                    <div class="bw-sugs"><button type="button" onclick="bwOpenRec(null, { listId: '${id}' })" class="pri"><i class="fa-solid fa-plus"></i>เบิกอุปกรณ์</button>
+                    <button type="button" onclick="bwOpenImport('${id}')"><i class="fa-solid fa-file-import"></i>นำเข้าไฟล์ / ข้อความ</button></div></div>`;
+                return;
+            }
+            if (!n) {
+                box.innerHTML = `<div class="bw-empty sm"><i class="fa-solid fa-filter-circle-xmark"></i><b>ไม่พบรายการ</b><span>${bwQ ? `คำค้น “${escHtml(bwQ)}” • ` : ''}ตัวกรอง: ${BW_FILTERS[bwUi.filter]}</span>
+                    <div class="bw-sugs"><button type="button" onclick="bwQ=''; bwSetFilter('all')"><i class="fa-solid fa-rotate-left"></i>แสดงทั้งหมด</button></div></div>`;
+                return;
+            }
+            let html = '';
+            if (bwUi.view === 'quick') {
+                html = `<div class="bw-qhint"><i class="fa-solid fa-hand-pointer"></i>${man ? 'โหมดจัดการ: แตะช่องเพื่อแก้ไข' : 'แตะช่องที่ยังไม่คืนเพื่อบันทึกการคืน • แตะช่องที่คืนแล้วเพื่อเบิกอีกครั้ง / ยกเลิก'}</div>
+                    <div class="bw-qgrid">${vis.map(r => {
+                        const st = bwStatus(r, today);
+                        return `<button type="button" id="bw-row-${r.id}" class="bw-q st-${st}" onclick="${man ? `bwOpenRec('${r.id}')` : `bwQuickTap('${r.id}')`}" title="${escHtml(`${r.serial} — ${bwName(r)}`)}">
+                            <span class="sn">${escHtml(r.serial || '-')}</span><span class="nm">${escHtml(bwNick(r) || '-')}</span>
+                            <span class="dd"><i class="fa-solid ${BW_ST[st].icon}"></i>${st === 'back' ? fmtThaiDMY(r.returnedOn) : st === 'over' ? `เกิน ${-bwDayDiff(today, r.returnDate)} วัน` : r.returnDate ? 'คืน ' + fmtThaiDMY(r.returnDate) : 'ยืมอยู่'}</span></button>`;
+                    }).join('')}</div>`;
+            } else if (bwUi.view === 'compact') {
+                html = `<div class="bw-card ${n > 10 ? 'scroll-10' : ''}"><div class="bw-cl">${vis.map((r, i) => bwCompactRowHtml(r, today, { man, i, n, edited: false })).join('')}</div></div>`;
+            } else {
+                html = `<div class="bw-card"><div class="bw-tbl-wrap ${n > 10 ? 'scroll-10' : ''}"><table class="bw-tbl">
+                    <thead><tr><th class="c-chk">คืนแล้ว</th><th>#</th><th class="l">หมายเลขเครื่อง</th><th class="l">ผู้เบิก</th><th>วันที่เบิก</th><th>วันที่คืน</th><th class="l">สถานที่จัดเก็บ</th><th class="l">หมายเหตุ</th><th class="l">ผู้คืน / ผู้รับคืน</th><th class="l">แก้ไขล่าสุด</th>${man ? '<th>จัดการ</th>' : ''}</tr></thead>
+                    <tbody>${vis.map((r, i) => {
+                        const st = bwStatus(r, today);
+                        return `<tr id="bw-row-${r.id}" class="st-${st}" onclick="bwRowClick(event, '${r.id}')">
+                            <td class="c-chk">${bwChkHtml(r)}</td>
+                            <td class="c-no">${i + 1}</td>
+                            <td class="l"><b class="bw-sn">${escHtml(r.serial || '-')}</b><div>${bwPillHtml(st)}</div></td>
+                            <td class="l">${bwWhoHtml(r)}</td>
+                            <td class="nw">${fmtThaiDMY(r.borrowDate)}<small class="bw-d-s">${weekdayShort(r.borrowDate)}</small></td>
+                            <td class="nw">${bwDueHtml(r, today)}</td>
+                            <td class="l">${escHtml(r.location || '-')}</td>
+                            <td class="l c-note">${escHtml(r.note || '-')}</td>
+                            <td class="l c-ret">${r.returned ? `<div><span>คืน:</span> ${escHtml(r.returnedBy || '-')}</div><div><span>รับ:</span> ${escHtml(r.receivedBy || '-')}</div>${r.returnNote ? `<small>${escHtml(r.returnNote)}</small>` : ''}` : '<span class="mut">-</span>'}</td>
+                            <td class="l">${bwEditedHtml(r, 'col')}</td>
+                            ${man ? `<td>${bwActHtml(r, i, n)}</td>` : ''}
+                        </tr>`;
+                    }).join('')}</tbody></table></div></div>`;
+            }
+            box.innerHTML = html + `<div class="bw-foot">แสดง ${n} จาก ${all.length} รายการ${bwUi.filter !== 'all' ? ` • ตัวกรอง: ${BW_FILTERS[bwUi.filter]}` : ''}${bwQ ? ` • ค้นหา “${escHtml(bwQ)}”` : ''}</div>`;
+        }
+        // แบบด่วน: แตะช่อง
+        function bwQuickTap(id) {
+            const r = bwRec(id); if (!r) return;
+            if (!r.returned) return bwOpenReturn(id);
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic green"><i class="fa-solid fa-circle-check"></i></span><div><b>${escHtml(r.serial)} — คืนแล้ว</b>
+                    <small>ผู้เบิก ${escHtml(bwName(r))} • คืน ${fmtThaiDMY(r.returnedOn)}${r.returnedBy ? ' โดย ' + escHtml(r.returnedBy) : ''}${r.receivedBy ? ' • รับคืน: ' + escHtml(r.receivedBy) : ''}</small></div></div>
+                <div class="bwp-menu">
+                    <button type="button" onclick="bwPopClose(); bwReBorrow('${id}')"><i class="fa-solid fa-rotate-right"></i><span><b>เบิกอีกครั้ง</b><small>สร้างรายการเบิกใหม่ของหมายเลขเครื่องนี้</small></span></button>
+                    <button type="button" onclick="bwPopClose(); bwNeedEditor(() => bwUndoReturn('${id}'))"><i class="fa-solid fa-arrow-rotate-left"></i><span><b>ยกเลิกสถานะคืนแล้ว</b><small>เปลี่ยนกลับเป็นยังไม่คืน</small></span></button>
+                    <button type="button" onclick="bwPopClose(); bwOpenRec('${id}')"><i class="fa-solid fa-pen"></i><span><b>ดู / แก้ไขรายละเอียด</b><small>ประวัติการแก้ไข และประวัติหมายเลขเครื่อง</small></span></button>
+                </div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>`);
+        }
+        function bwReBorrow(id) {
+            const r = bwRec(id); if (!r) return;
+            if (isModalOpen('formModal')) closeModal();
+            bwOpenRec(null, { listId: r.listId, serial: r.serial, location: r.location });
+        }
+
+        // ---------- จัดการหมวด (เพิ่ม / แก้ไข / ลบ / เลื่อน) ----------
+        function bwOpenListForm(id, sugIdx) {
+            const L = id ? bwList(id) : null;
+            const sg = sugIdx != null ? BW_SUGGEST[sugIdx] : null;
+            const v = L || { name: sg ? sg.name : '', icon: sg ? sg.icon : 'fa-box', note: '', defLoc: '' };
+            openModal(L ? 'แก้ไขรายการเบิก-ยืม' : 'เพิ่มรายการเบิก-ยืม', `
+                <div class="bwf">
+                    <div><label class="bwf-l">เป็นรายการเบิก-ยืมอะไร <i class="req">*</i></label>
+                        <input type="text" id="bwl_name" value="${escHtml(v.name)}" class="bw-inp lg" placeholder="เช่น วิทยุสื่อสาร, อาวุธปืน, เสื้อเกราะ" maxlength="60">
+                        ${L ? '' : `<div class="bw-sugs sm">${BW_SUGGEST.map(s => `<button type="button" onclick="document.getElementById('bwl_name').value='${s.name}'; bwlPickIcon('${s.icon}')"><i class="fa-solid ${s.icon}"></i>${s.name}</button>`).join('')}</div>`}</div>
+                    <div><label class="bwf-l">ไอคอน</label><input type="hidden" id="bwl_icon" value="${escHtml(v.icon || 'fa-box')}">
+                        <div class="bw-icons">${BW_ICONS.map(ic => `<button type="button" data-ic="${ic}" class="${ic === (v.icon || 'fa-box') ? 'on' : ''}" onclick="bwlPickIcon('${ic}')" aria-label="${ic}"><i class="fa-solid ${ic}"></i></button>`).join('')}</div></div>
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">สถานที่จัดเก็บ (ค่าเริ่มต้น)</label><input type="text" id="bwl_loc" value="${escHtml(v.defLoc || '')}" class="bw-inp" placeholder="เช่น คลังอาวุธ ชั้น 1"></div>
+                        <div><label class="bwf-l">คำอธิบาย</label><input type="text" id="bwl_note" value="${escHtml(v.note || '')}" class="bw-inp" placeholder="(ไม่บังคับ)"></div>
+                    </div>
+                    ${L ? `<div class="bwf-meta">${L.createdAt ? `สร้าง ${escHtml(bwFmtT(L.createdAt))}${L.createdBy ? ' โดย ' + escHtml(L.createdBy) : ''} • ` : ''}${bwEditedHtml(L)}
+                        <button type="button" class="bwf-del" onclick="bwDelList('${L.id}')"><i class="fa-solid fa-trash-can"></i>ลบรายการนี้</button></div>` : ''}
+                    <div class="bwf-who">${bwEditorChipHtml()}</div>
+                </div>`, { type: 'bwList', id: L ? L.id : null });
+            setTimeout(() => { const i = document.getElementById('bwl_name'); if (i && !L) i.focus(); }, 80);
+        }
+        function bwlPickIcon(ic) {
+            const h = document.getElementById('bwl_icon'); if (h) h.value = ic;
+            document.querySelectorAll('.bw-icons button').forEach(b => b.classList.toggle('on', b.dataset.ic === ic));
+        }
+        function bwSubmitList() {
+            const ctx = currentModalContext || {};
+            const name = bwStr(fv('bwl_name')).slice(0, 60);
+            if (!name) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุว่าเป็นรายการเบิก-ยืมอะไร', 'edit', 2000); return; }
+            if (bwLists().some(l => l.id !== ctx.id && l.name.replace(/\s+/g, '') === name.replace(/\s+/g, ''))) { showStatusPopup('ชื่อซ้ำ', `มีรายการ “${name}” อยู่แล้ว`, 'edit', 2200); return; }
+            bwNeedEditor(() => {
+                const fields = { name, icon: fv('bwl_icon') || 'fa-box', defLoc: bwStr(fv('bwl_loc')), note: bwStr(fv('bwl_note')) };
+                let L = ctx.id ? bwList(ctx.id) : null;
+                if (L) { Object.assign(L, fields); bwStamp(L); }
+                else {
+                    L = Object.assign({ id: bwNewId('bwl'), order: bwLists().reduce((m, l) => Math.max(m, +l.order || 0), -1) + 1, rowOrder: [] }, fields);
+                    bwStamp(L, true);
+                    bwArr('borrowLists').push(L);
+                }
+                saveDB();
+                closeModal();
+                if (ctx.id) { render(); showStatusPopup('แก้ไขเรียบร้อย', name, 'edit', 1500); }
+                else { bwUi.filter = 'all'; bwQ = ''; navigate('borrow_list', { id: L.id }); showStatusPopup('เพิ่มรายการเรียบร้อย', `“${name}” — เริ่มเบิกอุปกรณ์ หรือนำเข้าจากไฟล์ / ข้อความได้เลย`, 'success', 2200); }
+            });
+        }
+        function bwDelList(id) {
+            const L = bwList(id); if (!L) return;
+            const n = bwRecs(id).length;
+            bwConfirm('ลบรายการเบิก-ยืม', `ลบ “${L.name}”${n ? ` และอุปกรณ์ทั้งหมด ${n} รายการ` : ''} ใช่หรือไม่? (ไม่สามารถกู้คืนได้)`, 'ยืนยันการลบ', () => bwNeedEditor(() => {
+                bwRecs(id).forEach(bwTomb);
+                Object.keys(L).forEach(k => { if (!['id', 'name', 'order'].includes(k)) delete L[k]; });
+                L.deleted = true; bwStamp(L);
+                saveDB();
+                if (isModalOpen('formModal')) closeModal();
+                if (currentRoute.page === 'borrow_list') navigate('borrow', {}, false); else render();
+                showStatusPopup('ลบเรียบร้อย', `ลบ “${L.name}” แล้ว`, 'delete', 1600);
+            }), true);
+        }
+        function bwListMove(id, d) {
+            const ls = bwLists(), i = ls.findIndex(l => l.id === id), j = i + d;
+            if (i < 0 || j < 0 || j >= ls.length) return;
+            [ls[i], ls[j]] = [ls[j], ls[i]];
+            ls.forEach((l, k) => { if (+l.order !== k) { l.order = k; bwStamp(l); } });
+            saveDB(); render();
+        }
+
+        // ---------- จัดการอุปกรณ์ (เลื่อน / เรียง / ลบ) ----------
+        function bwRecMove(id, d) {
+            const r = bwRec(id); if (!r) return;
+            const L = bwList(r.listId); if (!L) return;
+            const vi = bwLastVis.indexOf(id), tgt = bwLastVis[vi + d];
+            if (vi < 0 || !tgt) return;
+            const a = bwRecs(L.id).map(x => x.id).filter(x => x !== id);
+            const ti = a.indexOf(tgt);
+            a.splice(d > 0 ? ti + 1 : ti, 0, id);
+            L.rowOrder = a; bwStamp(L);
+            saveDB();
+            bwRefreshResults();
+            const el = document.getElementById('bw-row-' + id);
+            if (el) { el.classList.remove('bw-flash'); void el.offsetWidth; el.classList.add('bw-flash'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+        }
+        function bwRecSort(listId, by) {
+            const L = bwList(listId); if (!L) return;
+            const today = todayIso();
+            const recs = bwRecs(listId).slice();
+            const coll = (a, b) => String(a || '').localeCompare(String(b || ''), 'th', { numeric: true });
+            if (by === 'serial') recs.sort((a, b) => coll(a.serial, b.serial));
+            else if (by === 'date') recs.sort((a, b) => coll(a.borrowDate, b.borrowDate) || coll(a.serial, b.serial));
+            else recs.sort((a, b) => { const o = s => s === 'over' ? 0 : s === 'out' ? 1 : 2; return o(bwStatus(a, today)) - o(bwStatus(b, today)) || coll(a.serial, b.serial); });
+            L.rowOrder = recs.map(r => r.id); bwStamp(L);
+            saveDB(); render();
+            showStatusPopup('จัดเรียงแล้ว', by === 'serial' ? 'เรียงตามหมายเลขเครื่อง' : by === 'date' ? 'เรียงตามวันที่เบิก' : 'ยังไม่คืน / เกินกำหนด อยู่ด้านบน', 'success', 1300);
+        }
+        function bwTomb(r) {
+            const keep = { id: r.id, listId: r.listId, serial: r.serial, deleted: true };
+            Object.keys(r).forEach(k => delete r[k]);
+            Object.assign(r, keep); bwStamp(r);
+        }
+        function bwDelRec(id) {
+            const r = bwRec(id); if (!r) return;
+            bwConfirm('ลบอุปกรณ์', `ลบหมายเลขเครื่อง ${r.serial || '-'} (${bwName(r) || '-'}) ใช่หรือไม่? (ไม่สามารถกู้คืนได้)`, 'ยืนยันการลบ', () => bwNeedEditor(() => {
+                bwTomb(r);
+                saveDB();
+                if (isModalOpen('formModal') && currentModalContext && currentModalContext.type === 'bwRec') closeModal();
+                render();
+                showStatusPopup('ลบเรียบร้อย', `หมายเลขเครื่อง ${r.serial || '-'}`, 'delete', 1400);
+            }), true);
+        }
+
+        // ---------- ฟอร์มเบิก / แก้ไขอุปกรณ์ ----------
+        function bwDatalist(id, vals) { return `<datalist id="${id}">${[...new Set(vals.map(bwStr).filter(Boolean))].slice(0, 60).map(v => `<option value="${escHtml(v)}"></option>`).join('')}</datalist>`; }
+        function bwOpenRec(id, preset = {}) {
+            const r = id ? bwRec(id) : null;
+            const lists = bwLists();
+            if (!lists.length) { bwOpenListForm(); return; }
+            const L = bwList(r ? r.listId : (preset.listId || (currentRoute.params || {}).id)) || lists[0];
+            const today = todayIso();
+            const v = r || Object.assign({ borrowDate: today, returnDate: '', location: L.defLoc || '', serial: '', note: '' }, preset);
+            const listRecs = bwArr('borrows').filter(x => x && !x.deleted && x.listId === L.id);
+            const allLive = bwArr('borrows').filter(x => x && !x.deleted);
+            const same = r ? listRecs.filter(x => x.id !== r.id && bwStr(x.serial).toLowerCase() === bwStr(r.serial).toLowerCase()).sort((a, b) => String(b.borrowDate || '').localeCompare(String(a.borrowDate || ''))) : [];
+            const hist = r && Array.isArray(r.hist) ? r.hist.slice().reverse() : [];
+            const retOn = !!(r && r.returned);
+            const added = Array.isArray(preset._added) ? preset._added : null;
+            openModal(r ? `แก้ไข — ${r.serial || 'อุปกรณ์'}` : 'เบิกอุปกรณ์', `
+                <div class="bwf">
+                    ${added ? `<div class="bwf-ok"><i class="fa-solid fa-circle-check"></i>บันทึกแล้ว: ${added.map(escHtml).join(', ')} — กรอกรายการถัดไปได้เลย</div>` : ''}
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">รายการเบิก-ยืม</label><select id="bw_list" class="bw-inp" onchange="bwSerialCheck()">${lists.map(l => `<option value="${l.id}" ${l.id === L.id ? 'selected' : ''}>${escHtml(l.name)}</option>`).join('')}</select></div>
+                        <div><label class="bwf-l">หมายเลขเครื่อง <i class="req">*</i></label>
+                            <input type="text" id="bw_serial" value="${escHtml(v.serial || '')}" class="bw-inp lg" list="bw_serial_dl" oninput="bwSerialCheck()" placeholder="เช่น 123456 / HT-01" autocomplete="off">
+                            ${r ? '' : '<div class="bwf-h">ใส่หลายหมายเลขพร้อมกันได้ คั่นด้วย , (ผู้เบิกและวันที่เดียวกัน)</div>'}
+                            <div id="bw_serial_warn"></div></div>
+                    </div>
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">วันที่เบิก</label>${thaiDateBtnHtml('bw_bd', v.borrowDate || today, 'bwDatesChanged', 'เลือกวันที่', { noClear: true })}</div>
+                        <div><label class="bwf-l">วันที่คืน</label>${thaiDateBtnHtml('bw_rd', v.returnDate || '', 'bwDatesChanged', 'ยังไม่กำหนด')}
+                            <div class="bw-quick">${[[1, '+1 วัน'], [3, '+3 วัน'], [7, '+7 วัน'], [30, '+30 วัน']].map(([n, t]) => `<button type="button" onclick="bwRdQuick(${n})">${t}</button>`).join('')}</div>
+                            <div id="bw_rd_hint" class="bwf-h"></div></div>
+                    </div>
+                    <div><label class="bwf-l">ชื่อผู้เบิก <i class="req">*</i></label>${bwPfHtml('bwb', { pid: v.pid, name: v.name, ext: v.ext, unit: v.unit }, { ext: true, add: true, hint: 'ค้นหาจากข้อมูลกำลังพล — ไม่มีในรายชื่อพิมพ์ชื่อได้เลย / บุคคลนอกหน่วยติ๊กด้านล่าง' })}</div>
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">สถานที่จัดเก็บ</label><input type="text" id="bw_loc" value="${escHtml(v.location || '')}" class="bw-inp" list="bw_loc_dl" placeholder="เช่น คลังอาวุธ / ตู้ 2"></div>
+                        <div><label class="bwf-l">หมายเหตุ</label><input type="text" id="bw_note" value="${escHtml(v.note || '')}" class="bw-inp" placeholder="เช่น พร้อมแบตเตอรี่ 2 ก้อน"></div>
+                    </div>
+                    ${r ? `<div class="bwf-ret ${retOn ? 'on' : ''}" id="bw_retbox">
+                        <label class="bwf-rc"><input type="checkbox" id="bw_returned" ${retOn ? 'checked' : ''} onchange="document.getElementById('bw_retbox').classList.toggle('on', this.checked)"><span><i class="fa-solid fa-check"></i></span><b>คืนแล้ว</b></label>
+                        <div class="bwf-retf">
+                            <div class="bwf-2">
+                                <div><label class="bwf-l">วันที่คืนจริง</label>${thaiDateBtnHtml('bw_ron', r.returnedOn || today, '', 'เลือกวันที่', { noClear: true })}</div>
+                                <div><label class="bwf-l">หมายเหตุการคืน</label><input type="text" id="bw_rnote" value="${escHtml(r.returnNote || '')}" class="bw-inp" placeholder="เช่น สภาพปกติ"></div>
+                            </div>
+                            <div class="bwf-2">
+                                <div><label class="bwf-l">ผู้คืน</label>${bwPfHtml('bwrb', { pid: r.returnedByPid || (r.returned ? '' : r.pid), name: r.returned ? r.returnedBy : bwName(r) }, {})}</div>
+                                <div><label class="bwf-l">ผู้รับคืน</label>${bwPfHtml('bwrc', { pid: r.receivedByPid, name: r.returned ? r.receivedBy : bwEditor() }, {})}</div>
+                            </div>
+                        </div>
+                    </div>` : `<label class="bwf-more"><input type="checkbox" id="bw_more" ${preset._more ? 'checked' : ''}>บันทึกแล้วเพิ่มรายการต่อ (ใช้ผู้เบิก / วันที่ / ที่เก็บเดิม)</label>`}
+                    ${r ? `<div class="bwf-meta">
+                        <div>${r.createdAt ? `<i class="fa-regular fa-clock"></i>สร้าง ${escHtml(bwFmtT(r.createdAt))}${r.createdBy ? ' โดย ' + escHtml(r.createdBy) : ''}` : ''}</div>
+                        <div>${r.updatedAt ? `<i class="fa-solid fa-pen-to-square"></i>แก้ไขล่าสุด ${escHtml(bwFmtT(r.updatedAt))}${r.updatedBy ? ' โดย <b>' + escHtml(r.updatedBy) + '</b>' : ''}${r.updatedDev ? ' • ' + escHtml(r.updatedDev) : ''}` : ''}</div>
+                        ${hist.length ? `<details><summary>ประวัติการแก้ไข (${hist.length})</summary><ul>${hist.map(h => `<li><span>${escHtml(bwFmtT(h.t))}</span>${escHtml(h.a || '')}${h.by ? ` — <b>${escHtml(h.by)}</b>` : ''}</li>`).join('')}</ul></details>` : ''}
+                        ${same.length ? `<details><summary>ประวัติหมายเลขเครื่องนี้ (${same.length} ครั้งก่อนหน้า)</summary><ul>${same.slice(0, 15).map(x => `<li><span>${fmtThaiDMY(x.borrowDate)}</span>${escHtml(bwName(x) || '-')} • ${x.returned ? `คืน ${fmtThaiDMY(x.returnedOn)}` : 'ยังไม่คืน'}</li>`).join('')}</ul></details>` : ''}
+                        <div class="bwf-acts">
+                            ${r.returned ? `<button type="button" onclick="bwReBorrow('${r.id}')"><i class="fa-solid fa-rotate-right"></i>เบิกอีกครั้ง</button>` : ''}
+                            <button type="button" class="bwf-del" onclick="bwDelRec('${r.id}')"><i class="fa-solid fa-trash-can"></i>ลบรายการนี้</button></div>
+                    </div>` : ''}
+                    <div class="bwf-who">${bwEditorChipHtml()}<span>บันทึกเวลาแก้ไขและชื่อผู้แก้ไขอัตโนมัติ</span></div>
+                    ${bwDatalist('bw_serial_dl', listRecs.map(x => x.serial))}
+                    ${bwDatalist('bw_loc_dl', [L.defLoc, ...allLive.map(x => x.location)])}
+                    ${bwDatalist('bw_unit_dl', allLive.filter(x => x.ext).map(x => x.unit))}
+                </div>`, { type: 'bwRec', id: r ? r.id : null });
+            bwSerialCheck(); bwDatesChanged();
+            setTimeout(() => { const i = document.getElementById(r ? '' : (v.serial ? 'bwb_name' : 'bw_serial')); if (i && !(v.serial && (v.pid || v.name))) i.focus(); }, 80);
+        }
+        function bwRdQuick(n) {
+            const bd = fv('bw_bd') || todayIso(), d = bwAddDays(bd, n);
+            const h = document.getElementById('bw_rd'); if (h) h.value = d;
+            const disp = document.getElementById('bw_rd_disp'); if (disp) disp.innerHTML = fmtThaiDMY(d);
+            bwDatesChanged();
+        }
+        function bwDatesChanged() {
+            const bd = fv('bw_bd'), rd = fv('bw_rd'), h = document.getElementById('bw_rd_hint');
+            if (!h) return;
+            if (!rd) { h.innerHTML = ''; return; }
+            const n = bwDayDiff(bd || todayIso(), rd);
+            h.innerHTML = n < 0 ? '<span class="over"><i class="fa-solid fa-triangle-exclamation"></i>วันที่คืนอยู่ก่อนวันที่เบิก</span>' : `ระยะเวลายืม ${n + 1} วัน`;
+        }
+        function bwSerialCheck() {
+            const box = document.getElementById('bw_serial_warn'); if (!box) return;
+            const ctx = currentModalContext || {}, listId = fv('bw_list');
+            const ss = fv('bw_serial').split(/[,;\n]+/).map(s => bwStr(s).toLowerCase()).filter(Boolean);
+            if (!ss.length) { box.innerHTML = ''; return; }
+            const recs = bwArr('borrows').filter(x => x && !x.deleted && x.listId === listId && x.id !== ctx.id);
+            const out = recs.filter(x => !x.returned && ss.includes(bwStr(x.serial).toLowerCase()));
+            const past = recs.filter(x => x.returned && ss.includes(bwStr(x.serial).toLowerCase()));
+            box.innerHTML = out.length ? `<div class="bwf-warn"><i class="fa-solid fa-triangle-exclamation"></i>${out.slice(0, 3).map(x => `${escHtml(x.serial)} ยังไม่คืน (ยืมโดย ${escHtml(bwName(x) || '-')} ตั้งแต่ ${fmtThaiDMY(x.borrowDate)})`).join('<br>')}</div>`
+                : past.length ? `<div class="bwf-h"><i class="fa-solid fa-clock-rotate-left"></i>เคยเบิก ${past.length} ครั้ง • ล่าสุด ${escHtml(bwName(past.sort((a, b) => String(b.borrowDate).localeCompare(String(a.borrowDate)))[0]) || '-')}</div>` : '';
+        }
+        function bwSubmitRec() {
+            const ctx = currentModalContext || {};
+            const listId = fv('bw_list');
+            if (!bwList(listId)) { showStatusPopup('ไม่พบรายการ', 'กรุณาเลือกรายการเบิก-ยืม', 'edit', 2000); return; }
+            const raw = fv('bw_serial');
+            const serials = ctx.id ? [bwStr(raw)].filter(Boolean) : [...new Set(raw.split(/[,;\n]+/).map(bwStr).filter(Boolean))];
+            if (!serials.length) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุหมายเลขเครื่อง', 'edit', 2000); const i = document.getElementById('bw_serial'); if (i) i.focus(); return; }
+            const who = bwPfVal('bwb');
+            if (!who.name) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุชื่อผู้เบิก', 'edit', 2000); const i = document.getElementById('bwb_name'); if (i) i.focus(); return; }
+            const bd = fv('bw_bd') || todayIso(), rd = fv('bw_rd');
+            if (rd && rd < bd) { showStatusPopup('วันที่ไม่ถูกต้อง', 'วันที่คืนต้องไม่อยู่ก่อนวันที่เบิก', 'edit', 2200); return; }
+            const retEl = document.getElementById('bw_returned');
+            let ret = null;
+            if (ctx.id && retEl && retEl.checked) {
+                const rb = bwPfVal('bwrb'), rc = bwPfVal('bwrc');
+                ret = { on: fv('bw_ron') || todayIso(), rb, rc, note: bwStr(fv('bw_rnote')) };
+                if (ret.on < bd) { showStatusPopup('วันที่ไม่ถูกต้อง', 'วันที่คืนจริงต้องไม่อยู่ก่อนวันที่เบิก', 'edit', 2200); return; }
+            }
+            const more = !ctx.id && !!(document.getElementById('bw_more') || {}).checked;
+            bwNeedEditor(() => {
+                let pid = who.pid;
+                if (!pid && who.add) pid = bwAddPersonnel(who.name).id;
+                const base = { listId, borrowDate: bd, returnDate: rd, pid, name: who.name, ext: !pid && who.ext, unit: !pid && who.ext ? who.unit : '', location: bwStr(fv('bw_loc')), note: bwStr(fv('bw_note')) };
+                if (ctx.id) {
+                    const r = bwRec(ctx.id); if (!r) { closeModal(); return; }
+                    const wasRet = !!r.returned;
+                    Object.assign(r, base, { serial: serials[0] });
+                    if (ret) {
+                        Object.assign(r, { returned: true, returnedOn: ret.on, returnedBy: ret.rb.name, returnedByPid: ret.rb.pid, receivedBy: ret.rc.name, receivedByPid: ret.rc.pid, returnNote: ret.note });
+                        bwHist(r, wasRet ? 'แก้ไขข้อมูล' : `คืนแล้ว — ผู้คืน ${ret.rb.name || '-'} / ผู้รับคืน ${ret.rc.name || '-'}`);
+                    } else {
+                        if (wasRet) { ['returnedOn', 'returnedBy', 'returnedByPid', 'receivedBy', 'receivedByPid', 'returnNote'].forEach(k => delete r[k]); r.returned = false; bwHist(r, 'ยกเลิกสถานะคืนแล้ว'); }
+                        else bwHist(r, 'แก้ไขข้อมูล');
+                    }
+                    bwStamp(r);
+                } else {
+                    serials.forEach(s => {
+                        const r = Object.assign({ id: bwNewId('bw'), serial: s, returned: false }, base);
+                        bwStamp(r, true); bwHist(r, 'เบิก (เพิ่มรายการ)');
+                        bwArr('borrows').push(r);
+                    });
+                }
+                saveDB();
+                closeModal();
+                render();
+                if (more) bwOpenRec(null, Object.assign({}, base, { note: '', _more: true, _added: serials }));
+                else showStatusPopup(ctx.id ? 'แก้ไขเรียบร้อย' : 'บันทึกการเบิกเรียบร้อย', ctx.id ? `หมายเลขเครื่อง ${serials[0]}` : `${serials.length} รายการ — ${who.name}`, ctx.id ? 'edit' : 'success', 1600);
+                if (!ctx.id && !more) setTimeout(() => { const el = document.getElementById('bw-row-' + (bwArr('borrows')[bwArr('borrows').length - 1] || {}).id); if (el) highlightTargetElement(el.id); }, 200);
+            });
+        }
+
+        // ---------- ติ๊ก "คืนแล้ว" → ป๊อปอัพ ผู้คืน / ผู้รับคืน ----------
+        function bwOpenReturn(id) {
+            const r = bwRec(id); if (!r) return;
+            if (r.returned) {
+                bwConfirm('ยกเลิกสถานะ “คืนแล้ว”', `${r.serial} — คืนเมื่อ ${fmtThaiDMY(r.returnedOn)}${r.returnedBy ? ' โดย ' + r.returnedBy : ''}${r.receivedBy ? ' (รับคืน: ' + r.receivedBy + ')' : ''} • เปลี่ยนกลับเป็น “ยังไม่คืน” ใช่หรือไม่?`, 'ยกเลิกสถานะคืน', () => bwNeedEditor(() => bwUndoReturn(id)));
+                return;
+            }
+            const today = todayIso(), L = bwList(r.listId), st = bwStatus(r, today);
+            const others = bwAllRecs().filter(x => x.id !== r.id && !x.returned && bwSamePerson(x, r));
+            const ed = bwEditor(), edP = ed ? (db.personnel || []).find(p => personFullName(p) === ed) : null;
+            openModal('บันทึกการคืน', `
+                <div class="bwf">
+                    <div class="bwr-sum st-${st}">
+                        <span class="bwr-ic"><i class="fa-solid ${escHtml((L && L.icon) || 'fa-box')}"></i></span>
+                        <div class="min-w-0"><div class="bwr-t">${escHtml(L ? L.name : '')} • <b>${escHtml(r.serial || '-')}</b></div>
+                            <div class="bwr-s">ผู้เบิก ${escHtml(bwName(r) || '-')}${r.ext && r.unit ? ` (${escHtml(r.unit)})` : ''} • เบิก ${fmtThaiDMY(r.borrowDate)}${r.returnDate ? ` • กำหนดคืน ${fmtThaiDMY(r.returnDate)}` : ''}</div>
+                            ${st === 'over' ? `<div class="bwr-over"><i class="fa-solid fa-triangle-exclamation"></i>เกินกำหนดคืน ${-bwDayDiff(today, r.returnDate)} วัน</div>` : ''}</div>
+                    </div>
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">ผู้คืน <i class="req">*</i></label>${bwPfHtml('bwrb', { pid: r.pid, name: bwName(r) }, {})}</div>
+                        <div><label class="bwf-l">ผู้รับคืน <i class="req">*</i></label>${bwPfHtml('bwrc', { pid: edP ? edP.id : '', name: ed }, { ph: 'เช่น เจ้าหน้าที่คลัง' })}
+                            ${ed ? '' : '<label class="bwf-more sm"><input type="checkbox" id="bw_rem" checked>จำชื่อผู้รับคืนเป็นผู้แก้ไขของเครื่องนี้</label>'}</div>
+                    </div>
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">วันที่คืน</label>${thaiDateBtnHtml('bw_ron', today, '', 'เลือกวันที่', { noClear: true })}</div>
+                        <div><label class="bwf-l">หมายเหตุการคืน</label><input type="text" id="bw_rnote" class="bw-inp" placeholder="เช่น สภาพปกติ / อุปกรณ์ครบ"></div>
+                    </div>
+                    ${others.length ? `<div class="bwr-oth"><div class="bwf-l"><i class="fa-solid fa-layer-group"></i>คืนพร้อมกัน — รายการอื่นของ ${escHtml(bwName(r))} ที่ยังไม่คืน (${others.length})</div>
+                        ${others.map(x => { const xl = bwList(x.listId); return `<label><input type="checkbox" name="bw_oth" value="${x.id}"><span><b>${escHtml(x.serial || '-')}</b> • ${escHtml(xl ? xl.name : '')} <small>เบิก ${fmtThaiDMY(x.borrowDate)}${bwStatus(x, today) === 'over' ? ' • เกินกำหนด' : ''}</small></span></label>`; }).join('')}
+                        ${others.length > 1 ? `<button type="button" onclick="document.querySelectorAll('input[name=bw_oth]').forEach(c => c.checked = true)">เลือกทั้งหมด</button>` : ''}</div>` : ''}
+                </div>`, { type: 'bwReturn', id });
+            const sb = document.getElementById('modalSaveBtn'); if (sb) sb.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> ยืนยันการคืน';
+        }
+        function bwSubmitReturn() {
+            const ctx = currentModalContext || {}, r = bwRec(ctx.id); if (!r) { closeModal(); return; }
+            const rb = bwPfVal('bwrb'), rc = bwPfVal('bwrc');
+            if (!rb.name) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุผู้คืน', 'edit', 2000); return; }
+            if (!rc.name) { showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุผู้รับคืน', 'edit', 2000); return; }
+            const on = fv('bw_ron') || todayIso();
+            if (on < (r.borrowDate || '')) { showStatusPopup('วันที่ไม่ถูกต้อง', 'วันที่คืนต้องไม่อยู่ก่อนวันที่เบิก', 'edit', 2200); return; }
+            const note = bwStr(fv('bw_rnote'));
+            const rem = document.getElementById('bw_rem');
+            if (rem && rem.checked && !bwEditor()) { editEditorSet(rc.name); try { editStampSync(); } catch (e) {} }
+            const ids = [r.id, ...[...document.querySelectorAll('input[name="bw_oth"]:checked')].map(c => c.value)];
+            bwNeedEditor(() => {
+                ids.forEach(id => {
+                    const x = bwRec(id); if (!x || x.returned) return;
+                    Object.assign(x, { returned: true, returnedOn: on, returnedBy: rb.name, returnedByPid: rb.pid, receivedBy: rc.name, receivedByPid: rc.pid, returnNote: note });
+                    bwStamp(x); bwHist(x, `คืนแล้ว — ผู้คืน ${rb.name} / ผู้รับคืน ${rc.name}`);
+                });
+                saveDB();
+                closeModal();
+                render();
+                showStatusPopup('บันทึกการคืนเรียบร้อย', `${ids.length > 1 ? ids.length + ' รายการ • ' : r.serial + ' • '}ผู้คืน ${rb.name} • ผู้รับคืน ${rc.name}`, 'success', 2000);
+            });
+        }
+        function bwUndoReturn(id) {
+            const r = bwRec(id); if (!r) return;
+            const was = `${fmtThaiDMY(r.returnedOn)}${r.returnedBy ? ' ' + r.returnedBy : ''}${r.receivedBy ? ' / ' + r.receivedBy : ''}`;
+            ['returnedOn', 'returnedBy', 'returnedByPid', 'receivedBy', 'receivedByPid', 'returnNote'].forEach(k => delete r[k]);
+            r.returned = false;
+            bwStamp(r); bwHist(r, `ยกเลิกสถานะคืนแล้ว (เดิม ${was})`);
+            saveDB(); render();
+            showStatusPopup('เปลี่ยนเป็นยังไม่คืนแล้ว', r.serial || '', 'edit', 1400);
+        }
+
+        // ---------- คัดลอกส่ง LINE / ส่งออก Excel (CSV) ----------
+        function bwLineOf(r, i, today) {
+            const st = bwStatus(r, today);
+            return `${i + 1}) ${r.serial || '-'} — ${bwName(r) || '-'}${r.ext && r.unit ? ` (${r.unit})` : ''} | เบิก ${fmtThaiDMY(r.borrowDate)}${r.returnDate ? ` | กำหนดคืน ${fmtThaiDMY(r.returnDate)}` : ''}`
+                + (st === 'back' ? ` ✅ คืนแล้ว ${fmtThaiDMY(r.returnedOn)}${r.receivedBy ? ` (รับคืน: ${r.receivedBy})` : ''}` : st === 'over' ? ` ⚠️ เกินกำหนด ${-bwDayDiff(today, r.returnDate)} วัน` : '')
+                + (r.location ? ` | ที่เก็บ: ${r.location}` : '') + (r.note ? ` | ${r.note}` : '');
+        }
+        function bwCopyList(id) {
+            const L = bwList(id); if (!L) return;
+            const today = todayIso(), all = bwRecs(id), C = bwCounts(all, today);
+            const vis = all.filter(r => bwLastVis.includes(r.id));
+            const recs = vis.length ? vis : all;
+            const Ls = [`📦 ${L.name} — ข้อมูล ณ ${formatThaiDateFullYear(today)}`, `ทั้งหมด ${C.all} • ยังไม่คืน ${C.out}${C.over ? ` (เกินกำหนด ${C.over})` : ''} • คืนแล้ว ${C.back}`];
+            if (recs.length !== all.length) Ls.push(`(แสดง ${recs.length} รายการ: ${BW_FILTERS[bwUi.filter]}${bwQ ? ` • ค้นหา “${bwQ}”` : ''})`);
+            Ls.push('');
+            recs.forEach((r, i) => Ls.push(bwLineOf(r, i, today)));
+            copyTextToClipboard(Ls.join('\n'));
+        }
+        function bwCopyOutstanding() {
+            const today = todayIso(), Ls = [`📦 อุปกรณ์ที่ยังไม่คืน — ข้อมูล ณ ${formatThaiDateFullYear(today)}`];
+            bwLists().forEach(L => {
+                const recs = bwRecs(L.id).filter(r => !r.returned);
+                if (!recs.length) return;
+                Ls.push('', `▪️ ${L.name} (${recs.length})`);
+                recs.forEach((r, i) => Ls.push(bwLineOf(r, i, today)));
+            });
+            copyTextToClipboard(Ls.join('\n'));
+        }
+        function bwExportCsv(id) {
+            const L = bwList(id); if (!L) return;
+            const today = todayIso(), recs = bwRecs(id);
+            const vis = recs.filter(r => bwLastVis.includes(r.id));
+            const rows = (vis.length ? vis : recs);
+            const dmy = iso => { if (!isIsoDate(iso)) return ''; const p = iso.split('-'); return `${+p[2]}/${+p[1]}/${+p[0] + 543}`; };
+            const head = ['ลำดับ', 'หมายเลขเครื่อง', 'ผู้เบิก', 'นอกหน่วย (หน่วย)', 'วันที่เบิก', 'วันที่คืน (กำหนด)', 'สถานะ', 'วันที่คืนจริง', 'ผู้คืน', 'ผู้รับคืน', 'สถานที่จัดเก็บ', 'หมายเหตุ', 'หมายเหตุการคืน', 'แก้ไขล่าสุด', 'ผู้แก้ไข'];
+            const data = rows.map((r, i) => [i + 1, r.serial, bwName(r), r.ext ? (r.unit || 'นอกหน่วย') : '', dmy(r.borrowDate), dmy(r.returnDate), BW_ST[bwStatus(r, today)].label, dmy(r.returnedOn), r.returnedBy, r.receivedBy, r.location, r.note, r.returnNote, r.updatedAt ? bwFmtT(r.updatedAt) : '', bwWhoTxt(r)]);
+            const esc = v => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+            const csv = '﻿' + [head, ...data].map(row => row.map(esc).join(',')).join('\r\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+            a.download = `เบิกยืม-${L.name.replace(/[\\/:*?"<>|\s]+/g, '_')}-${today}.csv`;
+            document.body.appendChild(a); a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+            showStatusPopup('ส่งออกไฟล์แล้ว', `${rows.length} รายการ — เปิดด้วย Excel ได้ทันที (นำเข้ากลับได้)`, 'success', 2000);
+        }
+
+        // ---------- นำเข้าจากไฟล์ (ลากวาง / เลือกไฟล์) หรือข้อความ → แยกลงตารางอัตโนมัติ ----------
+        let bwImp = null, _bwImpTimer = null;
+        const BW_TH_MONTHS = [['มกราคม', 'มค'], ['กุมภาพันธ์', 'กพ'], ['มีนาคม', 'มีค'], ['เมษายน', 'เมย'], ['พฤษภาคม', 'พค'], ['มิถุนายน', 'มิย'], ['กรกฎาคม', 'กค'], ['สิงหาคม', 'สค'], ['กันยายน', 'กย'], ['ตุลาคม', 'ตค'], ['พฤศจิกายน', 'พย'], ['ธันวาคม', 'ธค']];
+        const BW_TH_MON_RE = '(?:มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม|ม\\.?ค\\.?|ก\\.?พ\\.?|มี\\.?ค\\.?|เม\\.?ย\\.?|พ\\.?ค\\.?|มิ\\.?ย\\.?|ก\\.?ค\\.?|ส\\.?ค\\.?|ก\\.?ย\\.?|ต\\.?ค\\.?|พ\\.?ย\\.?|ธ\\.?ค\\.?)';
+        const BW_DATE_RE = new RegExp(`\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}[/.\\-]\\d{1,2}[/.\\-]\\d{2,4}|\\d{1,2}\\s*${BW_TH_MON_RE}\\s*(?:(?:พ\\.?ศ\\.?)?\\s*\\d{4}|\\d{2}(?!\\d))?`, 'g');
+        const BW_LAB_STOP = '(?=\\s+(?:มาจากหน่วย|จากหน่วย|นอกหน่วย|หน่วย|สังกัด|สถานที่จัดเก็บ|ที่เก็บ|จัดเก็บที่|เก็บไว้ที่|เก็บที่|หมายเลข|เลขเครื่อง|ผู้เบิก|ผู้ยืม)|\\s*[,|;]|\\s*$)';
+        function bwYear(y) { y = +y; if (y < 100) y = y >= 50 ? 2500 + y - 543 : 2000 + y; else if (y > 2400) y -= 543; return y; }
+        function bwIso(y, m, d) { if (!(y > 1900 && y < 2200 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return ''; const t = new Date(y, m - 1, d); return t.getMonth() === m - 1 ? `${y}-${pad2(m)}-${pad2(d)}` : ''; }
+        function bwParseDate(v) {
+            if (v == null || v === '') return '';
+            if (v instanceof Date && !isNaN(v)) { const t = new Date(v.getTime() + 43200000); return `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`; }
+            const s = bwStr(v);
+            let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (m) return bwIso(bwYear(m[1]), +m[2], +m[3]);
+            m = s.match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$/);
+            if (m) return bwIso(bwYear(m[3]), +m[2], +m[1]);
+            m = s.match(new RegExp(`^(\\d{1,2})\\s*(${BW_TH_MON_RE})\\s*(?:พ\\.?ศ\\.?)?\\s*(\\d{2,4})?$`));
+            if (m) {
+                const key = m[2].replace(/[.\s]/g, '');
+                const mi = BW_TH_MONTHS.findIndex(([full, ab]) => full === key || ab === key);
+                if (mi < 0) return '';
+                return bwIso(m[3] ? bwYear(m[3]) : new Date().getFullYear(), mi + 1, +m[1]);
+            }
+            return '';
+        }
+        function bwIsRetTxt(s) { s = bwStr(s); return !!s && !/ยัง|ไม่/.test(s) && /คืนแล้ว|^คืน$|✓|✔|☑|✅|^true$|^yes$|^ใช่$|^\/$|^x$/i.test(s); }
+        const BW_HEAD = [
+            ['skip', /^(ลำดับ|ที่|#|no\.?|ลำดับที่)$|แก้ไขล่าสุด|ผู้แก้ไข/i],
+            ['serial', /หมายเลข|เลขเครื่อง|serial|^s\/?n|เลขที่|รหัสเครื่อง|รหัสอุปกรณ์|หมายเลขปืน|ทะเบียน/i],
+            ['returnedOn', /คืนจริง|วันที่รับคืน/],
+            ['borrowDate', /วันที่\s*เบิก|วันเบิก|วันที่\s*ยืม|วันยืม|date\s*out|borrow\s*date/i],
+            ['returnDate', /วันที่\s*คืน|วันคืน|กำหนดคืน|due|return\s*date/i],
+            ['receivedBy', /ผู้รับคืน|รับคืนโดย/],
+            ['returnedBy', /ผู้คืน|ผู้ส่งคืน/],
+            ['rank', /^ยศ$/],
+            ['last', /^(นาม)?สกุล$/],
+            ['returnNote', /หมายเหตุการคืน/],
+            ['unit', /หน่วย|สังกัด|^unit$/i],
+            ['name', /ผู้เบิก|ผู้ยืม|ชื่อ|^name$|borrower/i],
+            ['location', /สถานที่|ที่เก็บ|จัดเก็บ|คลัง|location/i],
+            ['note', /หมายเหตุ|note|remark/i],
+            ['status', /สถานะ|คืนแล้ว|status/i]
+        ];
+        function bwHeadMap(row) {
+            const map = {}; let hits = 0;
+            row.forEach((c, i) => {
+                const s = bwStr(c); if (!s || s.length > 40 || /\d/.test(s) || c instanceof Date) return;
+                const hit = BW_HEAD.find(([k, re]) => re.test(s) && (k === 'skip' || map[k] == null));
+                if (!hit) return;
+                if (hit[0] !== 'skip') { map[hit[0]] = i; hits++; }
+            });
+            return { map, hits };
+        }
+        function bwPersonFrom(raw, unit) {
+            const s = bwStr(raw);
+            if (!s) return { pid: '', name: '', ext: !!unit, unit: bwStr(unit) };
+            const p = bwMatchPerson(s);
+            if (p) return { pid: p.id, name: personFullName(p), ext: false, unit: '', match: 'p' };
+            return { pid: '', name: s, ext: !!bwStr(unit), unit: bwStr(unit), match: 'new' };
+        }
+        function bwFromMapped(r, map) {
+            const g = k => map[k] != null ? r[map[k]] : '';
+            const x = { serial: bwStr(g('serial')), borrowDate: bwParseDate(g('borrowDate')), returnDate: bwParseDate(g('returnDate')), returnedOn: bwParseDate(g('returnedOn')),
+                location: bwStr(g('location')), note: bwStr(g('note')), returnNote: bwStr(g('returnNote')), returnedBy: bwStr(g('returnedBy')), receivedBy: bwStr(g('receivedBy')) };
+            const st = bwStr(g('status'));
+            x.returned = !!x.returnedOn || bwIsRetTxt(st);
+            const last = bwStr(g('last'));
+            const nm = (bwStr(g('rank')) + bwStr(g('name')) + (last ? ' ' + last : '')).trim();
+            const unit = bwStr(g('unit'));
+            Object.assign(x, bwPersonFrom(nm, /^(นอกหน่วย)$/.test(unit) ? '' : unit));
+            if (unit && !x.pid) x.ext = true;
+            return x;
+        }
+        // แถวที่ไม่มีหัวตาราง: แยกตามลักษณะข้อมูลแต่ละช่อง
+        function bwFromCells(cells) {
+            const x = { serial: '', borrowDate: '', returnDate: '', location: '', note: '', returned: false };
+            const left = [];
+            cells.forEach((c, i) => {
+                const s = bwStr(c); if (!s) return;
+                if (i === 0 && cells.length >= 3 && /^\d{1,3}[.)]?$/.test(s)) return; // ลำดับที่
+                const d = bwParseDate(c);
+                if (d) { if (!x.borrowDate) x.borrowDate = d; else if (!x.returnDate) x.returnDate = d; return; }
+                if (bwIsRetTxt(s)) { x.returned = true; return; }
+                left.push(s);
+            });
+            let pi = -1, person = null;
+            left.some((s, i) => { const p = /\d/.test(s) ? null : bwMatchPerson(s); if (p) { pi = i; person = p; return true; } return false; });
+            const rest = left.filter((s, i) => i !== pi);
+            const si = rest.findIndex(s => /\d/.test(s) && s.length <= 30);
+            if (si >= 0) x.serial = rest.splice(si, 1)[0];
+            if (person) Object.assign(x, { pid: person.id, name: personFullName(person), ext: false, unit: '', match: 'p' });
+            else { const ni = rest.findIndex(s => /[ก-๙a-z]/i.test(s) && !/\d/.test(s) && s.length <= 50); if (ni >= 0) Object.assign(x, bwPersonFrom(rest.splice(ni, 1)[0], '')); }
+            if (rest.length) x.note = rest.join(' • ');
+            return x;
+        }
+        // ข้อความอิสระ 1 บรรทัด เช่น "1. 12345 จ่าเทพ 5/12/69 คืน 10/12/69 ที่เก็บ คลัง 1"
+        function bwFromFree(line) {
+            let s = ' ' + String(line).replace(/^\s*(?:\d{1,3}[.)]|[-•*▪▫◾◽►➤]+|[☀-➿️]+)\s*/u, '') + ' ';
+            const x = { serial: '', borrowDate: '', returnDate: '', location: '', note: '', unit: '', returned: false };
+            const dates = [];
+            s = s.replace(BW_DATE_RE, m => { const d = bwParseDate(m.replace(/\s+/g, ' ').trim()); if (d) { dates.push(d); return ' '; } return m; });
+            if (/คืนแล้ว|✅|☑|✔/.test(s)) { x.returned = true; s = s.replace(/คืนแล้ว|✅|☑️?|✔️?/g, ' '); }
+            const lab = re => { const m = s.match(re); if (m) { s = s.replace(m[0], ' '); return bwStr(m[1]); } return ''; };
+            x.note = lab(/(?:หมายเหตุ|note)\s*[:：]?\s*(.+)$/i);
+            x.location = lab(new RegExp(`(?:สถานที่จัดเก็บ|ที่เก็บ|จัดเก็บที่|เก็บไว้ที่|เก็บที่)\\s*[:：]?\\s*([^,|;]+?)${BW_LAB_STOP}`));
+            x.unit = lab(new RegExp(`(?:มาจากหน่วย|จากหน่วย|นอกหน่วย|หน่วย|สังกัด)\\s*[:：]?\\s*([^,|;]+?)${BW_LAB_STOP}`));
+            x.serial = lab(/(?:หมายเลขเครื่อง|หมายเลข|เลขเครื่อง|s\/?n|serial|เลขที่)\s*[:：#.]?\s*([A-Za-z0-9ก-ฮ][A-Za-z0-9ก-ฮ\-/.]*)/i);
+            if (dates.length) { x.borrowDate = dates[0]; if (dates[1]) x.returnDate = dates[1]; }
+            // คำที่ใช้บอกวันที่ (เบิก / คืน / ถึง) ไม่นับเป็นชื่อ
+            s = s.replace(/(^|\s)(?:วันที่|เบิก|ยืม|คืน|กำหนดคืน|ถึง|ผู้เบิก|ผู้ยืม|โดย|ชื่อ)(?=\s|$)|[:：|,;()]/g, ' ');
+            let toks = s.split(/\s+/).filter(Boolean);
+            if (!x.serial) { const i = toks.findIndex(t => /\d/.test(t) && t.length <= 30 && !/^0\d{8,9}$/.test(t)); if (i >= 0) x.serial = toks.splice(i, 1)[0]; }
+            // หาชื่อจากข้อมูลกำลังพล (ลองทีละ 1–3 คำติดกัน เลือกที่มั่นใจที่สุด)
+            let best = null;
+            for (let len = Math.min(3, toks.length); len >= 1 && !best; len--) {
+                for (let i = 0; i + len <= toks.length; i++) {
+                    const seg = toks.slice(i, i + len).join(' ');
+                    if (/\d/.test(seg)) continue;
+                    const p = bwMatchPerson(seg);
+                    if (p) { best = { i, len, p }; break; }
+                }
+            }
+            if (best) { toks.splice(best.i, best.len); Object.assign(x, { pid: best.p.id, name: personFullName(best.p), ext: false, match: 'p' }); x.unit = ''; }
+            else {
+                const isW = t => /[ก-๙a-z]/i.test(t || '') && !/\d/.test(t || '');
+                const ni = toks.findIndex(isW);
+                if (ni >= 0) {
+                    // "ชื่อ นามสกุล" / ยศแยกคำ "ส.ต.ต. ศรชัย บรรลือทรัพย์"
+                    let take = isW(toks[ni + 1]) ? 2 : 1;
+                    if (/\.$/.test(toks[ni]) && isW(toks[ni + 1])) take = isW(toks[ni + 2]) ? 3 : 2;
+                    const nm = toks.splice(ni, take).join(' ').replace(/^(\S+\.)\s+/, '$1');
+                    Object.assign(x, bwPersonFrom(nm, x.unit));
+                }
+            }
+            const rest = toks.join(' ').trim();
+            if (rest) x.note = [rest, x.note].filter(Boolean).join(' • ');
+            if (x.unit && !x.pid) x.ext = true;
+            return x;
+        }
+        function bwCsvSplit(text) {
+            const rows = []; let row = [], cur = '', q = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+                if (ch === '"') q = true;
+                else if (ch === ',') { row.push(cur); cur = ''; }
+                else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+                else cur += ch;
+            }
+            if (cur || row.length) { row.push(cur); rows.push(row); }
+            return rows;
+        }
+        function bwOpenImport(listId) {
+            const L = bwList(listId); if (!L) return;
+            bwImp = { listId, rows: [], src: '', info: '' };
+            openModal(`นำเข้าข้อมูล — ${L.name}`, `
+                <div class="bwf bwi">
+                    <div id="bwDrop" class="bw-drop" role="button" tabindex="0" onclick="document.getElementById('bwFile').click()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.click()}"
+                        ondragover="event.preventDefault(); this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="bwImpDrop(event)">
+                        <i class="fa-solid fa-file-arrow-up"></i><b>ลากไฟล์มาวางที่นี่ หรือแตะเพื่อเลือกไฟล์</b>
+                        <small>Excel (.xlsx / .xls) • CSV • ข้อความ (.txt) — แถวแรกเป็นหัวตารางหรือไม่ก็ได้</small>
+                        <input type="file" id="bwFile" accept=".xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,text/plain,text/csv" class="bw-hide" onchange="bwImpFile(this.files[0]); this.value=''">
+                    </div>
+                    <div class="bwi-or"><span>หรือวางข้อความ (จาก LINE / Excel / Word)</span></div>
+                    <textarea id="bwImpText" rows="5" class="bw-inp" oninput="clearTimeout(_bwImpTimer); _bwImpTimer = setTimeout(() => bwImpParseText(''), 450)"
+                        placeholder="บรรทัดละ 1 รายการ เช่น&#10;1. 12345 จ่าเทพ 5/12/69 คืน 10/12/69&#10;2. HT-07 ส.ต.ต.ศรชัย บรรลือทรัพย์ ที่เก็บ คลัง 1&#10;3. 4521 นายสมศักดิ์ ใจดี หน่วย กก.2 หมายเหตุ ยืมไปฝึก"></textarea>
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">วันที่เบิก (ใช้เมื่อข้อมูลไม่ระบุ)</label>${thaiDateBtnHtml('bwi_bd', todayIso(), '', 'เลือกวันที่', { noClear: true })}</div>
+                        <div><label class="bwf-l">สถานที่จัดเก็บ (ใช้เมื่อข้อมูลไม่ระบุ)</label><input type="text" id="bwi_loc" value="${escHtml(L.defLoc || '')}" class="bw-inp" placeholder="(ไม่บังคับ)"></div>
+                    </div>
+                    <div id="bwImpPrev"></div>
+                </div>`, { type: 'bwImport' });
+            setModalWide(true);
+            bwImpRender();
+        }
+        function bwImpDrop(e) {
+            e.preventDefault();
+            const z = document.getElementById('bwDrop'); if (z) z.classList.remove('on');
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) { bwImpFile(f); return; }
+            const t = e.dataTransfer && e.dataTransfer.getData('text');
+            if (t) { document.getElementById('bwImpText').value = t; bwImpParseText(''); }
+        }
+        function bwCellVal(c) {
+            if (c instanceof Date) return c;
+            if (typeof c === 'number') return String(c);
+            return c == null ? '' : String(c);
+        }
+        async function bwImpFile(file) {
+            if (!file || !bwImp) return;
+            const name = String(file.name || '').toLowerCase();
+            const prev = document.getElementById('bwImpPrev');
+            if (prev) prev.innerHTML = `<div class="bwi-load"><i class="fa-solid fa-spinner fa-spin"></i>กำลังอ่านไฟล์ ${escHtml(file.name || '')}...</div>`;
+            try {
+                if (/\.(xlsx|xlsm|xls|ods)$/.test(name) || /spreadsheet|excel/.test(file.type || '')) {
+                    await loadScriptOnce(PZ_CDN.xlsx);
+                    const wb = XLSX.read(new Uint8Array(await readAsArrayBuffer(file)), { type: 'array', cellDates: true });
+                    let rows = [];
+                    wb.SheetNames.some(sn => {
+                        const r = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' });
+                        if (r.some(row => row.some(c => bwStr(c)))) { rows = r; return true; }
+                        return false;
+                    });
+                    bwImpRows(rows.map(r => r.map(bwCellVal)), file.name);
+                } else {
+                    const buf = await readAsArrayBuffer(file);
+                    let text = new TextDecoder('utf-8').decode(buf);
+                    if (text.includes('�')) { try { text = new TextDecoder('windows-874').decode(buf); } catch (e) {} }
+                    text = text.replace(/^﻿/, '');
+                    const ta = document.getElementById('bwImpText'); if (ta) ta.value = text;
+                    bwImpParseText(file.name);
+                }
+            } catch (e) {
+                console.warn('bw import', e);
+                if (prev) prev.innerHTML = `<div class="bwf-warn"><i class="fa-solid fa-triangle-exclamation"></i>อ่านไฟล์ไม่ได้ (${escHtml(e.message || String(e))}) — ลองบันทึกเป็น .xlsx / .csv หรือคัดลอกข้อความมาวาง</div>`;
+            }
+        }
+        function bwImpParseText(src) {
+            if (!bwImp) return;
+            const t = fv('bwImpText');
+            const lines = t.split(/\r?\n/).filter(l => l.trim());
+            if (!lines.length) { bwImp.rows = []; bwImp.src = ''; bwImpRender(); return; }
+            let rows;
+            const tabs = lines.filter(l => l.includes('\t')).length;
+            const commas = lines.filter(l => (l.match(/,/g) || []).length >= 2).length;
+            if (tabs >= Math.max(1, lines.length * 0.5)) rows = lines.map(l => l.split('\t'));
+            else if (/\.(csv)$/i.test(src || '') || (commas >= Math.max(2, lines.length * 0.6) && lines[0].includes(','))) rows = bwCsvSplit(t);
+            else rows = lines.map(l => [l]);
+            bwImpRows(rows, src || 'ข้อความที่วาง');
+        }
+        function bwImpRows(rows, src) {
+            rows = (rows || []).map(r => (Array.isArray(r) ? r : [r]).map(c => c instanceof Date ? c : bwStr(c))).filter(r => r.some(c => c instanceof Date || c));
+            let map = null, hi = -1;
+            for (let i = 0; i < Math.min(6, rows.length); i++) {
+                const m = bwHeadMap(rows[i]);
+                if (rows[i].length >= 2 && (m.hits >= 2 || (m.hits >= 1 && m.map.serial != null && rows[i].length <= 3))) { map = m.map; hi = i; break; }
+            }
+            const body = hi >= 0 ? rows.slice(hi + 1) : rows;
+            const out = [];
+            body.forEach(r => {
+                const x = map ? bwFromMapped(r, map) : (r.filter(c => c instanceof Date || bwStr(c)).length === 1 ? bwFromFree(String(r.find(c => bwStr(c)) || '')) : bwFromCells(r));
+                if (!x || (!x.serial && !x.pid)) return;
+                out.push(Object.assign({ inc: !!x.serial }, x));
+            });
+            bwImp.rows = out;
+            bwImp.src = src;
+            bwImp.info = map ? 'พบหัวตาราง: ' + Object.keys(map).map(k => ({ serial: 'หมายเลขเครื่อง', borrowDate: 'วันที่เบิก', returnDate: 'วันที่คืน', returnedOn: 'วันที่คืนจริง', name: 'ผู้เบิก', rank: 'ยศ', last: 'นามสกุล', unit: 'หน่วย', location: 'ที่เก็บ', note: 'หมายเหตุ', status: 'สถานะ', returnedBy: 'ผู้คืน', receivedBy: 'ผู้รับคืน', returnNote: 'หมายเหตุการคืน' }[k] || k)).join(' / ') : 'ไม่มีหัวตาราง — แยกข้อมูลจากลักษณะข้อความ';
+            bwImpRender();
+        }
+        function bwImpRender() {
+            const box = document.getElementById('bwImpPrev'); if (!box || !bwImp) return;
+            const sb = document.getElementById('modalSaveBtn');
+            const rows = bwImp.rows;
+            const n = rows.filter(x => x.inc && bwStr(x.serial)).length;
+            if (sb) { sb.disabled = !n; sb.classList.toggle('opacity-50', !n); sb.innerHTML = `<i class="fa-solid fa-file-import mr-1.5"></i> นำเข้า ${n} รายการ`; }
+            if (!rows.length) { box.innerHTML = bwImp.src ? `<div class="bwf-warn"><i class="fa-solid fa-circle-info"></i>ไม่พบรายการที่มีหมายเลขเครื่อง — ตรวจสอบข้อมูลอีกครั้ง</div>` : ''; return; }
+            const live = bwArr('borrows').filter(x => x && !x.deleted && x.listId === bwImp.listId && !x.returned);
+            const seen = {};
+            const warnOf = x => {
+                const k = bwStr(x.serial).toLowerCase(); if (!k) return 'ไม่มีหมายเลขเครื่อง';
+                if (seen[k]++) return 'ซ้ำในข้อมูลที่นำเข้า';
+                return live.some(y => bwStr(y.serial).toLowerCase() === k) ? 'ยังไม่คืน (มีในระบบแล้ว)' : '';
+            };
+            const nP = rows.filter(x => x.pid).length, nNew = rows.filter(x => !x.pid && x.name).length;
+            box.innerHTML = `<div class="bwi-sum"><b>แยกข้อมูลได้ ${rows.length} รายการ</b> • จับคู่ข้อมูลกำลังพล ${nP} • ชื่อใหม่ ${nNew}${bwImp.src ? ` • จาก ${escHtml(bwImp.src)}` : ''}<small>${escHtml(bwImp.info)} — แก้ไขในตารางได้ก่อนนำเข้า</small></div>
+                <div class="bw-tbl-wrap ${rows.length > 10 ? 'scroll-10' : ''}"><table class="bw-tbl bwi-tbl"><thead><tr><th><input type="checkbox" ${rows.every(x => x.inc) ? 'checked' : ''} onchange="bwImp.rows.forEach(x => x.inc = this.checked); bwImpRender()" aria-label="เลือกทั้งหมด"></th><th class="l">หมายเลขเครื่อง</th><th class="l">ผู้เบิก</th><th>วันที่เบิก</th><th>วันที่คืน</th><th class="l">ที่เก็บ</th><th class="l">หมายเหตุ</th><th>สถานะ</th></tr></thead>
+                <tbody>${rows.map((x, i) => {
+                    const w = warnOf(x);
+                    return `<tr class="${x.inc ? '' : 'off'}">
+                        <td><input type="checkbox" ${x.inc ? 'checked' : ''} onchange="bwImp.rows[${i}].inc = this.checked; bwImpRender()" aria-label="นำเข้ารายการนี้"></td>
+                        <td class="l"><input class="bwi-in" value="${escHtml(x.serial || '')}" onchange="bwImp.rows[${i}].serial = this.value.trim(); if (this.value.trim()) bwImp.rows[${i}].inc = true; bwImpRender()">${w ? `<small class="bwi-w">${w}</small>` : ''}</td>
+                        <td class="l"><input class="bwi-in w" value="${escHtml(x.name || '')}" onchange="bwImpName(${i}, this.value)">${x.pid ? '<small class="bwi-ok"><i class="fa-solid fa-circle-check"></i>ข้อมูลกำลังพล</small>' : x.name ? `<small class="bwi-new">${x.ext ? 'นอกหน่วย' + (x.unit ? ': ' + escHtml(x.unit) : '') : 'ชื่อใหม่'}</small>` : '<small class="bwi-w">ไม่มีชื่อ</small>'}</td>
+                        <td class="nw">${x.borrowDate ? fmtThaiDMY(x.borrowDate) : '<span class="mut">ตามที่ตั้ง</span>'}</td>
+                        <td class="nw">${x.returnDate ? fmtThaiDMY(x.returnDate) : '-'}</td>
+                        <td class="l"><input class="bwi-in" value="${escHtml(x.location || '')}" placeholder="ตามที่ตั้ง" onchange="bwImp.rows[${i}].location = this.value.trim()"></td>
+                        <td class="l"><input class="bwi-in w" value="${escHtml(x.note || '')}" onchange="bwImp.rows[${i}].note = this.value.trim()"></td>
+                        <td class="nw">${x.returned ? bwPillHtml('back') : bwPillHtml('out')}</td></tr>`;
+                }).join('')}</tbody></table></div>`;
+        }
+        function bwImpName(i, v) { const x = bwImp && bwImp.rows[i]; if (!x) return; Object.assign(x, bwPersonFrom(v, x.ext ? x.unit : '')); bwImpRender(); }
+        function bwSubmitImport() {
+            if (!bwImp) return;
+            const rows = bwImp.rows.filter(x => x.inc && bwStr(x.serial));
+            if (!rows.length) { showStatusPopup('ยังไม่มีข้อมูล', 'ลากไฟล์มาวาง หรือวางข้อความก่อน', 'edit', 2000); return; }
+            const bd = fv('bwi_bd') || todayIso(), loc = bwStr(fv('bwi_loc')), listId = bwImp.listId, src = bwImp.src;
+            bwNeedEditor(() => {
+                const L = bwList(listId); if (!L) return;
+                rows.forEach(x => {
+                    const b = x.borrowDate || bd;
+                    const r = { id: bwNewId('bw'), listId, serial: bwStr(x.serial), borrowDate: b, returnDate: x.returnDate && x.returnDate >= b ? x.returnDate : '', pid: x.pid || '', name: x.name || '', ext: !x.pid && !!x.ext, unit: !x.pid && x.ext ? x.unit || '' : '', location: x.location || loc, note: x.note || '', returned: !!x.returned };
+                    if (r.returned) Object.assign(r, { returnedOn: x.returnedOn || x.returnDate || b, returnedBy: x.returnedBy || r.name, receivedBy: x.receivedBy || '', returnNote: x.returnNote || '' });
+                    bwStamp(r, true); bwHist(r, `นำเข้าจาก${src && src !== 'ข้อความที่วาง' ? 'ไฟล์ ' + src : 'ข้อความ'}`);
+                    bwArr('borrows').push(r);
+                });
+                saveDB();
+                closeModal();
+                bwImp = null;
+                render();
+                showStatusPopup('นำเข้าเรียบร้อย', `เพิ่ม ${rows.length} รายการใน “${L.name}”`, 'success', 2000);
+            });
+        }
+
+        // ---------- ค้นหาทั่วระบบ ----------
+        function bwSearchItems() {
+            const items = [{ category: 'เมนูระบบ', badgeColor: 'bg-navy-900 text-gold-400', title: '6. รายการเบิก-ยืม', subtitle: 'เบิก-คืนอุปกรณ์ วิทยุ อาวุธ เสื้อเกราะ ฯลฯ • ใครยืมอะไร คืนแล้วหรือยัง', keywords: 'เบิก ยืม คืน เบิกยืม อุปกรณ์ วิทยุ อาวุธ ปืน เสื้อเกราะ หมายเลขเครื่อง', action: () => navigate('borrow') }];
+            const today = todayIso();
+            bwLists().forEach(L => {
+                items.push({ category: 'รายการเบิก-ยืม', badgeColor: 'bg-teal-100 text-teal-800', title: L.name, subtitle: `ยังไม่คืน ${bwRecs(L.id).filter(r => !r.returned).length} • ทั้งหมด ${bwRecs(L.id).length} รายการ`, keywords: `เบิก ยืม ${L.name} ${L.note || ''} ${L.defLoc || ''}`, action: () => navigate('borrow_list', { id: L.id }) });
+            });
+            bwAllRecs().forEach(r => {
+                const L = bwList(r.listId), st = bwStatus(r, today), p = bwPerson(r.pid);
+                items.push({ category: 'รายการเบิก-ยืม', badgeColor: 'bg-teal-100 text-teal-800', title: `${r.serial || '-'} — ${L ? L.name : ''}`,
+                    subtitle: `${bwName(r) || '-'} • เบิก ${fmtThaiDMY(r.borrowDate)} • ${BW_ST[st].label}${r.returned ? ' ' + fmtThaiDMY(r.returnedOn) : ''}`,
+                    keywords: `เบิก ยืม ${r.serial || ''} ${L ? L.name : ''} ${bwName(r)} ${p ? p.nickname || '' : ''} ${r.unit || ''} ${r.location || ''} ${r.note || ''} ${BW_ST[st].label}`,
+                    action: () => navigate('borrow_list', { id: r.listId, highlightId: 'bw-row-' + r.id }) });
+            });
+            return items;
+        }
+    </script>
     <script>
         // =====================================================================
         // v2.33.0: จัดการเมนู — จัดเรียง / สลับตำแหน่ง / ซ่อน-แสดง เมนูในแต่ละหน้า
@@ -28076,6 +29633,7 @@ ${st.leader2Name}
             missions: { grp: 'main', icon: 'fa-crosshairs', no: 'หมวด 2', title: 'ตารางภารกิจ', desc: 'รายการภารกิจปฏิบัติการ กำหนดการนัดหมาย การประชุม กำลังพล และยานพาหนะที่ใช้', go: "navigate('missions_list')", foot: 'ดูตารางภารกิจ', badge: () => `${db.missions.length} ภารกิจ` },
             personnel: { grp: 'main', icon: 'fa-users-viewfinder', no: 'หมวด 3', title: 'ตารางสถานะกำลังพล', desc: 'ทำเนียบนายตำรวจ กำลังพล ทีม A, B, C, D เบอร์โทรศัพท์ และแผนภาพสายการบังคับบัญชา', go: "navigate('personnel_menu')", foot: 'ตรวจสอบกำลังพล', badge: () => `${db.personnel.length} นาย` },
             vehicles: { grp: 'main', icon: 'fa-truck-field', no: 'หมวด 4', title: 'ตารางสถานะรถ', desc: 'แผนภาพยานพาหนะประจำหน่วย แบ่งตามประเภทรถ ยี่ห้อ หมายเลขทะเบียน และสถานะความพร้อม', go: "navigate('vehicles')", foot: 'ดูสถานะยานพาหนะ', badge: () => `${db.vehicles.length} คัน` },
+            borrow: { grp: 'main', icon: 'fa-hand-holding-hand', no: 'หมวด 6', title: 'รายการเบิก-ยืม', desc: 'เบิก-คืนอุปกรณ์ วิทยุ อาวุธ เสื้อเกราะ ฯลฯ • ใครยืมอะไร คืนแล้วหรือยัง ผู้คืน / ผู้รับคืน', go: "navigate('borrow')", foot: 'เปิดรายการเบิก-ยืม', badge: () => { if (typeof bwAllRecs !== 'function') return ''; const n = bwAllRecs().filter(r => !r.returned).length; return n ? `ยังไม่คืน ${n}` : bwLists().length ? `${bwLists().length} รายการ` : ''; } },
             routine: { grp: 'main', icon: 'fa-book-bookmark', no: 'หมวด 5', nos: { duty: 'หัวข้อ 1.3' }, title: 'ระเบียบปฏิบัติประจำ (รปจ.)', desc: 'กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร สรุปเป็นตาราง ส่งออกภาพ / ข้อความ', go: "navigate('routine')", foot: 'เปิด รปจ.', badge: () => (typeof rpjAll === 'function' && rpjAll().length) ? `${rpjAll().length} กิจกรรม` : '' },
             // ----- ตารางเวร / รายงาน -----
             duty_hanuman: { grp: 'duty', icon: 'fa-calendar-days', no: 'หัวข้อ 1.1', title: 'ตารางเวรหนุมาน (High / Low / Rest)', short: 'ตารางเวรหนุมาน', desc: 'ปฏิทินแสดงวงรอบการเข้าเวรของทีม A, B, C และ D แยกตามระดับความพร้อม', go: "navigate('duty_hanuman')", foot: 'เปิดปฏิทินเวร' },
@@ -28103,7 +29661,7 @@ ${st.leader2Name}
         const MNU_GROUPS = { main: 'เมนูหลัก', duty: 'ตารางเวร / รายงาน / นำเสนอ', personnel: 'กำลังพล', roster: 'เช็คยอดกำลังพล', vehicle: 'ยานพาหนะ' };
         // เมนูในแต่ละหน้า (ลำดับเริ่มต้น)
         const MNU_PAGES = {
-            home: { title: 'หน้าแรก — เมนูหลัก', ids: ['duty', 'missions', 'personnel', 'vehicles', 'routine'] },
+            home: { title: 'หน้าแรก — เมนูหลัก', ids: ['duty', 'missions', 'personnel', 'vehicles', 'routine', 'borrow'] },
             duty: { title: 'ระบบตารางเวรปฏิบัติการ', ids: ['duty_hanuman', 'duty_w5', 'routine'] },
             personnel: { title: 'ระบบฐานข้อมูลและสถานะกำลังพล', ids: ['p_officer', 'p_all', 'p_A', 'p_B', 'p_C', 'p_D', 'personnel_chart', 'roster_menu'] },
             roster: { title: 'เช็คยอดกำลังพล', ids: ['roster_status', 'roster_daily', 'roster_stats'] }
@@ -28112,7 +29670,7 @@ ${st.leader2Name}
         const MNU_HOME_SECS = {
             roster: { icon: 'fa-users-between-lines', title: 'เช็คยอดกำลังพล', desc: 'ยอดกำลังพลวันนี้แยกทีม + เมนูย่อย' },
             shortcuts: { icon: 'fa-bolt', title: 'เมนูลัด', desc: 'เมนูที่เลือกไว้ใช้บ่อย' },
-            main: { icon: 'fa-grip', title: 'เมนูหลัก', desc: 'ตารางเวร ภารกิจ กำลังพล รถ รปจ.' },
+            main: { icon: 'fa-grip', title: 'เมนูหลัก', desc: 'ตารางเวร ภารกิจ กำลังพล รถ รปจ. เบิก-ยืม' },
             routine_today: { icon: 'fa-book-bookmark', title: 'รปจ. วันนี้', desc: 'กิจกรรมที่กำลังทำ / ถัดไป ของแต่ละทีม' },
             upcoming: { icon: 'fa-calendar-days', title: 'ปฏิทินภารกิจและนัดหมาย', desc: 'ปฏิทินรายเดือน แตะวันเพื่อดูรายละเอียด' }
         };
@@ -28510,7 +30068,7 @@ ${st.leader2Name}
                 return false;
             };
             const overlayOpen = () => {
-                const ids = ['formModal', 'quickImageModal', 'settingsModal', 'statusPopupModal', 'confirmPopupModal', 'personPopupModal', 'vehDetailModal', 'thaiDatePickerPop', 'vcConfirmModal', 'mnuModal'];
+                const ids = ['formModal', 'quickImageModal', 'settingsModal', 'statusPopupModal', 'confirmPopupModal', 'personPopupModal', 'vehDetailModal', 'thaiDatePickerPop', 'vcConfirmModal', 'mnuModal', 'bwPop'];
                 if (ids.some(id => { const el = document.getElementById(id); if (!el) return false; if (id === 'mnuModal') return true; return !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none'; })) return true;
                 const pg = document.getElementById('pwaGuide'); if (pg && !pg.classList.contains('hidden')) return true;
                 const ag = document.getElementById('authGate'); if (ag && getComputedStyle(ag).display !== 'none' && !ag.classList.contains('hidden')) return true;

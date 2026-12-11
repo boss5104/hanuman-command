@@ -82,3 +82,14 @@ Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้น�
 ## v2.43.0
 - เช็คยอดกำลังพล: แตะยอด "คงเหลือ" → หน้าต่างดูแบบเร็วว่าเหลือใครบ้าง `rsRemainOpen(date, scope)` (scope = `'all'` / `'hl'` เวร High + Low / รหัสทีม `A`–`D` / `HQ`) • ข้อมูล `rsRemainData()` (ใช้ `rsGroups()` + `rsEntriesOn()` เหมือนการนับยอด) • วาด `rsRemainRender()` / คัดลอก `rsRemainCopy()` (modal type `rsRemain`, ซ่อนปุ่มบันทึก)
 - จุดที่กดได้: ช่องสรุป `rsTileHtml(..., act)` • ตัวเลขในตาราง `rsRmNumHtml(val, date, scope)` • การ์ดทีม • `rsDutyReadyHtml()` (ยอดรวม H+L / "เหลือ x/y" ของแต่ละทีม) • การ์ดหน้าแรก `homeRosterHtml()` • สไตล์ใน `<style id="v43Styles">`
+
+## v2.44.0 — รายการเบิก-ยืม (เมนูหลัก หมวด 6 บนหน้าแรก)
+- หน้า `borrow` (รายการเบิก-ยืมทั้งหมด + ยังไม่คืน) / `borrow_list` (`params.id` = หมวด) • โค้ดอยู่ใน `<script>` "v2.44.0: รายการเบิก-ยืม" (ก่อนสคริปต์จัดการเมนู) • สไตล์ใน `<style id="v44Styles">`
+- ข้อมูล: `db.borrowLists` (หมวด "เบิกยืมอะไร": `name`, `icon`, `defLoc`, `note`, `order`, `rowOrder` = ลำดับอุปกรณ์ที่จัดเอง) • `db.borrows` (อุปกรณ์: `serial`, `borrowDate`, `returnDate`, `pid` / `name` / `ext` + `unit` (นอกหน่วย), `location`, `note`, `returned`, `returnedOn`, `returnedBy(Pid)`, `receivedBy(Pid)`, `returnNote`, `hist`)
+- ทุกรายการมี `createdAt/By`, `updatedAt/By/Dev` (ISO) → รวมกับ Sheet ด้วย `mergeLeaves()` • ลบ = `deleted: true` (`bwTomb()`) ห้ามลบออกจากอาร์เรย์ • อ่านข้อมูลผ่าน `bwLists()` / `bwRecs(listId)` / `bwAllRecs()` (กรองรายการที่ลบแล้ว)
+- ผู้แก้ไขของเครื่อง: `editEditorName()` / `editEditorSet()` (`localStorage.hanuman_editor_name`) • ตั้งชื่อ `editEditorPick(cb)` (ป๊อปอัพ `#bwPop` ซ้อนบนฟอร์มได้) • `editTrack()` เก็บ `editLog.s[ส่วน].who` และ `editLog.d = 'ชื่อ | เครื่อง'` (แสดงด้วย `editDTxt()`) • ก่อนบันทึกในเมนูนี้เรียก `bwNeedEditor(cb)` (ถามชื่อครั้งเดียว กดข้ามได้)
+- ช่องเลือกบุคคล `bwPfHtml(prefix, {pid,name,ext,unit}, {ext, add})` / อ่านค่า `bwPfVal(prefix)` — ค้นจากกำลังพล + ชื่อที่เคยใช้ + พิมพ์ชื่อใหม่ (เลือกเพิ่มเข้าข้อมูลกำลังพลได้ `bwAddPersonnel()`)
+- คืน: ติ๊กช่อง → `bwOpenReturn(id)` (ผู้คืน / ผู้รับคืน / วันที่ / คืนพร้อมกันหลายรายการของผู้เบิกเดียวกัน) • ติ๊กซ้ำ = ยกเลิกสถานะคืน `bwUndoReturn()`
+- แสดงผล `bwUi.view` = `detail` / `compact` / `quick` + ตัวกรอง `bwUi.filter` (`localStorage.hanuman_bw_ui`) • วาดผลใน `bwRefreshResults()` (ค้นหาไม่วาดทั้งหน้า) • โหมดจัดการ `bwManageOn` (เลื่อน `bwRecMove` / `bwListMove`, เรียง `bwRecSort`)
+- นำเข้า: `bwOpenImport(listId)` — ลากวาง / เลือกไฟล์ (Excel ผ่าน SheetJS `PZ_CDN.xlsx`, CSV / TXT รองรับ UTF-8 และ windows-874) หรือวางข้อความ → `bwImpRows()` (หาหัวตาราง `BW_HEAD` / แยกจากลักษณะข้อมูล `bwFromCells()` / ข้อความอิสระ `bwFromFree()`) → ตารางตรวจทานก่อนนำเข้า • วันที่ `bwParseDate()` รองรับ พ.ศ. / ค.ศ. / ชื่อเดือนไทย
+- Apps Script ไม่ต้องแก้ (เก็บทุกส่วนของ db อยู่แล้ว / v3 รวมทีละรายการตาม `updatedAt`)
