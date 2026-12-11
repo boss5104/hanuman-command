@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.45.0: รายการเบิก-ยืม — หน้ารายการดูง่ายขึ้น ไม่รก (ตัวกรองแบบชิป / ตารางคอลัมน์น้อยลง / รวมปุ่มไว้ที่ &quot;เพิ่มเติม&quot;) • ติ๊กเลือกได้หลายรายการพร้อมกัน แล้วกด &quot;บันทึกคืน&quot; ทีเดียว • ไม่บังคับใส่ข้อมูล (หมายเลขเครื่อง / ผู้เบิก / ผู้คืน / ผู้รับคืน เว้นว่างได้)">
-    <meta name="app-version" content="2.45.0">
+    <meta name="app-update-note" content="อัปเดต v2.46.0: รายการเบิก-ยืม — เพิ่มตัวเลือกเรียงลำดับ (หมายเลขเครื่อง / ชื่อผู้เบิก / วันที่เบิก / กำหนดคืน / สถานะ / วันที่คืน — แตะหัวตารางเพื่อเรียงได้) • การคืนแบบใหม่: ปุ่ม &quot;รับคืน&quot; ที่แต่ละรายการแทนช่องติ๊ก + ป้ายสถานะชัดเจน • คืนหลายรายการพร้อมกัน กด &quot;เลือกหลายรายการ&quot;">
+    <meta name="app-version" content="2.46.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -2408,6 +2408,95 @@
             .bw-selbar-b .x { position: absolute; top: 8px; right: 8px; }
             .bw-selbar-in { position: relative; }
             .bw-cl-d { font-size: 11.5px; }
+        }
+    </style>
+    <style id="v46Styles">
+        /* v2.46.0: รายการเบิก-ยืม — เรียงลำดับ / ปุ่ม "รับคืน" ต่อแถว (แทนช่องติ๊ก) / โหมดเลือกหลายรายการ */
+        .bw-sort { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+        .bw-sort-s { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 30px 0 12px; border-radius: 12px; border: 1.5px solid #d1d5db; background: #fff; color: #334155; cursor: pointer; }
+        .bw-sort-s:focus-within { border-color: #c5a059; box-shadow: 0 0 0 3px rgba(197,160,89,.2); }
+        .bw-sort-s > i:first-child { color: #b8860b; font-size: 13px; }
+        .bw-sort-l { font-size: 12px; color: #64748b; font-weight: 600; }
+        .bw-sort-s select { appearance: none; -webkit-appearance: none; border: 0; outline: 0; background: transparent; font: 600 13px 'Prompt', sans-serif; color: #0a1128; cursor: pointer; padding: 0; max-width: 190px; }
+        .bw-sort-s select:focus { box-shadow: none !important; outline: 0 !important; border: 0 !important; }
+        .bw-sort-cv { position: absolute; right: 11px; font-size: 10px; color: #94a3b8; pointer-events: none; }
+        .bw-sort-d { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #d1d5db; background: #fff; font: 600 12px 'Prompt', sans-serif; color: #334155; white-space: nowrap; }
+        .bw-sort-d:hover, .bw-sort-s:hover { border-color: #c5a059; }
+        .bw-sort-d i { color: #b8860b; }
+        .bw-sort.dis { opacity: .55; } .bw-sort.dis .bw-sort-s { cursor: default; }
+        .bw-bar-sm { margin-bottom: 8px; }
+        .bw-bar-sm .bw-qhint { margin: 0; flex: 1 1 200px; }
+        /* หัวตารางกดเรียงได้ */
+        .bw-tbl th.bw-th-s { cursor: pointer; user-select: none; }
+        .bw-tbl th.bw-th-s i { margin-left: 6px; font-size: 10px; opacity: .45; }
+        .bw-tbl th.bw-th-s:hover i, .bw-tbl th.bw-th-s.on i { opacity: 1; }
+        .bw-tbl th.bw-th-s.on { color: #fff; }
+        /* ช่องสถานะ */
+        .bw-stc { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+        .bw-stc .bw-pill { font-size: 11px; padding: 2px 9px; }
+        .bw-stc small { font-size: 11.5px; color: #64748b; line-height: 1.35; white-space: normal; max-width: 230px; }
+        .bw-stc small .over { color: #dc2626; font-weight: 700; } .bw-stc small .soon { color: #b45309; font-weight: 700; }
+        .bw-cl-t .bw-pill { font-size: 10.5px; }
+        /* ปุ่มรับคืน / ข้อมูลคืน */
+        .bw-tbl th.c-rb, .bw-tbl td.c-rb { width: 1%; white-space: nowrap; text-align: right; padding-right: 12px; }
+        .bw-rb { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 10px; font: 600 12.5px/1 'Prompt', sans-serif; white-space: nowrap; flex: none;
+            background: #0a1128; color: #f3d98b; border: 1px solid rgba(197,160,89,.55); box-shadow: 0 4px 10px -6px rgba(10,17,40,.55); transition: background .15s, transform .1s; }
+        .bw-rb:hover { background: #1c335e; } .bw-rb:active { transform: scale(.97); }
+        .bw-rb.over { background: #b91c1c; border-color: #b91c1c; color: #fff; } .bw-rb.over:hover { background: #991b1b; }
+        .bw-rb.done { background: transparent; color: #047857; border: 1px solid #a7f3d0; box-shadow: none; font-weight: 600; }
+        .bw-rb.done:hover { background: #ecfdf5; border-color: #34d399; }
+        .bw-rb.sm { height: 32px; padding: 0 11px; font-size: 12px; }
+        .bw-cl-it { gap: 10px; }
+        /* ช่องเลือก (โหมดเลือกหลายรายการ) */
+        .bw-pick { position: relative; display: inline-flex; cursor: pointer; flex: none; }
+        .bw-pick input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+        .bw-pick span { width: 24px; height: 24px; border-radius: 999px; border: 2px solid #94a3b8; background: #fff; display: flex; align-items: center; justify-content: center; color: transparent; font-size: 11px; transition: all .15s; }
+        .bw-pick:hover span { border-color: #2563eb; }
+        .bw-pick input:checked + span { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .bw-pick input:focus-visible + span { box-shadow: 0 0 0 3px rgba(37,99,235,.35); }
+        .bw-pick.sm span { width: 20px; height: 20px; font-size: 10px; }
+        .bw-tbl th .bw-pick span { border-color: rgba(243,217,139,.7); background: transparent; }
+        .bw-tbl th .bw-pick input:checked + span { background: #c5a059; border-color: #c5a059; color: #0a1128; }
+        .bw-q.st-back.bw-sel::after { content: '\f00c'; background: #2563eb; }
+        /* หน้าต่างข้อมูลการคืน */
+        .bw-rinfo { display: grid; grid-template-columns: 1fr; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+        .bw-rinfo > div { display: flex; align-items: baseline; gap: 12px; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid #eef1f6; }
+        .bw-rinfo > div:last-child { border-bottom: 0; }
+        .bw-rinfo span { flex: none; width: 110px; color: #64748b; font-size: 12.5px; }
+        .bw-rinfo b { font-weight: 600; color: #0f172a; } .bw-rinfo small { font-weight: 500; color: #64748b; } .bw-rinfo small.over { color: #dc2626; font-weight: 700; }
+        .bwp-b i { margin-right: 6px; }
+        /* ฟอร์ม: สถานะการคืนแบบปุ่มสลับ */
+        .bwf-seg { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px; background: #f1f5f9; }
+        .bwf-seg-l { font-size: 12px; font-weight: 600; color: #64748b; padding: 0 8px 0 6px; }
+        .bwf-seg button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 9px; font: 600 13px 'Prompt', sans-serif; color: #475569; }
+        .bwf-seg button:hover { color: #0a1128; }
+        .bwf-seg button.on { background: #fff; color: #0a1128; box-shadow: 0 1px 3px rgba(15,23,42,.18); }
+        .bwf-seg button.on[data-v="1"] { background: #059669; color: #fff; }
+        .bwf-seg button.on[data-v="0"] i { color: #b45309; }
+        /* โหมดมืด */
+        body.theme-dark .bw-sort-s, body.theme-dark .bw-sort-d { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .bw-sort-s select { color: #f1f5f9; } body.theme-dark .bw-sort-s select option { background: #0f172a; color: #f1f5f9; }
+        body.theme-dark .bw-sort-d i, body.theme-dark .bw-sort-s > i:first-child { color: #f3d98b; }
+        body.theme-dark .bw-stc small { color: #94a3b8; }
+        body.theme-dark .bw-tbl tr.st-back .bw-sn, body.theme-dark .bw-cl-it.st-back .bw-sn { color: #94a3b8; }
+        body.theme-dark .bw-rb { background: #c5a059; color: #0a1128; border-color: #c5a059; } body.theme-dark .bw-rb:hover { background: #d4b06a; }
+        body.theme-dark .bw-rb.over { background: #dc2626; border-color: #dc2626; color: #fff; }
+        body.theme-dark .bw-rb.done { background: transparent; color: #6ee7b7; border-color: #065f46; } body.theme-dark .bw-rb.done:hover { background: rgba(16,185,129,.12); }
+        body.theme-dark .bw-pick span { background: #0f172a; border-color: #475569; }
+        body.theme-dark .bw-pick input:checked + span { background: #2563eb; border-color: #2563eb; }
+        body.theme-dark .bw-rinfo { border-color: #334155; } body.theme-dark .bw-rinfo > div { border-color: #1e293b; } body.theme-dark .bw-rinfo b { color: #f1f5f9; } body.theme-dark .bw-rinfo span, body.theme-dark .bw-rinfo small { color: #94a3b8; }
+        body.theme-dark .bwf-seg { background: #1e293b; } body.theme-dark .bwf-seg button { color: #cbd5e1; } body.theme-dark .bwf-seg button.on { background: #334155; color: #fff; } body.theme-dark .bwf-seg button.on[data-v="1"] { background: #059669; }
+        @media (max-width: 639px) {
+            .bw-sort { flex: 1 1 100%; }
+            .bw-sort-s { flex: 1; min-width: 0; height: 38px; }
+            .bw-sort-s select { flex: 1; min-width: 0; max-width: none; }
+            .bw-sort-d { height: 38px; padding: 0 10px; }
+            .bw-sort-d span { font-size: 11.5px; }
+            .bw-rb.sm { height: 36px; padding: 0 11px; }
+            .bw-rb.sm.done span { display: none; }
+            .bw-rb.sm.done { width: 36px; padding: 0; font-size: 14px; }
+            .bw-rinfo span { width: 92px; }
+            .bwf-seg { display: flex; } .bwf-seg button { flex: 1; justify-content: center; }
         }
     </style>
 </head>
@@ -15720,7 +15809,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.45.0';
+        const APP_VERSION = '2.46.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -28495,18 +28584,33 @@ ${st.leader2Name}
         };
         const BW_VIEWS = { detail: { label: 'ละเอียด', icon: 'fa-table-list' }, compact: { label: 'ย่อ', icon: 'fa-list' }, quick: { label: 'ด่วน', icon: 'fa-bolt' } };
         const BW_FILTERS = { all: 'ทั้งหมด', out: 'ยังไม่คืน', over: 'เกินกำหนดคืน', back: 'คืนแล้ว' };
+        // v2.46.0: เรียงลำดับ — bwUi.sort / bwUi.dir ('asc' | 'desc') • manual = ลำดับที่จัดไว้ (rowOrder) / หน้ารวม = เกินกำหนดก่อน
+        //  t = ชนิดค่า (ใช้ตั้งชื่อทิศทาง) • d = ทิศทางเริ่มต้นเมื่อเลือก
+        const BW_SORTS = {
+            manual: { label: 'ลำดับที่จัดไว้', all: 'เร่งด่วนก่อน (ค่าเริ่มต้น)', t: '' },
+            serial: { label: 'หมายเลขเครื่อง', t: 'num', d: 'asc' },
+            name: { label: 'ชื่อผู้เบิก', t: 'txt', d: 'asc' },
+            borrow: { label: 'วันที่เบิก', t: 'date', d: 'desc' },
+            due: { label: 'กำหนดคืน', t: 'date', d: 'asc' },
+            status: { label: 'สถานะ', t: 'st', d: 'asc' },
+            ret: { label: 'วันที่คืน', t: 'date', d: 'desc' },
+            edit: { label: 'แก้ไขล่าสุด', t: 'date', d: 'desc' }
+        };
+        const BW_DIR_TXT = { num: ['น้อย → มาก', 'มาก → น้อย'], txt: ['ก → ฮ', 'ฮ → ก'], date: ['เก่า → ใหม่', 'ใหม่ → เก่า'], st: ['เร่งด่วนก่อน', 'คืนแล้วก่อน'] };
         const BW_UI_KEY = 'hanuman_bw_ui';
         let bwUi = (() => {
             try {
                 const o = JSON.parse(localStorage.getItem(BW_UI_KEY) || 'null');
-                if (o && typeof o === 'object') return { view: BW_VIEWS[o.view] ? o.view : 'detail', filter: BW_FILTERS[o.filter] ? o.filter : 'all' };
+                if (o && typeof o === 'object') return { view: BW_VIEWS[o.view] ? o.view : 'detail', filter: BW_FILTERS[o.filter] ? o.filter : 'all',
+                    sort: BW_SORTS[o.sort] ? o.sort : 'manual', dir: o.dir === 'desc' ? 'desc' : 'asc' };
             } catch (e) {}
-            return { view: window.innerWidth < 640 ? 'compact' : 'detail', filter: 'all' }; // มือถือเริ่มที่แบบย่อ
+            return { view: window.innerWidth < 640 ? 'compact' : 'detail', filter: 'all', sort: 'manual', dir: 'asc' }; // มือถือเริ่มที่แบบย่อ
         })();
         let bwQ = '', bwManageOn = false, bwManagePage = '', bwLastVis = [], bwEditorSkipped = false;
-        // v2.45.0: ติ๊กเลือกได้หลายรายการ (bwSel) → แถบยืนยันด้านล่าง #bwSelBar • bwSelPool = รายการที่ยังไม่คืนที่แสดงอยู่ (เลือกทั้งหมด)
+        // v2.45.0: เลือกได้หลายรายการ (bwSel) → แถบยืนยันด้านล่าง #bwSelBar • bwSelPool = รายการที่ยังไม่คืนที่แสดงอยู่ (เลือกทั้งหมด)
+        // v2.46.0: การคืนไม่ใช้ช่องติ๊กแล้ว — ปุ่ม "รับคืน" ต่อแถว + โหมดเลือกหลายรายการ (bwSelMode) จึงแสดงช่องเลือก
         const bwSel = new Set();
-        let bwSelPage = '', bwSelPool = [];
+        let bwSelPage = '', bwSelPool = [], bwSelMode = false;
         function bwUiSave() { try { localStorage.setItem(BW_UI_KEY, JSON.stringify(bwUi)); } catch (e) {} }
 
         // ---------- ข้อมูล ----------
@@ -28555,6 +28659,29 @@ ${st.leader2Name}
             const n = x => bwName(x).replace(/\s+/g, '');
             return !!n(a) && n(a) === n(b);
         }
+        // v2.46.0: เรียงลำดับรายการ — ค่าว่างอยู่ท้ายเสมอ (ทั้งสองทิศทาง) • เท่ากัน = หมายเลขเครื่อง แล้วลำดับเดิม
+        function bwSortRecs(recs, sort, dir, today = todayIso()) {
+            const S = BW_SORTS[sort]; if (!S || sort === 'manual') return recs.slice();
+            const sg = dir === 'desc' ? -1 : 1;
+            const coll = (a, b) => String(a).localeCompare(String(b), 'th', { numeric: true, sensitivity: 'base' });
+            const stO = r => { const s = bwStatus(r, today); return s === 'over' ? 0 : s === 'out' ? 1 : 2; };
+            const key = r => sort === 'serial' ? bwStr(r.serial) : sort === 'name' ? bwName(r) : sort === 'borrow' ? (r.borrowDate || '')
+                : sort === 'due' ? (r.returned ? '' : r.returnDate || '') : sort === 'ret' ? (r.returned ? r.returnedOn || '' : '')
+                : sort === 'edit' ? String(r.updatedAt || r.createdAt || '') : '';
+            return recs.map((r, i) => ({ r, i })).sort((A, B) => {
+                const a = A.r, b = B.r;
+                let c = 0;
+                if (sort === 'status') {
+                    c = (stO(a) - stO(b)) * sg;
+                    if (!c) c = stO(a) < 2 ? coll(a.returnDate || '9999', b.returnDate || '9999') : coll(b.returnedOn || '', a.returnedOn || '');
+                } else {
+                    const ka = key(a), kb = key(b);
+                    if (!ka !== !kb) return ka ? -1 : 1;
+                    c = ka ? coll(ka, kb) * sg : 0;
+                }
+                return c || (sort !== 'serial' && coll(bwStr(a.serial) || '~', bwStr(b.serial) || '~')) || A.i - B.i;
+            }).map(x => x.r);
+        }
         // ประทับเวลา + ผู้แก้ไข / ประวัติรายการ
         function bwEditor() { return typeof editEditorName === 'function' ? editEditorName() : ''; }
         function bwStamp(o, isNew) {
@@ -28602,7 +28729,7 @@ ${st.leader2Name}
         document.addEventListener('keydown', e => {
             if (e.key !== 'Escape') return;
             if (bwPopIsOpen()) { e.stopImmediatePropagation(); bwPopClose(); return; }
-            if (bwSel.size && /^borrow/.test(currentRoute.page) && !isModalOpen('formModal')) { e.stopImmediatePropagation(); bwSelClear(); return; }
+            if ((bwSelMode || bwSel.size) && /^borrow/.test(currentRoute.page) && !isModalOpen('formModal')) { e.stopImmediatePropagation(); bwSelModeToggle(false); return; }
             if (bwManageOn && /^borrow/.test(currentRoute.page) && !isModalOpen('formModal')) { bwManageOn = false; render(); }
         }, true);
 
@@ -28846,10 +28973,12 @@ ${st.leader2Name}
                         <button type="button" class="del" onclick="bwDelList('${L.id}')" title="ลบ" aria-label="ลบ"><i class="fa-solid fa-trash-can"></i></button></div>` : '<i class="fa-solid fa-chevron-right bw-lc-go"></i>'}
                 </div>`;
             };
-            const outs = all.filter(r => !r.returned).sort((a, b) => {
+            let outs = all.filter(r => !r.returned).sort((a, b) => {
                 const oa = bwStatus(a, today) === 'over' ? 0 : 1, ob = bwStatus(b, today) === 'over' ? 0 : 1;
                 return oa - ob || String(a.returnDate || '9999').localeCompare(String(b.returnDate || '9999')) || String(a.borrowDate || '').localeCompare(String(b.borrowDate || ''));
             });
+            // v2.46.0: เรียงตามที่เลือก (ค่าเริ่มต้น = เกินกำหนด / ใกล้ครบกำหนดก่อน)
+            if (bwUi.sort !== 'manual' && bwUi.sort !== 'status' && bwUi.sort !== 'ret') outs = bwSortRecs(outs, bwUi.sort, bwUi.dir, today);
             bwSelPool = outs.map(r => r.id);
             const goOut = "document.getElementById('bwOutSec').scrollIntoView({ behavior: 'smooth', block: 'start' })";
             const empty = `<div class="bw-empty">
@@ -28872,8 +29001,8 @@ ${st.leader2Name}
                 ${lists.length ? `<div class="bw-lgrid">${lists.map(card).join('')}
                     <button type="button" class="bw-lc-add" onclick="bwOpenListForm()"><i class="fa-solid fa-plus"></i><span>เพิ่มรายการเบิก-ยืม</span></button></div>` : empty}
                 ${outs.length ? `<section id="bwOutSec" class="mt-6">
-                    ${mnuSecHeadHtml('fa-clock-rotate-left', `ยังไม่คืน (${outs.length})`, '', `${outs.length > 1 ? `<button type="button" onclick="bwSelAllToggle()" class="mnu-btn mnu-btn-ghost"><i class="fa-regular fa-square-check"></i><span class="hidden sm:inline">เลือกทั้งหมด</span></button>` : ''}<button type="button" onclick="bwCopyOutstanding()" class="mnu-btn mnu-btn-ghost"><i class="fa-regular fa-copy"></i><span class="hidden sm:inline">คัดลอกส่ง LINE</span></button>`)}
-                    <div class="bw-qhint"><i class="fa-solid fa-square-check"></i>ติ๊กช่องหน้ารายการที่คืนแล้ว (เลือกได้หลายรายการ) แล้วกด “บันทึกคืน” ด้านล่าง</div>
+                    ${mnuSecHeadHtml('fa-clock-rotate-left', `ยังไม่คืน (${outs.length})`, '', `${outs.length > 1 ? bwSelModeBtnHtml() : ''}<button type="button" onclick="bwCopyOutstanding()" class="mnu-btn mnu-btn-ghost"><i class="fa-regular fa-copy"></i><span class="hidden sm:inline">คัดลอกส่ง LINE</span></button>`)}
+                    <div class="bw-bar bw-bar-sm">${outs.length > 1 ? bwSortHtml('all') : ''}<div class="bw-qhint"><i class="fa-solid fa-arrow-right-to-bracket"></i>${bwSelMode ? 'แตะรายการเพื่อเลือก แล้วกด “บันทึกคืน” ด้านล่าง' : 'กด <b>รับคืน</b> ที่รายการ • คืนหลายรายการพร้อมกัน กด “เลือกหลายรายการ”'}</div></div>
                     <div class="bw-card ${outs.length > 10 ? 'scroll-10' : ''}"><div class="bw-cl">${outs.map(r => bwCompactRowHtml(r, today, { showList: true })).join('')}</div></div>
                 </section>` : ''}`;
             bwSelSync();
@@ -28904,6 +29033,8 @@ ${st.leader2Name}
                     <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i>
                         <input type="search" id="bwSearch" value="${escHtml(bwQ)}" oninput="bwSetQ(this.value)" placeholder="ค้นหา หมายเลข / ชื่อ / ที่เก็บ" autocomplete="off">
                         <button type="button" id="bwSearchX" class="${bwQ ? '' : 'bw-hide'}" onclick="const i = document.getElementById('bwSearch'); i.value = ''; bwSetQ(''); i.focus()" aria-label="ล้างคำค้น"><i class="fa-solid fa-xmark"></i></button></div>
+                    ${bwSortHtml('list')}
+                    ${man ? '' : bwSelModeBtnHtml()}
                     <div class="rs-seg bw-views" role="group" aria-label="รูปแบบการแสดงผล">${Object.keys(BW_VIEWS).map(k => `<button type="button" onclick="bwSetView('${k}')" class="${bwUi.view === k ? 'on' : ''}" title="แสดงแบบ${BW_VIEWS[k].label}"><i class="fa-solid ${BW_VIEWS[k].icon}"></i><span>${BW_VIEWS[k].label}</span></button>`).join('')}</div>
                 </div>` : ''}
                 ${man ? `<div class="bw-manbar"><span><i class="fa-solid fa-circle-info"></i>กด <b>▲ ▼</b> เลื่อนตำแหน่ง • <b>✎</b> แก้ไข • <b>🗑</b> ลบ</span>
@@ -28932,28 +29063,65 @@ ${st.leader2Name}
                 <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>`);
         }
         function bwSetFilter(k) { bwUi.filter = bwUi.filter === k && k !== 'all' ? 'all' : k; bwUiSave(); render(); }
+        // v2.46.0: ตัวเลือกเรียงลำดับ (select + ปุ่มกลับทิศทาง) • ctx = 'list' (หน้ารายการ) / 'all' (ยังไม่คืน — หน้ารวม)
+        function bwSortHtml(ctx) {
+            const man = ctx === 'list' && bwManageOn;
+            const cur = man ? 'manual' : bwUi.sort, S = BW_SORTS[cur];
+            const keys = Object.keys(BW_SORTS).filter(k => ctx === 'list' || (k !== 'ret' && k !== 'status'));
+            const sel = keys.includes(cur) ? cur : 'manual';
+            const dt = BW_DIR_TXT[S.t];
+            return `<div class="bw-sort ${man ? 'dis' : ''}" title="${man ? 'โหมดจัดการ: แสดงตามลำดับที่จัดไว้' : 'เรียงลำดับ'}">
+                <label class="bw-sort-s"><i class="fa-solid fa-arrow-down-wide-short"></i><span class="bw-sort-l">เรียง</span>
+                    <select onchange="bwSetSort(this.value)" aria-label="เรียงลำดับตาม" ${man ? 'disabled' : ''}>${keys.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${ctx === 'all' && BW_SORTS[k].all ? BW_SORTS[k].all : BW_SORTS[k].label}</option>`).join('')}</select>
+                    <i class="fa-solid fa-chevron-down bw-sort-cv"></i></label>
+                ${dt && !man && sel !== 'manual' ? `<button type="button" class="bw-sort-d" onclick="bwToggleDir()" title="กลับทิศทางการเรียง" aria-label="กลับทิศทางการเรียง: ${dt[bwUi.dir === 'desc' ? 1 : 0]}"><i class="fa-solid ${bwUi.dir === 'desc' ? 'fa-arrow-down-wide-short' : 'fa-arrow-up-short-wide'}"></i><span>${dt[bwUi.dir === 'desc' ? 1 : 0]}</span></button>` : ''}
+            </div>`;
+        }
+        function bwSetSort(k) { if (!BW_SORTS[k]) return; bwUi.sort = k; bwUi.dir = BW_SORTS[k].d || 'asc'; bwUiSave(); render(); }
+        function bwToggleDir() { bwUi.dir = bwUi.dir === 'desc' ? 'asc' : 'desc'; bwUiSave(); render(); }
+        // แตะหัวคอลัมน์ = เรียงตามคอลัมน์นั้น (แตะซ้ำ = กลับทิศทาง)
+        function bwSortBy(k) {
+            if (bwManageOn || !BW_SORTS[k]) return;
+            if (bwUi.sort === k) bwUi.dir = bwUi.dir === 'desc' ? 'asc' : 'desc';
+            else { bwUi.sort = k; bwUi.dir = BW_SORTS[k].d || 'asc'; }
+            bwUiSave(); render();
+        }
+        function bwThHtml(k, label, cls = '') {
+            if (bwManageOn) return `<th class="${cls}">${label}</th>`;
+            const on = bwUi.sort === k;
+            return `<th class="${cls} bw-th-s ${on ? 'on' : ''}" onclick="bwSortBy('${k}')" aria-sort="${on ? (bwUi.dir === 'desc' ? 'descending' : 'ascending') : 'none'}" title="เรียงตาม${BW_SORTS[k].label}">${label}<i class="fa-solid ${on ? (bwUi.dir === 'desc' ? 'fa-sort-down' : 'fa-sort-up') : 'fa-sort'}"></i></th>`;
+        }
         function bwSetView(k) { bwUi.view = k; bwUiSave(); render(); }
         function bwSetQ(v) { bwQ = String(v || ''); const x = document.getElementById('bwSearchX'); if (x) x.classList.toggle('bw-hide', !bwQ); bwRefreshResults(); }
         function bwRowClick(e, id) {
             if (e && e.target && e.target.closest('button, a, input, label')) return;
-            if (bwSel.size && !bwManageOn) return bwSelToggle(id); // กำลังเลือกอยู่ → แตะแถว = เลือก / ไม่เลือก
+            if (bwSelMode && !bwManageOn) return bwSelToggle(id); // โหมดเลือกหลายรายการ → แตะแถว = เลือก / ไม่เลือก
             bwOpenRec(id);
         }
 
-        // ---------- v2.45.0: ติ๊กเลือกหลายรายการ → แถบยืนยันด้านล่าง ----------
-        //  ช่องติ๊ก = สถานะ "คืนแล้ว" ที่จะเป็นหลังยืนยัน: ติ๊กรายการที่ยังไม่คืน = เลือกเพื่อบันทึกคืน • เอาติ๊กออกจากรายการที่คืนแล้ว = เลือกเพื่อยกเลิกสถานะคืน
-        function bwSelCheck(key) { if (bwSelPage !== key) { bwSel.clear(); bwSelPage = key; } }
+        // ---------- v2.45.0 / v2.46.0: เลือกหลายรายการ → แถบยืนยันด้านล่าง ----------
+        //  ปกติไม่มีช่องติ๊ก — กด "เลือกหลายรายการ" (bwSelModeToggle) จึงแสดงช่องเลือกหน้าแถว • ช่องเลือก = เลือกเฉย ๆ (ไม่ใช่สถานะคืน)
+        //  แถบล่าง: บันทึกคืน (รายการที่ยังไม่คืน) / ยกเลิกคืน (รายการที่คืนแล้ว) / แก้ไข / เบิกอีกครั้ง
+        function bwSelCheck(key) { if (bwSelPage !== key) { bwSel.clear(); bwSelMode = false; bwSelPage = key; } }
+        function bwSelModeToggle(on) {
+            bwSelMode = on === undefined ? !bwSelMode : !!on;
+            if (!bwSelMode) bwSel.clear();
+            if (/^borrow/.test((currentRoute || {}).page || '')) render(); else bwSelSync();
+        }
+        function bwSelModeBtnHtml() {
+            return `<button type="button" onclick="bwSelModeToggle()" class="mnu-btn ${bwSelMode ? 'mnu-btn-primary' : 'mnu-btn-ghost'}" aria-pressed="${bwSelMode ? 'true' : 'false'}" title="เลือกหลายรายการเพื่อบันทึกคืน / ยกเลิกคืนพร้อมกัน"><i class="fa-solid ${bwSelMode ? 'fa-xmark' : 'fa-list-check'}"></i><span class="hidden sm:inline">${bwSelMode ? 'ยกเลิกการเลือก' : 'เลือกหลายรายการ'}</span></button>`;
+        }
         function bwSelToggle(id) {
             if (!bwRec(id)) return;
+            if (!bwSelMode) { bwSelMode = true; bwSel.add(id); render(); return; }
             if (bwSel.has(id)) bwSel.delete(id); else bwSel.add(id);
             bwSelPaint(id); bwSelSync();
         }
         function bwSelPaint(id) {
-            const r = bwRec(id), on = bwSel.has(id);
+            const on = bwSel.has(id);
             document.querySelectorAll(`[data-bw-id="${id}"]`).forEach(el => {
                 el.classList.toggle('bw-sel', on);
-                const lab = el.querySelector('.bw-chk'); if (lab) lab.classList.toggle('pend', on);
-                const c = el.querySelector('.bw-chk input'); if (c && r) c.checked = !!r.returned !== on;
+                const c = el.querySelector('.bw-pick input'); if (c) c.checked = on;
             });
         }
         function bwSelClear() { const ids = [...bwSel]; bwSel.clear(); ids.forEach(bwSelPaint); bwSelSync(); }
@@ -28967,12 +29135,13 @@ ${st.leader2Name}
         function bwSelRecs() { return [...bwSel].map(bwRec).filter(Boolean); }
         function bwSelSync() {
             const onPage = /^borrow/.test((currentRoute || {}).page || '');
-            if (!onPage && bwSel.size) { bwSel.clear(); bwSelPage = ''; }
+            if (!onPage && (bwSel.size || bwSelMode)) { bwSel.clear(); bwSelMode = false; bwSelPage = ''; }
             [...bwSel].forEach(id => { if (!bwRec(id)) bwSel.delete(id); });
             const pool = bwSelPool.filter(id => bwRec(id));
-            document.querySelectorAll('[data-bw-selall]').forEach(c => { c.checked = !!pool.length && pool.every(id => bwSel.has(id)); });
+            const allOn = !!pool.length && pool.every(id => bwSel.has(id));
+            document.querySelectorAll('[data-bw-selall]').forEach(c => { c.checked = allOn; });
             let bar = document.getElementById('bwSelBar');
-            if (!onPage || !bwSel.size) { if (bar) bar.classList.add('bw-hide'); document.body.classList.remove('bw-sel-on'); return; }
+            if (!onPage || !bwSelMode) { if (bar) bar.classList.add('bw-hide'); document.body.classList.remove('bw-sel-on'); return; }
             if (!bar) {
                 bar = document.createElement('div');
                 bar.id = 'bwSelBar'; bar.className = 'bw-selbar bw-hide'; bar.setAttribute('data-noswipe', '');
@@ -28982,32 +29151,80 @@ ${st.leader2Name}
             const recs = bwSelRecs(), toRet = recs.filter(r => !r.returned), toUndo = recs.filter(r => r.returned);
             const one = recs.length === 1 ? recs[0] : null;
             bar.innerHTML = `<div class="bw-selbar-in">
-                <span class="bw-selbar-n"><b>เลือก ${recs.length} รายการ</b><small>${recs.slice(0, 5).map(r => escHtml(r.serial || bwNick(r) || '-')).join(', ')}${recs.length > 5 ? ' …' : ''}</small></span>
+                <span class="bw-selbar-n"><b>${recs.length ? `เลือก ${recs.length} รายการ` : 'เลือกรายการ'}</b><small>${recs.length ? recs.slice(0, 5).map(r => escHtml(r.serial || bwNick(r) || '-')).join(', ') + (recs.length > 5 ? ' …' : '') : 'แตะรายการที่ต้องการ แล้วกด “บันทึกคืน”'}</small></span>
                 <div class="bw-selbar-b">
+                    ${pool.length > 1 ? `<button type="button" class="ghost" onclick="bwSelAllToggle()"><i class="fa-${allOn ? 'regular fa-square' : 'solid fa-check-double'}"></i><span>${allOn ? 'ไม่เลือกทั้งหมด' : `ยังไม่คืนทั้งหมด (${pool.length})`}</span></button>` : ''}
                     ${one ? `<button type="button" class="ghost" onclick="bwSelEdit()" title="ดู / แก้ไขรายละเอียด"><i class="fa-solid fa-pen"></i><span>แก้ไข</span></button>` : ''}
                     ${one && one.returned ? `<button type="button" class="ghost" onclick="bwSelReBorrow()" title="เบิกหมายเลขเครื่องนี้อีกครั้ง"><i class="fa-solid fa-rotate-right"></i><span>เบิกอีกครั้ง</span></button>` : ''}
                     ${toUndo.length ? `<button type="button" class="ghost" onclick="bwSelUndo()"><i class="fa-solid fa-arrow-rotate-left"></i><span>ยกเลิกคืน ${toUndo.length}</span></button>` : ''}
-                    ${toRet.length ? `<button type="button" class="pri" onclick="bwSelReturn()"><i class="fa-solid fa-circle-check"></i><span>บันทึกคืน ${toRet.length}</span></button>` : ''}
-                    <button type="button" class="x" onclick="bwSelClear()" title="ล้างที่เลือก (Esc)" aria-label="ล้างที่เลือก"><i class="fa-solid fa-xmark"></i></button>
+                    ${toRet.length ? `<button type="button" class="pri" onclick="bwSelReturn()"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>บันทึกคืน ${toRet.length}</span></button>` : ''}
+                    <button type="button" class="x" onclick="bwSelModeToggle(false)" title="ออกจากโหมดเลือก (Esc)" aria-label="ออกจากโหมดเลือก"><i class="fa-solid fa-xmark"></i></button>
                 </div></div>`;
             bar.classList.remove('bw-hide');
             document.body.classList.add('bw-sel-on');
         }
-        function bwSelEdit() { const r = bwSelRecs()[0]; if (!r) return; bwSelClear(); bwOpenRec(r.id); }
-        function bwSelReBorrow() { const r = bwSelRecs()[0]; if (!r) return; bwSelClear(); bwReBorrow(r.id); }
+        function bwSelEdit() { const r = bwSelRecs()[0]; if (!r) return; bwSelModeToggle(false); bwOpenRec(r.id); }
+        function bwSelReBorrow() { const r = bwSelRecs()[0]; if (!r) return; bwSelModeToggle(false); bwReBorrow(r.id); }
         function bwSelReturn() { const ids = bwSelRecs().filter(r => !r.returned).map(r => r.id); if (ids.length) bwOpenReturn(ids); }
         function bwSelUndo() {
             const recs = bwSelRecs().filter(r => r.returned); if (!recs.length) return;
             bwConfirm('ยกเลิกสถานะ “คืนแล้ว”', `${recs.length} รายการ: ${recs.slice(0, 6).map(r => r.serial || bwName(r) || '-').join(', ')}${recs.length > 6 ? ' …' : ''} • เปลี่ยนกลับเป็น “ยังไม่คืน” ใช่หรือไม่?`, 'ยกเลิกสถานะคืน', () => bwNeedEditor(() => {
                 recs.forEach(r => { bwUndoReturn(r.id, true); bwSel.delete(r.id); });
+                if (!bwSel.size) bwSelMode = false;
                 saveDB(); render();
                 showStatusPopup('เปลี่ยนเป็นยังไม่คืนแล้ว', `${recs.length} รายการ`, 'edit', 1500);
             }));
         }
 
-        function bwChkHtml(r) {
-            const sel = bwSel.has(r.id);
-            return `<label class="bw-chk ${sel ? 'pend' : ''}" onclick="event.stopPropagation()" title="${r.returned ? 'คืนแล้ว — เอาติ๊กออกเพื่อเลือกยกเลิกสถานะคืน' : 'ติ๊กเพื่อเลือก (เลือกได้หลายรายการ) แล้วกด “บันทึกคืน”'}"><input type="checkbox" ${!!r.returned !== sel ? 'checked' : ''} onchange="bwSelToggle('${r.id}')" aria-label="เลือก ${escHtml(r.serial || bwName(r) || '')}"><span><i class="fa-solid fa-check"></i></span></label>`;
+        // v2.46.0: ช่องเลือก (เฉพาะโหมดเลือกหลายรายการ) — เลือกเฉย ๆ ไม่ใช่สถานะคืน
+        function bwPickHtml(r) {
+            return `<label class="bw-pick" onclick="event.stopPropagation()"><input type="checkbox" ${bwSel.has(r.id) ? 'checked' : ''} onchange="bwSelToggle('${r.id}')" aria-label="เลือก ${escHtml(r.serial || bwName(r) || '')}"><span><i class="fa-solid fa-check"></i></span></label>`;
+        }
+        function bwPickAllHtml() {
+            return `<label class="bw-pick sm" onclick="event.stopPropagation()" title="เลือกทุกรายการที่ยังไม่คืน"><input type="checkbox" data-bw-selall onchange="bwSelAllToggle()" ${bwSelPool.length && bwSelPool.every(id => bwSel.has(id)) ? 'checked' : ''} aria-label="เลือกทุกรายการที่ยังไม่คืน"><span><i class="fa-solid fa-check"></i></span></label>`;
+        }
+        // v2.46.0: ปุ่มการคืนต่อแถว (แทนช่องติ๊ก) — ยังไม่คืน = "รับคืน" • คืนแล้ว = ดูข้อมูลการคืน / ยกเลิกคืน / เบิกอีกครั้ง
+        function bwRetBtnHtml(r, today, sm) {
+            if (r.returned) return `<button type="button" class="bw-rb done ${sm ? 'sm' : ''}" onclick="event.stopPropagation(); bwRetInfo('${r.id}')" title="ข้อมูลการคืน — ยกเลิกสถานะคืน / เบิกอีกครั้ง" aria-label="ข้อมูลการคืน ${escHtml(r.serial || '')}"><i class="fa-solid fa-file-circle-check"></i><span>ข้อมูลคืน</span></button>`;
+            const over = bwStatus(r, today) === 'over';
+            return `<button type="button" class="bw-rb ${over ? 'over' : ''} ${sm ? 'sm' : ''}" onclick="event.stopPropagation(); bwOpenReturn('${r.id}')" title="บันทึกการรับคืน" aria-label="รับคืน ${escHtml(r.serial || '')}"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>รับคืน</span></button>`;
+        }
+        // สถานะ (ป้าย) + รายละเอียดใต้ป้าย
+        function bwStatusCellHtml(r, today) {
+            const st = bwStatus(r, today);
+            let sub = '';
+            if (st === 'back') {
+                const by = r.returnedBy && r.returnedBy !== bwName(r) ? 'ผู้คืน ' + r.returnedBy : '';
+                sub = `คืน ${r.returnedOn ? fmtThaiDMY(r.returnedOn) : '-'}${r.receivedBy ? ' • รับคืน: ' + escHtml(r.receivedBy) : ''}${by ? ' • ' + escHtml(by) : ''}`;
+            } else if (st === 'over') sub = `<span class="over">เกิน ${-bwDayDiff(today, r.returnDate)} วัน</span> • กำหนด ${fmtThaiDMY(r.returnDate)}`;
+            else if (r.returnDate) { const d = bwDayDiff(today, r.returnDate); sub = `กำหนด ${fmtThaiDMY(r.returnDate)}${d === 0 ? ' • <span class="soon">ครบกำหนดวันนี้</span>' : d <= 2 ? ` • <span class="soon">อีก ${d} วัน</span>` : ''}`; }
+            else sub = 'ไม่กำหนดวันคืน';
+            return `<div class="bw-stc">${bwPillHtml(st)}<small>${sub}</small></div>`;
+        }
+        // หน้าต่างข้อมูลการคืน (รายการที่คืนแล้ว)
+        function bwRetInfo(id) {
+            const r = bwRec(id); if (!r) return;
+            if (!r.returned) return bwOpenReturn(id);
+            const L = bwList(r.listId);
+            const row = (k, v) => v ? `<div><span>${k}</span><b>${v}</b></div>` : '';
+            const by = r.returnedBy || bwName(r);
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic green"><i class="fa-solid fa-file-circle-check"></i></span><div><b>คืนแล้ว • ${escHtml(r.serial || 'ไม่ระบุหมายเลข')}</b><small>${escHtml(L ? L.name : '')}</small></div></div>
+                <div class="bw-rinfo">
+                    ${row('ผู้เบิก', escHtml(bwName(r) || '-') + (r.ext && r.unit ? ` <small>(${escHtml(r.unit)})</small>` : ''))}
+                    ${row('วันที่เบิก', r.borrowDate ? fmtThaiDMY(r.borrowDate) : '-')}
+                    ${r.returnDate ? row('กำหนดคืน', fmtThaiDMY(r.returnDate)) : ''}
+                    ${row('วันที่คืน', r.returnedOn ? fmtThaiDMY(r.returnedOn) + (r.returnDate && r.returnedOn > r.returnDate ? ` <small class="over">ช้ากว่ากำหนด ${bwDayDiff(r.returnDate, r.returnedOn)} วัน</small>` : '') : '-')}
+                    ${row('ผู้คืน', escHtml(by || '-'))}
+                    ${row('ผู้รับคืน', escHtml(r.receivedBy || '-'))}
+                    ${row('หมายเหตุการคืน', escHtml(r.returnNote || ''))}
+                </div>
+                ${r.updatedAt ? `<div class="bwp-note">${bwEditedHtml(r)}</div>` : ''}
+                <div class="bwp-btns">
+                    <button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button>
+                    <button type="button" class="bwp-b ghost" onclick="bwPopClose(); bwOpenRec('${r.id}')"><i class="fa-solid fa-pen"></i>แก้ไข</button>
+                    <button type="button" class="bwp-b ghost" onclick="bwPopClose(); bwReBorrow('${r.id}')"><i class="fa-solid fa-rotate-right"></i>เบิกอีกครั้ง</button>
+                    <button type="button" class="bwp-b danger" onclick="bwOpenReturn('${r.id}')"><i class="fa-solid fa-arrow-rotate-left"></i>ยกเลิกสถานะคืน</button>
+                </div>`);
         }
         function bwActHtml(r, i, n) {
             return `<div class="bw-act" onclick="event.stopPropagation()">
@@ -29022,36 +29239,26 @@ ${st.leader2Name}
             if (!name) return '<span class="bw-who mut">ไม่ระบุผู้เบิก</span>';
             return `<span class="bw-who"><b>${escHtml(name)}</b>${nick ? ` <small>(${escHtml(nick)})</small>` : ''}${r.ext ? `<span class="bw-ext"><i class="fa-solid fa-building-shield"></i>นอกหน่วย${r.unit ? ': ' + escHtml(r.unit) : ''}</span>` : ''}</span>`;
         }
-        // สถานะการคืน (คอลัมน์เดียว: คืนแล้ว / เกินกำหนด / กำหนดคืน / ยืมอยู่)
-        function bwDueHtml(r, today) {
-            if (r.returned) {
-                const by = r.returnedBy && r.returnedBy !== bwName(r) ? 'ผู้คืน ' + r.returnedBy : '';
-                const sub = [by, r.receivedBy ? 'รับคืน: ' + r.receivedBy : ''].filter(Boolean).join(' • ');
-                return `<span class="bw-d ok"><i class="fa-solid fa-circle-check"></i>คืน ${r.returnedOn ? fmtThaiDMY(r.returnedOn) : 'แล้ว'}</span>${sub ? `<small class="bw-d-s">${escHtml(sub)}</small>` : ''}`;
-            }
-            if (!r.returnDate) return '<span class="bw-d mut">ยืมอยู่</span>';
-            const d = bwDayDiff(today, r.returnDate);
-            if (d < 0) return `<span class="bw-d over"><i class="fa-solid fa-triangle-exclamation"></i>เกิน ${-d} วัน</span><small class="bw-d-s">กำหนด ${fmtThaiDMY(r.returnDate)}</small>`;
-            return `<span class="bw-d">กำหนด ${fmtThaiDMY(r.returnDate)}</span>${d === 0 ? '<small class="bw-d-s soon">ครบกำหนดวันนี้</small>' : d <= 2 ? `<small class="bw-d-s soon">อีก ${d} วัน</small>` : ''}`;
-        }
         function bwCompactRowHtml(r, today, o = {}) {
             const st = bwStatus(r, today), L = o.showList ? bwList(r.listId) : null;
             const due = r.returned ? `<span class="ok">คืน ${r.returnedOn ? fmtThaiDMY(r.returnedOn) : 'แล้ว'}${r.receivedBy ? ` • รับคืน: ${escHtml(r.receivedBy)}` : ''}</span>`
                 : r.returnDate ? `กำหนดคืน ${fmtThaiDMY(r.returnDate)}${st === 'over' ? ` <b class="over">เกิน ${-bwDayDiff(today, r.returnDate)} วัน</b>` : ''}` : '';
-            return `<div id="bw-row-${r.id}" data-bw-id="${r.id}" class="bw-cl-it st-${st} ${bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="bwRowClick(event, '${r.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)bwOpenRec('${r.id}')">
-                ${bwChkHtml(r)}
+            const pick = bwSelMode && !o.man;
+            return `<div id="bw-row-${r.id}" data-bw-id="${r.id}" class="bw-cl-it st-${st} ${pick && bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="bwRowClick(event, '${r.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)bwRowClick(event, '${r.id}')">
+                ${pick ? bwPickHtml(r) : ''}
                 <div class="bw-cl-m">
-                    <div class="bw-cl-t">${L ? `<span class="bw-cl-l"><i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i>${escHtml(L.name)}</span>` : ''}${bwSnHtml(r)}<span class="bw-cl-s">${bwWhoHtml(r)}</span></div>
+                    <div class="bw-cl-t">${L ? `<span class="bw-cl-l"><i class="fa-solid ${escHtml(L.icon || 'fa-box')}"></i>${escHtml(L.name)}</span>` : ''}${bwSnHtml(r)}${st !== 'out' ? bwPillHtml(st) : ''}<span class="bw-cl-s">${bwWhoHtml(r)}</span></div>
                     <div class="bw-cl-d">เบิก ${r.borrowDate ? fmtThaiDMY(r.borrowDate) : '-'}${due ? ' • ' + due : ''}${r.location ? ` • ${escHtml(r.location)}` : ''}</div>
                 </div>
-                ${o.man ? bwActHtml(r, o.i, o.n) : ''}
+                ${o.man ? bwActHtml(r, o.i, o.n) : pick ? '' : bwRetBtnHtml(r, today, true)}
             </div>`;
         }
         function bwRefreshResults() {
             const box = document.getElementById('bwResults'); if (!box) return;
             const id = (currentRoute.params || {}).id, L = bwList(id); if (!L) return;
             const today = todayIso(), all = bwRecs(id), man = bwManageOn;
-            const vis = all.filter(r => bwMatchFilter(r, bwUi.filter, today) && bwMatchQ(r, bwQ));
+            const sort = man ? 'manual' : bwUi.sort; // โหมดจัดการ = ลำดับที่จัดไว้ (เลื่อนตำแหน่งได้)
+            const vis = bwSortRecs(all.filter(r => bwMatchFilter(r, bwUi.filter, today) && bwMatchQ(r, bwQ)), sort, bwUi.dir, today);
             bwLastVis = vis.map(r => r.id);
             bwSelPool = vis.filter(r => !r.returned).map(r => r.id);
             const n = vis.length;
@@ -29070,13 +29277,14 @@ ${st.leader2Name}
                 bwSelSync();
                 return;
             }
-            const selAll = bwSelPool.length > 1 ? `<label class="bw-chk sm" onclick="event.stopPropagation()" title="เลือกทุกรายการที่ยังไม่คืน"><input type="checkbox" data-bw-selall onchange="bwSelAllToggle()" aria-label="เลือกทุกรายการที่ยังไม่คืน"><span><i class="fa-solid fa-check"></i></span></label>` : '';
+            const pick = bwSelMode && !man;
+            const selAll = pick && bwSelPool.length > 1 ? bwPickAllHtml() : '';
             let html = '';
             if (bwUi.view === 'quick') {
-                html = `<div class="bw-qhint"><i class="fa-solid fa-hand-pointer"></i>${man ? 'โหมดจัดการ: แตะช่องเพื่อแก้ไข' : 'แตะช่องเพื่อเลือก (เลือกได้หลายช่อง) แล้วกด “บันทึกคืน” ด้านล่าง • ช่องที่คืนแล้ว = ยกเลิกคืน / เบิกอีกครั้ง'}</div>
+                html = `<div class="bw-qhint"><i class="fa-solid fa-hand-pointer"></i>${man ? 'โหมดจัดการ: แตะช่องเพื่อแก้ไข' : pick ? 'โหมดเลือก: แตะช่องเพื่อเลือก / ไม่เลือก แล้วกด “บันทึกคืน” ด้านล่าง' : 'แตะช่องที่ยังไม่คืนเพื่อ <b>รับคืน</b> • ช่องที่คืนแล้ว = ดูข้อมูลการคืน / ยกเลิกคืน / เบิกอีกครั้ง'}</div>
                     <div class="bw-qgrid">${vis.map(r => {
                         const st = bwStatus(r, today);
-                        return `<button type="button" id="bw-row-${r.id}" data-bw-id="${r.id}" class="bw-q st-${st} ${bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="${man ? `bwOpenRec('${r.id}')` : `bwSelToggle('${r.id}')`}" title="${escHtml(`${r.serial || '-'} — ${bwName(r) || '-'}`)}">
+                        return `<button type="button" id="bw-row-${r.id}" data-bw-id="${r.id}" class="bw-q st-${st} ${pick && bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="${man ? `bwOpenRec('${r.id}')` : pick ? `bwSelToggle('${r.id}')` : r.returned ? `bwRetInfo('${r.id}')` : `bwOpenReturn('${r.id}')`}" title="${escHtml(`${r.serial || '-'} — ${bwName(r) || '-'}`)}">
                             <span class="sn">${escHtml(r.serial || '-')}</span><span class="nm">${escHtml(bwNick(r) || '-')}</span>
                             <span class="dd"><i class="fa-solid ${BW_ST[st].icon}"></i>${st === 'back' ? (r.returnedOn ? fmtThaiDMY(r.returnedOn) : 'คืนแล้ว') : st === 'over' ? `เกิน ${-bwDayDiff(today, r.returnDate)} วัน` : r.returnDate ? 'คืน ' + fmtThaiDMY(r.returnDate) : 'ยืมอยู่'}</span></button>`;
                     }).join('')}</div>`;
@@ -29086,22 +29294,23 @@ ${st.leader2Name}
             } else {
                 const hasMore = vis.some(r => r.location || r.note);
                 html = `<div class="bw-card"><div class="bw-tbl-wrap ${n > 10 ? 'scroll-10' : ''}"><table class="bw-tbl">
-                    <thead><tr><th class="c-chk">${selAll || 'คืน'}</th><th class="c-no">#</th><th class="l">หมายเลขเครื่อง</th><th class="l">ผู้เบิก</th><th>วันที่เบิก</th><th class="l">การคืน</th>${hasMore ? '<th class="l">ที่เก็บ / หมายเหตุ</th>' : ''}${man ? '<th>จัดการ</th>' : ''}</tr></thead>
+                    <thead><tr>${pick ? `<th class="c-chk">${selAll}</th>` : ''}<th class="c-no">#</th>${bwThHtml('serial', 'หมายเลขเครื่อง', 'l')}${bwThHtml('name', 'ผู้เบิก', 'l')}${bwThHtml('borrow', 'วันที่เบิก')}${bwThHtml('status', 'สถานะ', 'l')}${hasMore ? '<th class="l">ที่เก็บ / หมายเหตุ</th>' : ''}<th class="c-rb">${man ? 'จัดการ' : 'การคืน'}</th></tr></thead>
                     <tbody>${vis.map((r, i) => {
                         const st = bwStatus(r, today);
-                        return `<tr id="bw-row-${r.id}" data-bw-id="${r.id}" class="st-${st} ${bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="bwRowClick(event, '${r.id}')">
-                            <td class="c-chk">${bwChkHtml(r)}</td>
+                        return `<tr id="bw-row-${r.id}" data-bw-id="${r.id}" class="st-${st} ${pick && bwSel.has(r.id) ? 'bw-sel' : ''}" onclick="bwRowClick(event, '${r.id}')">
+                            ${pick ? `<td class="c-chk">${bwPickHtml(r)}</td>` : ''}
                             <td class="c-no">${i + 1}</td>
                             <td class="l">${bwSnHtml(r)}</td>
                             <td class="l">${bwWhoHtml(r)}</td>
                             <td class="nw">${r.borrowDate ? fmtThaiDMY(r.borrowDate) : '-'}</td>
-                            <td class="l nw" ${r.returnNote ? `title="${escHtml('หมายเหตุการคืน: ' + r.returnNote)}"` : ''}>${bwDueHtml(r, today)}</td>
+                            <td class="l nw" ${r.returnNote ? `title="${escHtml('หมายเหตุการคืน: ' + r.returnNote)}"` : ''}>${bwStatusCellHtml(r, today)}</td>
                             ${hasMore ? `<td class="l c-note">${escHtml(r.location || '')}${r.note ? `<small>${escHtml(r.note)}</small>` : ''}</td>` : ''}
-                            ${man ? `<td>${bwActHtml(r, i, n)}</td>` : ''}
+                            <td class="c-rb">${man ? bwActHtml(r, i, n) : bwRetBtnHtml(r, today)}</td>
                         </tr>`;
                     }).join('')}</tbody></table></div></div>`;
             }
-            box.innerHTML = html + `<div class="bw-foot">แสดง ${n} จาก ${all.length} รายการ${bwUi.filter !== 'all' ? ` • ตัวกรอง: ${BW_FILTERS[bwUi.filter]}` : ''}${bwQ ? ` • ค้นหา “${escHtml(bwQ)}”` : ''}</div>`;
+            const sTxt = sort !== 'manual' ? ` • เรียงตาม${BW_SORTS[sort].label}${BW_DIR_TXT[BW_SORTS[sort].t] ? ` (${BW_DIR_TXT[BW_SORTS[sort].t][bwUi.dir === 'desc' ? 1 : 0]})` : ''}` : '';
+            box.innerHTML = html + `<div class="bw-foot">แสดง ${n} จาก ${all.length} รายการ${bwUi.filter !== 'all' ? ` • ตัวกรอง: ${BW_FILTERS[bwUi.filter]}` : ''}${bwQ ? ` • ค้นหา “${escHtml(bwQ)}”` : ''}${sTxt}</div>`;
             bwSelSync();
         }
         function bwReBorrow(id) {
@@ -29259,7 +29468,9 @@ ${st.leader2Name}
                         <div><label class="bwf-l">หมายเหตุ</label><input type="text" id="bw_note" value="${escHtml(v.note || '')}" class="bw-inp" placeholder="เช่น พร้อมแบตเตอรี่ 2 ก้อน"></div>
                     </div>
                     ${r ? `<div class="bwf-ret ${retOn ? 'on' : ''}" id="bw_retbox">
-                        <label class="bwf-rc"><input type="checkbox" id="bw_returned" ${retOn ? 'checked' : ''} onchange="document.getElementById('bw_retbox').classList.toggle('on', this.checked)"><span><i class="fa-solid fa-check"></i></span><b>คืนแล้ว</b></label>
+                        <div class="bwf-seg" role="radiogroup" aria-label="สถานะการคืน"><input type="checkbox" id="bw_returned" class="bw-hide" ${retOn ? 'checked' : ''}>
+                            <span class="bwf-seg-l">สถานะ</span>
+                            ${[[0, 'fa-hand-holding', 'ยังไม่คืน'], [1, 'fa-circle-check', 'คืนแล้ว']].map(([v, ic, t]) => `<button type="button" role="radio" data-v="${v}" class="${!!v === retOn ? 'on' : ''}" aria-checked="${!!v === retOn}" onclick="bwfSetRet(${v})"><i class="fa-solid ${ic}"></i>${t}</button>`).join('')}</div>
                         <div class="bwf-retf">
                             <div class="bwf-2">
                                 <div><label class="bwf-l">วันที่คืนจริง</label>${thaiDateBtnHtml('bw_ron', r.returnedOn || today, '', 'เลือกวันที่', { noClear: true })}</div>
@@ -29287,6 +29498,12 @@ ${st.leader2Name}
                 </div>`, { type: 'bwRec', id: r ? r.id : null });
             bwSerialCheck(); bwDatesChanged();
             setTimeout(() => { const i = document.getElementById(r ? '' : (v.serial ? 'bwb_name' : 'bw_serial')); if (i && !(v.serial && (v.pid || v.name))) i.focus(); }, 80);
+        }
+        function bwfSetRet(v) {
+            const c = document.getElementById('bw_returned'); if (!c) return;
+            c.checked = !!v;
+            document.getElementById('bw_retbox').classList.toggle('on', !!v);
+            document.querySelectorAll('.bwf-seg button').forEach(b => { const on = b.dataset.v === String(+!!v); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
         }
         function bwRdQuick(n) {
             const bd = fv('bw_bd') || todayIso(), d = bwAddDays(bd, n);
@@ -29425,6 +29642,7 @@ ${st.leader2Name}
                     bwStamp(x); bwHist(x, bwRetHistTxt(by.name, rc.name));
                     bwSel.delete(id); n++;
                 });
+                if (!bwSel.size) bwSelMode = false;
                 saveDB();
                 closeModal();
                 render();
@@ -29454,10 +29672,11 @@ ${st.leader2Name}
         function bwCopyList(id) {
             const L = bwList(id); if (!L) return;
             const today = todayIso(), all = bwRecs(id), C = bwCounts(all, today);
-            const vis = all.filter(r => bwLastVis.includes(r.id));
+            const vis = bwLastVis.map(bwRec).filter(r => r && r.listId === id); // ตามลำดับที่แสดง (ตัวกรอง / เรียงลำดับ)
             const recs = vis.length ? vis : all;
             const Ls = [`📦 ${L.name} — ข้อมูล ณ ${formatThaiDateFullYear(today)}`, `ทั้งหมด ${C.all} • ยังไม่คืน ${C.out}${C.over ? ` (เกินกำหนด ${C.over})` : ''} • คืนแล้ว ${C.back}`];
             if (recs.length !== all.length) Ls.push(`(แสดง ${recs.length} รายการ: ${BW_FILTERS[bwUi.filter]}${bwQ ? ` • ค้นหา “${bwQ}”` : ''})`);
+            if (bwUi.sort !== 'manual' && !bwManageOn) Ls.push(`(เรียงตาม${BW_SORTS[bwUi.sort].label})`);
             Ls.push('');
             recs.forEach((r, i) => Ls.push(bwLineOf(r, i, today)));
             copyTextToClipboard(Ls.join('\n'));
@@ -29475,7 +29694,7 @@ ${st.leader2Name}
         function bwExportCsv(id) {
             const L = bwList(id); if (!L) return;
             const today = todayIso(), recs = bwRecs(id);
-            const vis = recs.filter(r => bwLastVis.includes(r.id));
+            const vis = bwLastVis.map(bwRec).filter(r => r && r.listId === id); // ตามลำดับที่แสดง
             const rows = (vis.length ? vis : recs);
             const dmy = iso => { if (!isIsoDate(iso)) return ''; const p = iso.split('-'); return `${+p[2]}/${+p[1]}/${+p[0] + 543}`; };
             const head = ['ลำดับ', 'หมายเลขเครื่อง', 'ผู้เบิก', 'นอกหน่วย (หน่วย)', 'วันที่เบิก', 'วันที่คืน (กำหนด)', 'สถานะ', 'วันที่คืนจริง', 'ผู้คืน', 'ผู้รับคืน', 'สถานที่จัดเก็บ', 'หมายเหตุ', 'หมายเหตุการคืน', 'แก้ไขล่าสุด', 'ผู้แก้ไข'];
