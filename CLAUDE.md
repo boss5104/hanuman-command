@@ -78,3 +78,7 @@ Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้น�
 
 ## v2.42.1
 - เครื่องหมายลบเก็บถาวร ไม่มีวันหมดอายุ (แอป `editLogPrune()` / `mergeVehicleChecks()` / `mergeLeaves()` • Apps Script v4 `mergeLog_()` / `pruneLog_()`) — ข้อมูลอยู่จนกว่าผู้ดูแลจะกดลบ ห้ามเพิ่มการล้างข้อมูลตามอายุ • แอปต้องการ Apps Script v4 (`GS_VER_NEED = 4`)
+
+## v2.43.0
+- เช็คยอดกำลังพล: แตะยอด "คงเหลือ" → หน้าต่างดูแบบเร็วว่าเหลือใครบ้าง `rsRemainOpen(date, scope)` (scope = `'all'` / `'hl'` เวร High + Low / รหัสทีม `A`–`D` / `HQ`) • ข้อมูล `rsRemainData()` (ใช้ `rsGroups()` + `rsEntriesOn()` เหมือนการนับยอด) • วาด `rsRemainRender()` / คัดลอก `rsRemainCopy()` (modal type `rsRemain`, ซ่อนปุ่มบันทึก)
+- จุดที่กดได้: ช่องสรุป `rsTileHtml(..., act)` • ตัวเลขในตาราง `rsRmNumHtml(val, date, scope)` • การ์ดทีม • `rsDutyReadyHtml()` (ยอดรวม H+L / "เหลือ x/y" ของแต่ละทีม) • การ์ดหน้าแรก `homeRosterHtml()` • สไตล์ใน `<style id="v43Styles">`
