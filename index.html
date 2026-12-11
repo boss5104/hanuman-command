@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.48.0: รายการเบิก-ยืม — ช่องกำหนดคืน / วันที่คืน แสดงผู้คืน และผู้รับคืน คนละบรรทัด • คืนแล้วไม่แสดงชื่อผู้เบิก (เครื่องว่างพร้อมเบิก) • ใหม่: &quot;ประวัติการเบิก-ยืม&quot; ดูย้อนหลังได้ทุกครั้ง แยกหมวด / เดือน / เครื่อง พร้อมพิมพ์ / ส่งออก • เบิกอีกครั้งใช้แถวเดิม ไม่สร้างแถวซ้ำ • เมนูเพิ่มเติมจัดเป็นหมวด">
-    <meta name="app-version" content="2.48.0">
+    <meta name="app-update-note" content="อัปเดต v2.49.0: รายงานผู้บังคับบัญชา ข้อ 7 — เลือกช่วงเวลา 07.00 – 07.00 น. หัวหน้าชุดปฏิบัติ ชุดที่ 1 เป็นเวรวันถัดไป และชุดที่ 2 เป็นวันถัดไปอีกวัน (07.00 – 19.00 น. ชุดที่ 1 = วันเดียวกันตามเดิม)">
+    <meta name="app-version" content="2.49.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -7520,7 +7520,32 @@
             return true;
         }
 
+        // v2.49.0: วันแรกของหัวหน้าชุด ชุดที่ 1 ตามช่วงเวลาข้อ 3
+        // 07.00 – 19.00 น. (วันเดียวกัน) => ชุดที่ 1 = "ในวันที่" • 07.00 – 07.00 น. (ข้ามไปวันถัดไป) => ชุดที่ 1 = วันถัดไป
+        // ชุดที่ 2 = วันถัดจากชุดที่ 1 เสมอ
+        function cmdLeaderFirstIso(st = cmdReportState) {
+            const d = st.sec3StartDate || todayIso();
+            return (st.sec3EndDate && st.sec3EndDate > d) ? cmdIsoAddDays(d, 1) : d;
+        }
+        // ปรับวันที่ + ดึงชื่อหัวหน้าชุดใหม่ เมื่อช่วงเวลาข้อ 3 เปลี่ยน (ไม่ทำอะไรถ้าวันที่ตรงอยู่แล้ว — คงชื่อที่แก้เอง)
+        function syncCmdLeaderDates(force) {
+            const st = cmdReportState, first = cmdLeaderFirstIso(st);
+            if (!force && st.leader1StartDate === first && st.leader2StartDate === cmdIsoAddDays(first, 1)) return false;
+            setCmdLeaderDates(first);
+            return true;
+        }
+        // ข้อมูลก่อน v2.49.0: ช่วง 07.00 – 07.00 น. ใช้หัวหน้าชุดของ "ในวันที่" — ปรับเป็นวันถัดไป (ครั้งเดียว ถ้ายังเป็นค่าเดิม)
+        function cmdFixLegacyLeaders(ruleFlag) {
+            const st = cmdReportState;
+            if (ruleFlag === 2) return false;
+            const first = cmdLeaderFirstIso(st);
+            if (first !== st.sec3StartDate && st.leader1StartDate === st.sec3StartDate) { setCmdLeaderDates(first); return true; }
+            st.leaderRule = 2;
+            return false;
+        }
+
         function setCmdLeaderDates(leader1Iso) {
+            cmdReportState.leaderRule = 2;
             cmdReportState.leader1StartDate = leader1Iso;
             cmdReportState.leader2StartDate = cmdIsoAddDays(leader1Iso, 1);
             pullCmdLeaderFromW5(1, true);
@@ -7559,7 +7584,7 @@
             'sec4EndDate', 'sec4EndTime', 'sec4EndCustomTime',
             'sec5EndDate', 'sec5EndTime', 'sec5EndCustomTime', 'sec6EndDate',
             'leader1StartDate', 'leader2StartDate', 'leader1Date', 'leader1Id', 'leader1Name', 'leader1Phone',
-            'leader2Date', 'leader2Id', 'leader2Name', 'leader2Phone'
+            'leader2Date', 'leader2Id', 'leader2Name', 'leader2Phone', 'leaderRule'
         ];
         const CMD_MAIN_TIMES = ['07.00 น.', '19.00 น.'];
 
@@ -7673,6 +7698,7 @@
         }
         function setCmdPeriodPreset(kind) {
             applyCmdPeriodPreset(kind);
+            syncCmdLeaderDates();
             saveCmdReportState();
             render();
         }
@@ -7704,6 +7730,7 @@
             CMD_DAY_META_FIELDS.forEach(k => { if (meta[k] !== undefined) st[k] = meta[k]; });
             st.headerDate = rec.date;
             st.sec3StartDate = rec.date;
+            cmdFixLegacyLeaders(meta.leaderRule);
         }
 
         // บันทึกยอดของ "ในวันที่" ปัจจุบัน แล้วคำนวณยอดสะสมของวันอื่นใหม่
@@ -7844,8 +7871,10 @@
                 sec4EndDate: r.s4EndDate || r.s3EndDate, sec4EndTime: r.s4End || r.s3End, sec4EndCustomTime: custom(r.s4End || r.s3End),
                 sec5EndDate: r.s5EndDate || r.s3EndDate, sec5EndTime: r.s5End || r.s3End, sec5EndCustomTime: custom(r.s5End || r.s3End),
                 sec6EndDate: r.s6EndDate || r.s3EndDate,
-                leader1StartDate: r.date, leader2StartDate: cmdIsoAddDays(r.date, 1)
+                leaderRule: 2
             };
+            meta.leader1StartDate = (meta.sec3EndDate > r.date) ? cmdIsoAddDays(r.date, 1) : r.date;
+            meta.leader2StartDate = cmdIsoAddDays(meta.leader1StartDate, 1);
             r.leaders.slice(0, 2).forEach((l, i) => {
                 const k = 'leader' + (i + 1);
                 const p = typeof findPersonByName === 'function' ? findPersonByName(l.name) : null;
@@ -7947,7 +7976,7 @@
                 st.headerDate = newIso;
                 st.sec3StartDate = newIso;
                 applyCmdPeriodPreset('overnight', newIso);
-                setCmdLeaderDates(newIso);
+                setCmdLeaderDates(cmdLeaderFirstIso(st));
             }
             st.dayDirty = false;
         }
@@ -7988,13 +8017,16 @@
                 cmdReportState.sec4EndDate = newDateStr;
                 cmdReportState.sec5EndDate = newDateStr;
                 cmdReportState.sec6EndDate = newDateStr;
+                syncCmdLeaderDates();
             } else if (fieldKey === 'leader1StartDate') {
+                cmdReportState.leaderRule = 2;
                 // ชุดที่ 1 เปลี่ยน => ชุดที่ 2 เป็นวันถัดไปให้อัตโนมัติ (แก้ไขแยกได้)
                 cmdReportState.leader1StartDate = newDateStr;
                 pullCmdLeaderFromW5(1, false);
                 cmdReportState.leader2StartDate = cmdIsoAddDays(newDateStr, 1);
                 pullCmdLeaderFromW5(2, true);
             } else if (fieldKey === 'leader2StartDate') {
+                cmdReportState.leaderRule = 2;
                 cmdReportState.leader2StartDate = newDateStr;
                 pullCmdLeaderFromW5(2, false);
             } else {
@@ -8144,6 +8176,7 @@
             ]);
 
             refreshCmdWorkingDayFromLedger();
+            if (cmdFixLegacyLeaders(cmdReportState.leaderRule)) saveCmdReportState(false);
             const st = cmdReportState;
 
             // ช่วงเวลาข้อ 3: ปุ่มเลือกช่วงเวลาเด่น / ส่วนแก้ไขเอง (เวลา, ถึงวันที่) แสดงแบบเรียบ พับเก็บได้
@@ -8506,7 +8539,7 @@
                         <div class="glass-card gold-border-top rounded-2xl p-5 space-y-4 ${cmdLockClass('s7')}">
                             ${cmdLockHeadHtml('s7', '7. หัวหน้าชุดปฏิบัติประจำวัน (ดึงข้อมูลจากนายตำรวจ)')}
                             <fieldset class="cmd-lock space-y-4" ${cmdLocked('s7') ? 'disabled' : ''}>
-                            <p class="text-[11px] text-gray-500"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>เลือกวันแรกของช่วง ระบบจะแสดงเป็น เช่น 14-15 พ.ย.69 และดึงชื่อ-เบอร์โทรจากตารางเวร ว.5 ของวันแรกให้อัตโนมัติ (ชุดที่ 2 จะเลื่อนเป็นวันถัดไปให้เมื่อเลือกชุดที่ 1)</p>
+                            <p class="text-[11px] text-gray-500"><i class="fa-solid fa-circle-info text-gold-600 mr-1"></i>เลือกวันแรกของช่วง ระบบจะแสดงเป็น เช่น 14-15 พ.ย.69 และดึงชื่อ-เบอร์โทรจากตารางเวร ว.5 ของวันแรกให้อัตโนมัติ (ชุดที่ 2 จะเลื่อนเป็นวันถัดไปให้เมื่อเลือกชุดที่ 1)<br><i class="fa-solid fa-clock text-gold-600 mr-1"></i>ตามช่วงเวลาข้อ 3: <b>07.00 – 19.00 น.</b> ชุดที่ 1 = เวรวันที่ ${formatThaiDate(st.sec3StartDate)} • <b>07.00 – 07.00 น.</b> ชุดที่ 1 = เวรวันถัดไป (${formatThaiDate(cmdIsoAddDays(st.sec3StartDate, 1))}) — ตอนนี้ใช้ชุดที่ 1 วันที่ <b>${formatThaiDate(cmdLeaderFirstIso(st))}</b></p>
                             ${renderLeaderBlock(1)}
                             ${renderLeaderBlock(2)}
                             </fieldset>
@@ -16009,7 +16042,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.48.0';
+        const APP_VERSION = '2.49.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
