@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.41.0: ปฏิทินแสดงเวรหนุมานเป็นแถบเล็ก ๆ แนวตั้งชิดซ้ายของช่องวัน (ทีมละช่อง สีแดง High / ส้ม Low / เขียว Rest) อ่านง่าย ไม่รกช่องวัน">
-    <meta name="app-version" content="2.41.0">
+    <meta name="app-update-note" content="อัปเดต v2.42.0: ปฏิทินแสดงเวรหนุมานเป็นแถบเล็ก ๆ แนวตั้งชิดซ้ายของช่องวัน (ทีมละช่อง สีแดง High / ส้ม Low / เขียว Rest) อ่านง่าย ไม่รกช่องวัน">
+    <meta name="app-version" content="2.42.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1954,6 +1954,11 @@
             .dhc-row { gap: 3px; }
             .dhc-row b { color: #fff; }
         }
+        /* ตั้งค่า: โค้ด Apps Script */
+        .gs-box { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0; }
+        .gs-steps { font-size: 11px; line-height: 1.55; color: #475569; }
+        body.theme-dark .gs-box { background: #0f172a; border-color: #334155; }
+        body.theme-dark .gs-steps { color: #cbd5e1; }
         /* เวรซ้อนกัน */
         .dh-conflict { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 14px; padding: 9px 12px; border-radius: 14px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 13px; }
         .dh-conflict > i { color: #ea580c; }
@@ -1971,8 +1976,8 @@
         body.theme-dark .dha-first:not(.on) { background: #0f172a; }
         body.theme-dark .dh-legend { color: #cbd5e1; }
     </style>
-    <style id="v41Styles">
-        /* v2.41.0: เวรหนุมานในปฏิทิน = แถบแนวตั้งเล็ก ๆ ชิดซ้ายของช่องวัน (ทีมละช่อง สีตามเวร) */
+    <style id="v42Styles">
+        /* v2.42.0: เวรหนุมานในปฏิทิน = แถบแนวตั้งเล็ก ๆ ชิดซ้ายของช่องวัน (ทีมละช่อง สีตามเวร) */
         .dh-c-h { --sq: #dc2626; } .dh-c-l { --sq: #d97706; } .dh-c-r { --sq: #059669; }
         .hcal-cell.dh-on, .mcal-cell.dh-on { position: relative; padding-left: 21px; }
         .dh-side { position: absolute; top: 5px; left: 3px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }
@@ -2115,6 +2120,17 @@
                     <i class="fa-solid fa-plug-circle-check mr-1"></i> ทดสอบการเชื่อมต่อ
                 </button>
                 <div id="gasTestResult" class="text-xs hidden"></div>
+                <!-- v2.41.0: โค้ด Apps Script ล่าสุด (v3 — รวมข้อมูลหลายเครื่องทีละรายการ / รายการที่ลบไม่ฟื้นกลับ) -->
+                <div class="gs-box">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-navy-900"><i class="fa-solid fa-code text-gold-600 mr-1"></i>โค้ด Apps Script (Code.gs)</span>
+                        <span id="gsVerLabel" class="text-[11px]"></span>
+                    </div>
+                    <button type="button" onclick="copyGasCode()" class="w-full py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold">
+                        <i class="fa-regular fa-copy mr-1"></i> คัดลอกโค้ด Apps Script ล่าสุด (v3)
+                    </button>
+                    <div class="gs-steps">เปิด Google Sheet › ส่วนขยาย › Apps Script › วางทับโค้ดเดิมทั้งหมด › บันทึก › การทำให้ใช้งานได้ › จัดการการทำให้ใช้งานได้ › ✏️ แก้ไข › เวอร์ชัน: <b>เวอร์ชันใหม่</b> › ทำให้ใช้งานได้ (URL เดิมไม่เปลี่ยน)</div>
+                </div>
                 <div class="flex gap-2 pt-2">
                     <button type="button" onclick="loadFromGoogleSheets(true); closeSettingsModal();" class="btn-formal-primary flex-1 py-2.5 px-3 rounded-xl text-xs font-medium">
                         <i class="fa-solid fa-cloud-arrow-down mr-1"></i> ดึงข้อมูลจาก Sheet
@@ -2923,7 +2939,7 @@
         // - saveDB() เทียบข้อมูลกับครั้งก่อน (editTrack) → ส่วน / รายการที่เปลี่ยนได้เวลาแก้ไขใหม่
         // - ข้อมูลจาก Sheet / เครื่องอื่น ไม่นับเป็นการแก้ไขในเครื่อง (editSnapReset) • รวม editLog กับ Sheet แบบเวลาใหม่สุด (mergeEditLog)
         // - แสดงเป็นหมายเหตุเล็กท้ายทุกหน้า (#editStamp) แตะเพื่อดูเวลาแก้ไขแต่ละส่วน / รายการที่แก้ไขล่าสุด
-        const EDIT_LOG_MAX_REC = 300;
+        const EDIT_LOG_MAX_REC = 1000, EDIT_LOG_MAX_TOMB = 1000; // v2.41.0: เพิ่มจาก 300 — Apps Script v3 ใช้เวลาแก้ไขรายการรวมข้อมูลหลายเครื่อง
         const EDIT_DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
         let _editSnap = null, editStampOpen = false, editStampPage = '';
         function editHash(str) { // cyrb53 — ลายเซ็นสั้น ไม่ต้องเก็บสำเนาข้อมูลทั้งก้อน
@@ -2937,11 +2953,12 @@
             if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
             const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
             const ok = x => x && typeof x === 'object' && !Array.isArray(x);
-            return { s: ok(o.s) ? o.s : {}, r: ok(o.r) ? o.r : {}, d: ok(o.d) ? o.d : {} };
+            return { s: ok(o.s) ? o.s : {}, r: ok(o.r) ? o.r : {}, d: ok(o.d) ? o.d : {}, x: ok(o.x) ? o.x : {} };
         }
         function editLogObj() {
             if (!db.editLog || typeof db.editLog !== 'object' || !db.editLog.s || !db.editLog.r) db.editLog = editParseLog(db.editLog);
             if (!db.editLog.d || typeof db.editLog.d !== 'object' || Array.isArray(db.editLog.d)) db.editLog.d = {};
+            if (!db.editLog.x || typeof db.editLog.x !== 'object' || Array.isArray(db.editLog.x)) db.editLog.x = {}; // v2.41.0: เครื่องหมายลบ
             return db.editLog;
         }
 
@@ -3040,7 +3057,8 @@
                 if (b.items) {
                     const ai = (a && a.items) || {};
                     Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) { L.r[k + ':' + id] = now; L.d[k + ':' + id] = dev; pendMark(k, id, now, false); } });
-                    Object.keys(ai).forEach(id => { if (!(id in b.items)) pendMark(k, id, now, true); }); // v2.40.0: รายการที่ลบในเครื่อง
+                    // v2.40.0: รายการที่ลบในเครื่อง • v2.41.0: เครื่องหมายลบ (editLog.x) ให้ Apps Script v3 ไม่นำรายการที่ลบกลับมา
+                    Object.keys(ai).forEach(id => { if (!(id in b.items)) { pendMark(k, id, now, true); L.x[k + ':' + id] = now; } });
                 }
             });
             pendFlush();
@@ -3060,10 +3078,14 @@
             L.r = Object.fromEntries(ent);
             const d = L.d || {}; L.d = {};
             Object.keys(L.r).forEach(key => { if (d[key]) L.d[key] = d[key]; });
+            // v2.41.0: เครื่องหมายลบ — เก็บ 120 วัน / ไม่เกิน EDIT_LOG_MAX_TOMB • สร้างรายการรหัสเดิมใหม่ภายหลัง = ยกเลิกเครื่องหมายลบ
+            const cut = Date.now() - 120 * 86400000, X = L.x || {};
+            L.x = Object.fromEntries(Object.entries(X).filter(([key, t]) => +t >= cut && !((+L.r[key] || 0) > +t)).sort((a, b) => b[1] - a[1]).slice(0, EDIT_LOG_MAX_TOMB));
         }
         function mergeEditLog(localL, remoteL) {
             const A = editParseLog(localL), B = editParseLog(remoteL);
-            const out = { s: Object.assign({}, B.s), r: Object.assign({}, B.r), d: {} };
+            const out = { s: Object.assign({}, B.s), r: Object.assign({}, B.r), d: {}, x: Object.assign({}, B.x) };
+            Object.keys(A.x).forEach(k => { if ((+A.x[k] || 0) > (+out.x[k] || 0)) out.x[k] = A.x[k]; });
             Object.keys(B.r).forEach(k => { if (B.d[k]) out.d[k] = B.d[k]; });
             Object.keys(A.s).forEach(k => { const a = A.s[k]; if (a && (!out.s[k] || (+a.t || 0) > (+out.s[k].t || 0))) out.s[k] = a; });
             Object.keys(A.r).forEach(k => { if ((+A.r[k] || 0) > (+out.r[k] || 0)) { out.r[k] = A.r[k]; if (A.d[k]) out.d[k] = A.d[k]; else delete out.d[k]; } });
@@ -3482,6 +3504,46 @@
             return { list: Array.from(out.values()).filter(r => !(r.deleted && ts(r) < cutoff)), localWins };
         }
 
+        // ---------- v2.41.0: ตรวจเวอร์ชัน Apps Script (Code.gs) — v3 รวมข้อมูลหลายเครื่องทีละรายการ / รายการที่ลบไม่ฟื้นกลับ ----------
+        const GS_VER_NEED = 3;
+        function gsVerKnown() { const v = localStorage.getItem('hanuman_gs_ver'); return v === null ? null : (+v || 0); }
+        function gsNoteVer(r) {
+            if (!r || typeof r !== 'object') return;
+            const v = +r.gsVer || 0;
+            try { localStorage.setItem('hanuman_gs_ver', String(v)); } catch (e) {}
+            gsVerLabelSync();
+            if (v >= GS_VER_NEED || (typeof authRole === 'function' && authRole() !== 'admin')) return;
+            let last = 0; try { last = +(localStorage.getItem('hanuman_gs_warn') || 0); } catch (e) {}
+            if (Date.now() - last < 86400000) return; // แจ้งไม่เกินวันละครั้ง
+            try { localStorage.setItem('hanuman_gs_warn', String(Date.now())); } catch (e) {}
+            setTimeout(() => showStatusPopup('กรุณาอัปเดตโค้ด Apps Script', 'Apps Script ที่เชื่อมอยู่ยังเป็นเวอร์ชันเก่า — ข้อมูลที่แก้จากหลายเครื่องอาจทับกัน และรายการที่ลบอาจกลับมาซ้ำ • ไปที่ ตั้งค่า › คัดลอกโค้ด Apps Script ล่าสุด แล้ว Deploy เป็นเวอร์ชันใหม่', 'delete', 10000), 900);
+        }
+        function gsVerLabelSync() {
+            const el = document.getElementById('gsVerLabel'); if (!el) return;
+            const v = gsVerKnown();
+            el.innerHTML = v === null ? '<span class="text-gray-500">ยังไม่ทราบเวอร์ชัน</span>'
+                : v >= GS_VER_NEED ? `<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>ใช้เวอร์ชันล่าสุด (v${v})</span>`
+                : `<span class="text-red-600 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>เวอร์ชันเก่า${v ? ' (v' + v + ')' : ''} — กรุณาอัปเดต</span>`;
+        }
+        let _gasCodeText = '';
+        function gasCodePrefetch() {
+            if (_gasCodeText) return Promise.resolve(_gasCodeText);
+            return fetch('apps-script/Code.gs?v=' + encodeURIComponent(APP_VERSION), { cache: 'no-store' })
+                .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+                .then(t => { if (!/function\s+syncAll_/.test(t)) throw new Error('bad file'); _gasCodeText = t; return t; })
+                .catch(e => { console.warn('gas code', e); return ''; });
+        }
+        function copyGasCode() {
+            const done = () => showStatusPopup('คัดลอกโค้ด Apps Script แล้ว', 'วางทับโค้ดเดิมทั้งหมดใน Apps Script › บันทึก › Deploy › Manage deployments › แก้ไข › New version › Deploy', 'success', 5000);
+            const fail = () => showStatusPopup('คัดลอกโค้ดไม่สำเร็จ', 'เปิดไฟล์ apps-script/Code.gs ของเว็บนี้ แล้วคัดลอกด้วยตนเอง', 'delete', 5000);
+            const go = (t) => {
+                if (!t) return fail();
+                // คัดลอกทันทีในจังหวะที่กด (iOS ไม่ยอมคัดลอกหลังรอโหลด) — โหลดไว้ล่วงหน้าตอนเปิดหน้าตั้งค่า
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => { fallbackCopyText(t); done(); });
+                else { fallbackCopyText(t); done(); }
+            };
+            if (_gasCodeText) go(_gasCodeText); else gasCodePrefetch().then(go);
+        }
         async function callGas(payload) {
             const isGet = payload.action === 'getAll';
             const res = await fetch(isGet ? GAS_WEB_APP_URL + (GAS_WEB_APP_URL.includes('?') ? '&' : '?') + 'action=getAll&t=' + Date.now() : GAS_WEB_APP_URL,
@@ -3512,6 +3574,7 @@
                     throw e;
                 }
                 if (!r || r.ok === false) throw new Error((r && r.error) || 'Apps Script แจ้งข้อผิดพลาด');
+                gsNoteVer(r);
                 if (r.rev != null) localStorage.setItem('hanuman_rev', r.rev);
                 localStorage.setItem('hanuman_last_sync', Date.now());
                 const editedMeanwhile = JSON.stringify(db) !== sentJson;
@@ -3554,6 +3617,7 @@
                 const seq0 = dbEditSeq;
                 const r = await callGas({ action: 'getAll' });
                 if (r && r.ok === false) throw new Error(r.error || 'Apps Script แจ้งข้อผิดพลาด');
+                if (r && r.ok !== undefined) gsNoteVer(r);
                 const remoteData = r && r.ok !== undefined ? r.data : r; // รองรับทั้งรูปแบบใหม่และเก่า
                 // v2.32.0: ระหว่างรอข้อมูลมีการแก้ไขในเครื่อง => ไม่นำข้อมูลที่ดึงมาทับ (ส่งของในเครื่องขึ้นไป แล้วรวมผลจาก Sheet ตอนส่งแทน)
                 if (dbEditSeq !== seq0 || syncBusy) {
@@ -3589,7 +3653,13 @@
             try {
                 const res = await fetch(u + (u.includes('?') ? '&' : '?') + 'action=ping&t=' + Date.now(), { cache: 'no-store' });
                 const txt = await res.text(); let j = null; try { j = JSON.parse(txt); } catch (e) {}
-                if (j && j.ok && j.now) out.innerHTML = `<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> เชื่อมต่อสำเร็จ: ${String(j.name || 'Google Sheet').replace(/[<>&"]/g, '')} (Apps Script เวอร์ชันใหม่)</span>`;
+                if (j && j.ok && j.now) {
+                    const gv = +j.gsVer || 0;
+                    try { localStorage.setItem('hanuman_gs_ver', String(gv)); } catch (e) {}
+                    gsVerLabelSync();
+                    out.innerHTML = `<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> เชื่อมต่อสำเร็จ: ${String(j.name || 'Google Sheet').replace(/[<>&"]/g, '')}</span>`
+                        + (gv >= GS_VER_NEED ? ` <span class="text-emerald-700">(Apps Script v${gv} ล่าสุด)</span>` : `<div class="text-red-600 font-semibold mt-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Apps Script ยังเป็นเวอร์ชันเก่า — กดปุ่ม "คัดลอกโค้ด Apps Script ล่าสุด" ด้านล่าง แล้ว Deploy เป็นเวอร์ชันใหม่</div>`);
+                }
                 else if (j) out.innerHTML = '<span class="text-amber-700 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> เชื่อมต่อได้ แต่ยังเป็น Apps Script เวอร์ชันเก่า — กรุณาวาง Code.gs ใหม่แล้ว Deploy เป็น New version</span>';
                 else out.innerHTML = '<span class="text-red-700 font-semibold"><i class="fa-solid fa-circle-xmark mr-1"></i> ไม่ได้รับข้อมูล — ตรวจสอบว่า Deploy เป็น Web app และตั้ง Who has access = Anyone</span>';
             } catch (e) {
@@ -4097,7 +4167,7 @@
             if (dhSortIsTeam()) return dhItemsOn(date).map(x => dhChipHtml(x.status, `${lab(x.status)} <b>ทีม ${escHtml(x.team)}</b>`, tip(x.status))).join('');
             return dhStatusSeq().filter(s => on[s].length).map(s => dhChipHtml(s, `${lab(s)} <b>ทีม ${escHtml(dhTeamsTxt(on[s]))}</b>`, tip(s))).join('');
         }
-        // v2.41.0: แถบแนวตั้งเล็ก ๆ ชิดซ้ายของช่องวัน — ทีมละช่อง สีตามเวร (แดง High / ส้ม Low / เขียว Rest) ไม่รกช่องวัน
+        // v2.42.0: แถบแนวตั้งเล็ก ๆ ชิดซ้ายของช่องวัน — ทีมละช่อง สีตามเวร (แดง High / ส้ม Low / เขียว Rest) ไม่รกช่องวัน
         function dhCellNoteHtml(date) {
             if (!dhCalNoteOn()) return '';
             const on = dhOn(date);
@@ -14910,6 +14980,7 @@ ${st.leader2Name}
         // ==========================================
         function openSettingsModal() {
             document.getElementById('gasUrlInput').value = GAS_WEB_APP_URL;
+            gsVerLabelSync(); gasCodePrefetch();
             const fpEl = document.getElementById('appCodeFpLabel'); if (fpEl) fpEl.innerText = APP_CODE_FP;
             document.getElementById('appUpdateCheckResult')?.classList.add('hidden');
             if (typeof refreshSettingsExtras === 'function') refreshSettingsExtras();
@@ -15199,7 +15270,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.41.0';
+        const APP_VERSION = '2.42.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',

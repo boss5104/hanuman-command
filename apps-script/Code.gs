@@ -1,0 +1,465 @@
+/**
+ * HANUMAN TACTICAL COMMAND — Google Apps Script backend (v3)
+ *
+ * • เก็บฐานข้อมูลหลักทั้งหมดในแผ่นงาน "Database_JSON" แบบแบ่งชิ้น (ไม่ติดเพดาน 50,000 ตัวอักษร/เซลล์)
+ * • แผ่นงาน "สถานะกำลังพล" และ "สถานะยานพาหนะ" ซิงค์ 2 ทาง
+ *     - เพิ่มแถวใหม่ใน Google Sheet  -> ระบบเพิ่มเข้าแอปให้อัตโนมัติ
+ *     - แก้ไขข้อมูลในเซลล์           -> แอปจะอัปเดตตาม
+ *     - ลบแถวใน Google Sheet        -> ลบออกจากแอป
+ * • แผ่นงาน ตารางเวรหนุมาน / ตารางเวร_ว5 / ตารางภารกิจ = แสดงผล (แก้ไขผ่านแอป)
+ * • ตอบกลับเป็น JSON ที่อ่านผลได้จริง (แอปรู้ว่าบันทึกสำเร็จหรือไม่)
+ *
+ * v3 (ใช้คู่กับแอป v2.41.0 ขึ้นไป — แอปเวอร์ชันเก่ายังใช้ได้ตามเดิม):
+ * • รวมข้อมูลจากหลายเครื่องทีละรายการตามเวลาแก้ไข (db.editLog) — เครื่องที่มีข้อมูลเก่าไม่ทับการแก้ไขล่าสุดของเครื่องอื่นอีกต่อไป
+ *   (เดิม: เครื่องที่ยังไม่ได้โหลดข้อมูลล่าสุด ส่งข้อมูลทั้งก้อนทับ => เบอร์โทร / ข้อมูลที่เพิ่งแก้ในเครื่องอื่นหาย)
+ * • รายการที่ลบแล้วไม่ฟื้นกลับ (เครื่องหมายลบ editLog.x) — เดิมรายการที่ลบ (เช่น เวรเดิมที่ถูกแทนที่) กลับมาซ้อน ทำให้ตารางเวรซ้ำ
+ * • แผ่นงาน "ตารางเวรหนุมาน" แสดงตารางที่จัดระเบียบแล้ว (ทีมละ 1 เวรต่อวัน ใช้รายการที่บันทึกล่าสุด)
+ * • ตอบกลับ gsVer เพื่อให้แอปตรวจว่าใช้ Apps Script เวอร์ชันล่าสุดหรือไม่
+ *
+ * ติดตั้ง: Extensions › Apps Script › วางทับ Code.gs เดิมทั้งหมด › บันทึก
+ *         Deploy › Manage deployments › ✏️ แก้ไข › Version: New version › Deploy (URL เดิมไม่เปลี่ยน)
+ */
+var GS_VER = 3;
+var DB_SHEET = 'Database_JSON';
+var CHUNK = 45000;
+var DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
+var TOMB_MAX_AGE = 120 * 86400000;
+
+/* ---------- mapping หัวตาราง (รองรับชื่อหัวตารางหลายแบบ) ---------- */
+var PERSONNEL_SPEC = {
+  sheet: 'สถานะกำลังพล', key: 'personnel', match: ['firstName', 'lastName'],
+  cols: [
+    { k: 'rank', h: ['ยศ'] },
+    { k: 'firstName', h: ['ชื่อ'] },
+    { k: 'lastName', h: ['นามสกุล', 'สกุล'] },
+    { k: 'nickname', h: ['ชื่อเล่น'] },
+    { k: 'position', h: ['ตำแหน่ง'] },
+    { k: 'team', h: ['ทีม', 'สังกัด', 'ชุด'], out: function (v) { return v || '-'; }, inp: function (v) { return v === '-' ? '' : v; } },
+    { k: 'phone', h: ['เบอร์โทร', 'โทรศัพท์', 'เบอร์โทรศัพท์', 'เบอร์', 'เบอร์มือถือ', 'โทร'], text: true },
+    { k: 'note', h: ['หมายเหตุ'] },
+    { k: 'category', h: ['ประเภท', 'ชั้นยศ'], out: function (v) { return v === 'officer' ? 'นายตำรวจ' : v === 'trooper' ? 'ชั้นประทวน' : (v || ''); }, inp: function (v) { return /นาย|สัญญาบัตร|officer/i.test(v) ? 'officer' : /ประทวน|trooper/i.test(v) ? 'trooper' : ''; } }
+  ]
+};
+var VEHICLE_SPEC = {
+  sheet: 'สถานะยานพาหนะ', key: 'vehicles', match: ['plate'],
+  cols: [
+    { k: 'type', h: ['ประเภท', 'ประเภทรถ'] },
+    { k: 'brand', h: ['ยี่ห้อ/รุ่น', 'ยี่ห้อ', 'รุ่น', 'ยี่ห้อรุ่น'] },
+    { k: 'plate', h: ['ทะเบียน', 'ป้ายทะเบียน'] },
+    { k: 'status', h: ['สถานะ'] },
+    { k: 'note', h: ['หมายเหตุ'] }
+  ]
+};
+var EXPORT_SPECS = [
+  { sheet: 'ตารางเวรหนุมาน', key: 'dutyHanuman', prep: function (list) { return resolveDuty_(list); }, cols: [{ k: 'team', h: ['ทีม'] }, { k: 'status', h: ['สถานะ'] }, { k: 'startDate', h: ['วันเริ่มต้น', 'วันที่เริ่ม'] }, { k: 'endDate', h: ['วันสิ้นสุด', 'ถึงวันที่'] }, { k: 'note', h: ['หมายเหตุ'] }] },
+  { sheet: 'ตารางเวร_ว5', key: 'dutyW5', cols: [{ k: 'date', h: ['วันที่'] }, { k: 'officer', h: ['ผู้อำนวยการเวร', 'นายตำรวจเวร'] }, { k: 'teamMembers', h: ['ชุดเวร', 'กำลังพล'] }, { k: 'note', h: ['หมายเหตุ'] }] },
+  { sheet: 'ตารางภารกิจ', key: 'missions', cols: [{ k: 'date', h: ['วันที่'] }, { k: 'name', h: ['ชื่อภารกิจ', 'ภารกิจ'] }, { k: 'supportUnit', h: ['หน่วยที่สนับสนุน', 'หน่วยสนับสนุน'] }, { k: 'teamUsed', h: ['ทีมที่ใช้'] }, { k: 'commander', h: ['ผู้บังคับบัญชา', 'ผู้ควบคุม'] }, { k: 'personnelCount', h: ['จำนวนกำลังพล'] }, { k: 'appointmentSchedule', h: ['นัดหมาย', 'เวลานัดหมาย'] }, { k: 'note', h: ['หมายเหตุ'] }] }
+];
+var ID_H = ['รหัส', 'รหัส (ห้ามแก้)', 'id', 'ID'];
+var SIG_H = '_sig';
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  return out_(handle_(p));
+}
+function doPost(e) {
+  var b = {};
+  try { b = JSON.parse(e.postData.contents); } catch (x) { }
+  return out_(handle_(b));
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function handle_(req) {
+  try {
+    var a = req.action || 'getAll';
+    if (a === 'ping') return { ok: true, now: Date.now(), name: SpreadsheetApp.getActive().getName(), gsVer: GS_VER };
+    if (a === 'getAll') return getAll_();
+    if (a === 'syncAll') return syncAll_(req);
+    return { ok: false, error: 'unknown action: ' + a, gsVer: GS_VER };
+  } catch (err) {
+    return { ok: false, error: String((err && err.message) || err), gsVer: GS_VER };
+  }
+}
+
+/* ---------- Database_JSON (แบ่งชิ้น) ---------- */
+function dbSheet_() {
+  var ss = SpreadsheetApp.getActive(); var sh = ss.getSheetByName(DB_SHEET);
+  if (!sh) sh = ss.insertSheet(DB_SHEET);
+  return sh;
+}
+function readStore_() {
+  var sh = dbSheet_(); var n = sh.getLastRow(); var store = { meta: { rev: 0, sheetIds: {} }, db: null };
+  if (n < 1) return store;
+  var vals = sh.getRange(1, 1, n, Math.max(3, sh.getLastColumn())).getValues();
+  if (String(vals[0][0]) === 'key' && String(vals[0][1]) === 'part') {
+    var parts = {};
+    for (var i = 1; i < vals.length; i++) {
+      var k = String(vals[i][0] || ''); if (!k) continue;
+      (parts[k] = parts[k] || []).push([Number(vals[i][1]) || 0, String(vals[i][2] == null ? '' : vals[i][2])]);
+    }
+    var db = {};
+    Object.keys(parts).forEach(function (k) {
+      var txt = parts[k].sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }).join('');
+      try { var v = JSON.parse(txt); if (k === '__meta') store.meta = v; else db[k] = v; } catch (e) { }
+    });
+    store.db = Object.keys(db).length ? db : null;
+    if (!store.meta.sheetIds) store.meta.sheetIds = {};
+    return store;
+  }
+  // รูปแบบเก่า: หา JSON ที่มี personnel/missions ในเซลล์ใด ๆ
+  var joined = '';
+  for (var r = 0; r < vals.length; r++) for (var c = 0; c < vals[r].length; c++) {
+    var s = String(vals[r][c] == null ? '' : vals[r][c]); if (!s) continue;
+    try { var o = JSON.parse(s); if (o && (o.personnel || o.missions)) { store.db = o; return store; } } catch (e) { joined += s; }
+  }
+  try { var o2 = JSON.parse(joined); if (o2 && (o2.personnel || o2.missions)) store.db = o2; } catch (e) { }
+  return store;
+}
+function writeStore_(db, meta) {
+  var rows = [['key', 'part', 'data']];
+  var put = function (k, v) {
+    var txt = JSON.stringify(v == null ? null : v);
+    for (var p = 0, i = 0; p < txt.length || i === 0; p += CHUNK, i++) rows.push([k, i, "'" + txt.substr(p, CHUNK)]);
+  };
+  Object.keys(db).forEach(function (k) { put(k, db[k]); });
+  put('__meta', meta);
+  var sh = dbSheet_();
+  sh.clearContents();
+  sh.getRange(1, 1, rows.length, 3).setValues(rows);
+  sh.getRange(1, 1, 1, 3).setFontWeight('bold');
+}
+
+/* ---------- utilities ---------- */
+function str_(v) { return v == null ? '' : String(v).trim(); }
+function newId_(prefix) { return prefix + '_' + new Date().getTime().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+function sig_(spec, item) {
+  var s = spec.cols.map(function (c) { return str_(c.out ? c.out(item[c.k]) : item[c.k]); }).join('␟');
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, s, Utilities.Charset.UTF_8)).slice(0, 12);
+}
+function normPhone_(v) {
+  var s = str_(v).replace(/^'/, '');
+  if (/^[1-9]\d{7,8}$/.test(s)) s = '0' + s;
+  return s;
+}
+var RANKS_ORDER = ['พล.ต.อ.', 'พล.ต.ท.', 'พล.ต.ต.', 'พ.ต.อ.', 'พ.ต.ท.', 'พ.ต.ต.', 'ร.ต.อ.', 'ร.ต.ท.', 'ร.ต.ต.', 'ด.ต.', 'จ.ส.ต.', 'ส.ต.อ.', 'ส.ต.ท.', 'ส.ต.ต.'];
+function rankOrder_(r) {
+  var n = str_(r).replace(/\s+/g, ''); var i = RANKS_ORDER.indexOf(n); if (i >= 0) return i;
+  for (var j = 0; j < RANKS_ORDER.length; j++) if (n.indexOf(RANKS_ORDER[j]) === 0) return j + 0.5;
+  return 999;
+}
+function isOfficerRank_(r) { var o = rankOrder_(r); return o <= 8.5; }
+
+/* ---------- อ่าน/เขียนแผ่นงานแบบอ่านง่าย ---------- */
+function findHeader_(sh, spec) {
+  var lastCol = Math.max(1, sh.getLastColumn()); var lastRow = sh.getLastRow();
+  var top = lastRow ? sh.getRange(1, 1, Math.min(6, lastRow), lastCol).getValues() : [];
+  for (var r = 0; r < top.length; r++) {
+    var row = top[r].map(str_); var hits = 0;
+    spec.cols.forEach(function (c) { if (c.h.some(function (h) { return row.indexOf(h) >= 0; })) hits++; });
+    if (hits >= Math.min(2, spec.cols.length)) return { row: r + 1, headers: row };
+  }
+  return null;
+}
+function ensureSheet_(spec, twoWay) {
+  var ss = SpreadsheetApp.getActive(); var sh = ss.getSheetByName(spec.sheet);
+  if (!sh) sh = ss.insertSheet(spec.sheet);
+  var hd = findHeader_(sh, spec);
+  if (!hd) {
+    var heads = spec.cols.map(function (c) { return c.h[0]; }).concat(twoWay ? [ID_H[0], SIG_H] : [ID_H[0]]);
+    sh.getRange(1, 1, 1, heads.length).setValues([heads]).setFontWeight('bold').setBackground('#0a1128').setFontColor('#e6c25b');
+    sh.setFrozenRows(1);
+    hd = { row: 1, headers: heads };
+  }
+  // เพิ่มคอลัมน์ที่ขาด (ต่อท้ายหัวตาราง)
+  var headers = hd.headers.slice(); while (headers.length && !headers[headers.length - 1]) headers.pop();
+  var map = {};
+  spec.cols.forEach(function (c) { var i = -1; c.h.some(function (h) { i = headers.indexOf(h); return i >= 0; }); map[c.k] = i; });
+  var need = [];
+  spec.cols.forEach(function (c) { if (map[c.k] < 0) need.push([c.k, c.h[0]]); });
+  var idIdx = -1; ID_H.some(function (h) { idIdx = headers.indexOf(h); return idIdx >= 0; });
+  if (idIdx < 0) need.push(['__id', ID_H[0]]);
+  var sigIdx = headers.indexOf(SIG_H);
+  if (twoWay && sigIdx < 0) need.push(['__sig', SIG_H]);
+  need.forEach(function (n) {
+    var col = headers.length; headers.push(n[1]);
+    sh.getRange(hd.row, col + 1).setValue(n[1]).setFontWeight('bold');
+    if (n[0] === '__id') idIdx = col; else if (n[0] === '__sig') sigIdx = col; else map[n[0]] = col;
+  });
+  if (need.length) {
+    try { if (idIdx >= 0) sh.hideColumns(idIdx + 1); if (sigIdx >= 0) sh.hideColumns(sigIdx + 1); } catch (e) { }
+  }
+  return { sh: sh, headerRow: hd.row, width: headers.length, map: map, idIdx: idIdx, sigIdx: sigIdx };
+}
+function readRows_(spec, info) {
+  var sh = info.sh; var first = info.headerRow + 1; var n = sh.getLastRow() - info.headerRow;
+  if (n <= 0) return [];
+  var vals = sh.getRange(first, 1, n, info.width).getValues(); var rows = [];
+  vals.forEach(function (r) {
+    var o = {}; var any = false;
+    spec.cols.forEach(function (c) { var i = info.map[c.k]; var v = i >= 0 ? r[i] : ''; if (v instanceof Date) v = Utilities.formatDate(v, 'Asia/Bangkok', 'yyyy-MM-dd'); v = c.text ? normPhone_(v) : str_(v); if (c.inp) v = c.inp(v); o[c.k] = v; if (v) any = true; });
+    if (!any) return;
+    rows.push({ id: info.idIdx >= 0 ? str_(r[info.idIdx]) : '', sig: info.sigIdx >= 0 ? str_(r[info.sigIdx]) : '', vals: o });
+  });
+  return rows;
+}
+function writeRows_(spec, info, items) {
+  var sh = info.sh; var first = info.headerRow + 1; var old = Math.max(0, sh.getLastRow() - info.headerRow);
+  var data = items.map(function (it) {
+    var row = []; for (var i = 0; i < info.width; i++) row.push('');
+    spec.cols.forEach(function (c) { var i = info.map[c.k]; if (i < 0) return; var v = c.out ? c.out(it[c.k]) : it[c.k]; row[i] = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : "'" + String(v)); });
+    if (info.idIdx >= 0) row[info.idIdx] = "'" + (it.id || '');
+    if (info.sigIdx >= 0) row[info.sigIdx] = "'" + sig_(spec, it);
+    return row;
+  });
+  var total = Math.max(old, data.length);
+  if (!total) return;
+  var blank = []; for (var i = 0; i < info.width; i++) blank.push('');
+  while (data.length < total) data.push(blank.slice());
+  var rng = sh.getRange(first, 1, total, info.width);
+  try { rng.setValues(data); }
+  catch (e) { // กรณีคอลัมน์มีกฎตรวจสอบข้อมูล (dropdown) ที่ไม่รองรับค่าใหม่
+    try { rng.clearDataValidations(); rng.setValues(data); } catch (e2) { }
+  }
+}
+
+/* ---------- รวมข้อมูลจาก Google Sheet เข้ากับข้อมูลแอป (2 ทาง) ---------- */
+function mergeSheet_(spec, items, lastIds) {
+  var info = ensureSheet_(spec, true);
+  var rows = readRows_(spec, info);
+  var byId = {}; items.forEach(function (it) { if (it && it.id) byId[it.id] = it; });
+  var keyOf = function (o) { return spec.match.map(function (k) { return str_(o[k]).replace(/\s+/g, ''); }).join('|'); };
+  var byKey = {}; items.forEach(function (it) { var k = keyOf(it); if (k.replace(/\|/g, '')) byKey[k] = it; });
+  var last = {}; (lastIds || []).forEach(function (id) { last[id] = 1; });
+  var seen = {}, inSheet = {}, changed = false, out = [];
+  rows.forEach(function (r) {
+    var it = r.id && byId[r.id] && !seen[r.id] ? byId[r.id] : null;
+    if (r.id) inSheet[r.id] = 1;
+    if (!it && r.id && last[r.id]) { changed = true; return; } // ลบในแอป -> ไม่เอาแถวนี้
+    if (!it) { var m = byKey[keyOf(r.vals)]; if (m && !seen[m.id]) it = m; }
+    if (it) {
+      seen[it.id] = 1;
+      var edited = !r.sig || r.sig !== sig_(spec, r.vals);
+      if (edited) spec.cols.forEach(function (c) { var v = r.vals[c.k]; if (v !== '' && str_(it[c.k]) !== v) { it[c.k] = v; changed = true; } else if (v === '' && r.sig && str_(it[c.k]) !== '') { it[c.k] = ''; changed = true; } });
+      out.push(it);
+    } else { // แถวใหม่ที่เพิ่มใน Google Sheet
+      var n = {}; spec.cols.forEach(function (c) { n[c.k] = r.vals[c.k]; });
+      n.id = (r.id && !seen[r.id]) ? r.id : newId_(spec.key === 'personnel' ? 'p' : 'v');
+      if (spec.key === 'personnel') {
+        if (!n.category) n.category = isOfficerRank_(n.rank) ? 'officer' : 'trooper';
+        n.photo = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(n.firstName || 'P') + '&background=0a1128&color=c5a059&size=150';
+      } else { n.photo = ''; if (!n.status) n.status = 'พร้อมใช้งาน'; }
+      seen[n.id] = 1; out.push(n); changed = true;
+    }
+  });
+  items.forEach(function (it) {
+    if (!it || seen[it.id]) return;
+    if (last[it.id] && rows.length) { changed = true; return; } // ถูกลบแถวใน Google Sheet
+    out.push(it); // รายการใหม่จากแอป
+  });
+  if (spec.key === 'personnel') out.sort(function (a, b) { var d = rankOrder_(a.rank) - rankOrder_(b.rank); return d || (str_(a.firstName) + str_(a.lastName)).localeCompare(str_(b.firstName) + str_(b.lastName)); });
+  writeRows_(spec, info, out);
+  return { items: out, ids: out.map(function (x) { return x.id; }), changed: changed };
+}
+function exportSheets_(db) {
+  EXPORT_SPECS.forEach(function (spec) {
+    try {
+      var list = Array.isArray(db[spec.key]) ? db[spec.key] : [];
+      if (spec.prep) list = spec.prep(list);
+      var info = ensureSheet_(spec, false); writeRows_(spec, info, list);
+    } catch (e) { }
+  });
+}
+
+/* ---------- v3: เวลาแก้ไขของแต่ละรายการ (db.editLog จากแอป) ---------- */
+// editLog = { s: { ส่วน: { t } }, r: { 'ส่วน:รหัส': t }, d: { 'ส่วน:รหัส': เครื่อง }, x: { 'ส่วน:รหัส': เวลาที่ลบ } }
+function parseLog_(v) {
+  if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+  var o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  var ok = function (x) { return x && typeof x === 'object' && !Array.isArray(x); };
+  return { s: ok(o.s) ? o.s : {}, r: ok(o.r) ? o.r : {}, d: ok(o.d) ? o.d : {}, x: ok(o.x) ? o.x : {} };
+}
+function mergeLog_(A, B) { // ใช้เวลาใหม่สุดของแต่ละส่วน / รายการ
+  var out = { s: {}, r: {}, d: {}, x: {} };
+  [B, A].forEach(function (L) {
+    Object.keys(L.s).forEach(function (k) { var a = L.s[k]; if (a && (!out.s[k] || (+a.t || 0) > (+out.s[k].t || 0))) out.s[k] = a; });
+    Object.keys(L.r).forEach(function (k) { if ((+L.r[k] || 0) > (+out.r[k] || 0)) { out.r[k] = +L.r[k]; if (L.d[k]) out.d[k] = L.d[k]; } });
+    Object.keys(L.x).forEach(function (k) { if ((+L.x[k] || 0) > (+out.x[k] || 0)) out.x[k] = +L.x[k]; });
+  });
+  var cut = Date.now() - TOMB_MAX_AGE;
+  Object.keys(out.x).forEach(function (k) { if (out.x[k] < cut) delete out.x[k]; });
+  return out;
+}
+function tsOf_(v) {
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number') return v;
+  var n = Number(v); if (!isNaN(n)) return n;
+  return Date.parse(v) || 0;
+}
+// เวลาแก้ไขล่าสุดของรายการ: เวลาในตัวรายการ (updatedAt / savedAt) หรือเวลาใน editLog ของฝั่งนั้น
+function recTs_(rec, sec, key, L) {
+  var t = 0;
+  if (rec && typeof rec === 'object') t = Math.max(tsOf_(rec.updatedAt), tsOf_(rec.savedAt));
+  return Math.max(t, +L.r[sec + ':' + key] || 0);
+}
+function isIdArr_(v) { return Array.isArray(v) && v.length > 0 && v.every(function (x) { return x && typeof x === 'object' && x.id != null; }); }
+function isDateMap_(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+  var ks = Object.keys(v); return ks.length > 0 && ks.every(function (k) { return DATE_KEY.test(k); });
+}
+// รวมรายการทีละรหัส: มีทั้งสองฝั่ง => ฉบับที่แก้ไขล่าสุด • มีฝั่งเดียว => เก็บไว้ เว้นแต่ถูกลบหลังจากแก้ไขครั้งล่าสุด
+// (ไม่มีข้อมูลเวลาทั้งสองฝั่ง = ใช้ฉบับจากแอปเหมือนเดิม)
+function pick_(sec, key, sv, cv, SL, CL, X) {
+  var hasS = sv !== undefined, hasC = cv !== undefined;
+  var st = hasS ? recTs_(sv, sec, key, SL) : 0, ct = hasC ? recTs_(cv, sec, key, CL) : 0;
+  var v, t;
+  if (hasS && hasC) { if (st > ct) { v = sv; t = st; } else { v = cv; t = ct; } }
+  else if (hasC) { v = cv; t = ct; } else { v = sv; t = st; }
+  var x = +X[sec + ':' + key] || 0;
+  if (x && x >= t) return undefined; // ลบหลังการแก้ไขครั้งล่าสุด
+  return v;
+}
+function mergeArr_(sec, S, C, SL, CL, X) {
+  var smap = {}, cmap = {}, order = [];
+  C.forEach(function (x) { if (x && x.id != null) { var k = String(x.id); if (!(k in cmap)) { cmap[k] = x; order.push(k); } } });
+  S.forEach(function (x) { if (x && x.id != null) { var k = String(x.id); if (!(k in smap)) { smap[k] = x; if (!(k in cmap)) order.push(k); } } });
+  var out = [];
+  order.forEach(function (k) { var v = pick_(sec, k, smap[k], cmap[k], SL, CL, X); if (v !== undefined) out.push(v); });
+  return out;
+}
+function mergeMap_(sec, S, C, SL, CL, X) {
+  var out = {}, keys = {};
+  Object.keys(S).forEach(function (k) { keys[k] = 1; }); Object.keys(C).forEach(function (k) { keys[k] = 1; });
+  Object.keys(keys).forEach(function (k) { var v = pick_(sec, k, S[k], C[k], SL, CL, X); if (v !== undefined) out[k] = v; });
+  return out;
+}
+// เครื่องที่ยังไม่ได้โหลดข้อมูลล่าสุด (stale) => รวมทีละรายการตามเวลาแก้ไข แทนการส่งทั้งก้อนทับ
+function mergeStale_(server, client) {
+  var SL = parseLog_(server.editLog), CL = parseLog_(client.editLog), ML = mergeLog_(CL, SL);
+  var db = {}, keys = {};
+  Object.keys(server).forEach(function (k) { keys[k] = 1; }); Object.keys(client).forEach(function (k) { keys[k] = 1; });
+  Object.keys(keys).forEach(function (k) {
+    if (k === 'editLog') return;
+    var S = server[k], C = client[k];
+    if (!(k in client)) { db[k] = S; return; }
+    if (!(k in server)) { db[k] = C; return; }
+    if (typeof S === 'string') { try { S = JSON.parse(S); } catch (e) { } }
+    if (typeof C === 'string') { try { C = JSON.parse(C); } catch (e) { } }
+    if (Array.isArray(S) && Array.isArray(C) && (isIdArr_(S) || isIdArr_(C)) && (!S.length || isIdArr_(S)) && (!C.length || isIdArr_(C))) { db[k] = mergeArr_(k, S, C, SL, CL, ML.x); return; }
+    if ((isDateMap_(S) || isDateMap_(C)) && (isDateMap_(S) || !Object.keys(S || {}).length) && (isDateMap_(C) || !Object.keys(C || {}).length)) { db[k] = mergeMap_(k, S || {}, C || {}, SL, CL, ML.x); return; }
+    // ส่วนอื่น (ตั้งค่า / แผนภาพ ฯลฯ): ฉบับที่แก้ไขล่าสุดทั้งส่วน
+    var su = S && typeof S === 'object' && !Array.isArray(S) ? tsOf_(S.updatedAt) : 0;
+    var cu = C && typeof C === 'object' && !Array.isArray(C) ? tsOf_(C.updatedAt) : 0;
+    if (su || cu) { db[k] = su > cu ? S : C; return; }
+    var sst = SL.s[k] ? +SL.s[k].t || 0 : 0, cst = CL.s[k] ? +CL.s[k].t || 0 : 0;
+    db[k] = (sst && sst >= cst) ? S : C;
+  });
+  db.editLog = ML;
+  return db;
+}
+// เก็บเวลาแก้ไขเฉพาะรายการที่ยังอยู่ (ล่าสุดไม่เกิน LOG_MAX_REC) + เครื่องหมายลบไม่เกิน TOMB_MAX — กันข้อมูลโตไม่จำกัด
+var LOG_MAX_REC = 1500, TOMB_MAX = 1500;
+function pruneLog_(db) {
+  if (!db.editLog) return;
+  var L = parseLog_(db.editLog), cache = {};
+  var has = function (sec, key) {
+    if (!(sec in cache)) {
+      var v = db[sec], m = null;
+      if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+      if (Array.isArray(v)) { m = {}; v.forEach(function (x) { if (x && x.id != null) m[String(x.id)] = 1; }); }
+      else if (isDateMap_(v)) m = v;
+      cache[sec] = m;
+    }
+    return !!cache[sec] && Object.prototype.hasOwnProperty.call(cache[sec], key);
+  };
+  var r = Object.keys(L.r).filter(function (k) { var i = k.indexOf(':'); return i > 0 && has(k.slice(0, i), k.slice(i + 1)); })
+    .sort(function (a, b) { return L.r[b] - L.r[a]; }).slice(0, LOG_MAX_REC);
+  var nr = {}, nd = {}; r.forEach(function (k) { nr[k] = L.r[k]; if (L.d[k]) nd[k] = L.d[k]; });
+  var cut = Date.now() - TOMB_MAX_AGE;
+  var x = Object.keys(L.x).filter(function (k) { return L.x[k] >= cut && !((+nr[k] || 0) > L.x[k]); })
+    .sort(function (a, b) { return L.x[b] - L.x[a]; }).slice(0, TOMB_MAX);
+  var nx = {}; x.forEach(function (k) { nx[k] = L.x[k]; });
+  db.editLog = { s: L.s, r: nr, d: nd, x: nx };
+}
+// ไม่ใช่ stale: ใช้ข้อมูลจากแอป แต่รวมเวลาแก้ไข / เครื่องหมายลบ กับที่เก็บไว้ (กันประวัติหาย)
+function keepLog_(server, client) {
+  if (!server || !client.editLog) return;
+  client.editLog = mergeLog_(parseLog_(client.editLog), parseLog_(server.editLog));
+}
+
+/* ---------- v3: ตารางเวรหนุมานที่จัดระเบียบแล้ว (ทีมละ 1 เวรต่อวัน ใช้รายการที่บันทึกล่าสุด) — ตรงกับ dhList() ในแอป ---------- */
+function dhStamp_(d) {
+  var u = +d.updatedAt; if (u) return u;
+  var m = String(d.id || '').match(/\d{13}/g);
+  return m ? Math.max.apply(null, m.map(Number)) : 0;
+}
+function addDay_(iso, n) {
+  var p = String(iso).split('-').map(Number); var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
+  var z = function (x) { return (x < 10 ? '0' : '') + x; };
+  return d.getUTCFullYear() + '-' + z(d.getUTCMonth() + 1) + '-' + z(d.getUTCDate());
+}
+function resolveDuty_(list) {
+  var ST = { High: 0, Low: 1, Rest: 2 };
+  var byTeam = {};
+  (list || []).forEach(function (d) {
+    if (!d || !d.team || !(d.status in ST) || !DATE_KEY.test(String(d.startDate || ''))) return;
+    (byTeam[d.team] = byTeam[d.team] || []).push(d);
+  });
+  var out = [];
+  Object.keys(byTeam).forEach(function (team) {
+    var recs = byTeam[team].slice().sort(function (a, b) { return dhStamp_(b) - dhStamp_(a) || String(b.id).localeCompare(String(a.id)); });
+    var owner = {};
+    recs.forEach(function (d) {
+      var end = DATE_KEY.test(String(d.endDate || '')) && d.endDate >= d.startDate ? d.endDate : d.startDate;
+      for (var iso = d.startDate, n = 0; iso <= end && n < 1100; iso = addDay_(iso, 1), n++) if (!owner[iso]) owner[iso] = d;
+    });
+    var seg = null;
+    Object.keys(owner).sort().forEach(function (iso) {
+      var d = owner[iso];
+      if (seg && seg.src === d && addDay_(seg.endDate, 1) === iso) { seg.endDate = iso; return; }
+      seg = { src: d, id: d.id, team: d.team, status: d.status, startDate: iso, endDate: iso, note: d.note || '' };
+      out.push(seg);
+    });
+  });
+  out.sort(function (a, b) { return String(a.startDate).localeCompare(String(b.startDate)) || ST[a.status] - ST[b.status] || String(a.team).localeCompare(String(b.team)); });
+  return out.map(function (s) { return { id: s.id, team: s.team, status: s.status, startDate: s.startDate, endDate: s.endDate, note: s.note }; });
+}
+
+function getAll_() {
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var st = readStore_(); var db = st.db;
+    if (!db) {
+      // ยังไม่มีฐานข้อมูลหลัก: ถ้ามีข้อมูลกำลังพลในชีต ให้ส่งกลับไปให้แอปรวม
+      return { ok: true, empty: true, rev: 0, data: null, gsVer: GS_VER };
+    }
+    var meta = st.meta; var changed = false;
+    [PERSONNEL_SPEC, VEHICLE_SPEC].forEach(function (spec) {
+      var r = mergeSheet_(spec, Array.isArray(db[spec.key]) ? db[spec.key] : [], meta.sheetIds[spec.key]);
+      db[spec.key] = r.items; meta.sheetIds[spec.key] = r.ids; if (r.changed) changed = true;
+    });
+    if (changed) { meta.rev = (meta.rev || 0) + 1; meta.updatedAt = Date.now(); writeStore_(db, meta); }
+    return { ok: true, rev: meta.rev || 0, data: db, sheetChanged: changed, gsVer: GS_VER };
+  } finally { lock.releaseLock(); }
+}
+
+function syncAll_(req) {
+  var client = req.data; if (!client || typeof client !== 'object') return { ok: false, error: 'no data', gsVer: GS_VER };
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var st = readStore_(); var meta = st.meta; var server = st.db;
+    var baseRev = Number(req.baseRev || 0); var stale = !!server && baseRev < (meta.rev || 0);
+    var db = client;
+    if (stale) db = mergeStale_(server, client); // v3: รวมทีละรายการตามเวลาแก้ไข (เดิม: แอปทับทั้งก้อน + รายการที่ลบฟื้นกลับ)
+    else keepLog_(server, client);
+    var changed = stale;
+    [PERSONNEL_SPEC, VEHICLE_SPEC].forEach(function (spec) {
+      var r = mergeSheet_(spec, Array.isArray(db[spec.key]) ? db[spec.key] : [], meta.sheetIds[spec.key]);
+      db[spec.key] = r.items; meta.sheetIds[spec.key] = r.ids; if (r.changed) changed = true;
+    });
+    try { pruneLog_(db); } catch (e) { }
+    exportSheets_(db);
+    meta.rev = (meta.rev || 0) + 1; meta.updatedAt = Date.now();
+    writeStore_(db, meta);
+    return changed ? { ok: true, rev: meta.rev, changed: true, data: db, gsVer: GS_VER } : { ok: true, rev: meta.rev, changed: false, gsVer: GS_VER };
+  } finally { lock.releaseLock(); }
+}
