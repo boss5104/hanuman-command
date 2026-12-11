@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.42.1: รายการที่ผู้ดูแลลบจะไม่กลับมาอีก — เครื่องหมายลบเก็บถาวร ไม่มีวันหมดอายุ (ข้อมูลจริงไม่ถูกลบอัตโนมัติ ลบเฉพาะเมื่อผู้ดูแลกดลบ) • ต้องอัปเดตโค้ด Apps Script เป็น v4: ตั้งค่า › คัดลอกโค้ด Apps Script ล่าสุด">
-    <meta name="app-version" content="2.42.1">
+    <meta name="app-update-note" content="อัปเดต v2.43.0: เช็คยอดกำลังพล — แตะยอด &quot;คงเหลือ&quot; (ช่องสรุป / ตารางแยกทีม / การ์ดทีม / เวร High + Low / หน้าแรก) เพื่อดูแบบเร็วว่าเหลือใครบ้าง เลือกดูทั้งหมด / เวร H+L / รายทีม และคัดลอกรายชื่อส่ง LINE ได้">
+    <meta name="app-version" content="2.43.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1990,6 +1990,49 @@
             .dh-side { top: 4px; left: 2px; gap: 1px; }
             .dh-side i { width: 12px; height: 12px; border-radius: 3px; font-size: 8px; line-height: 12px; }
         }
+    </style>
+    <style id="v43Styles">
+        /* v2.43.0: ยอดคงเหลือ → กดดูรายชื่อแบบเร็ว */
+        .rs-tile-act { display: block; width: 100%; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+        .rs-tile-act:hover { border-color: #059669; box-shadow: 0 6px 16px -10px rgba(5,150,105,.6); }
+        .rs-tile-hint { margin-top: 3px; font-size: 10.5px; font-weight: 600; color: #059669; }
+        .rs-rm-num { min-width: 30px; padding: 1px 8px; border-radius: 8px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857; font-weight: 700; }
+        .rs-rm-num:hover { background: #059669; border-color: #059669; color: #fff; }
+        .rsr-v-act { display: flex; align-items: baseline; gap: 6px; text-align: left; cursor: pointer; }
+        .rsr-v-act i { font-size: 12px; color: #059669; align-self: center; }
+        .rsr-v-act:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+        .rsr-num-act { padding: 2px 8px; border-radius: 8px; border: 1px solid #a7f3d0; background: #ecfdf5; cursor: pointer; }
+        .rsr-num-act:hover { border-color: #059669; }
+        .rsrm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 14px; background: #ecfdf5; border: 1px solid #a7f3d0; }
+        .rsrm-d { font-size: 12px; color: #475569; font-weight: 600; }
+        .rsrm-v { font: 700 30px/1.15 'Prompt', sans-serif; color: #047857; }
+        .rsrm-v span { font-size: 14px; font-weight: 500; color: #64748b; }
+        .rsrm-f { font-size: 11.5px; color: #64748b; }
+        .rsrm-copy { padding: 7px 12px; border-radius: 10px; background: #0a1128; color: #e6c25b; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+        .rsrm-seg { display: flex; flex-wrap: wrap; margin: 10px 0 4px; }
+        .rsrm-seg button { padding: 5px 11px; font-size: 12.5px; }
+        .rsrm-sec { margin-top: 10px; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; }
+        .rsrm-h { display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: #0a1128; color: #fff; font-size: 13.5px; }
+        .rsrm-h > b { color: #e6c25b; }
+        .rsrm-c { margin-left: auto; font-size: 12px; color: #cbd5e1; white-space: nowrap; } .rsrm-c b { font-size: 15px; color: #6ee7b7; }
+        .rsrm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin: 0; padding: 4px 6px; list-style: none; }
+        .rsrm-list li { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px dashed #eef0f4; font-size: 13.5px; color: #0a1128; }
+        .rsrm-list .n { width: 22px; height: 22px; flex: none; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+        .rsrm-list .nm { flex: 1; min-width: 0; }
+        .rsrm-list small { color: #64748b; }
+        .rsrm-list .tel { width: 28px; height: 28px; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #059669; border: 1px solid #a7f3d0; font-size: 12px; }
+        .rsrm-list .tel:hover { background: #059669; color: #fff; }
+        .rsrm-out { padding: 6px 12px 8px; font-size: 11.5px; color: #64748b; background: #f8fafc; border-top: 1px solid #eef0f4; line-height: 1.9; }
+        .rsrm-out span { display: inline-block; margin-right: 8px; }
+        .rsrm-out em { font-style: normal; padding: 0 6px; border-radius: 999px; font-size: 10.5px; }
+        .rsrm-out em.lv { background: #fff1f2; color: #be123c; } .rsrm-out em.dt { background: #eef2ff; color: #4338ca; }
+        .rsrm-none { padding: 10px 12px; font-size: 13px; color: #94a3b8; text-align: center; }
+        body.theme-dark .rsrm-top { background: rgba(5,150,105,.12); border-color: #065f46; }
+        body.theme-dark .rsrm-sec { border-color: #334155; }
+        body.theme-dark .rsrm-list li { color: #e2e8f0; border-color: #334155; }
+        body.theme-dark .rsrm-out { background: #0f172a; border-color: #334155; color: #94a3b8; }
+        body.theme-dark .rs-rm-num, body.theme-dark .rsr-num-act { background: rgba(5,150,105,.15); border-color: #065f46; color: #6ee7b7; }
+        @media (max-width: 639px) { .rsrm-list { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -15268,7 +15311,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.42.1';
+        const APP_VERSION = '2.43.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -19493,7 +19536,7 @@ ${st.leader2Name}
                 const M = DH_META[r.st];
                 return `<button type="button" onclick="rsOpenTeam('${r.t.key}', '${date}')" class="rsr-row" title="แตะเพื่อจัดการรายชื่อ${escHtml(r.t.label)}">
                     ${dhChipHtml(r.st, `${M.label} <b>ทีม ${escHtml(r.t.key)}</b>`)}
-                    <span class="rsr-num">เหลือ <b>${r.t.remain}</b>/${r.t.total}</span>
+                    <span class="rsr-num rsr-num-act" role="button" onclick="event.stopPropagation(); rsRemainOpen('${date}', '${r.t.key}')" title="แตะเพื่อดูว่าเหลือใครบ้าง">เหลือ <b>${r.t.remain}</b>/${r.t.total}</span>
                     <span class="rsr-sub">${r.t.duty.length ? `ติดภารกิจ ${r.t.duty.length}` : ''}${r.t.duty.length && r.t.leave.length ? ' • ' : ''}${r.t.leave.length ? `ลา ${r.t.leave.length}` : ''}${r.t.duty.length || r.t.leave.length ? '' : 'อยู่ครบ'}</span>
                     <i class="fa-solid fa-chevron-right text-[10px] text-gold-500"></i>
                 </button>`;
@@ -19501,7 +19544,7 @@ ${st.leader2Name}
             return `<div class="rsr ${opts.cls || ''}">
                 <div class="rsr-main">
                     <div class="rsr-k"><i class="fa-solid fa-shield-halved mr-1.5"></i>${escHtml(title)}</div>
-                    <div class="rsr-v">${R.remain}<span> / ${R.total} นาย</span></div>
+                    <button type="button" onclick="rsRemainOpen('${date}', 'hl')" class="rsr-v rsr-v-act" title="แตะเพื่อดูว่าเหลือใครบ้าง">${R.remain}<span> / ${R.total} นาย</span><i class="fa-solid fa-list-ul"></i></button>
                     <div class="rsr-bar"><i style="width:${pct}%"></i></div>
                     <div class="rsr-f">เวร High + Low • ติดภารกิจ ${R.duty} • ลา ${R.leave}</div>
                 </div>
@@ -19510,6 +19553,75 @@ ${st.leader2Name}
                     ${R.rest.length ? `<div class="rsr-rest">${dhChipHtml('Rest', 'REST <b>ทีม ' + escHtml(R.rest.join(', ')) + '</b>')}<span>พักเวร — ไม่นับรวม</span></div>` : ''}
                 </div>
             </div>`;
+        }
+        // ---------- v2.43.0: ยอดคงเหลือ → กดดูแบบเร็วว่าเหลือใครบ้าง (หน้าต่างแสดงรายชื่อ เลือกทั้งหมด / เวร High+Low / รายทีม) ----------
+        let rsRmState = { date: '', scope: 'all' };
+        function rsRemainOpen(date, scope) {
+            if (window.event && typeof window.event.stopPropagation === 'function') window.event.stopPropagation();
+            rsRmState = { date: isIsoDate(date) ? date : todayIso(), scope: scope || 'all' };
+            openModal('ยอดคงเหลือ — เหลือใครบ้าง', '<div id="rsRmBody"></div>', { type: 'rsRemain' });
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+            const cb = document.querySelector('#modalFooter > button'); if (cb) cb.textContent = 'ปิด';
+            rsRemainRender();
+        }
+        function rsRemainSet(scope) { rsRmState.scope = scope; rsRemainRender(); }
+        function rsRemainData() {
+            const { date, scope } = rsRmState;
+            const { groups } = rsGroups();
+            const entries = rsEntriesOn(date);
+            const stOf = (key) => (dhRecsOn(date).find(d => d.team === key) || {}).status || '';
+            let list;
+            if (scope === 'hl') {
+                const on = dhOn(date);
+                list = [];
+                ['High', 'Low'].forEach(s => on[s].forEach(x => { const g = groups.find(gg => gg.key === x.team); if (g && !list.includes(g)) list.push(g); }));
+            } else if (scope === 'all') list = groups;
+            else list = groups.filter(g => g.key === scope);
+            const secs = list.map(g => ({
+                key: g.key, label: g.label, st: stOf(g.key), total: g.members.length,
+                present: g.members.filter(p => !(entries.get(p.id) || []).length),
+                absent: g.members.filter(p => (entries.get(p.id) || []).length).map(p => ({ p, e: entries.get(p.id)[0] }))
+            }));
+            const sum = (f) => secs.reduce((a, s) => a + f(s), 0);
+            return { date, scope, secs, groups, total: sum(s => s.total), remain: sum(s => s.present.length), absent: sum(s => s.absent.length) };
+        }
+        function rsRemainScopeLabel(scope) { return scope === 'all' ? 'ทุกทีม' : scope === 'hl' ? 'เวร High + Low' : rsTeamLabel(scope); }
+        function rsRemainRender() {
+            const box = document.getElementById('rsRmBody');
+            if (!box) return;
+            const D = rsRemainData();
+            const chip = (k, l) => `<button type="button" onclick="rsRemainSet('${k}')" class="${D.scope === k ? 'on' : ''}">${l}</button>`;
+            const hasHL = dhOn(D.date).High.length + dhOn(D.date).Low.length > 0;
+            const stTag = (st) => st ? ' ' + dhChipHtml(st, DH_META[st].label, 'style="padding:0 7px;font-size:10.5px"') : '';
+            const person = (p, i) => {
+                const nick = String(p.nickname || '').trim();
+                const tel = String(p.phone || '').replace(/[^\d+]/g, '');
+                return `<li><span class="n">${i + 1}</span><span class="nm">${escHtml(personFullName(p))}${nick ? ` <small>(${escHtml(nick)})</small>` : ''}</span>${tel ? `<a href="tel:${escHtml(tel)}" class="tel" title="โทร ${escHtml(p.phone)}"><i class="fa-solid fa-phone"></i></a>` : ''}</li>`;
+            };
+            const sec = (s) => `<div class="rsrm-sec">
+                    <div class="rsrm-h"><b>${escHtml(s.label)}</b>${stTag(s.st)}<span class="rsrm-c">เหลือ <b>${s.present.length}</b>/${s.total}</span></div>
+                    ${s.present.length ? `<ol class="rsrm-list">${s.present.map(person).join('')}</ol>` : '<div class="rsrm-none">ไม่มีผู้คงเหลือ</div>'}
+                    ${s.absent.length ? `<div class="rsrm-out"><i class="fa-solid fa-user-minus mr-1"></i>ไม่อยู่ ${s.absent.length} นาย: ${s.absent.map(x => `<span>${escHtml(String(x.p.nickname || '').trim() || personFullName(x.p))} <em class="${x.e.cat === 'leave' ? 'lv' : 'dt'}">${escHtml(x.e.label)}</em></span>`).join('')}</div>` : ''}
+                </div>`;
+            box.innerHTML = `<div class="rsrm">
+                <div class="rsrm-top">
+                    <div><div class="rsrm-d"><i class="fa-regular fa-calendar mr-1"></i>${escHtml(formatThaiDateFullYear(D.date))}</div>
+                        <div class="rsrm-v">${D.remain}<span> / ${D.total} นาย</span></div>
+                        <div class="rsrm-f">${escHtml(rsRemainScopeLabel(D.scope))} • ไม่อยู่ ${D.absent} นาย (ลา / ติดภารกิจ)</div></div>
+                    <button type="button" onclick="rsRemainCopy()" class="rsrm-copy"><i class="fa-regular fa-copy mr-1"></i>คัดลอกรายชื่อ</button>
+                </div>
+                <div class="rs-seg rsrm-seg">${chip('all', 'ทั้งหมด')}${hasHL ? chip('hl', 'เวร H+L') : ''}${D.groups.map(g => chip(g.key, g.key === 'HQ' ? 'นตร./บก.' : 'ทีม ' + escHtml(g.key))).join('')}</div>
+                ${D.secs.length ? D.secs.map(sec).join('') : '<div class="rsrm-none py-6">ไม่มีทีมอยู่เวร High / Low ในวันนี้</div>'}
+            </div>`;
+        }
+        function rsRemainCopy() {
+            const D = rsRemainData();
+            const L = [`✅ ยอดคงเหลือ ${formatThaiDateFullYear(D.date)} (${rsRemainScopeLabel(D.scope)})`, `คงเหลือ ${D.remain}/${D.total} นาย`];
+            D.secs.forEach(s => {
+                L.push('', `▪️ ${s.label}${s.st ? ` (${s.st})` : ''} เหลือ ${s.present.length}/${s.total}`);
+                s.present.forEach((p, i) => { const n = String(p.nickname || '').trim(); L.push(`${i + 1}. ${personFullName(p)}${n ? ` (${n})` : ''}`); });
+            });
+            copyTextToClipboard(L.join('\n'));
         }
         // v2.40.0: ช่อง "เวร" ในตารางเช็คยอดประจำวัน (High / Low / Rest จากตารางเวรหนุมาน)
         function rsDutyCellHtml(key, date) {
@@ -19553,9 +19665,13 @@ ${st.leader2Name}
         }
         const RS_BTN_GOLD = 'btn-formal-primary px-3.5 py-2 rounded-xl font-bold text-sm';
         const RS_BTN_GHOST = 'px-3.5 py-2 rounded-xl font-semibold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/20';
-        function rsTileHtml(label, val, color, unit = 'นาย', sub = '') {
-            return `<div class="rs-tile"><div class="l">${label}</div><div class="v" style="color:${color}">${val} <span class="u">${unit}</span></div>${sub ? `<div class="text-[11px] text-gray-500 mt-0.5">${sub}</div>` : ''}</div>`;
+        function rsTileHtml(label, val, color, unit = 'นาย', sub = '', act = '') {
+            const inner = `<div class="l">${label}</div><div class="v" style="color:${color}">${val} <span class="u">${unit}</span></div>${sub ? `<div class="text-[11px] text-gray-500 mt-0.5">${sub}</div>` : ''}`;
+            // v2.43.0: ช่องที่กดได้ (เช่น คงเหลือ → ดูรายชื่อ)
+            return act ? `<button type="button" onclick="${act}" class="rs-tile rs-tile-act" title="แตะเพื่อดูรายชื่อ">${inner}<div class="rs-tile-hint"><i class="fa-solid fa-list-ul mr-1"></i>ดูรายชื่อ</div></button>` : `<div class="rs-tile">${inner}</div>`;
         }
+        // v2.43.0: ตัวเลขคงเหลือที่กดดูรายชื่อได้
+        function rsRmNumHtml(val, date, scope, cls = '') { return `<button type="button" onclick="rsRemainOpen('${date}', '${scope}')" class="rs-rm-num ${cls}" title="แตะเพื่อดูว่าเหลือใครบ้าง">${val}</button>`; }
         function rsPillHtml(cat, text) { const c = RS_CAT[cat] || RS_CAT.other; return `<span class="rs-pill ${c.cls}"><i class="fa-solid ${c.icon} text-[10px]"></i>${escHtml(text)}</span>`; }
         function rsHqToggleHtml() {
             const { hqCount } = rsGroups(false);
@@ -19743,14 +19859,14 @@ ${st.leader2Name}
                     ${rsTileHtml('ยอดกำลังพลทั้งหมด', T.total, '#0a1128')}
                     ${rsTileHtml('ติดภารกิจ / ราชการ', T.duty, RS_CAT.duty.color)}
                     ${rsTileHtml('ลา', T.leave, RS_CAT.leave.color)}
-                    ${rsTileHtml('คงเหลือ', T.remain, '#059669')}
+                    ${rsTileHtml('คงเหลือ', T.remain, '#059669', 'นาย', '', `rsRemainOpen('${today}', 'all')`)}
                 </div>
                 ${rsDutyReadyHtml(T, today, { cls: 'mb-4' })}
                 <div class="glass-card rounded-2xl p-3 sm:p-4 mb-5 overflow-x-auto">
                     <table class="rs-tbl">
                         <thead><tr><th>ทีม</th><th>ยอด</th><th>ติดภารกิจ</th><th>ลา</th><th>คงเหลือ</th></tr></thead>
-                        <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}${rsTeamDhTag(t.key, today)}</td><td>${t.total}</td><td>${t.duty.length}</td><td>${t.leave.length}</td><td class="font-bold text-emerald-700">${t.remain}</td></tr>`).join('')}
-                            <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.remain}</td></tr></tbody>
+                        <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}${rsTeamDhTag(t.key, today)}</td><td>${t.total}</td><td>${t.duty.length}</td><td>${t.leave.length}</td><td class="font-bold text-emerald-700">${rsRmNumHtml(t.remain, today, t.key)}</td></tr>`).join('')}
+                            <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.duty}</td><td>${T.leave}</td><td>${rsRmNumHtml(T.remain, today, 'all')}</td></tr></tbody>
                     </table>
                     <div class="mt-2 flex flex-wrap items-center justify-between gap-2">${rsHqToggleHtml()}<span class="text-[11px] text-gray-500">คำนวณจากข้อมูลการลา ตารางผู้ติดภารกิจ และกำลังพลในตารางภารกิจของวันนี้</span></div>
                 </div>
@@ -19769,7 +19885,9 @@ ${st.leader2Name}
             const R = rsDutyReady(T, today);
             const roll = rsRollLive(today);
             const rt = roll ? rsRollTotals(roll) : null;
-            const stat = (l, v, c) => `<div class="text-center px-2"><div class="text-[11px] text-gray-300">${l}</div><div class="text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></div>`;
+            const stat = (l, v, c, act = '') => act
+                ? `<button type="button" onclick="event.stopPropagation(); ${act}" class="text-center px-2 rounded-xl hover:bg-white/10" title="แตะเพื่อดูว่าเหลือใครบ้าง"><div class="text-[11px] text-gray-300">${l} <i class="fa-solid fa-list-ul text-[9px]"></i></div><div class="text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></button>`
+                : `<div class="text-center px-2"><div class="text-[11px] text-gray-300">${l}</div><div class="text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></div>`;
             const sub = (page, icon, title, desc) => `<button type="button" onclick="event.stopPropagation(); navigate('${page}')" class="nav-btn-card glass-card rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3 w-full">
                     <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid ${icon}"></i></div>
                     <div class="min-w-0 flex-grow"><div class="text-sm sm:text-base font-bold text-navy-900">${title}</div><div class="text-[11px] sm:text-xs text-gray-500 font-body">${desc}</div></div>
@@ -19779,7 +19897,7 @@ ${st.leader2Name}
                 <div onclick="navigate('roster_status')" class="vc-hero cursor-pointer mb-3">
                     <div class="relative z-10 flex flex-col md:flex-row md:items-center gap-4">
                         <div class="flex items-center justify-around md:justify-start md:gap-6 bg-white/5 rounded-2xl py-2 px-2 border border-white/10">
-                            ${stat('ยอดทั้งหมด', T.total, '#ffffff')}${stat('ติดภารกิจ', T.duty, '#a5b4fc')}${stat('ลา', T.leave, '#fda4af')}${stat('คงเหลือ', T.remain, '#6ee7b7')}${R.rows.length ? stat('เวร H+L เหลือ', `${R.remain}<span class="text-xs text-gray-300">/${R.total}</span>`, '#f3d98b') : ''}
+                            ${stat('ยอดทั้งหมด', T.total, '#ffffff')}${stat('ติดภารกิจ', T.duty, '#a5b4fc')}${stat('ลา', T.leave, '#fda4af')}${stat('คงเหลือ', T.remain, '#6ee7b7', `rsRemainOpen('${today}', 'all')`)}${R.rows.length ? stat('เวร H+L เหลือ', `${R.remain}<span class="text-xs text-gray-300">/${R.total}</span>`, '#f3d98b', `rsRemainOpen('${today}', 'hl')`) : ''}
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-grow">
                             ${T.teams.map(t => `<div onclick="event.stopPropagation(); rsOpenTeam('${t.key}', todayIso())" class="rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-2 text-center">
@@ -19875,7 +19993,7 @@ ${st.leader2Name}
                     <div class="grid grid-cols-3 text-center text-xs border-b border-gray-100">
                         <div class="py-2"><div class="text-gray-500">ติดภารกิจ</div><div class="font-bold text-indigo-700 text-base">${t.duty.length}</div></div>
                         <div class="py-2 border-x border-gray-100"><div class="text-gray-500">ลา</div><div class="font-bold text-rose-700 text-base">${t.leave.length}</div></div>
-                        <div class="py-2"><div class="text-gray-500">คงเหลือ</div><div class="font-bold text-emerald-700 text-base">${t.remain}</div></div>
+                        <button type="button" onclick="rsRemainOpen('${date}', '${t.key}')" class="py-2 hover:bg-emerald-50" title="แตะเพื่อดูว่าเหลือใครบ้าง"><div class="text-gray-500">คงเหลือ <i class="fa-solid fa-list-ul text-[10px] text-emerald-600"></i></div><div class="font-bold text-emerald-700 text-base">${t.remain}</div></button>
                     </div>
                     <div class="px-4 py-1 scroll-10">${absent.map(personLine).join('') || '<div class="py-4 text-center text-sm text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>อยู่ครบทุกนาย</div>'}</div>
                 </div>`;
@@ -19906,15 +20024,15 @@ ${st.leader2Name}
                     ${rsTileHtml('ยอดกำลังพลทั้งหมด', T.total, '#0a1128')}
                     ${rsTileHtml('ติดภารกิจ / ราชการ', T.duty, RS_CAT.duty.color)}
                     ${rsTileHtml('ลา', T.leave, RS_CAT.leave.color)}
-                    ${rsTileHtml('คงเหลือ', T.remain, '#059669', 'นาย', T.total ? `คิดเป็น ${Math.round(T.remain * 100 / T.total)}%` : '')}
+                    ${rsTileHtml('คงเหลือ', T.remain, '#059669', 'นาย', T.total ? `คิดเป็น ${Math.round(T.remain * 100 / T.total)}%` : '', `rsRemainOpen('${date}', 'all')`)}
                 </div>
                 ${rsDutyReadyHtml(T, date, { cls: 'mb-4' })}
                 <div class="glass-card rounded-2xl p-3 sm:p-4 mb-4 overflow-x-auto">
                     <div class="text-sm font-bold text-navy-900 mb-2"><i class="fa-solid fa-table-list text-gold-600 mr-1.5"></i>สรุปยอดแยกทีม ประจำวันที่ ${escHtml(formatThaiDateFullYear(date))}</div>
                     <table class="rs-tbl">
                         <thead><tr><th>ทีม</th><th>ยอด</th><th>ติดภารกิจ</th><th>ลา</th><th>คงเหลือ</th></tr></thead>
-                        <tbody>${T.teams.map(t => `<tr class="cursor-pointer hover:bg-amber-50" onclick="rsOpenTeam('${t.key}', '${date}')" title="แตะเพื่อจัดการรายชื่อ${escHtml(t.label)}"><td class="font-bold text-navy-900">${escHtml(t.label)}${rsTeamDhTag(t.key, date)} <i class="fa-solid fa-chevron-right text-[10px] text-gold-500 ml-1"></i></td><td>${t.total}</td><td class="text-indigo-700 font-semibold">${t.duty.length}</td><td class="text-rose-700 font-semibold">${t.leave.length}</td><td class="font-bold text-emerald-700">${t.remain}</td></tr>`).join('')}
-                            <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.remain}</td></tr></tbody>
+                        <tbody>${T.teams.map(t => `<tr class="cursor-pointer hover:bg-amber-50" onclick="rsOpenTeam('${t.key}', '${date}')" title="แตะเพื่อจัดการรายชื่อ${escHtml(t.label)}"><td class="font-bold text-navy-900">${escHtml(t.label)}${rsTeamDhTag(t.key, date)} <i class="fa-solid fa-chevron-right text-[10px] text-gold-500 ml-1"></i></td><td>${t.total}</td><td class="text-indigo-700 font-semibold">${t.duty.length}</td><td class="text-rose-700 font-semibold">${t.leave.length}</td><td class="font-bold text-emerald-700">${rsRmNumHtml(t.remain, date, t.key)}</td></tr>`).join('')}
+                            <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.duty}</td><td>${T.leave}</td><td>${rsRmNumHtml(T.remain, date, 'all')}</td></tr></tbody>
                     </table>
                 </div>
                 <div class="text-xs text-gray-500 mb-2"><i class="fa-solid fa-hand-pointer text-gold-600 mr-1"></i>แตะที่ทีมเพื่อดูรายชื่อ แล้วเลือกว่าใครลา / ติดภารกิจ ตั้งแต่วันไหนถึงวันไหน</div>
@@ -20053,7 +20171,7 @@ ${st.leader2Name}
                     ${rsTileHtml('ยอด' + escHtml(label), T.total, '#0a1128')}
                     ${rsTileHtml('ติดภารกิจ / ราชการ', T.duty.length, RS_CAT.duty.color)}
                     ${rsTileHtml('ลา', T.leave.length, RS_CAT.leave.color)}
-                    ${rsTileHtml('คงเหลือ', T.remain, '#059669', 'นาย', T.total ? `คิดเป็น ${Math.round(T.remain * 100 / T.total)}%` : '')}
+                    ${rsTileHtml('คงเหลือ', T.remain, '#059669', 'นาย', T.total ? `คิดเป็น ${Math.round(T.remain * 100 / T.total)}%` : '', `rsRemainOpen('${tp.date}', '${tp.team}')`)}
                 </div>
                 <div class="grid grid-cols-1 xl:grid-cols-5 gap-4">
                     <div class="xl:col-span-3">
