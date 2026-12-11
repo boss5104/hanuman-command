@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.39.0: รายงานผู้บังคับบัญชา ข้อ 4 – 7 ล็อกไว้กันเผลอแก้ไข (กดปุ่ม “แก้ไข” ก่อนจึงแก้ได้) • หมายเหตุการแก้ไขท้ายหน้าระบุส่วน / รายการที่แก้ไข และแก้ไขจากเครื่องอะไร (ตั้งชื่อเครื่องได้)">
-    <meta name="app-version" content="2.39.0">
+    <meta name="app-update-note" content="อัปเดต v2.40.0: ปฏิทินแสดงทีม + เวร (H / L / R) ขนาดเล็กอ่านง่ายทั้งมือถือและโหมดมืด • แก้ตารางเวรซ้อนกัน (ทีมเดียวมีหลายเวรในวันเดียว) ใช้รายการล่าสุด + ปุ่มจัดระเบียบ • เช็คยอดประจำวันแสดงเวร High / Low / Rest ของแต่ละทีม • แก้ข้อมูลที่เพิ่งบันทึก (เช่น เบอร์โทร) หายเมื่อซิงค์ Google Sheet และเลข 0 หน้าเบอร์โทรหาย">
+    <meta name="app-version" content="2.40.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1931,6 +1931,46 @@
         body.theme-dark .cmd-lock-btn { background: #1e293b; color: #e2e8f0; }
         body.theme-dark fieldset.cmd-lock:disabled input, body.theme-dark fieldset.cmd-lock:disabled select { background-color: #1e293b !important; color: #e2e8f0; -webkit-text-fill-color: #e2e8f0; }
     </style>
+    <style id="v40Styles">
+        /* v2.40.0: เวรหนุมานในปฏิทิน — แถวละสถานะ [H | ทีม A] สีทึบอ่านง่าย • โหมดมืดตัวอักษรไม่จางหาย */
+        .hcal-foot { width: 100%; }
+        .dh-note { display: flex; flex-wrap: wrap; gap: 2px 3px; opacity: 1; }
+        .dh-note > span { display: inline-flex; align-items: center; gap: 2px; padding: 0 3px 0 0; border: 0; border-radius: 3px; background: var(--bg);
+            font: 600 9.5px/1.35 'Prompt', sans-serif; white-space: nowrap; }
+        .dh-note > span > i { font-style: normal; font-weight: 700; background: var(--s); color: #fff; padding: 0 2px; min-width: 11px; text-align: center; border-radius: 3px 0 0 3px; }
+        .dh-note > span > b { color: var(--c); font-weight: 700; }
+        .dh-note > span span { background: none; border: 0; padding: 0; border-radius: 0; font: inherit; color: inherit; }
+        .dh-note .dhn-l { display: none; } .dh-note .dhn-s { display: inline; }
+        .mcal-cell .dh-note { margin-top: 2px; }
+        .dh-legend { flex-wrap: wrap; justify-content: center; gap: 2px 8px; padding: 2px 10px; }
+        .dhl-it { display: inline-flex; align-items: center; gap: 3px; font-style: normal; }
+        .dh-legend span { background: var(--s); color: #fff; border-color: var(--s); min-width: 14px; font-size: 9.5px; }
+        @media (max-width: 639px) {
+            .hcal-foot { align-items: center; }
+            .dh-note { justify-content: center; gap: 1px 2px; }
+            .dh-note > span { font-size: 8.5px; padding-right: 2px; }
+            .dh-note > span > i { min-width: 9px; padding: 0 1px; }
+            .dhc-row i { display: inline; color: rgba(255,255,255,.85); font-size: 9px; }
+            .dhc-row { gap: 3px; }
+            .dhc-row b { color: #fff; }
+        }
+        /* เวรซ้อนกัน */
+        .dh-conflict { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 14px; padding: 9px 12px; border-radius: 14px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 13px; }
+        .dh-conflict > i { color: #ea580c; }
+        .dh-conflict > span { flex: 1 1 220px; }
+        .dh-conflict button { padding: 5px 12px; border-radius: 10px; background: #0a1128; color: #f3d98b; font-size: 12.5px; font-weight: 600; }
+        .dh-shadow-tag { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: 10.5px; font-weight: 600; }
+        body.theme-dark .dh-conflict { background: rgba(234,88,12,.14); border-color: rgba(251,146,60,.5); color: #fed7aa; }
+        body.theme-dark .dh-shadow-tag { background: rgba(220,38,38,.25); color: #fecaca; }
+        /* โหมดมืด: พื้นป้ายเป็นสีเข้ม ตัวอักษรสว่าง (เดิมตัวอักษรขาวบนพื้นสีอ่อน มองไม่เห็นชื่อทีม) */
+        body.theme-dark :is(.dh-chip, .dhc-row, .dh-note > span).dh-c-h { --c: #fecaca; --bg: rgba(220,38,38,.2); --bd: rgba(248,113,113,.5); }
+        body.theme-dark :is(.dh-chip, .dhc-row, .dh-note > span).dh-c-l { --c: #fde68a; --bg: rgba(245,158,11,.18); --bd: rgba(251,191,36,.5); }
+        body.theme-dark :is(.dh-chip, .dhc-row, .dh-note > span).dh-c-r { --c: #a7f3d0; --bg: rgba(5,150,105,.2); --bd: rgba(52,211,153,.5); }
+        body.theme-dark .dh-chip b, body.theme-dark .dhc-row b { color: #fff; }
+        body.theme-dark .dh-note > span > b { color: var(--c); }
+        body.theme-dark .dha-first:not(.on) { background: #0f172a; }
+        body.theme-dark .dh-legend { color: #cbd5e1; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -2697,6 +2737,8 @@
             if (!db.routineCfg || typeof db.routineCfg !== 'object' || Array.isArray(db.routineCfg)) db.routineCfg = {};
             db.appConfig = parse(db.appConfig, {});
             if (!db.appConfig || typeof db.appConfig !== 'object' || Array.isArray(db.appConfig)) db.appConfig = {};
+            // v2.40.0: เบอร์โทรที่เลข 0 ข้างหน้าหาย (Sheet แปลงเป็นตัวเลข) => เติมคืน
+            db.personnel.forEach(p => { if (p && typeof p === 'object' && p.phone !== undefined && p.phone !== null) p.phone = fixPhoneVal(p.phone); });
             db.editLog = editParseLog(db.editLog); // v2.38.0: เวลาแก้ไขข้อมูลแต่ละส่วน / รายการ
         }
 
@@ -2980,8 +3022,13 @@
                 const a = _editSnap[k], b = snap[k];
                 if (a && a.all === b.all) return;
                 L.s[k] = { t: now, by, dev }; changed = true;
-                if (b.items) { const ai = (a && a.items) || {}; Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) { L.r[k + ':' + id] = now; L.d[k + ':' + id] = dev; } }); }
+                if (b.items) {
+                    const ai = (a && a.items) || {};
+                    Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) { L.r[k + ':' + id] = now; L.d[k + ':' + id] = dev; pendMark(k, id, now, false); } });
+                    Object.keys(ai).forEach(id => { if (!(id in b.items)) pendMark(k, id, now, true); }); // v2.40.0: รายการที่ลบในเครื่อง
+                }
             });
+            pendFlush();
             Object.keys(_editSnap).forEach(k => { if (!snap[k]) { L.s[k] = { t: now, by, dev }; changed = true; } }); // ทั้งส่วนถูกลบ
             if (changed) editLogPrune(L);
             _editSnap = snap;
@@ -3006,6 +3053,92 @@
             Object.keys(A.s).forEach(k => { const a = A.s[k]; if (a && (!out.s[k] || (+a.t || 0) > (+out.s[k].t || 0))) out.s[k] = a; });
             Object.keys(A.r).forEach(k => { if ((+A.r[k] || 0) > (+out.r[k] || 0)) { out.r[k] = A.r[k]; if (A.d[k]) out.d[k] = A.d[k]; else delete out.d[k]; } });
             return out;
+        }
+
+        // ---------- v2.40.0: รายการที่แก้ไขในเครื่องแต่ Sheet ยังไม่ยืนยัน — กันข้อมูลที่เพิ่งบันทึก (เช่น เบอร์โทร) ถูกข้อมูลจาก Sheet ทับหาย ----------
+        // localStorage.hanuman_pend = { 'ส่วน:รหัส': { t: เวลาแก้ไข, del: ลบในเครื่อง, n: จำนวนรอบที่ Sheet ส่งฉบับเก่ากลับมา } }
+        // - editTrack() บันทึกรายการที่เปลี่ยน • ส่งขึ้น Sheet สำเร็จ (ไม่มีข้อมูลใหม่จากเครื่องอื่น) = ยืนยันแล้ว (pendConfirm)
+        // - applyRemoteDB(): Sheet ส่งฉบับเก่ามา และไม่มีเครื่องอื่นแก้รายการนั้นหลังจากนี้ => ใช้ฉบับในเครื่องแล้วส่งขึ้นใหม่ (pendApply)
+        const PEND_SECS = ['personnel', 'missions', 'vehicles', 'dutyHanuman', 'dutyW5', 'dutyBusy', 'missionBills'];
+        const PEND_MAX_TRY = 4, PEND_MAX_AGE = 7 * 86400000;
+        const PEND_SKIP_FIELDS = ['photo', 'imageData', 'imageName', 'files', 'gcal', 'analysis'];
+        let _pend = null, _pendDirty = false, pendWarned = false;
+        function pendLoad() {
+            if (_pend) return _pend;
+            try { _pend = JSON.parse(localStorage.getItem('hanuman_pend') || '{}') || {}; } catch (e) { _pend = {}; }
+            if (typeof _pend !== 'object' || Array.isArray(_pend)) _pend = {};
+            return _pend;
+        }
+        function pendFlush() {
+            if (!_pendDirty) return;
+            _pendDirty = false;
+            try { const P = pendLoad(); if (Object.keys(P).length) localStorage.setItem('hanuman_pend', JSON.stringify(P)); else localStorage.removeItem('hanuman_pend'); } catch (e) {}
+        }
+        function pendMark(k, id, t, del) {
+            if (!PEND_SECS.includes(k)) return;
+            pendLoad()[k + ':' + id] = del ? { t, del: 1 } : { t };
+            _pendDirty = true;
+        }
+        // ส่งขึ้น Sheet สำเร็จ => รายการที่แก้ไขก่อนเวลาส่งถือว่ายืนยันแล้ว
+        function pendConfirm(sentAt) {
+            const P = pendLoad();
+            Object.keys(P).forEach(key => { if ((+P[key].t || 0) <= sentAt) { delete P[key]; _pendDirty = true; } });
+            pendFlush();
+        }
+        function pendNorm(v) {
+            if (v === undefined || v === null) return '';
+            if (typeof v === 'object') { try { return JSON.stringify(v); } catch (e) { return ''; } }
+            return String(v).trim();
+        }
+        // ช่องที่ฉบับใน Sheet ไม่ตรงกับในเครื่อง (ไม่นับรูป / ไฟล์ที่ Sheet เก็บแยก)
+        function pendDiffFields(loc, rem) {
+            return Object.keys(loc).filter(f => !PEND_SKIP_FIELDS.includes(f) && pendNorm(loc[f]) !== pendNorm(rem ? rem[f] : undefined));
+        }
+        function pendApply(R) {
+            const P = pendLoad(), keys = Object.keys(P);
+            const res = { localWins: false, stuck: [] };
+            if (!keys.length) return res;
+            const RL = editParseLog(R.editLog), now = Date.now();
+            keys.forEach(key => {
+                const e = P[key], i = key.indexOf(':'), k = key.slice(0, i), id = key.slice(i + 1);
+                const drop = () => { delete P[key]; _pendDirty = true; };
+                if (!PEND_SECS.includes(k) || !(+e.t) || now - e.t > PEND_MAX_AGE) return drop();
+                if (typeof R[k] === 'string') { try { R[k] = JSON.parse(R[k]); } catch (x) {} }
+                if (!Array.isArray(R[k])) return; // Sheet ไม่ได้ส่งส่วนนี้มา — รอรอบถัดไป
+                if ((+RL.r[key] || 0) > e.t) return drop(); // เครื่องอื่นแก้รายการนี้ทีหลัง => ใช้ฉบับใน Sheet
+                const rArr = R[k], ri = rArr.findIndex(x => x && String(x.id) === id), rem = ri >= 0 ? rArr[ri] : null;
+                const loc = (Array.isArray(db[k]) ? db[k] : []).find(x => x && String(x.id) === id) || null;
+                let diff = [];
+                if (e.del) {
+                    if (!rem) return drop();
+                    if (loc) return drop(); // กลับมามีในเครื่องแล้ว
+                    rArr.splice(ri, 1);
+                } else {
+                    if (!loc) return drop();
+                    diff = pendDiffFields(loc, rem);
+                    if (rem && !diff.length) return drop(); // Sheet มีฉบับเดียวกันแล้ว
+                    if (rem) rArr[ri] = Object.assign({}, rem, loc); else rArr.push(loc);
+                }
+                res.localWins = true;
+                e.n = (+e.n || 0) + 1; _pendDirty = true;
+                if (e.n >= PEND_MAX_TRY) { res.stuck.push({ k, id, diff, rec: loc }); drop(); }
+            });
+            pendFlush();
+            return res;
+        }
+        function pendWarnStuck(stuck, missingCols) {
+            if (pendWarned || (!stuck.length && !missingCols.length)) return;
+            pendWarned = true;
+            const fields = Array.from(new Set(stuck.flatMap(x => x.diff).concat(missingCols)));
+            const recs = stuck.map(x => x.k === 'personnel' && x.rec ? personFullName(x.rec) : (EDIT_SEC_LABEL[x.k] || x.k)).filter(Boolean);
+            setTimeout(() => showStatusPopup('Google Sheet ไม่ได้เก็บข้อมูลบางช่อง',
+                `${fields.length ? 'ช่อง: ' + fields.join(', ') + ' — ' : ''}${recs.length ? 'รายการ: ' + Array.from(new Set(recs)).slice(0, 4).join(', ') + ' — ' : ''}ข้อมูลยังเก็บอยู่ในเครื่องนี้ กรุณาตรวจสอบว่าแท็บใน Google Sheet มีหัวคอลัมน์ชื่อเดียวกัน`, 'delete', 9000), 400);
+        }
+        // เบอร์โทรที่ Sheet แปลงเป็นตัวเลข (เลข 0 ข้างหน้าหาย) => เติม 0 คืน
+        function fixPhoneVal(v) {
+            if (v === undefined || v === null) return v;
+            const s = String(v).trim();
+            return /^[1-9]\d{7,8}$/.test(s) ? '0' + s : s;
         }
 
         const EDIT_SEC_LABEL = {
@@ -3171,8 +3304,21 @@
             if (btn) btn.title = (el.textContent || '').trim() + ' — กดเพื่อรีเฟรชข้อมูลล่าสุดจาก Google Sheet';
         }
 
+        // v2.40.0: ช่องข้อมูลกำลังพลที่ Sheet ไม่ส่งมาเลยสักรายการ (ไม่มีหัวคอลัมน์) แต่ในเครื่องมีข้อมูล — ใช้แจ้งเตือน
+        //          (เรียกก่อนแทนที่ db — เทียบกับข้อมูลดิบจาก Sheet ที่บันทึกไว้ใน _sheetRawKeys)
+        let _sheetRawKeys = null;
+        function sheetMissingPersonnelCols() {
+            const keys = _sheetRawKeys; _sheetRawKeys = null;
+            if (!keys) return [];
+            const watch = ['phone', 'nickname', 'position', 'team', 'note', 'rank', 'lastName'];
+            return watch.filter(f => !keys.has(f) && (db.personnel || []).some(p => p && p[f] !== undefined && pendNorm(p[f]) !== ''));
+        }
         // เติมรูป/ข้อมูลที่ Sheet ไม่ได้เก็บ จากข้อมูลในเครื่อง แล้วนำมาใช้งาน
         function applyRemoteDB(remoteData) {
+            try {
+                const rp0 = Array.isArray(remoteData.personnel) ? remoteData.personnel : [];
+                _sheetRawKeys = rp0.length ? new Set(rp0.flatMap(x => x && typeof x === 'object' ? Object.keys(x) : [])) : null;
+            } catch (e) { _sheetRawKeys = null; }
             if (remoteData.personnel && Array.isArray(remoteData.personnel)) {
                 remoteData.personnel.forEach(rp => {
                     const localP = db.personnel ? db.personnel.find(lp => lp.id === rp.id) : null;
@@ -3184,6 +3330,9 @@
                         rp.photo = `https://ui-avatars.com/api/?name=${encodeURIComponent(rp.firstName || 'P')}&background=0a1128&color=c5a059&size=150`;
                     }
                     if (!rp.category) rp.category = getRankOrder(rp.rank) <= 8.5 ? 'officer' : 'trooper';
+                    // v2.40.0: Sheet ไม่มีคอลัมน์ของช่องนี้ (ไม่ได้ส่งมาเลย) => คงค่าในเครื่องไว้ ไม่ให้หาย
+                    if (localP) Object.keys(localP).forEach(f => { if (rp[f] === undefined && localP[f] !== undefined && localP[f] !== '') rp[f] = localP[f]; });
+                    if (rp.phone !== undefined) rp.phone = fixPhoneVal(rp.phone);
                 });
             }
             if (remoteData.missions && Array.isArray(remoteData.missions)) {
@@ -3236,11 +3385,16 @@
             const vpMerge = mergeLeaves(db.vehicleProfiles, remoteData.vehicleProfiles);
             remoteData.vehicleProfiles = vpMerge.list;
             // v2.38.0: เวลาแก้ไขข้อมูล — รวมทีละส่วน / ทีละรายการ ใช้เวลาใหม่สุด (Sheet ไม่มีข้อมูลนี้ = ใช้ของในเครื่อง)
+            // v2.40.0: รายการที่แก้ไขในเครื่องแต่ Sheet ยังส่งฉบับเก่ามา => คงฉบับในเครื่องแล้วส่งขึ้นใหม่
+            let pendMerge = { localWins: false, stuck: [] };
+            try { pendMerge = pendApply(remoteData); } catch (e) { console.warn('pend merge', e); }
+            const missingCols = sheetMissingPersonnelCols(remoteData.personnel);
             remoteData.editLog = mergeEditLog(db.editLog, remoteData.editLog);
             db = remoteData;
             ensureOrgHierarchy();
             ensureExtraCollections();
-            if (cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins || tmrMerge.localWins || ohMerge.localWins || rpjMerge.localWins || rpjCfgMerge.localWins || vrMerge.localWins || vpMerge.localWins) {
+            pendWarnStuck(pendMerge.stuck, missingCols);
+            if (pendMerge.localWins || cmdMerge.localWins || vcMerge.localWins || lvMerge.localWins || rollMerge.localWins || tmrMerge.localWins || ohMerge.localWins || rpjMerge.localWins || rpjCfgMerge.localWins || vrMerge.localWins || vpMerge.localWins) {
                 if (cmdMerge.localWins) { try { cmdRechain(); } catch (e) { console.warn('cmd rechain', e); } }
                 setDirty(true);
                 clearTimeout(syncTimer);
@@ -3328,6 +3482,7 @@
             syncBusy = true; clearTimeout(syncTimer);
             setSyncStatus('saving');
             const sentJson = JSON.stringify(db);
+            const sentAt = Date.now();
             try {
                 const payload = { action: 'syncAll', baseRev: +(localStorage.getItem('hanuman_rev') || 0), data: JSON.parse(sentJson) };
                 let r;
@@ -3344,6 +3499,7 @@
                 if (r.rev != null) localStorage.setItem('hanuman_rev', r.rev);
                 localStorage.setItem('hanuman_last_sync', Date.now());
                 const editedMeanwhile = JSON.stringify(db) !== sentJson;
+                if (!r.changed) pendConfirm(sentAt); // v2.40.0: Sheet รับฉบับที่ส่งไปแล้ว (ไม่มีข้อมูลใหม่จากเครื่องอื่น)
                 if (!editedMeanwhile) setDirty(false);
                 if (r.changed && r.data && !editedMeanwhile) applyRemoteDB(r.data); // รวมข้อมูลที่แก้ใน Google Sheet / จากเครื่องอื่น
                 setSyncStatus(isDirty() ? 'pending' : 'saved');
@@ -3821,8 +3977,79 @@
             Low: { k: 'l', short: 'L', label: 'LOW', th: 'เวรสนับสนุน' },
             Rest: { k: 'r', short: 'R', label: 'REST', th: 'พักเวร' }
         };
+        // ---------- v2.40.0: เวรซ้อนกัน (ทีมเดียวกันมีหลายเวรในวันเดียว เช่น จัดตารางซ้ำ / ข้อมูลเก่าจาก Sheet กลับมา) ----------
+        // ทุกหน้าใช้ dhList() = ตารางที่จัดระเบียบแล้ว: แต่ละทีมแต่ละวันใช้รายการที่บันทึกล่าสุด (updatedAt หรือเวลาในรหัสรายการ)
+        // dhCleanup() เขียนผลกลับลง db.dutyHanuman (ตัด/ลบส่วนที่ถูกแทนที่) — เรียกหลังจัดตารางอัตโนมัติ / แก้ไขเวร / กดปุ่มจัดระเบียบ
+        let _dhCache = { sig: null, list: [], shadow: {} };
+        function dhStamp(d) {
+            const u = +d.updatedAt; if (u) return u;
+            const m = String(d.id || '').match(/\d{13}/g);
+            return m ? Math.max.apply(null, m.map(Number)) : 0;
+        }
+        function dhValid(d) { return !!(d && typeof d === 'object' && d.team && DH_META[d.status] && isIsoDate(d.startDate)); }
+        function dhList() {
+            const arr = Array.isArray(db.dutyHanuman) ? db.dutyHanuman : [];
+            let sig = arr.length + '|';
+            arr.forEach(d => { if (d) sig += `${d.id},${d.team},${d.status},${d.startDate},${d.endDate},${d.updatedAt || ''};`; });
+            if (_dhCache.sig === sig) return _dhCache.list;
+            const byTeam = {}, shadow = {}, out = [];
+            arr.filter(dhValid).forEach(d => { (byTeam[d.team] = byTeam[d.team] || []).push(d); });
+            Object.keys(byTeam).forEach(team => {
+                const recs = byTeam[team].slice().sort((a, b) => dhStamp(b) - dhStamp(a) || String(b.id).localeCompare(String(a.id)));
+                const owner = new Map();
+                recs.forEach(d => {
+                    const end = isIsoDate(d.endDate) && d.endDate >= d.startDate ? d.endDate : d.startDate;
+                    let iso = d.startDate, n = 0, taken = 0;
+                    while (iso <= end && n < 1100) { if (owner.has(iso)) taken++; else owner.set(iso, d); iso = isoAddDays(iso, 1); n++; }
+                    if (taken) shadow[d.id] = taken === n ? 'full' : 'part';
+                });
+                let seg = null;
+                Array.from(owner.keys()).sort().forEach(iso => {
+                    const d = owner.get(iso);
+                    if (seg && seg._src === d && isoAddDays(seg.endDate, 1) === iso) { seg.endDate = iso; return; }
+                    seg = Object.assign({}, d, { startDate: iso, endDate: iso, _src: d });
+                    out.push(seg);
+                });
+            });
+            out.sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)) || DH_ST.indexOf(a.status) - DH_ST.indexOf(b.status) || String(a.team).localeCompare(String(b.team)));
+            _dhCache = { sig, list: out, shadow };
+            return out;
+        }
+        function dhShadow() { dhList(); return _dhCache.shadow; }
+        // เขียนตารางที่จัดระเบียบแล้วกลับลงข้อมูล — คืนจำนวนรายการที่ถูกตัด / ลบ
+        function dhCleanup() {
+            const list = dhList(), sh = _dhCache.shadow, n = Object.keys(sh).length;
+            if (!n) return 0;
+            const raw = Array.isArray(db.dutyHanuman) ? db.dutyHanuman : [];
+            const next = raw.filter(d => !dhValid(d)); // รายการที่ข้อมูลไม่ครบ คงไว้ตามเดิม
+            const used = {};
+            list.forEach(seg => {
+                const src = seg._src;
+                if (!sh[src.id]) { if (!used[src.id]) { used[src.id] = 1; next.push(src); } return; }
+                const k = used[src.id] = (used[src.id] || 0) + 1;
+                const rec = Object.assign({}, src, { startDate: seg.startDate, endDate: seg.endDate, updatedAt: dhStamp(src) });
+                if (k > 1) rec.id = `${src.id}_p${k}`;
+                next.push(rec);
+            });
+            next.sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)) || String(a.team).localeCompare(String(b.team)));
+            db.dutyHanuman = next;
+            return n;
+        }
+        function dhCleanupNow() {
+            const n = dhCleanup();
+            if (n) saveDB();
+            render();
+            showStatusPopup(n ? 'จัดระเบียบตารางเวรแล้ว' : 'ตารางเวรเรียบร้อยดี', n ? `ตัด / ลบเวรที่ซ้อนกัน ${n} รายการ (ใช้รายการที่บันทึกล่าสุด)` : 'ไม่พบเวรที่ซ้อนกัน', 'success', 2600);
+        }
+        function dhConflictBarHtml() {
+            const sh = dhShadow(), n = Object.keys(sh).length;
+            if (!n) return '';
+            return `<div class="dh-conflict"><i class="fa-solid fa-triangle-exclamation"></i>
+                <span class="min-w-0">พบเวรซ้อนกัน <b>${n}</b> รายการ (ทีมเดียวกันมีหลายเวรในวันเดียว) — ตอนนี้แสดงตามรายการที่บันทึกล่าสุด</span>
+                <button type="button" onclick="dhCleanupNow()"><i class="fa-solid fa-broom mr-1"></i>จัดระเบียบ</button></div>`;
+        }
         function dhRecsOn(date) {
-            return (db.dutyHanuman || []).filter(d => d && d.startDate && DH_META[d.status] && date >= d.startDate && date <= (d.endDate || d.startDate))
+            return dhList().filter(d => d && d.startDate && DH_META[d.status] && date >= d.startDate && date <= (d.endDate || d.startDate))
                 .sort((a, b) => DH_ST.indexOf(a.status) - DH_ST.indexOf(b.status) || String(a.team).localeCompare(String(b.team)));
         }
         // { High: [{ team, rec }], Low: [...], Rest: [...] } — ทีมละ 1 สถานะ
@@ -3843,13 +4070,18 @@
             if (dhSortIsTeam()) return dhItemsOn(date).map(x => dhChipHtml(x.status, `${lab(x.status)} <b>ทีม ${escHtml(x.team)}</b>`, tip(x.status))).join('');
             return dhStatusSeq().filter(s => on[s].length).map(s => dhChipHtml(s, `${lab(s)} <b>ทีม ${escHtml(dhTeamsTxt(on[s]))}</b>`, tip(s))).join('');
         }
-        // หมายเหตุเล็ก ๆ ในช่องปฏิทิน: H A • L B • R C
+        // หมายเหตุในช่องปฏิทิน — v2.40.0: แถวละสถานะ [H | ทีม A] [L | ทีม B C] [R | ทีม D] อ่านง่ายทั้งมือถือ / จอใหญ่ / โหมดมืด
+        function dhNoteRowHtml(st, teams) {
+            const M = DH_META[st];
+            const tip = `${st} (${M.th}): ทีม ${teams.join(', ')}`;
+            return `<span class="dh-c-${M.k}" title="${escHtml(tip)}" aria-label="${escHtml(tip)}"><i><span class="dhn-s">${M.short}</span><span class="dhn-l">${M.label}</span></i><b><span class="dhn-l">ทีม </span>${teams.map(escHtml).join(' ')}</b></span>`;
+        }
         function dhCellNoteHtml(date) {
             if (!dhCalNoteOn()) return '';
             const on = dhOn(date);
             const parts = dhSortIsTeam()
-                ? dhItemsOn(date).map(x => `<span class="dh-c-${DH_META[x.status].k}" title="${escHtml(`ทีม ${x.team}: ${x.status} (${DH_META[x.status].th})`)}">${DH_META[x.status].short}<b>${escHtml(x.team)}</b></span>`)
-                : dhStatusSeq().filter(s => on[s].length).map(s => `<span class="dh-c-${DH_META[s].k}" title="${escHtml(`${s} (${DH_META[s].th}): ทีม ${dhTeamsTxt(on[s])}`)}">${DH_META[s].short}<b>${escHtml(on[s].map(x => x.team).join(''))}</b></span>`);
+                ? dhItemsOn(date).map(x => dhNoteRowHtml(x.status, [x.team]))
+                : dhStatusSeq().filter(s => on[s].length).map(s => dhNoteRowHtml(s, on[s].map(x => x.team)));
             return parts.length ? `<span class="dh-note">${parts.join('')}</span>` : '';
         }
         function dhCalNoteOn() { try { return localStorage.getItem('hanuman_cal_dh') !== '0'; } catch (e) { return true; } }
@@ -3861,7 +4093,7 @@
             const on = dhCalNoteOn();
             return `<button type="button" onclick="event.stopPropagation(); dhCalNoteToggle()" class="dh-legend ${on ? '' : 'off'}" title="${on ? 'ซ่อน' : 'แสดง'}เวรหนุมานในปฏิทิน">
                 <i class="fa-solid ${on ? 'fa-eye' : 'fa-eye-slash'}"></i>เวรหนุมาน
-                ${on ? dhStatusSeq().map(s => `<span class="dh-c-${DH_META[s].k}">${DH_META[s].short}</span>${s}`).join(' ') : '(ซ่อนอยู่)'}
+                ${on ? dhStatusSeq().map(s => `<em class="dhl-it"><span class="dh-c-${DH_META[s].k}">${DH_META[s].short}</span>${s}</em>`).join('') : '(ซ่อนอยู่)'}
             </button>`;
         }
 
@@ -3942,10 +4174,10 @@
         }
 
         // ---------- v2.37.0: ประชุมเปลี่ยนเวร = เย็นวันก่อนวันเปลี่ยนเวร (เช่น เปลี่ยนเวรวันพุธ → ประชุมเย็นวันอังคาร) ----------
-        function dhIsMeetDay(iso) { const nx = isoAddDays(iso, 1); return (db.dutyHanuman || []).some(d => d && d.startDate === nx && DH_META[d.status]); }
+        function dhIsMeetDay(iso) { const nx = isoAddDays(iso, 1); return dhList().some(d => d && d.startDate === nx && DH_META[d.status]); }
         // วันประชุมเปลี่ยนเวรครั้งถัดไป (ตั้งแต่วันนี้)
         function dhNextMeet(from) {
-            const ends = (db.dutyHanuman || []).filter(d => d && DH_META[d.status] && d.startDate && (d.endDate || d.startDate) >= from)
+            const ends = dhList().filter(d => d && DH_META[d.status] && d.startDate && (d.endDate || d.startDate) >= from)
                 .map(d => d.endDate || d.startDate).sort();
             return ends.find(e => dhIsMeetDay(e)) || '';
         }
@@ -4003,7 +4235,7 @@
                 const rows = recs.slice().sort(dhCmp()).map(d => {
                     const M = DH_META[d.status];
                     return `<button type="button" onclick="openDutyHanumanModal('${escHtml(d.id)}')" class="dhc-row dh-c-${M.k} ${d.startDate === iso ? 'st' : ''}" title="ทีม ${escHtml(d.team)} : ${d.status} (${M.th}) • ${escHtml(fmtThaiRange(d.startDate, d.endDate))}${d.note ? ' • ' + escHtml(d.note) : ''}">
-                        <i>${M.label}</i><b><span class="hidden sm:inline">ทีม </span>${escHtml(d.team)}</b></button>`;
+                        <i><span class="sm:hidden">${M.short}</span><span class="hidden sm:inline">${M.label}</span></i><b><span class="hidden sm:inline">ทีม </span>${escHtml(d.team)}</b></button>`;
                 }).join('');
                 calendarCells += `<div class="dhc-cell ${iso === today ? 'today' : ''} ${wd === 0 || wd === 6 ? 'we' : ''}">
                     <div class="dhc-num"><b>${day}</b>${change ? '<span class="dhc-chg" title="วันเปลี่ยนเวร (รับเวรใหม่)"><i class="fa-solid fa-arrows-rotate"></i><span class="hidden sm:inline">เปลี่ยนเวร</span></span>' : ''}</div>
@@ -4041,6 +4273,7 @@
             }).join('');
 
             // ----- รายการทั้งหมด (เรียงตามวันที่) -----
+            const dhSh = dhShadow(); // v2.40.0: รายการที่ถูกเวรที่บันทึกทีหลังทับ
             const list = (db.dutyHanuman || []).slice().sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)) || DH_ST.indexOf(a.status) - DH_ST.indexOf(b.status) || String(a.team).localeCompare(String(b.team)));
             const rowsHtml = list.map(item => {
                 const M = DH_META[item.status];
@@ -4048,7 +4281,7 @@
                 return `
                     <tr id="dh-row-${item.id}" class="hover:bg-gray-50 border-b transition ${cur ? 'bg-amber-50/60' : ''}">
                         ${isBulk('dutyHanuman') ? `<td class="m-cb pl-4 py-3 w-8">${bulkCbHtml('dutyHanuman', item.id)}</td>` : ''}
-                        <td class="px-4 py-2.5 font-bold text-navy-900 whitespace-nowrap">ทีม ${escHtml(item.team)}</td>
+                        <td class="px-4 py-2.5 font-bold text-navy-900 whitespace-nowrap">ทีม ${escHtml(item.team)}${dhSh[item.id] ? `<span class="dh-shadow-tag" title="มีเวรอื่นของทีมนี้ที่บันทึกทีหลังทับช่วงวันนี้">${dhSh[item.id] === 'full' ? 'ถูกแทนที่' : 'ซ้อนบางวัน'}</span>` : ''}</td>
                         <td class="px-4 py-2.5 whitespace-nowrap">${M ? dhChipHtml(item.status, `${M.label} <span class="font-normal">${M.th}</span>`) : escHtml(item.status || '-')}</td>
                         <td class="m-line px-4 py-2.5 text-sm whitespace-nowrap" data-m="ตั้งแต่">${escHtml(weekdayShort(item.startDate))} ${formatThaiDateFullYear(item.startDate)}</td>
                         <td class="m-line px-4 py-2.5 text-sm whitespace-nowrap" data-m="ถึง">${escHtml(weekdayShort(item.endDate))} ${formatThaiDateFullYear(item.endDate)}${item.endDate ? `<div class="text-[11px] text-gray-400">ส่งเวร ${escHtml(weekdayShort(isoAddDays(item.endDate, 1)))} ${escHtml(fmtThaiDMY(isoAddDays(item.endDate, 1)))}</div>` : ''}</td>
@@ -4075,6 +4308,7 @@
                         </button>
                     </div>
                 </div>
+                ${dhConflictBarHtml()}
 
                 <div class="dh-now-wrap mb-5">
                     <div class="dh-now-head"><i class="fa-solid fa-shield-halved"></i>เวรวันนี้ • ${escHtml(weekdayShort(today))} ${escHtml(formatThaiDateFullYear(today))}</div>
@@ -4316,7 +4550,7 @@
         // หาว่าทีมนี้ "ต่อจากเวรเดิม" ควรเริ่มขั้นไหน วันที่เท่าไรของขั้นนั้น (null = ไม่พบเวรเดิมก่อนวันเริ่ม)
         function dhaAutoStart(team, startIso, steps) {
             const prevDay = dhaAdd(startIso, -1);
-            const list = db.dutyHanuman.filter(d => d.team === team);
+            const list = dhList().filter(d => d.team === team);
             const at = (iso) => list.find(d => iso >= d.startDate && iso <= d.endDate);
             const last = at(prevDay);
             if (!last) return null;
@@ -4351,7 +4585,7 @@
             const enabled = DHA_TEAMS.filter(t => st.teams[t]?.on);
             enabled.forEach((team, ti) => {
                 const start = dhaResolveTeamStart({ ...st, steps }, team, DHA_TEAMS.indexOf(team));
-                const existing = db.dutyHanuman.filter(d => d.team === team && !(d.endDate < S || d.startDate > E));
+                const existing = dhList().filter(d => d.team === team && !(d.endDate < S || d.startDate > E));
                 const covered = (iso) => !st.overwrite && existing.some(d => iso >= d.startDate && iso <= d.endDate);
                 let i = start.idx, used = start.used, seg = null;
                 const segs = [];
@@ -4630,10 +4864,11 @@
             }
             const stamp = Date.now();
             plan.forEach(p => p.segs.forEach((sg, k) => {
-                db.dutyHanuman.push({ id: `dh_auto_${p.team}_${sg.startDate}_${stamp}_${k}`, team: p.team, status: sg.status, startDate: sg.startDate, endDate: sg.endDate, note: sg.note || '' });
+                db.dutyHanuman.push({ id: `dh_auto_${p.team}_${sg.startDate}_${stamp}_${k}`, team: p.team, status: sg.status, startDate: sg.startDate, endDate: sg.endDate, note: sg.note || '', updatedAt: stamp });
                 created++;
             }));
             db.dutyHanuman.sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)) || String(a.team).localeCompare(String(b.team)));
+            if (st.overwrite) dhCleanup(); // v2.40.0: ลบเวรเก่าที่ยังซ้อนอยู่ในช่วงนี้ (เช่น ข้อมูลเก่าที่กลับมาจาก Sheet)
 
             dhaSaveSettings();
             saveDB();
@@ -8193,7 +8428,7 @@ ${st.leader2Name}
             let dutyHtml = '';
             const tkey = teamKey || (ORG_TEAMS.includes(team) ? team : '');
             if (tkey) {
-                const duty = db.dutyHanuman.find(d => d.team === tkey && todayIso >= d.startDate && todayIso <= d.endDate);
+                const duty = dhList().find(d => d.team === tkey && todayIso >= d.startDate && todayIso <= d.endDate);
                 if (duty) {
                     const cls = duty.status === 'High' ? 'bg-red-100 text-red-700 border-red-200' : (duty.status === 'Low' ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-700 border-emerald-200');
                     dutyHtml = `<span class="px-3 py-1 rounded-full text-xs font-bold border ${cls}"><i class="fa-solid fa-calendar-check mr-1"></i>เวรหนุมานวันนี้: ${escHtml(duty.status)}</span>`;
@@ -12177,12 +12412,15 @@ ${st.leader2Name}
                     status: document.getElementById('f_status').value,
                     startDate: document.getElementById('f_startDate').value,
                     endDate: document.getElementById('f_endDate').value,
-                    note: document.getElementById('f_note').value
+                    note: document.getElementById('f_note').value,
+                    updatedAt: Date.now() // v2.40.0: รายการที่แก้ไขล่าสุดใช้แทนเวรเดิมที่ซ้อนกัน
                 };
+                if (obj.endDate < obj.startDate) { showStatusPopup('วันที่ไม่ถูกต้อง', 'วันสิ้นสุดต้องไม่ก่อนวันเริ่มต้น', 'edit', 2200); return; }
                 if (id) {
                     const idx = db.dutyHanuman.findIndex(x => x.id === id);
-                    db.dutyHanuman[idx] = obj;
+                    if (idx >= 0) db.dutyHanuman[idx] = obj; else db.dutyHanuman.push(obj);
                 } else db.dutyHanuman.push(obj);
+                dhCleanup();
             } else if (type === 'dutyW5') {
                 if (!document.getElementById('f_date').value || !document.getElementById('f_officer').value.trim()) {
                     showStatusPopup('ข้อมูลไม่ครบ', 'กรุณาระบุวันที่และนายตำรวจเวร', 'edit', 2000);
@@ -12256,7 +12494,9 @@ ${st.leader2Name}
             } else if (type === 'personnel') {
                 const fname = document.getElementById('f_fname').value;
                 const rawRank = document.getElementById('f_rank').value.trim();
+                const prevP = id ? db.personnel.find(x => x.id === id) : null;
                 const obj = {
+                    ...(prevP || {}), // v2.40.0: คงช่องข้อมูลอื่นที่ฟอร์มไม่ได้แสดง
                     id: id || 'p_' + Date.now(),
                     photo: document.getElementById('f_photo').value || `https://ui-avatars.com/api/?name=${encodeURIComponent(fname)}&background=0a1128&color=c5a059`,
                     rank: rawRank,
@@ -12264,14 +12504,14 @@ ${st.leader2Name}
                     lastName: document.getElementById('f_lname').value,
                     position: document.getElementById('f_pos').value,
                     nickname: document.getElementById('f_nick').value,
-                    phone: document.getElementById('f_phone').value,
+                    phone: document.getElementById('f_phone').value.trim(),
                     category: document.getElementById('f_cat').value,
                     team: (document.getElementById('f_team').value || '').replace(/^-$/, ''),
                     note: document.getElementById('f_note').value
                 };
                 if (id) {
                     const idx = db.personnel.findIndex(x => x.id === id);
-                    db.personnel[idx] = obj;
+                    if (idx >= 0) db.personnel[idx] = obj; else db.personnel.push(obj);
                 } else db.personnel.push(obj);
             } else if (type === 'pullToTeam') {
                 const { targetTeam } = currentModalContext;
@@ -14932,7 +15172,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.39.0';
+        const APP_VERSION = '2.40.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -19174,6 +19414,11 @@ ${st.leader2Name}
                 </div>
             </div>`;
         }
+        // v2.40.0: ช่อง "เวร" ในตารางเช็คยอดประจำวัน (High / Low / Rest จากตารางเวรหนุมาน)
+        function rsDutyCellHtml(key, date) {
+            const s = (dhRecsOn(date).find(d => d.team === key) || {}).status;
+            return s ? dhChipHtml(s, DH_META[s].label, `title="${escHtml(s + ' (' + DH_META[s].th + ')')}" style="padding:0 7px;font-size:10.5px"`) : '<span class="text-gray-400">-</span>';
+        }
         // ป้ายสถานะเวรต่อท้ายชื่อทีมในตาราง
         function rsTeamDhTag(key, date) {
             const s = (dhRecsOn(date).find(d => d.team === key) || {}).status;
@@ -19828,9 +20073,9 @@ ${st.leader2Name}
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                     <div class="glass-card rounded-2xl p-3 overflow-x-auto">
                         <table class="rs-tbl">
-                            <thead><tr><th>ทีม</th><th>ยอด</th><th>มา</th><th>ติดภารกิจ</th><th>ลา</th><th>อื่น ๆ</th></tr></thead>
-                            <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}</td><td>${t.total}</td><td class="font-bold text-emerald-700">${t.present}</td><td class="text-indigo-700 font-semibold">${t.duty.length}</td><td class="text-rose-700 font-semibold">${t.leave.length}</td><td>${t.other.length}</td></tr>`).join('')}
-                                <tr class="tot"><td>รวมทุกทีม</td><td>${T.total}</td><td>${T.present}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.other}</td></tr></tbody>
+                            <thead><tr><th>ทีม</th><th>เวร</th><th>ยอด</th><th>มา</th><th>ติดภารกิจ</th><th>ลา</th><th>อื่น ๆ</th></tr></thead>
+                            <tbody>${T.teams.map(t => `<tr><td class="font-bold text-navy-900">${escHtml(t.label)}</td><td>${rsDutyCellHtml(t.key, rsDailyDate())}</td><td>${t.total}</td><td class="font-bold text-emerald-700">${t.present}</td><td class="text-indigo-700 font-semibold">${t.duty.length}</td><td class="text-rose-700 font-semibold">${t.leave.length}</td><td>${t.other.length}</td></tr>`).join('')}
+                                <tr class="tot"><td>รวมทุกทีม</td><td></td><td>${T.total}</td><td>${T.present}</td><td>${T.duty}</td><td>${T.leave}</td><td>${T.other}</td></tr></tbody>
                         </table>
                     </div>
                     <div class="glass-card rounded-2xl p-3">
@@ -19956,7 +20201,7 @@ ${st.leader2Name}
                 const t = T.teams.find(x => x.key === g.key);
                 return `<div class="glass-card rounded-2xl overflow-hidden">
                     <div class="px-3 py-2 bg-navy-900 text-white flex items-center justify-between gap-2">
-                        <div class="font-bold text-sm"><i class="fa-solid fa-shield text-gold-400 mr-1.5"></i>${escHtml(g.label)} <span id="rsd-team-cnt-${g.key}" class="ml-1 text-xs font-normal text-gray-300">มา <b class="text-gold-300">${t.present}</b>/${t.total}</span></div>
+                        <div class="font-bold text-sm"><i class="fa-solid fa-shield text-gold-400 mr-1.5"></i>${escHtml(g.label)}${rsTeamDhTag(g.key, date)} <span id="rsd-team-cnt-${g.key}" class="ml-1 text-xs font-normal text-gray-300">มา <b class="text-gold-300">${t.present}</b>/${t.total}</span></div>
                         <div class="flex gap-1.5 text-[11px]">
                             <button type="button" onclick="rsdTeamAll('${g.key}', true)" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20"><i class="fa-solid fa-check-double mr-1"></i>มาทั้งทีม</button>
                             <button type="button" onclick="rsdTeamAll('${g.key}', false)" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20"><i class="fa-solid fa-xmark mr-1"></i>ไม่เลือก</button>
@@ -20824,7 +21069,7 @@ ${st.leader2Name}
         // ทีมที่อยู่ High / Low / Rest ในวันที่ระบุ (จากตารางเวรหนุมาน)
         function rpjTeamsOn(iso) {
             const out = { High: [], Low: [], Rest: [] };
-            (db.dutyHanuman || []).forEach(d => {
+            dhList().forEach(d => {
                 if (!d || !out[d.status] || !d.startDate) return;
                 if (d.startDate <= iso && (d.endDate || d.startDate) >= iso && !out[d.status].includes(d.team)) out[d.status].push(d.team);
             });
