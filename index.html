@@ -3088,7 +3088,8 @@
         function pendNorm(v) {
             if (v === undefined || v === null) return '';
             if (typeof v === 'object') { try { return JSON.stringify(v); } catch (e) { return ''; } }
-            return String(v).trim();
+            const t = String(v).trim();
+            return /^(true|false)$/i.test(t) ? t.toLowerCase() : t;
         }
         // ช่องที่ฉบับใน Sheet ไม่ตรงกับในเครื่อง (ไม่นับรูป / ไฟล์ที่ Sheet เก็บแยก)
         function pendDiffFields(loc, rem) {
@@ -3743,7 +3744,9 @@
 
             if (typeof pzSearchItems === 'function') { try { items.push(...pzSearchItems()); } catch (e) {} }
 
+            const dhHidden = dhShadowSet(), dhShAll = dhShadow();
             db.dutyHanuman.forEach(d => {
+                if (dhHidden.has(d) && dhShAll[d.id] === 'full') return; // v2.40.0: เวรที่ถูกแทนที่ทั้งช่วง ไม่ต้องแสดงในผลค้นหา
                 const startParts = (d.startDate || '').split('-');
                 const m = startParts.length === 3 ? parseInt(startParts[1], 10) - 1 : undefined;
                 const y = startParts.length === 3 ? parseInt(startParts[0], 10) : undefined;
@@ -3980,7 +3983,7 @@
         // ---------- v2.40.0: เวรซ้อนกัน (ทีมเดียวกันมีหลายเวรในวันเดียว เช่น จัดตารางซ้ำ / ข้อมูลเก่าจาก Sheet กลับมา) ----------
         // ทุกหน้าใช้ dhList() = ตารางที่จัดระเบียบแล้ว: แต่ละทีมแต่ละวันใช้รายการที่บันทึกล่าสุด (updatedAt หรือเวลาในรหัสรายการ)
         // dhCleanup() เขียนผลกลับลง db.dutyHanuman (ตัด/ลบส่วนที่ถูกแทนที่) — เรียกหลังจัดตารางอัตโนมัติ / แก้ไขเวร / กดปุ่มจัดระเบียบ
-        let _dhCache = { sig: null, list: [], shadow: {} };
+        let _dhCache = { sig: null, list: [], shadow: {}, shadowSet: new Set() };
         function dhStamp(d) {
             const u = +d.updatedAt; if (u) return u;
             const m = String(d.id || '').match(/\d{13}/g);
@@ -3990,9 +3993,9 @@
         function dhList() {
             const arr = Array.isArray(db.dutyHanuman) ? db.dutyHanuman : [];
             let sig = arr.length + '|';
-            arr.forEach(d => { if (d) sig += `${d.id},${d.team},${d.status},${d.startDate},${d.endDate},${d.updatedAt || ''};`; });
+            arr.forEach(d => { if (d) sig += `${d.id}\u0001${d.team}\u0001${d.status}\u0001${d.startDate}\u0001${d.endDate}\u0001${d.updatedAt || ''}\u0001${d.note || ''}\u0002`; });
             if (_dhCache.sig === sig) return _dhCache.list;
-            const byTeam = {}, shadow = {}, out = [];
+            const byTeam = {}, shadow = {}, shadowSet = new Set(), out = [];
             arr.filter(dhValid).forEach(d => { (byTeam[d.team] = byTeam[d.team] || []).push(d); });
             Object.keys(byTeam).forEach(team => {
                 const recs = byTeam[team].slice().sort((a, b) => dhStamp(b) - dhStamp(a) || String(b.id).localeCompare(String(a.id)));
@@ -4001,7 +4004,7 @@
                     const end = isIsoDate(d.endDate) && d.endDate >= d.startDate ? d.endDate : d.startDate;
                     let iso = d.startDate, n = 0, taken = 0;
                     while (iso <= end && n < 1100) { if (owner.has(iso)) taken++; else owner.set(iso, d); iso = isoAddDays(iso, 1); n++; }
-                    if (taken) shadow[d.id] = taken === n ? 'full' : 'part';
+                    if (taken) { shadow[d.id] = taken === n ? 'full' : 'part'; shadowSet.add(d); }
                 });
                 let seg = null;
                 Array.from(owner.keys()).sort().forEach(iso => {
@@ -4012,13 +4015,22 @@
                 });
             });
             out.sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)) || DH_ST.indexOf(a.status) - DH_ST.indexOf(b.status) || String(a.team).localeCompare(String(b.team)));
-            _dhCache = { sig, list: out, shadow };
+            _dhCache = { sig, list: out, shadow, shadowSet };
             return out;
         }
         function dhShadow() { dhList(); return _dhCache.shadow; }
+        // รายการ (ออบเจ็กต์) ที่ถูกทับ — ใช้ติดป้ายในตาราง (รหัสซ้ำกัน 2 รายการ จะติดป้ายเฉพาะตัวที่ถูกทับ)
+        function dhShadowSet() { dhList(); return _dhCache.shadowSet; }
+        // สถานะของแต่ละทีมในวันที่ระบุ { A: 'High', ... }
+        function dhStatusMap(iso) { const m = {}; dhRecsOn(iso).forEach(d => { if (!m[d.team]) m[d.team] = d.status; }); return m; }
+        // วันเปลี่ยนเวร = มีทีมที่สถานะต่างจากเมื่อวาน (เทียบสถานะจริง ไม่ใช่วันเริ่มของรายการ — รายการที่ถูกตัดแบ่งไม่ทำให้ขึ้นเปลี่ยนเวรผิดวัน)
+        function dhChangeOn(iso) {
+            const a = dhStatusMap(iso), b = dhStatusMap(isoAddDays(iso, -1));
+            return Object.keys(a).some(t => a[t] !== b[t]);
+        }
         // เขียนตารางที่จัดระเบียบแล้วกลับลงข้อมูล — คืนจำนวนรายการที่ถูกตัด / ลบ
         function dhCleanup() {
-            const list = dhList(), sh = _dhCache.shadow, n = Object.keys(sh).length;
+            const list = dhList(), sh = _dhCache.shadow, n = _dhCache.shadowSet.size;
             if (!n) return 0;
             const raw = Array.isArray(db.dutyHanuman) ? db.dutyHanuman : [];
             const next = raw.filter(d => !dhValid(d)); // รายการที่ข้อมูลไม่ครบ คงไว้ตามเดิม
@@ -4042,7 +4054,7 @@
             showStatusPopup(n ? 'จัดระเบียบตารางเวรแล้ว' : 'ตารางเวรเรียบร้อยดี', n ? `ตัด / ลบเวรที่ซ้อนกัน ${n} รายการ (ใช้รายการที่บันทึกล่าสุด)` : 'ไม่พบเวรที่ซ้อนกัน', 'success', 2600);
         }
         function dhConflictBarHtml() {
-            const sh = dhShadow(), n = Object.keys(sh).length;
+            const n = dhShadowSet().size;
             if (!n) return '';
             return `<div class="dh-conflict"><i class="fa-solid fa-triangle-exclamation"></i>
                 <span class="min-w-0">พบเวรซ้อนกัน <b>${n}</b> รายการ (ทีมเดียวกันมีหลายเวรในวันเดียว) — ตอนนี้แสดงตามรายการที่บันทึกล่าสุด</span>
@@ -4174,7 +4186,7 @@
         }
 
         // ---------- v2.37.0: ประชุมเปลี่ยนเวร = เย็นวันก่อนวันเปลี่ยนเวร (เช่น เปลี่ยนเวรวันพุธ → ประชุมเย็นวันอังคาร) ----------
-        function dhIsMeetDay(iso) { const nx = isoAddDays(iso, 1); return dhList().some(d => d && d.startDate === nx && DH_META[d.status]); }
+        function dhIsMeetDay(iso) { return dhChangeOn(isoAddDays(iso, 1)); } // v2.40.0: เย็นวันก่อนวันที่สถานะเวรเปลี่ยน
         // วันประชุมเปลี่ยนเวรครั้งถัดไป (ตั้งแต่วันนี้)
         function dhNextMeet(from) {
             const ends = dhList().filter(d => d && DH_META[d.status] && d.startDate && (d.endDate || d.startDate) >= from)
@@ -4230,7 +4242,7 @@
                 const iso = prefix + pad2(day);
                 const recs = dhRecsOn(iso);
                 const wd = (firstDay + day - 1) % 7;
-                const change = recs.some(d => d.startDate === iso);
+                const change = dhChangeOn(iso);
                 const meetDay = dhIsMeetDay(iso);
                 const rows = recs.slice().sort(dhCmp()).map(d => {
                     const M = DH_META[d.status];
@@ -4273,7 +4285,7 @@
             }).join('');
 
             // ----- รายการทั้งหมด (เรียงตามวันที่) -----
-            const dhSh = dhShadow(); // v2.40.0: รายการที่ถูกเวรที่บันทึกทีหลังทับ
+            const dhSh = dhShadow(), dhShSet = dhShadowSet(); // v2.40.0: รายการที่ถูกเวรที่บันทึกทีหลังทับ
             const list = (db.dutyHanuman || []).slice().sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)) || DH_ST.indexOf(a.status) - DH_ST.indexOf(b.status) || String(a.team).localeCompare(String(b.team)));
             const rowsHtml = list.map(item => {
                 const M = DH_META[item.status];
@@ -4281,7 +4293,7 @@
                 return `
                     <tr id="dh-row-${item.id}" class="hover:bg-gray-50 border-b transition ${cur ? 'bg-amber-50/60' : ''}">
                         ${isBulk('dutyHanuman') ? `<td class="m-cb pl-4 py-3 w-8">${bulkCbHtml('dutyHanuman', item.id)}</td>` : ''}
-                        <td class="px-4 py-2.5 font-bold text-navy-900 whitespace-nowrap">ทีม ${escHtml(item.team)}${dhSh[item.id] ? `<span class="dh-shadow-tag" title="มีเวรอื่นของทีมนี้ที่บันทึกทีหลังทับช่วงวันนี้">${dhSh[item.id] === 'full' ? 'ถูกแทนที่' : 'ซ้อนบางวัน'}</span>` : ''}</td>
+                        <td class="px-4 py-2.5 font-bold text-navy-900 whitespace-nowrap">ทีม ${escHtml(item.team)}${dhShSet.has(item) ? `<span class="dh-shadow-tag" title="มีเวรอื่นของทีมนี้ที่บันทึกทีหลังทับช่วงวันนี้">${dhSh[item.id] === 'full' ? 'ถูกแทนที่' : 'ซ้อนบางวัน'}</span>` : ''}</td>
                         <td class="px-4 py-2.5 whitespace-nowrap">${M ? dhChipHtml(item.status, `${M.label} <span class="font-normal">${M.th}</span>`) : escHtml(item.status || '-')}</td>
                         <td class="m-line px-4 py-2.5 text-sm whitespace-nowrap" data-m="ตั้งแต่">${escHtml(weekdayShort(item.startDate))} ${formatThaiDateFullYear(item.startDate)}</td>
                         <td class="m-line px-4 py-2.5 text-sm whitespace-nowrap" data-m="ถึง">${escHtml(weekdayShort(item.endDate))} ${formatThaiDateFullYear(item.endDate)}${item.endDate ? `<div class="text-[11px] text-gray-400">ส่งเวร ${escHtml(weekdayShort(isoAddDays(item.endDate, 1)))} ${escHtml(fmtThaiDMY(isoAddDays(item.endDate, 1)))}</div>` : ''}</td>
@@ -4857,8 +4869,10 @@
                     if (!teams.has(d.team) || d.endDate < S || d.startDate > E) { next.push(d); return; }
                     removed++;
                     // ตัดเฉพาะส่วนที่อยู่ในช่วงที่จัดใหม่ เก็บส่วนก่อน/หลังไว้
-                    if (d.startDate < S) next.push({ ...d, endDate: dhaAdd(S, -1) });
-                    if (d.endDate > E) next.push({ ...d, id: d.startDate < S ? `${d.id}_s${stamp}` : d.id, startDate: dhaAdd(E, 1) });
+                    // v2.40.0: ส่วนที่ตัดเหลือคงลำดับความใหม่เดิม (updatedAt) — กันส่วนท้ายที่ได้รหัสใหม่กลายเป็น "ล่าสุด" แล้วทับเวรอื่นนอกช่วง
+                    const keep = dhStamp(d);
+                    if (d.startDate < S) next.push({ ...d, endDate: dhaAdd(S, -1), updatedAt: keep });
+                    if (d.endDate > E) next.push({ ...d, id: d.startDate < S ? `${d.id}_s${stamp}` : d.id, startDate: dhaAdd(E, 1), updatedAt: keep });
                 });
                 db.dutyHanuman = next;
             }
