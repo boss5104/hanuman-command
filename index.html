@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.61.0: คลังอาวุธแสดงชื่อรายการครุภัณฑ์จริง (เช่น ปืนเล็กยาวจู่โจม ขนาด 5.56 มม.) • ปุ่มย้อนกลับไปตำแหน่งเดิม • ค้นหาผู้เบิก / เลขประจำอุปกรณ์ ทุกประเภท • เจ้าหน้าที่เข้าสู่ระบบด้วยปุ่มเดียว ไม่ต้องใส่รหัส • ใช้งานลื่นขึ้น">
-    <meta name="app-version" content="2.61.0">
+    <meta name="app-update-note" content="อัปเดต v2.62.0: คลังอาวุธ — การ์ดประเภทกระชับเป็นแถวเดียว ตัวเลข ทั้งหมด / เบิก / คงเหลือ เรียงเป็นคอลัมน์ตรงกันทุกแถว พร้อมแถบสัดส่วนการเบิกบาง ๆ และยอดรวมทั้งสิ้นแนวเดียวกัน">
+    <meta name="app-version" content="2.62.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -3697,6 +3697,47 @@
         .sup-lmore button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #0a1128; font-weight: 600; font-size: 13px; }
         .sup-lmore button:hover { border-color: #c5a059; color: #8a6d2c; }
         body.theme-dark .sup-lmore button { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+    <style id="v62Styles">
+        /* v2.62.0: คลังอาวุธ — การ์ดประเภทเป็นแถวเดียว (ตัวเลขเรียงเป็นคอลัมน์ตรงกันทุกแถว หัวคอลัมน์ด้านบนครั้งเดียว) */
+        .armc-list { gap: 6px; }
+        .armc-list .armc-h { position: relative; flex-wrap: nowrap; gap: 10px; padding: 9px 12px 10px; }
+        .armc-list .bwx-ic { width: 32px; height: 32px; border-radius: 9px; font-size: 14px; }
+        .armc-list .bwx-t b { font-size: 14.5px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+        .armc-list .bwx-t small { font-size: 11.5px; line-height: 1.35; } .armc-pc { color: #b45309; font-weight: 600; }
+        .armc-list .armc-k, .armc-lh .armc-k { order: 0; flex: none; width: auto; padding: 0; display: grid; grid-template-columns: repeat(3, 58px); column-gap: 2px; align-items: center; }
+        .armc-list .armc-k > span:not(.x) { display: block; text-align: right; }
+        .armc-list .armc-k em { display: none; }
+        .armc-list .armc-k b { font-size: 15.5px; }
+        .armc-list .armc-a button { width: 28px; height: 28px; border-color: transparent; background: transparent; }
+        .armc-list .armc-a button:hover:not(:disabled) { border-color: #e2e8f0; }
+        .armc-list .bwx-cv, .armc-cvs { flex: none; width: 14px; text-align: center; }
+        .armc-pb { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #d1fae5; pointer-events: none; }
+        .armc-pb i { display: block; height: 100%; background: #f59e0b; }
+        .armc-lh { display: flex; align-items: center; gap: 10px; padding: 0 13px 4px; font: 600 11px 'Prompt', sans-serif; color: #94a3b8; }
+        .armc-lh > span:first-child { flex: 1; min-width: 0; padding-left: 2px; }
+        .armc-lh .armc-k > span { text-align: right; } .armc-lh .armc-k .o { color: #c2410c; } .armc-lh .armc-k .l { color: #059669; }
+        @media (max-width: 480px) {
+            .armc-list .armc-h { gap: 8px; padding: 8px 10px 9px; } .armc-lh { gap: 8px; padding: 0 11px 4px; }
+            .armc-list .bwx-ic { width: 28px; height: 28px; font-size: 12.5px; border-radius: 8px; }
+            .armc-list .bwx-t b { font-size: 13.5px; }
+            .armc-list .armc-k, .armc-lh .armc-k { grid-template-columns: repeat(3, 44px); }
+            .armc-list .armc-k b { font-size: 14px; }
+            .armc-list .armc-a button { width: 26px; height: 26px; font-size: 11.5px; }
+            .armc-list .arm-selt span { display: none; }
+        }
+        .armc-tr { flex-wrap: nowrap; align-items: center; gap: 10px; margin-top: 8px; padding: 9px 12px; }
+        .armc-tt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .armc-tt b { font: 700 14.5px 'Prompt', sans-serif; color: #0a1128; } .armc-tt small { font-size: 11.5px; color: #64748b; }
+        .armc-tr .armc-k { order: 0; flex: none; display: grid; grid-template-columns: repeat(3, 58px); column-gap: 2px; align-items: center; padding: 0; width: auto; }
+        .armc-tr .armc-k > span:not(.x) { display: block; text-align: right; } .armc-tr .armc-k b { font: 700 15.5px 'Prompt', sans-serif; color: #0a1128; font-variant-numeric: tabular-nums; }
+        .armc-tr .armc-k .o b { color: #b45309; } .armc-tr .armc-k .l b { color: #047857; }
+        @media (max-width: 480px) {
+            .armc-tr { gap: 8px; padding: 8px 10px; } .armc-tr .armc-k { grid-template-columns: repeat(3, 44px); } .armc-tr .armc-k b { font-size: 14px; } .armc-tt b { font-size: 13.5px; }
+            .armc-pc, .armc-pcs { display: none; }
+        }
+        body.theme-dark .armc-tt b, body.theme-dark .armc-tr .armc-k b { color: #f1f5f9; } body.theme-dark .armc-tr .armc-k .o b { color: #fbbf24; } body.theme-dark .armc-tr .armc-k .l b { color: #34d399; } body.theme-dark .armc-tt small { color: #94a3b8; }
+        body.theme-dark .armc-list .armc-a button { background: transparent; border-color: transparent; }
+        body.theme-dark .armc-pb { background: rgba(52,211,153,.22); } body.theme-dark .armc-pc { color: #fbbf24; }
+        body.theme-dark .armc-lh { color: #94a3b8; } body.theme-dark .armc-lh .armc-k .o { color: #fbbf24; } body.theme-dark .armc-lh .armc-k .l { color: #34d399; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -17344,7 +17385,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.61.0';
+        const APP_VERSION = '2.62.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -35260,15 +35301,15 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 return `<section class="armc ${open ? 'open' : ''}" id="arm-sec-${t.id}">
                     <div class="armc-h" role="button" tabindex="0" aria-expanded="${open}" onclick="armToggleOpen('${t.id}')" onkeydown="if(event.key==='Enter'&&event.target===this){event.preventDefault();armToggleOpen('${t.id}')}">
                         <span class="bwx-ic"><i class="fa-solid ${escHtml(t.icon || 'fa-box')}"></i></span>
-                        <span class="bwx-t"><b>${escHtml(t.name)}</b><small>${armNum(s.n)} รายการ${t.note ? ' • ' + escHtml(t.note) : ''}</small></span>
-                        <span class="armc-k"><span><em>ทั้งหมด</em><b>${armNum(s.total)}</b></span><span class="o ${s.out ? '' : 'z'}"><em>เบิก</em><b>${armNum(s.out)}</b></span><span class="l"><em>คงเหลือ</em><b>${armNum(s.left)}</b></span>
-                            <span class="armc-bar" title="เบิกอยู่ ${pct}%"><i style="width:${pct}%"></i></span></span>
+                        <span class="bwx-t"><b>${escHtml(t.name)}</b><small>${armNum(s.n)} รายการ${s.out ? `<span class="armc-pcs"> • </span><span class="armc-pc">เบิก ${pct}%</span>` : ''}${t.note ? ' • ' + escHtml(t.note) : ''}</small></span>
                         <span class="armc-a" onclick="event.stopPropagation()">
                             ${armSel.on && its.length ? `<button type="button" class="arm-selt" onclick="armSelType('${t.id}')" title="เลือก / ยกเลิกทุกรายการในประเภทนี้"><i class="fa-solid fa-check-double"></i><span>${its.every(x => armSel.ids.has(x.id)) ? 'ไม่เลือก' : 'เลือกทั้งประเภท'}</span></button>` : ''}
                             ${armManage ? `<button type="button" onclick="armTypeMove('${t.id}', -1)" ${ti === 0 ? 'disabled' : ''} title="เลื่อนประเภทขึ้น" aria-label="เลื่อนประเภทขึ้น"><i class="fa-solid fa-chevron-up"></i></button><button type="button" onclick="armTypeMove('${t.id}', 1)" ${ti === types.length - 1 ? 'disabled' : ''} title="เลื่อนประเภทลง" aria-label="เลื่อนประเภทลง"><i class="fa-solid fa-chevron-down"></i></button>` : ''}
                             <button type="button" onclick="armEditType('${t.id}')" title="แก้ไขประเภท" aria-label="แก้ไขประเภท ${escHtml(t.name)}"><i class="fa-solid fa-pen"></i></button>
                         </span>
+                        <span class="armc-k"><span><em>ทั้งหมด</em><b>${armNum(s.total)}</b></span><span class="o ${s.out ? '' : 'z'}"><em>เบิก</em><b>${armNum(s.out)}</b></span><span class="l"><em>คงเหลือ</em><b>${armNum(s.left)}</b></span></span>
                         <i class="fa-solid fa-chevron-down bwx-cv" aria-hidden="true"></i>
+                        <span class="armc-pb" title="เบิกอยู่ ${pct}%"><i style="width:${pct}%"></i></span>
                     </div>
                     ${open ? `<div class="armc-b">
                         ${its.length ? `<div class="bwx-tw ${its.length > 12 ? 'scroll-10' : ''}"><table class="bwx-tbl armt">${armTblHeadHtml(false)}<tbody>${its.map((it, i) => armTrHtml(it, i, { man, n: its.length })).join('')}</tbody>
@@ -35282,8 +35323,9 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             box.innerHTML = `${dl}${armManage ? `<div class="arl-manbar"><i class="fa-solid fa-sliders"></i>${armUi.sort === 'manual' ? 'โหมดจัดลำดับ — ใช้ปุ่ม ▲ ▼ เลื่อนประเภท / รายการ แล้วกด “เสร็จสิ้น”' : 'เลือกการเรียง “ลำดับที่จัดไว้” เพื่อเลื่อนตำแหน่งรายการ'}</div>` : ''}
                 ${types.length > 1 ? `<div class="armc-nav"><span class="armc-nav-l">ไปที่ประเภท</span>${types.map(t => `<button type="button" onclick="armJump('${t.id}')"><i class="fa-solid ${escHtml(t.icon || 'fa-box')}"></i>${escHtml(t.name)}</button>`).join('')}
                     <span class="armc-nav-r"><button type="button" onclick="armOpenAll(true)" title="ขยายทุกประเภท"><i class="fa-solid fa-angles-down"></i><span>ขยายทั้งหมด</span></button><button type="button" onclick="armOpenAll(false)" title="ย่อทุกประเภท"><i class="fa-solid fa-angles-up"></i><span>ย่อทั้งหมด</span></button></span></div>` : ''}
+                ${cards ? `<div class="armc-lh" aria-hidden="true"><span>ประเภท</span><span class="armc-k"><span>ทั้งหมด</span><span class="o">เบิก</span><span class="l">คงเหลือ</span></span><i class="armc-cvs"></i></div>` : ''}
                 <div class="armc-list">${cards || armNoneHtml()}</div>
-                <div class="armc-total"><b>รวมทั้งสิ้น</b><span>${armNum(S.n)} รายการ${filt ? ' (ตามตัวกรอง)' : ''}</span><span>ทั้งหมด <b>${armNum(S.total)}</b></span><span class="o">เบิก <b>${armNum(S.out)}</b></span><span class="l">คงเหลือ <b>${armNum(S.left)}</b></span></div>
+                <div class="armc-total armc-tr"><span class="armc-tt"><b>รวมทั้งสิ้น</b><small>${armNum(S.n)} รายการ${filt ? ' (ตามตัวกรอง)' : ''}</small></span><span class="armc-k"><span><b>${armNum(S.total)}</b></span><span class="o"><b>${armNum(S.out)}</b></span><span class="l"><b>${armNum(S.left)}</b></span></span><i class="armc-cvs"></i></div>
                 ${armTypeAddCardHtml()}`;
         }
 
