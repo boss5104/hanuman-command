@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.59.0: คลังอาวุธ — นำเข้าไฟล์ Excel (หลายแผ่นงาน) / CSV / ข้อความ แยกประเภทอัตโนมัติ นับจำนวน คำนวณยอด เทียบกับยอดในไฟล์ และรวมกับข้อมูลเดิม • แสดงช่องเพิ่มเติม (กล้องเล็ง / ไฟฉาย ฯลฯ) และรายการที่ตัดยอด • ส่วนพัสดุ: การดำเนินการล่าสุด ลบ / เลือกลบหลายรายการ / ล้างทั้งหมด">
-    <meta name="app-version" content="2.59.0">
+    <meta name="app-update-note" content="อัปเดต v2.60.0: คลังอาวุธ — แก้ไขชื่อผู้เบิก / ผู้คืน (ทั้งเลขที่เบิกอยู่และประวัติ) • เลือกลบหลายรายการ / ล้างข้อมูลทั้งหมด • ปุ่มแสดงสถานะการบันทึกข้อมูลขึ้น Google Sheet และแจ้งเมื่อบันทึกเสร็จ">
+    <meta name="app-version" content="2.60.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -3594,6 +3594,53 @@
         body.theme-dark .aim-gone span { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.35); } body.theme-dark .aim-gone b, body.theme-dark .aim-gone small { color: #fecaca; }
         body.theme-dark .armsn .armsn-x { color: #cbd5e1; } body.theme-dark .sup-row.picked { background: rgba(239,68,68,.12); } body.theme-dark .sup-row.pickable:hover { background: #111c33; }
     </style>
+    <style id="v60Styles">
+        /* v2.60.0: คลังอาวุธ — เลือกลบหลายรายการ / ล้างทั้งหมด / แก้ไขผู้เบิก • ปุ่มสถานะการบันทึกขึ้น Google Sheet */
+        .armt tr.arm-pickable { cursor: pointer; } .armt tr.arm-picked > td { background: #fef2f2 !important; }
+        .arm-pick { font-size: 17px; color: #94a3b8; } tr.arm-picked .arm-pick { color: #dc2626; }
+        .arm-selt { display: inline-flex !important; align-items: center; gap: 5px; width: auto !important; padding: 0 9px !important; font: 500 12px 'Prompt', sans-serif; color: #b91c1c !important; }
+        .arm-clr { color: #b91c1c !important; } .arm-clr:hover { background: #fef2f2 !important; border-color: #fecaca !important; }
+        .arm-selbar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 48; width: min(680px, calc(100% - 20px)); display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 9px 11px; border-radius: 14px; background: #0a1128; color: #e2e8f0; font-size: 13px; box-shadow: 0 18px 40px -16px rgba(2,6,23,.7); animation: bwSelIn .18s ease-out; }
+        .arm-selbar b { color: #fde68a; } .arm-selbar-r { margin-left: auto; display: flex; gap: 6px; }
+        .arm-selbar button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; border: 1px solid #334155; background: transparent; color: #e2e8f0; font: 500 12.5px 'Prompt', sans-serif; }
+        .arm-selbar button.del { background: #dc2626; border-color: #dc2626; color: #fff; } .arm-selbar button:disabled { opacity: .45; cursor: not-allowed; }
+        body:has(.arm-selbar) #appContent { padding-bottom: 76px; }
+        .bwp-menu button.bwp-danger { color: #b91c1c; } .bwp-menu button.bwp-danger i { color: #dc2626; }
+        .arm-clr-opts { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 2px; }
+        .armw-chk { display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border-radius: 11px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13.5px; color: #334155; cursor: pointer; }
+        .armw-chk input { width: 17px; height: 17px; margin-top: 2px; accent-color: #a3803b; flex: none; } .armw-chk b { color: #0a1128; }
+        .armw-sum { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 12px; background: #fff7ed; border: 1px solid #fed7aa; }
+        .armw-sum > i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #fff; color: #c2410c; flex: none; }
+        .armw-sum.i { background: #ecfdf5; border-color: #a7f3d0; } .armw-sum.i > i { color: #059669; }
+        .armw-sum span { display: flex; flex-direction: column; min-width: 0; } .armw-sum b { color: #0a1128; font-size: 14px; } .armw-sum small { color: #64748b; font-size: 12px; }
+        .armw-cell { display: inline-flex; align-items: center; gap: 6px; }
+        .armw-ed { flex: none; width: 26px; height: 26px; border-radius: 8px; display: inline-grid; place-items: center; color: #94a3b8; font-size: 11.5px; border: 1px solid transparent; }
+        .armw-ed:hover { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+        .arm-info-outs > div { display: flex; align-items: center; gap: 8px; } .arm-info-outs > div > small { flex: 1; min-width: 0; }
+        .sup-r-ed:hover { background: #fef3c7 !important; color: #92400e !important; }
+        .sup-edited { color: #b45309; } .sup-edited i { font-size: 10px; }
+        /* ปุ่มสถานะการบันทึกขึ้น Google Sheet */
+        #gsAuto.gsa { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 70; display: inline-flex; align-items: center; gap: 10px; max-width: min(360px, calc(100vw - 84px)); padding: 7px 14px 7px 8px; border-radius: 999px; background: #0a1128; color: #e2e8f0; border: 1px solid #334155; box-shadow: 0 14px 32px -14px rgba(2,6,23,.65); text-align: left; transform: translateY(18px); opacity: 0; pointer-events: none; transition: opacity .22s ease, transform .22s ease, background .2s; }
+        #gsAuto.gsa.show { opacity: 1; transform: none; pointer-events: auto; }
+        #gsAuto .gsa-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(230,194,91,.16); color: #e6c25b; font-size: 14px; }
+        #gsAuto .gsa-tx { display: flex; flex-direction: column; min-width: 0; }
+        #gsAuto .gsa-tx b { font: 600 13px/1.3 'Prompt', sans-serif; color: #fff; white-space: nowrap; } #gsAuto .gsa-tx small { font: 400 11.5px/1.35 'Sarabun', sans-serif; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #gsAuto .gsa-go { flex: none; display: inline-flex; align-items: center; gap: 5px; margin-left: 2px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.16); font: 500 11.5px 'Prompt', sans-serif; color: #fff; }
+        #gsAuto.gsa-ok { background: #065f46; border-color: #059669; } #gsAuto.gsa-ok .gsa-ic { background: rgba(255,255,255,.16); color: #a7f3d0; } #gsAuto.gsa-ok .gsa-tx small { color: #a7f3d0; }
+        #gsAuto.gsa-warn { background: #78350f; border-color: #d97706; } #gsAuto.gsa-warn .gsa-ic { background: rgba(255,255,255,.14); color: #fde68a; } #gsAuto.gsa-warn .gsa-tx small { color: #fde68a; }
+        #gsAuto.gsa-err { background: #7f1d1d; border-color: #dc2626; cursor: pointer; } #gsAuto.gsa-err .gsa-ic { background: rgba(255,255,255,.14); color: #fecaca; } #gsAuto.gsa-err .gsa-tx small { color: #fecaca; white-space: normal; }
+        #gsAuto.gsa-ok .gsa-ic i { animation: gsaPop .35s cubic-bezier(.34,1.56,.64,1); }
+        @keyframes gsaPop { from { transform: scale(.4); } to { transform: scale(1); } }
+        body:has(.bw-selbar, .arm-selbar, .aim-bar) #gsAuto.gsa { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+        @media (max-width: 640px) { body:has(.bw-selbar, .arm-selbar, .aim-bar) #gsAuto.gsa { bottom: calc(126px + env(safe-area-inset-bottom, 0px)); } body:has(.arm-selbar) #appContent { padding-bottom: 120px; } }
+        @media print { #gsAuto, .arm-selbar { display: none !important; } }
+        body.theme-dark .armt tr.arm-picked > td { background: rgba(239,68,68,.14) !important; }
+        body.theme-dark .armw-chk { background: #0f172a; border-color: #334155; color: #cbd5e1; } body.theme-dark .armw-chk b { color: #f1f5f9; }
+        body.theme-dark .armw-sum { background: rgba(234,88,12,.12); border-color: rgba(234,88,12,.4); } body.theme-dark .armw-sum.i { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); }
+        body.theme-dark .armw-sum > i { background: #0f172a; } body.theme-dark .armw-sum b { color: #f1f5f9; } body.theme-dark .armw-sum small { color: #94a3b8; }
+        body.theme-dark .armw-ed:hover, body.theme-dark .sup-r-ed:hover { background: rgba(245,158,11,.16) !important; color: #fde68a !important; border-color: rgba(245,158,11,.4); }
+        body.theme-dark .arm-clr:hover { background: rgba(239,68,68,.12) !important; border-color: rgba(239,68,68,.4) !important; } body.theme-dark .sup-edited { color: #fcd34d; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -4993,6 +5040,7 @@
             if (sub) sub.className = 'st-' + (map[state] ? state : 'pending');
             if (subT) subT.textContent = (short[state] || (el.textContent || '').trim()).trim();
             if (save) save.title = 'อัปเดตข้อมูล — ส่งข้อมูลในเครื่องขึ้น Google Sheet และยืนยันว่าบันทึกแล้ว\nสถานะ: ' + (el.textContent || '').trim();
+            try { if (typeof gsAutoPaint === 'function') gsAutoPaint(state); } catch (e) {} // v2.60.0: ปุ่มสถานะการบันทึกขึ้น Google Sheet
         }
 
         // v2.40.0: ช่องข้อมูลกำลังพลที่ Sheet ไม่ส่งมาเลยสักรายการ (ไม่มีหัวคอลัมน์) แต่ในเครื่องมีข้อมูล — ใช้แจ้งเตือน
@@ -5606,6 +5654,7 @@
             queueMicrotask(() => { try { editStampSync(); } catch (e) {} }); // v2.38.0: หมายเหตุเวลาแก้ไขท้ายหน้า
             queueMicrotask(() => { try { if (typeof bwSelSync === 'function') bwSelSync(); } catch (e) {} }); // v2.45.0: แถบรายการที่เลือก (เบิก-ยืม)
             try { if (typeof supSel !== 'undefined' && supSel.page && supSel.page !== ((currentRoute || {}).page || '')) supSel = { page: '', on: false, ids: new Set() }; } catch (e) {} // v2.59.0: ออกจากหน้า = ออกจากโหมดเลือกประวัติ
+            try { if (typeof armSel !== 'undefined' && armSel.on && ((currentRoute || {}).page || '') !== 'armory') armSel = { on: false, ids: new Set() }; } catch (e) {} // v2.60.0: ออกจากคลังอาวุธ = ออกจากโหมดเลือกลบ
             queueMicrotask(() => { try { if (typeof lnAckSync === 'function') lnAckSync(); } catch (e) {} }); // v2.52.0: แจ้งเตือนการคืนรอรับทราบ (ผู้ดูแลระบบ)
             // v2.4: ต้องเข้าสู่ระบบก่อน / เจ้าหน้าที่เห็นเฉพาะเมนูของเจ้าหน้าที่
             if (typeof authRole === 'function') {
@@ -17170,7 +17219,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.59.0';
+        const APP_VERSION = '2.60.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -33483,7 +33532,8 @@ ${st.leader2Name}
                         <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i>
                             <input type="search" id="armSearch" value="${escHtml(armUi.q)}" oninput="armUi.q = this.value; armRefresh()" placeholder="ค้นหา ชื่อรายการ / เลขประจำอุปกรณ์ / ผู้เบิก / หมายเหตุ" autocomplete="off"></div>
                         <div class="bw-sort"><label class="bw-sort-s"><i class="fa-solid fa-arrow-down-wide-short"></i><span class="bw-sort-l">เรียง</span><select onchange="armSet({ sort: this.value })" aria-label="เรียงลำดับ">${Object.entries(ARM_SORTS).map(([k, t]) => `<option value="${k}" ${armUi.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select><i class="fa-solid fa-chevron-down bw-sort-cv"></i></label></div>
-                        <button type="button" onclick="armManage = !armManage; render()" class="mnu-btn ${armManage ? 'mnu-btn-primary' : 'mnu-btn-ghost'}"><i class="fa-solid ${armManage ? 'fa-check' : 'fa-sliders'}"></i>${armManage ? 'เสร็จสิ้น' : 'จัดลำดับ'}</button>
+                        <button type="button" onclick="armManage = !armManage; if (armManage) armSel = { on: false, ids: new Set() }; render()" class="mnu-btn ${armManage ? 'mnu-btn-primary' : 'mnu-btn-ghost'}"><i class="fa-solid ${armManage ? 'fa-check' : 'fa-sliders'}"></i>${armManage ? 'เสร็จสิ้น' : 'จัดลำดับ'}</button>
+                        ${armSelToolsHtml()}
                     </div>
                     <div class="bw-tb-r">
                         <div class="rs-seg bw-views" role="group" aria-label="รูปแบบการแสดงผล">${Object.entries(ARM_VIEWS).map(([k, v]) => `<button type="button" onclick="armSet({ view: '${k}' })" class="${armUi.view === k ? 'on' : ''}" aria-pressed="${armUi.view === k}"><i class="fa-solid ${v.icon}"></i><span>${v.label}</span></button>`).join('')}</div>
@@ -33492,8 +33542,9 @@ ${st.leader2Name}
                     ${armUi.view === 'type' ? `<div class="arm-tchips" role="group" aria-label="เลือกประเภท">${types.map(t => { const on = armUi.types.includes(t.id); const s = armSum(all.filter(it => it.typeId === t.id)); return `<button type="button" class="${on ? 'on' : ''}" onclick="armToggleType('${t.id}')" aria-pressed="${on}"><i class="fa-solid ${escHtml(t.icon || 'fa-box')}"></i>${escHtml(t.name)}<b>${s.n}</b></button>`; }).join('')}
                         <button type="button" class="all" onclick="armSet({ types: armTypes().map(t => t.id) })">เลือกทั้งหมด</button></div>` : ''}
                 </div>` : ''}
-                <div id="armResults"></div>`;
-            armRefresh();
+                <div id="armResults"></div>
+                <div id="armSelBar"></div>`;
+            armRefresh(); armSelBarSync();
         }
         function armVisItemsCount(f) {
             const set = new Set(armVisTypes().map(t => t.id));
@@ -33562,6 +33613,9 @@ ${st.leader2Name}
                     <button type="button" onclick="bwPopClose(); armSumOpen()"><i class="fa-solid fa-file-export"></i>สรุปยอด / ส่งออก ภาพ • PDF • LINE • Excel</button>
                     <button type="button" onclick="bwPopClose(); navigate('sup_log', { kind: 'arm' })"><i class="fa-solid fa-clock-rotate-left"></i>ประวัติการเบิก-คืน คลังอาวุธ</button>
                     <button type="button" onclick="bwPopClose(); supBackupOpen()"><i class="fa-solid fa-file-zipper"></i>สำรองข้อมูล / เปิดไฟล์สำรอง</button>
+                    ${armItemsAll().length || armTypes().length ? `<div class="bwp-mg">ลบข้อมูล</div>
+                    ${armItemsAll().length ? `<button type="button" onclick="bwPopClose(); armSelMode(true)"><i class="fa-solid fa-list-check"></i>เลือกลบหลายรายการ</button>` : ''}
+                    <button type="button" class="bwp-danger" onclick="armClearAllAsk()"><i class="fa-solid fa-broom"></i>ล้างข้อมูลคลังอาวุธทั้งหมด</button>` : ''}
                 </div>
                 <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>`);
         }
@@ -34009,12 +34063,12 @@ ${st.leader2Name}
             bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid ${escHtml((T && T.icon) || 'fa-box')}"></i></span><div><b>${escHtml(it.name)}</b><small>${escHtml(T ? T.name : '')}${it.note ? ' • ' + escHtml(it.note) : ''}</small></div></div>
                 <div class="arm-live"><span><small>ทั้งหมด</small><b>${armNum(armTotal(it))}</b><em>${escHtml(armUnit(it))}</em></span><span class="o"><small>เบิกอยู่</small><b>${armNum(armOut(it))}</b></span><span class="l"><small>คงเหลือ</small><b>${armNum(armLeft(it))}</b></span></div>
                 ${it.useSerial ? `<div class="arm-info-sec"><b><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ ${armNum(sn.length)} รายการ</b>
-                    ${outs.length ? `<div class="arm-info-outs">${outs.map(s => `<div><span class="arm-sn out">${escHtml(s.sn)}</span><small>${escHtml(s.who || 'ไม่ระบุผู้เบิก')}${s.at ? ' • ' + escHtml(s.at.length > 10 ? fmtThaiDMY(s.at.slice(0, 10)) + s.at.slice(10) + ' น.' : fmtThaiDMY(s.at)) : ''}${s.note ? ' • ' + escHtml(s.note) : ''}</small></div>`).join('')}</div>` : '<small class="arm-info-mut">ไม่มีเลขที่เบิกอยู่</small>'}
+                    ${outs.length ? `<div class="arm-info-outs">${outs.map(s => `<div><span class="arm-sn out">${escHtml(s.sn)}</span><small>${escHtml(s.who || 'ไม่ระบุผู้เบิก')}${s.at ? ' • ' + escHtml(s.at.length > 10 ? fmtThaiDMY(s.at.slice(0, 10)) + s.at.slice(10) + ' น.' : fmtThaiDMY(s.at)) : ''}${s.note ? ' • ' + escHtml(s.note) : ''}</small><button type="button" class="armw-ed" onclick="armWhoEdit('${id}', ${sn.indexOf(s)})" title="แก้ไขชื่อผู้เบิก" aria-label="แก้ไขผู้เบิก ${escHtml(s.sn)}"><i class="fa-solid fa-pen"></i></button></div>`).join('')}</div>` : '<small class="arm-info-mut">ไม่มีเลขที่เบิกอยู่</small>'}
                     <details><summary>ดูเลขทั้งหมด</summary><div class="arm-snlist ro">${sn.map(s => `<span class="arm-sn ${s.out ? 'out' : ''}">${escHtml(s.sn)}</span>`).join('')}</div></details></div>` : ''}
                 ${armInfoOf(it).length ? `<div class="arm-info-sec"><b><i class="fa-solid fa-circle-info"></i>ข้อมูลเพิ่มเติม</b><dl class="aim-dl">${armInfoOf(it).map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl></div>` : ''}
                 ${armGone(it).length ? `<div class="arm-info-sec"><b><i class="fa-solid fa-ban"></i>ตัดยอดออกจากคลัง ${armNum(armGone(it).length)} รายการ</b><small class="arm-info-mut">${armGone(it).slice(0, 12).map(g => escHtml(g.sn + (g.why ? ' (' + g.why + ')' : ''))).join(', ')}${armGone(it).length > 12 ? ` และอีก ${armGone(it).length - 12}` : ''}</small></div>` : ''}
                 <div class="arm-info-sec"><b><i class="fa-solid fa-clock-rotate-left"></i>ประวัติล่าสุด</b>
-                    ${logs.length ? `<div class="sup-mini">${logs.slice(0, 8).map(x => supLogRowHtml(x, { compact: true, noItem: true })).join('')}</div>` : '<small class="arm-info-mut">ยังไม่มีประวัติ</small>'}
+                    ${logs.length ? `<div class="sup-mini">${logs.slice(0, 8).map(x => supLogRowHtml(x, { compact: true, noItem: true, edit: true })).join('')}</div>` : '<small class="arm-info-mut">ยังไม่มีประวัติ</small>'}
                     ${logs.length > 8 ? `<button type="button" class="arm-info-more" onclick="bwPopClose(); navigate('sup_log', { ref: 'armItems:${id}' })">ดูประวัติทั้งหมด ${logs.length} รายการ</button>` : ''}</div>
                 ${bwEditedHtml(it)}
                 <div class="bwp-btns">
@@ -34329,9 +34383,10 @@ ${st.leader2Name}
                 <span class="sup-r-ic" title="${escHtml(K.label)}"><i class="fa-solid ${K.icon}"></i></span>
                 <div class="sup-r-b">
                     <div class="sup-r-h"><span class="sup-pill a-${A.c}"><i class="fa-solid ${A.icon}"></i>${ackRet ? 'คืน (รับทราบ)' : A.label}</span>${o.noItem ? '' : `<b>${escHtml(x.item || '-')}</b>`}${x.qty && (x.kind === 'arm' || x.qty > 1) ? `<span class="sup-qty">${x.qty > 0 && x.act === 'edit' ? '+' : ''}${armNum(x.qty)}</span>` : ''}</div>
-                    <small>${[x.who ? `<span class="w"><i class="fa-solid fa-user"></i>${escHtml(x.who)}</span>` : '', when && x.date !== supLocalDay(x.at) ? `<span><i class="fa-regular fa-calendar"></i>${escHtml(when)}</span>` : (x.time && x.time !== supHM(x.at) ? `<span><i class="fa-regular fa-clock"></i>${escHtml(x.time)} น.</span>` : ''), x.sns && x.sns.length ? `<span><i class="fa-solid fa-barcode"></i>${escHtml(x.sns.slice(0, 6).join(', '))}${x.sns.length > 6 ? ` +${x.sns.length - 6}` : ''}</span>` : '', x.note ? `<span>${escHtml(x.note)}</span>` : ''].filter(Boolean).join('')}</small>
+                    <small>${[x.who ? `<span class="w"><i class="fa-solid fa-user"></i>${escHtml(x.who)}</span>` : '', x.edited && x.edited.from != null && bwStr(x.edited.from) !== bwStr(x.who) ? `<span class="sup-edited" title="แก้ไขเมื่อ ${escHtml(bwFmtT(x.edited.at))}${x.edited.by ? ' โดย ' + escHtml(x.edited.by) : ''}"><i class="fa-solid fa-pen"></i>แก้ไขชื่อจาก “${escHtml(x.edited.from || 'ไม่ระบุ')}”</span>` : '', when && x.date !== supLocalDay(x.at) ? `<span><i class="fa-regular fa-calendar"></i>${escHtml(when)}</span>` : (x.time && x.time !== supHM(x.at) ? `<span><i class="fa-regular fa-clock"></i>${escHtml(x.time)} น.</span>` : ''), x.sns && x.sns.length ? `<span><i class="fa-solid fa-barcode"></i>${escHtml(x.sns.slice(0, 6).join(', '))}${x.sns.length > 6 ? ` +${x.sns.length - 6}` : ''}</span>` : '', x.note ? `<span>${escHtml(x.note)}</span>` : ''].filter(Boolean).join('')}</small>
                     ${o.compact ? '' : `<small class="sup-r-by">${[x.seed ? 'นำเข้าจากข้อมูลเดิม' : '', x.by ? 'โดย ' + escHtml(x.by) : '', x.dvc ? 'จาก ' + escHtml(x.dvc) : '', x.role && AUTH_LABEL[x.role] ? '(' + AUTH_LABEL[x.role] + ')' : ''].filter(Boolean).join(' ')}</small>`}
                 </div>
+                ${!o.pick && (o.edit || !o.compact || o.del) && typeof armLogEditable === 'function' && armLogEditable(x) ? `<button type="button" class="sup-r-del sup-r-ed" onclick="event.stopPropagation(); armLogEdit('${x.id}')" title="แก้ไขชื่อ${x.act === 'borrow' ? 'ผู้เบิก' : 'ผู้คืน'} / วันที่ / หมายเหตุ" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button>` : ''}
                 ${(o.compact && !o.del) || o.pick ? '' : `<button type="button" class="sup-r-del" onclick="event.stopPropagation(); supLogDelAsk('${x.id}')" title="ลบประวัติรายการนี้" aria-label="ลบ"><i class="fa-solid fa-trash-can"></i></button>`}
             </div>`;
         }
@@ -34632,6 +34687,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if (ctx.type === 'armType') return armSubmitType(ctx);
             if (ctx.type === 'armItem') return armSubmitItem(ctx);
             if (ctx.type === 'armMove') return armSubmitMove(ctx);
+            if (ctx.type === 'armWho') return armWhoSubmit(ctx); // v2.60.0
+            if (ctx.type === 'armLog') return armLogSubmit(ctx); // v2.60.0
         }
         function armSearchItems() {
             if (authRole() !== 'admin') return [];
@@ -34950,8 +35007,9 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function armTrHtml(it, i, o = {}) {
             const T = armType(it.typeId), tot = armTotal(it), out = armOut(it), left = tot - out, st = armStOf(it);
             const sn = it.useSerial ? armSer(it) : [], outSn = sn.filter(s => s.out);
-            return `<tr class="arm-s-${st.k}" id="arm-row-${it.id}" onclick="armOpenItem('${it.id}')" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)armOpenItem('${it.id}')" title="${it.useSerial ? 'ดูเลขประจำอุปกรณ์' : 'ดูรายละเอียด / ประวัติ'}">
-                <td class="c-no" data-l="ลำดับ">${i + 1}</td>
+            const sm = armSel.on, pk = sm && armSel.ids.has(it.id), act = sm ? `armSelToggle('${it.id}')` : `armOpenItem('${it.id}')`;
+            return `<tr class="arm-s-${st.k} ${sm ? 'arm-pickable' : ''} ${pk ? 'arm-picked' : ''}" id="arm-row-${it.id}" onclick="${act}" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)${act}" title="${sm ? 'แตะเพื่อเลือก / ยกเลิกการเลือก' : it.useSerial ? 'ดูเลขประจำอุปกรณ์' : 'ดูรายละเอียด / ประวัติ'}">
+                <td class="c-no" data-l="ลำดับ">${sm ? `<span class="arm-pick"><i class="fa-regular ${pk ? 'fa-square-check' : 'fa-square'}"></i></span>` : i + 1}</td>
                 <td class="c-dev" data-l="รายการ"><b>${escHtml(it.name || '-')}</b>
                     ${it.useSerial || it.note || armGone(it).length || armColsOf(it).length ? `<small class="arm-mt">${it.useSerial ? `<span class="arm-sntag"><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ ${armNum(sn.length)}<i class="fa-solid fa-chevron-right"></i></span>` : ''}${armColsOf(it).length ? `<span class="arm-xtag" title="${escHtml(armColsOf(it).join(' • '))}"><i class="fa-solid fa-table-columns"></i>+${armColsOf(it).length} ช่อง</span>` : ''}${armGone(it).length ? `<span class="arm-gtag" title="เบิกขาด / จำหน่าย / คืน ฝอ. — ไม่นับในยอด"><i class="fa-solid fa-ban"></i>ตัดยอด ${armNum(armGone(it).length)}</span>` : ''}${it.note ? `<span>${escHtml(it.note)}</span>` : ''}</small>` : ''}
                     ${outSn.length ? `<small class="ow"><i class="fa-solid fa-arrow-right-from-bracket"></i>${outSn.slice(0, 3).map(s => escHtml(s.sn) + (s.who ? ` (${escHtml(s.who)})` : '')).join(', ')}${outSn.length > 3 ? ` และอีก ${outSn.length - 3}` : ''}</small>` : ''}</td>
@@ -35038,6 +35096,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                         <span class="armc-k"><span><em>ทั้งหมด</em><b>${armNum(s.total)}</b></span><span class="o ${s.out ? '' : 'z'}"><em>เบิก</em><b>${armNum(s.out)}</b></span><span class="l"><em>คงเหลือ</em><b>${armNum(s.left)}</b></span>
                             <span class="armc-bar" title="เบิกอยู่ ${pct}%"><i style="width:${pct}%"></i></span></span>
                         <span class="armc-a" onclick="event.stopPropagation()">
+                            ${armSel.on && its.length ? `<button type="button" class="arm-selt" onclick="armSelType('${t.id}')" title="เลือก / ยกเลิกทุกรายการในประเภทนี้"><i class="fa-solid fa-check-double"></i><span>${its.every(x => armSel.ids.has(x.id)) ? 'ไม่เลือก' : 'เลือกทั้งประเภท'}</span></button>` : ''}
                             ${armManage ? `<button type="button" onclick="armTypeMove('${t.id}', -1)" ${ti === 0 ? 'disabled' : ''} title="เลื่อนประเภทขึ้น" aria-label="เลื่อนประเภทขึ้น"><i class="fa-solid fa-chevron-up"></i></button><button type="button" onclick="armTypeMove('${t.id}', 1)" ${ti === types.length - 1 ? 'disabled' : ''} title="เลื่อนประเภทลง" aria-label="เลื่อนประเภทลง"><i class="fa-solid fa-chevron-down"></i></button>` : ''}
                             <button type="button" onclick="armEditType('${t.id}')" title="แก้ไขประเภท" aria-label="แก้ไขประเภท ${escHtml(t.name)}"><i class="fa-solid fa-pen"></i></button>
                         </span>
@@ -35129,7 +35188,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     <td class="c-dev" data-l="เลขประจำอุปกรณ์"><b class="armsn-no">${E(s.sn)}</b></td>
                     ${cols.map(c => `<td class="armsn-x" data-l="${E(c)}">${s.x && bwStr(s.x[c]) ? E(s.x[c]) : '<span class="mut">—</span>'}</td>`).join('')}
                     <td data-l="สถานะ">${s.out ? '<span class="ln-pill out"><i class="fa-solid fa-hand-holding"></i>เบิกอยู่</span>' : '<span class="ln-pill free"><i class="fa-solid fa-circle-check"></i>อยู่ในคลัง</span>'}</td>
-                    <td data-l="ผู้เบิก">${s.out ? E(s.who || 'ไม่ระบุ') : '<span class="mut">—</span>'}</td>
+                    <td data-l="ผู้เบิก">${s.out ? `<span class="armw-cell">${E(s.who || 'ไม่ระบุ')}<button type="button" class="armw-ed" onclick="armWhoEdit('${it.id}', ${all.indexOf(s)})" title="แก้ไขชื่อผู้เบิก / วันที่ / หมายเหตุ" aria-label="แก้ไขผู้เบิก ${E(s.sn)}"><i class="fa-solid fa-pen"></i></button></span>` : '<span class="mut">—</span>'}</td>
                     <td class="nw" data-l="เบิกเมื่อ">${s.out && s.at ? E(armSnAtTxt(s.at)) : '<span class="mut">—</span>'}</td>
                     <td data-l="หมายเหตุ">${s.out && s.note ? E(s.note) : '<span class="mut">—</span>'}</td>
                     <td class="c-act"><div class="bwx-ra">${s.out ? `<button type="button" class="ret" onclick="armSnMove('in', ${all.indexOf(s)})">คืน</button>` : `<button type="button" class="pri" onclick="armSnMove('out', ${all.indexOf(s)})">เบิก</button>`}</div></td>
@@ -35869,6 +35928,252 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             b.innerHTML = S.on ? `<div class="sup-selbar"><button type="button" onclick="supSelAll()"><i class="fa-regular ${allSel ? 'fa-square-check' : 'fa-square'}"></i>${allSel ? 'ไม่เลือกทั้งหมด' : 'เลือกทั้งหมดที่แสดง'}</button><span>เลือกแล้ว <b>${armNum(S.ids.size)}</b> รายการ</span>
                 <span class="sup-selbar-r"><button type="button" class="del" onclick="supSelDelAsk()" ${S.ids.size ? '' : 'disabled'}><i class="fa-solid fa-trash-can"></i>ลบที่เลือก</button><button type="button" onclick="supSelMode(false)"><i class="fa-solid fa-xmark"></i>ยกเลิก</button></span></div>` : '';
             const t = document.getElementById('supLogSelBtn'); if (t) { t.className = `mnu-btn ${S.on ? 'mnu-btn-primary' : 'mnu-btn-ghost'}`; t.innerHTML = `<i class="fa-solid ${S.on ? 'fa-check' : 'fa-list-check'}"></i>${S.on ? 'เสร็จสิ้น' : 'เลือกหลายรายการ'}`; }
+        }
+    </script>
+    <script>
+        // =====================================================================
+        // v2.60.0: คลังอาวุธ — แก้ไขชื่อผู้เบิก / ผู้คืน • เลือกลบหลายรายการ • ล้างข้อมูลทั้งหมด
+        //          + ปุ่มสถานะการบันทึกขึ้น Google Sheet (#gsAuto) — แสดงระหว่างบันทึก แล้วแจ้งเมื่อบันทึกเสร็จ
+        // =====================================================================
+
+        // ---------- แก้ไขผู้เบิกของเลขประจำอุปกรณ์ที่เบิกอยู่ (idx = ตำแหน่งใน armSer(it)) ----------
+        function armWhoEdit(id, idx) {
+            const it = armItem(id); if (!it) return;
+            const s = armSer(it)[idx]; if (!s || !s.out) { showStatusPopup('ไม่พบเลขที่เบิกอยู่', '', 'edit', 1600); return; }
+            bwPopClose();
+            const at = bwStr(s.at), d = /^\d{4}-\d{2}-\d{2}/.test(at) ? at.slice(0, 10) : todayIso(), tm = at.slice(11, 16);
+            const same = armSer(it).filter(x => x !== s && x.out && bwStr(x.who) === bwStr(s.who));
+            openModal(`แก้ไขผู้เบิก — ${it.name}`, `
+                <div class="bwf armm">
+                    <div class="armw-sum"><i class="fa-solid fa-barcode"></i><span><b>${escHtml(s.sn)}</b><small>เบิกอยู่${s.who ? ' • ผู้เบิกเดิม ' + escHtml(s.who) : ' • ไม่ระบุผู้เบิก'}</small></span></div>
+                    <div><label class="bwf-l">ผู้เบิก</label>${bwPfHtml('armw', { pid: s.whoPid, name: s.who }, { ext: true })}</div>
+                    ${same.length ? `<label class="armw-chk"><input type="checkbox" id="armw_all" checked><span>เปลี่ยนชื่อผู้เบิกของเลขอื่นในรายการนี้ที่เบิกโดย “${escHtml(s.who || 'ไม่ระบุ')}” ด้วย <b>(${armNum(same.length)} เลข)</b></span></label>` : ''}
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">วันที่เบิก</label>${thaiDateBtnHtml('armw_date', d, '', 'เลือกวันที่', { noClear: true })}</div>
+                        <div><label class="bwf-l" for="armw_time">เวลา</label><input type="time" id="armw_time" value="${escHtml(tm)}" class="bw-inp"></div>
+                    </div>
+                    <div><label class="bwf-l" for="armw_note">ภารกิจ / หมายเหตุ</label><input type="text" id="armw_note" class="bw-inp" value="${escHtml(s.note || '')}" placeholder="เช่น ฝึกยิงปืน / ภารกิจ ชป.นก"></div>
+                    <div class="bwp-note"><i class="fa-solid fa-circle-info"></i>ประวัติการเบิกของเลขนี้จะเปลี่ยนชื่อผู้เบิกตามด้วย</div>
+                </div>`, { type: 'armWho', id, sn: s.sn });
+            const sb = document.getElementById('modalSaveBtn'); if (sb) sb.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึก';
+        }
+        function armWhoSubmit(ctx) {
+            const it = armItem(ctx.id); if (!it) { closeModal(); return; }
+            const s0 = armSer(it).find(x => x.sn === ctx.sn && x.out); if (!s0) { closeModal(); showStatusPopup('เลขนี้ไม่ได้เบิกอยู่แล้ว', ctx.sn, 'edit', 1800); return; }
+            const P = bwPfVal('armw');
+            if (P.add && P.name) { try { const np = bwAddPersonnel(P.name); if (np) P.pid = np.id; } catch (e) {} }
+            const who = P.name + (P.ext && P.unit ? ` (${P.unit})` : '');
+            const date = fv('armw_date') || '', time = bwStr(fv('armw_time')), note = bwStr(fv('armw_note'));
+            const oldWho = bwStr(s0.who), allEl = document.getElementById('armw_all');
+            const targets = armSer(it).filter(x => x.out && (x === s0 || (allEl && allEl.checked && bwStr(x.who) === oldWho)));
+            const nameChg = who !== oldWho || (P.pid || '') !== (s0.whoPid || '');
+            const newAt = date ? date + (time ? ' ' + time : '') : bwStr(s0.at);
+            if (!nameChg && newAt === bwStr(s0.at) && note === bwStr(s0.note)) { closeModal(); return; }
+            targets.forEach(x => { if (who) x.who = who; else delete x.who; if (P.pid) x.whoPid = P.pid; else delete x.whoPid; });
+            if (newAt) s0.at = newAt; if (note) s0.note = note; else delete s0.note;
+            bwStamp(it);
+            const nLog = nameChg ? armLogRename(it, new Set(targets.map(x => x.sn)), oldWho, who, P.pid) : 0;
+            supLogAdd({ kind: 'arm', act: 'edit', ref: 'armItems:' + it.id, item: it.name, who, pid: P.pid, sns: targets.map(x => x.sn), note: nameChg ? `แก้ไขชื่อผู้เบิก “${oldWho || 'ไม่ระบุ'}” → “${who || 'ไม่ระบุ'}”` : 'แก้ไขวันที่ / หมายเหตุการเบิก' });
+            saveDB(); closeModal(); render();
+            showStatusPopup('บันทึกแล้ว', nameChg ? `ผู้เบิก ${who || 'ไม่ระบุ'} • ${armNum(targets.length)} เลข${nLog ? ` • ปรับประวัติ ${nLog} รายการ` : ''}` : `${s0.sn} • ปรับวันที่ / หมายเหตุแล้ว`, 'success', 2200);
+        }
+        // ปรับชื่อในประวัติการเบิกของเลขที่เปลี่ยนชื่อ (เฉพาะรายการที่ทุกเลขเปลี่ยนชื่อ หรือคืนไปแล้ว)
+        function armLogRename(it, snSet, oldWho, who, pid) {
+            const ser = armSer(it); let n = 0;
+            supLogAll().filter(x => x.ref === 'armItems:' + it.id && x.act === 'borrow' && bwStr(x.who) === oldWho && (x.sns || []).some(sn => snSet.has(sn))).forEach(x => {
+                const ok = x.sns.every(sn => snSet.has(sn) || !ser.some(y => y.sn === sn && y.out && bwStr(y.who) === oldWho));
+                if (!ok) return;
+                armLogMark(x, who, pid); n++;
+            });
+            return n;
+        }
+        function armLogMark(x, who, pid) {
+            if (!x.edited) x.edited = { from: bwStr(x.who) };
+            x.edited.at = bwNow(); x.edited.by = bwEditor() || '';
+            if (who) x.who = who; else delete x.who;
+            if (pid) x.pid = pid; else delete x.pid;
+            bwStamp(x);
+        }
+
+        // ---------- แก้ไขประวัติการเบิก / คืน (ชื่อผู้เบิก / ผู้คืน วันที่ เวลา หมายเหตุ) ----------
+        function armLogEditable(x) { return !!x && x.kind === 'arm' && (x.act === 'borrow' || x.act === 'return') && (typeof authRole !== 'function' || authRole() === 'admin'); }
+        function armLogEdit(logId) {
+            const x = supLogAll().find(e => e.id === logId); if (!armLogEditable(x)) return;
+            bwPopClose();
+            const out = x.act === 'borrow', it = armItem(String(x.ref || '').replace(/^armItems:/, ''));
+            const live = out && it ? armSer(it).filter(s => s.out && (x.sns || []).includes(s.sn) && bwStr(s.who) === bwStr(x.who)) : [];
+            openModal(`แก้ไขการ${out ? 'เบิก' : 'คืน'} — ${x.item || ''}`, `
+                <div class="bwf armm">
+                    <div class="armw-sum ${out ? 'o' : 'i'}"><i class="fa-solid ${out ? 'fa-arrow-right-from-bracket' : 'fa-arrow-right-to-bracket'}"></i><span><b>${out ? 'เบิก' : 'คืน'} ${escHtml(x.item || '')}${x.qty ? ` • ${armNum(x.qty)} ${escHtml(it ? armUnit(it) : '')}` : ''}</b>
+                        <small>บันทึกเมื่อ ${escHtml(bwFmtT(x.at))}${x.by ? ' โดย ' + escHtml(x.by) : ''}${x.sns && x.sns.length ? ' • เลข ' + escHtml(x.sns.slice(0, 8).join(', ')) + (x.sns.length > 8 ? ` +${x.sns.length - 8}` : '') : ''}</small></span></div>
+                    <div><label class="bwf-l">${out ? 'ผู้เบิก' : 'ผู้คืน'}</label>${bwPfHtml('arml', { pid: x.pid, name: x.who }, { ext: true })}</div>
+                    ${live.length ? `<label class="armw-chk"><input type="checkbox" id="arml_live" checked><span>ปรับชื่อผู้เบิกของเลขที่ยังเบิกอยู่ด้วย <b>(${armNum(live.length)} เลข)</b></span></label>` : ''}
+                    <div class="bwf-2">
+                        <div><label class="bwf-l">วันที่${out ? 'เบิก' : 'คืน'}</label>${thaiDateBtnHtml('arml_date', x.date || supLocalDay(x.at) || todayIso(), '', 'เลือกวันที่', { noClear: true })}</div>
+                        <div><label class="bwf-l" for="arml_time">เวลา</label><input type="time" id="arml_time" value="${escHtml(x.time || '')}" class="bw-inp"></div>
+                    </div>
+                    <div><label class="bwf-l" for="arml_note">หมายเหตุ</label><input type="text" id="arml_note" class="bw-inp" value="${escHtml(x.note || '')}"></div>
+                    ${x.edited && x.edited.from != null ? `<div class="bwp-note"><i class="fa-solid fa-pen"></i>เคยแก้ไขชื่อ — ชื่อเดิม “${escHtml(x.edited.from || 'ไม่ระบุ')}”</div>` : ''}
+                </div>`, { type: 'armLog', id: logId });
+            const sb = document.getElementById('modalSaveBtn'); if (sb) sb.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึก';
+        }
+        function armLogSubmit(ctx) {
+            const x = supLogAll().find(e => e.id === ctx.id); if (!x) { closeModal(); return; }
+            const P = bwPfVal('arml');
+            if (P.add && P.name) { try { const np = bwAddPersonnel(P.name); if (np) P.pid = np.id; } catch (e) {} }
+            const who = P.name + (P.ext && P.unit ? ` (${P.unit})` : '');
+            const date = fv('arml_date') || '', time = bwStr(fv('arml_time')), note = bwStr(fv('arml_note'));
+            const oldWho = bwStr(x.who), nameChg = who !== oldWho || (P.pid || '') !== (x.pid || '');
+            if (!nameChg && date === (x.date || '') && time === (x.time || '') && note === bwStr(x.note)) { closeModal(); return; }
+            let nLive = 0;
+            if (nameChg) {
+                const liveEl = document.getElementById('arml_live'), it = armItem(String(x.ref || '').replace(/^armItems:/, ''));
+                if (liveEl && liveEl.checked && it) {
+                    armSer(it).forEach(s => { if (s.out && (x.sns || []).includes(s.sn) && bwStr(s.who) === oldWho) { if (who) s.who = who; else delete s.who; if (P.pid) s.whoPid = P.pid; else delete s.whoPid; nLive++; } });
+                    if (nLive) bwStamp(it);
+                }
+                armLogMark(x, who, P.pid);
+            } else bwStamp(x);
+            if (date) x.date = date; if (time) x.time = time; else delete x.time;
+            if (note) x.note = note; else delete x.note;
+            saveDB(); closeModal();
+            if (currentRoute.page === 'sup_log') { supLogRefresh(); } else render();
+            showStatusPopup('แก้ไขประวัติแล้ว', `${x.act === 'borrow' ? 'ผู้เบิก' : 'ผู้คืน'} ${who || 'ไม่ระบุ'}${nLive ? ` • ปรับเลขที่เบิกอยู่ ${nLive} เลข` : ''}`, 'success', 2000);
+        }
+
+        // ---------- เลือกลบหลายรายการ / ล้างข้อมูลทั้งหมด ----------
+        let armSel = { on: false, ids: new Set() };
+        function armSelToolsHtml() {
+            if (!armItemsAll().length && !armTypes().length) return '';
+            return `${armItemsAll().length ? `<button type="button" onclick="armSelMode(${!armSel.on})" class="mnu-btn ${armSel.on ? 'mnu-btn-primary' : 'mnu-btn-ghost'}" title="เลือกรายการหลายรายการเพื่อลบ"><i class="fa-solid ${armSel.on ? 'fa-check' : 'fa-list-check'}"></i>${armSel.on ? 'เสร็จสิ้น' : 'เลือกลบ'}</button>` : ''}
+                <button type="button" onclick="armClearAllAsk()" class="mnu-btn mnu-btn-ghost arm-clr" title="ล้างข้อมูลคลังอาวุธทั้งหมด"><i class="fa-solid fa-broom"></i><span class="hidden sm:inline">ล้างทั้งหมด</span></button>`;
+        }
+        function armSelMode(on) {
+            armSel = { on: !!on, ids: new Set() };
+            if (on) { armManage = false; if (currentRoute.page !== 'armory') { navigate('armory'); return; } }
+            render();
+        }
+        function armSelPool() { return armVisItems(armVisTypes().map(t => t.id)); }
+        function armSelPaint(id) {
+            const row = document.getElementById('arm-row-' + id); if (!row) return;
+            const on = armSel.ids.has(id); row.classList.toggle('arm-picked', on);
+            const i = row.querySelector('.arm-pick i'); if (i) i.className = `fa-regular ${on ? 'fa-square-check' : 'fa-square'}`;
+        }
+        function armSelToggle(id) {
+            if (!armSel.on) return;
+            if (armSel.ids.has(id)) armSel.ids.delete(id); else armSel.ids.add(id);
+            armSelPaint(id); armSelBarSync();
+        }
+        function armSelType(tid) {
+            const its = armVisItems([tid]); if (!its.length) return;
+            const all = its.every(x => armSel.ids.has(x.id));
+            its.forEach(x => { if (all) armSel.ids.delete(x.id); else armSel.ids.add(x.id); });
+            armRefresh(); armSelBarSync();
+        }
+        function armSelAll() {
+            const pool = armSelPool(), all = pool.length && pool.every(x => armSel.ids.has(x.id));
+            pool.forEach(x => { if (all) armSel.ids.delete(x.id); else armSel.ids.add(x.id); });
+            armRefresh(); armSelBarSync();
+        }
+        function armSelBarSync() {
+            const b = document.getElementById('armSelBar'); if (!b) return;
+            if (!armSel.on) { b.innerHTML = ''; return; }
+            [...armSel.ids].forEach(id => { if (!armItem(id)) armSel.ids.delete(id); });
+            const pool = armSelPool(), allSel = pool.length && pool.every(x => armSel.ids.has(x.id));
+            const filt = armUi.filter !== 'all' || !!bwStr(armUi.q);
+            b.innerHTML = `<div class="arm-selbar" data-noswipe role="toolbar" aria-label="เลือกลบหลายรายการ">
+                <button type="button" onclick="armSelAll()"><i class="fa-regular ${allSel ? 'fa-square-check' : 'fa-square'}"></i>${allSel ? 'ไม่เลือกทั้งหมด' : `เลือกทั้งหมด${filt ? ' (ตามตัวกรอง)' : ''}`}</button>
+                <span>เลือกแล้ว <b>${armNum(armSel.ids.size)}</b> รายการ</span>
+                <span class="arm-selbar-r"><button type="button" class="del" onclick="armSelDelAsk()" ${armSel.ids.size ? '' : 'disabled'}><i class="fa-solid fa-trash-can"></i>ลบที่เลือก</button><button type="button" onclick="armSelMode(false)"><i class="fa-solid fa-xmark"></i>ยกเลิก</button></span></div>`;
+        }
+        function armSelDelAsk() {
+            const its = armItemsAll().filter(x => armSel.ids.has(x.id)); if (!its.length) return;
+            const nOut = its.filter(x => armOut(x) > 0).length;
+            bwConfirm(`ลบ ${armNum(its.length)} รายการที่เลือก`, `${its.slice(0, 6).map(x => x.name).join(', ')}${its.length > 6 ? ` และอีก ${its.length - 6} รายการ` : ''}${nOut ? ` • มี ${nOut} รายการที่ยังเบิกอยู่` : ''} — ประวัติการเบิก-คืนยังเก็บไว้`, 'ลบที่เลือก', () => {
+                its.forEach(x => { x.deleted = true; bwStamp(x); });
+                const S = armSum(its);
+                supLogAdd({ kind: 'arm', act: 'delete', ref: 'armBulk', item: `ลบรายการคลังอาวุธ ${armNum(its.length)} รายการ`, qty: its.length, note: [its.map(x => x.name).join(', '), `ทั้งหมด ${armNum(S.total)} • เบิกอยู่ ${armNum(S.out)}`].join(' • ') });
+                armSel = { on: false, ids: new Set() };
+                saveDB(); render();
+                showStatusPopup('ลบรายการแล้ว', `${armNum(its.length)} รายการ`, 'delete', 1800);
+            }, true);
+        }
+        function armClearAllAsk() {
+            const its = armItemsAll(), ts = armTypes(), logs = supLogAll().filter(x => x.kind === 'arm');
+            if (!its.length && !ts.length) { bwPopClose(); showStatusPopup('ไม่มีข้อมูลให้ลบ', 'คลังอาวุธว่างอยู่แล้ว', 'edit', 1600); return; }
+            const S = armSum(its);
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic red"><i class="fa-solid fa-broom"></i></span><div><b>ล้างข้อมูลคลังอาวุธทั้งหมด</b><small>รายการ ${armNum(its.length)} • ประเภท ${armNum(ts.length)} • ยอดทั้งหมด ${armNum(S.total)}${S.out ? ` • เบิกอยู่ ${armNum(S.out)}` : ''}</small></div></div>
+                <div class="arm-clr-opts">
+                    <label class="armw-chk"><input type="checkbox" id="armclr_types" checked><span>ลบประเภททั้งหมดด้วย (${armNum(ts.length)} ประเภท)</span></label>
+                    ${logs.length ? `<label class="armw-chk"><input type="checkbox" id="armclr_logs"><span>ลบประวัติการเบิก-คืนของคลังอาวุธด้วย (${armNum(logs.length)} รายการ)</span></label>` : ''}
+                    <div class="bwp-note"><i class="fa-solid fa-triangle-exclamation"></i>ลบแล้วกู้คืนไม่ได้ (ยกเว้นจากไฟล์สำรอง) — แนะนำให้สำรองข้อมูลก่อน • ข้อมูลรถ / วิทยุ / เบิก-ยืมอื่น ไม่ถูกลบ</div>
+                </div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ยกเลิก</button>
+                    <button type="button" class="bwp-b ghost" onclick="bwPopClose(); supBackupOpen()"><i class="fa-solid fa-file-zipper"></i>สำรองข้อมูลก่อน</button>
+                    <button type="button" class="bwp-b danger" onclick="armClearAllGo()"><i class="fa-solid fa-broom"></i>ล้างทั้งหมด</button></div>`);
+        }
+        function armClearAllGo() {
+            const tEl = document.getElementById('armclr_types'), lEl = document.getElementById('armclr_logs');
+            const withTypes = !tEl || tEl.checked, withLogs = !!(lEl && lEl.checked);
+            const its = armItemsAll(), ts = withTypes ? armTypes() : [], logs = withLogs ? supLogAll().filter(x => x.kind === 'arm') : [];
+            bwConfirm('ยืนยันอีกครั้ง', `ล้างรายการคลังอาวุธ ${armNum(its.length)} รายการ${ts.length ? ` และประเภท ${armNum(ts.length)} ประเภท` : ''}${logs.length ? ` และประวัติ ${armNum(logs.length)} รายการ` : ''} จริงหรือไม่?`, 'ยืนยันการล้าง', () => {
+                const S = armSum(its);
+                its.forEach(x => { x.deleted = true; bwStamp(x); });
+                ts.forEach(t => { t.deleted = true; bwStamp(t); });
+                logs.forEach(supLogTomb);
+                supLogAdd({ kind: 'arm', act: 'delete', ref: 'armClear', item: 'ล้างข้อมูลคลังอาวุธทั้งหมด', qty: its.length, note: [`รายการ ${armNum(its.length)}`, ts.length ? `ประเภท ${armNum(ts.length)}` : 'คงประเภทไว้', `ยอดทั้งหมด ${armNum(S.total)} • เบิกอยู่ ${armNum(S.out)}`, logs.length ? `ลบประวัติ ${armNum(logs.length)} รายการ` : ''].filter(Boolean).join(' • ') });
+                armSel = { on: false, ids: new Set() }; armManage = false;
+                saveDB(); render();
+                showStatusPopup('ล้างข้อมูลคลังอาวุธแล้ว', `${armNum(its.length)} รายการ${ts.length ? ` • ${armNum(ts.length)} ประเภท` : ''}`, 'delete', 2200);
+            }, true);
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape' || !armSel.on || currentRoute.page !== 'armory') return;
+            if ((typeof bwPopIsOpen === 'function' && bwPopIsOpen()) || isModalOpen('formModal')) return;
+            e.stopImmediatePropagation(); armSelMode(false);
+        }, true);
+
+        // ---------- ปุ่มสถานะการบันทึกขึ้น Google Sheet ----------
+        //  setSyncStatus() → gsAutoPaint(state): รอบันทึก / กำลังบันทึก → แสดงปุ่ม • บันทึกแล้ว → "บันทึกข้อมูลเสร็จแล้ว" แล้วซ่อนเอง
+        //  ไม่สำเร็จ → ค้างไว้ แตะเพื่อลองใหม่ (gsUpdateNow) • ระหว่างกดปุ่ม "อัปเดตข้อมูล" ใช้ป๊อปอัพของปุ่มนั้นแทน
+        let gsAuto = { on: false, k: '', t: null };
+        function gsAutoEl() {
+            let el = document.getElementById('gsAuto');
+            if (!el) {
+                el = document.createElement('button'); el.type = 'button'; el.id = 'gsAuto'; el.className = 'gsa';
+                el.setAttribute('aria-live', 'polite'); el.setAttribute('data-noswipe', '');
+                el.onclick = gsAutoClick; document.body.appendChild(el);
+            }
+            return el;
+        }
+        function gsAutoHide() { clearTimeout(gsAuto.t); const el = document.getElementById('gsAuto'); if (el) el.classList.remove('show'); gsAuto.k = ''; }
+        function gsAutoShow(k, ic, title, sub, ms) {
+            const el = gsAutoEl(); clearTimeout(gsAuto.t);
+            gsAuto.k = k;
+            el.className = 'gsa gsa-' + k + ' show';
+            el.title = k === 'err' ? 'แตะเพื่อลองบันทึกอีกครั้ง' : k === 'busy' ? 'กำลังบันทึกข้อมูลขึ้น Google Sheet — ไม่ต้องปิดแอป' : 'แตะเพื่อปิด';
+            el.innerHTML = `<span class="gsa-ic"><i class="${ic}"></i></span><span class="gsa-tx"><b>${escHtml(title)}</b>${sub ? `<small>${escHtml(sub)}</small>` : ''}</span>${k === 'err' ? '<span class="gsa-go"><i class="fa-solid fa-rotate-right"></i>ลองใหม่</span>' : ''}`;
+            if (ms) gsAuto.t = setTimeout(gsAutoHide, ms);
+        }
+        function gsAutoClick() {
+            if (gsAuto.k === 'err') { gsAutoHide(); gsAuto.on = false; if (typeof gsUpdateNow === 'function') gsUpdateNow(); return; }
+            if (gsAuto.k !== 'busy') gsAutoHide();
+        }
+        function gsAutoPaint(state) {
+            const role = typeof authRole === 'function' ? authRole() : 'admin';
+            if (!GAS_WEB_APP_URL || !role) { gsAuto.on = false; gsAutoHide(); return; }
+            if (typeof gsUpBusy !== 'undefined' && gsUpBusy) { gsAuto.on = false; gsAutoHide(); return; } // ปุ่ม "อัปเดตข้อมูล" แจ้งผลเอง
+            const n = new Date(), hm = `${pad2(n.getHours())}.${pad2(n.getMinutes())} น.`;
+            if (state === 'pending' || state === 'saving') {
+                gsAuto.on = true;
+                if (state === 'saving') gsAutoShow('busy', 'fa-solid fa-spinner fa-spin', 'กำลังบันทึกข้อมูล…', 'ส่งขึ้น Google Sheet');
+                else gsAutoShow('busy', 'fa-solid fa-cloud-arrow-up', 'รอบันทึกข้อมูล…', navigator.onLine ? 'กำลังเตรียมส่งขึ้น Google Sheet' : 'ออฟไลน์ — จะส่งเมื่อเชื่อมต่ออินเทอร์เน็ต');
+                return;
+            }
+            if (!gsAuto.on) return; // แสดงผลเฉพาะการบันทึกที่แสดงสถานะไว้ (ไม่แจ้งตอนโหลดข้อมูล)
+            if (state === 'saved') { gsAuto.on = false; gsAutoShow('ok', 'fa-solid fa-circle-check', 'บันทึกข้อมูลเสร็จแล้ว', `Google Sheet • ${hm}`, 3500); }
+            else if (state === 'legacy') { gsAuto.on = false; gsAutoShow('warn', 'fa-solid fa-circle-exclamation', 'ส่งข้อมูลแล้ว', 'Apps Script เวอร์ชันเก่า ยืนยันผลไม่ได้', 6000); }
+            else if (state === 'error' || state === 'offline') gsAutoShow('err', 'fa-solid fa-triangle-exclamation', state === 'offline' ? 'ยังบันทึกไม่ได้ — ออฟไลน์' : 'บันทึกไม่สำเร็จ', 'ข้อมูลยังอยู่ในเครื่อง • ระบบจะลองส่งใหม่อัตโนมัติ');
         }
     </script>
     <script>
