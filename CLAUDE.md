@@ -191,3 +191,8 @@ Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้น�
 - คลังอาวุธ: แต่ละประเภทเป็นการ์ด + ตาราง ย่อ / ขยายได้ (`armUi.closed`, `armToggleOpen` / `armOpenAll` / `armJump`) • เพิ่มรายการด่วนในตาราง `armQuickAdd(typeId)` • เพิ่มประเภทในหน้า `armTypeAddInline()` (สัญลักษณ์ `armGuessIcon`) • `ARM_VIEWS` = `group` / `all` (ตัด `type`)
 - แตะรายการ `armOpenItem(id)`: มีเลขประจำอุปกรณ์ → หน้า `arm_item` (`renderArmItem`, ตาราง `armSnRefresh`, เบิก / คืนทีละเลข `armSnMove` → `armMoveOpen(id, dir, sn)` เลือกเลขไว้ให้) • ไม่มีเลข → `armInfo()`
 - เจ้าหน้าที่ `loan_form`: ขั้นตอนที่ 1 แตะรายการ → `lnPickDo` → `lnToDetail()` = `params.step: 'detail'` (หน้ากรอกรายละเอียด) • วิทยุเลือกหลายเครื่อง `lnF.multi` (`lnMultiToggle` / `lnAddMore` / `lnSelDrop`) • กลับไปเลือก `lnBackPick()` เก็บข้อมูลที่กรอกไว้ใน `lnF.draft` • `lnGo(k, id)` ที่เลือกไว้แล้ว = ไปหน้ากรอกรายละเอียดทันที
+
+## v2.58.0 — หัวแอป: จัดกลุ่มปุ่มให้เป็นระเบียบ
+- ลำดับ: กลุ่มซิงค์ `#hdrSyncGrp` [`#hdrSaveBtn` อัปเดตข้อมูล + สถานะสั้น `#hdrSyncSub` / `#hdrSyncSubTxt` | `#hdrSyncBtn` รีเฟรช] • โหมดจอ `.theme-seg` • กระดิ่ง `#hdrBell` (แทรกก่อน `#hdrGearBtn` ใน `ntfSync()`) • ตั้งค่า `#hdrGearBtn` • เส้นคั่น `.hdr-sep` • ผู้ใช้ `#authChip` • หน้าหลัก `#hdrHomeBtn`
+- ป้ายสถานะเต็ม `#syncStatus` ซ่อนไว้ (ยังเขียนใน `setSyncStatus()` ใช้เป็น title) — สถานะสั้นใต้ปุ่มอัปเดตข้อมูลตั้งใน `setSyncStatus()` (จุดสี `st-<state>`)
+- ป้ายข้อความ `.hdr-lbl` แสดงเมื่อจอ ≥ 1180px • จอ < 1024px โหมดจอเหลือปุ่มเดียว (`themeTap()` สลับวน) • จอ < 1180px จุดสถานะบนปุ่มรีเฟรช • อย่าใส่ป้ายข้อความในปุ่มที่มีคลาส `hdr-btn p-2` (ถูกบังคับกว้าง 40px → ข้อความล้นทับปุ่มอื่น) • สไตล์ใน `<style id="v58Styles">`
