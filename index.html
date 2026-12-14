@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.50.0: เมนู “เบิก / ยืม” สำหรับเจ้าหน้าที่ — เบิกรถ / คืนรถ (เลขไมล์) / เบิกวิทยุ / คืนวิทยุ (เวลาอัจฉริยะ) • ผู้ดูแลระบบ: รายละเอียดการเบิกยืม แยกประเภท ดูได้หลายแบบ แก้ไข / เพิ่ม / ลบ / พิมพ์">
-    <meta name="app-version" content="2.50.0">
+    <meta name="app-update-note" content="อัปเดต v2.51.0: ดึง / บันทึกข้อมูลเร็วขึ้นมาก — ส่งและโหลดเฉพาะส่วนที่เปลี่ยน ไม่อ่านข้อมูลเดิมซ้ำ • ผู้ดูแลเห็นข้อมูลที่เจ้าหน้าที่กรอกภายในไม่กี่วินาที โดยไม่รบกวนหน้าที่กำลังใช้งาน (ผู้ดูแลกรุณาอัปเดตโค้ด Apps Script เป็น v5)">
+    <meta name="app-version" content="2.51.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -2998,12 +2998,12 @@
                         <span id="gsVerLabel" class="text-[11px]"></span>
                     </div>
                     <button type="button" onclick="copyGasCode()" class="w-full py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-semibold">
-                        <i class="fa-regular fa-copy mr-1"></i> คัดลอกโค้ด Apps Script ล่าสุด (v4)
+                        <i class="fa-regular fa-copy mr-1"></i> คัดลอกโค้ด Apps Script ล่าสุด (v5)
                     </button>
                     <div class="gs-steps">เปิด Google Sheet › ส่วนขยาย › Apps Script › วางทับโค้ดเดิมทั้งหมด › บันทึก › การทำให้ใช้งานได้ › จัดการการทำให้ใช้งานได้ › ✏️ แก้ไข › เวอร์ชัน: <b>เวอร์ชันใหม่</b> › ทำให้ใช้งานได้ (URL เดิมไม่เปลี่ยน)</div>
                 </div>
                 <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="loadFromGoogleSheets(true); closeSettingsModal();" class="btn-formal-primary flex-1 py-2.5 px-3 rounded-xl text-xs font-medium">
+                    <button type="button" onclick="loadFromGoogleSheets(true, { full: true }); closeSettingsModal();" class="btn-formal-primary flex-1 py-2.5 px-3 rounded-xl text-xs font-medium">
                         <i class="fa-solid fa-cloud-arrow-down mr-1"></i> ดึงข้อมูลจาก Sheet
                     </button>
                     <button type="button" onclick="syncToGoogleSheets(true); closeSettingsModal();" class="flex-1 py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-400 text-xs font-medium shadow-sm">
@@ -3767,6 +3767,7 @@
         // - dbEditSeq: นับการแก้ไขในเครื่อง — ใช้ตรวจว่าระหว่างรอข้อมูลจาก Sheet มีการแก้ไขหรือไม่ (กันข้อมูลที่เพิ่งแก้ถูกทับ)
         // - ส่งไม่สำเร็จ => ลองใหม่อัตโนมัติ (30 วิ, 1, 2, 4 ... สูงสุด 5 นาที)
         let dbEditSeq = 0, syncRetryTimer = null, syncRetryDelay = 0, loadInFlight = null, storageWarned = false;
+        let _dbPersistFail = false, liveLast = 0, liveRenderDue = null, liveTouchAt = 0; // v2.51.0
         function scheduleSyncRetry() {
             clearTimeout(syncRetryTimer);
             if (!GAS_WEB_APP_URL || !isDirty()) { syncRetryDelay = 0; return; }
@@ -3792,8 +3793,10 @@
             try { editTrack(); } catch (e) { console.warn('edit track', e); } // v2.38.0: บันทึกเวลาแก้ไข
             try {
                 localStorage.setItem('hanuman_db', JSON.stringify(db));
+                _dbPersistFail = false;
             } catch (err) {
                 console.warn('LocalStorage quota warning:', err);
+                _dbPersistFail = true; syncBaseSet(null); // v2.51.0: ข้อมูลในเครื่องอาจไม่ตรงกับฐานการซิงค์ => ส่ง / ดึงทั้งหมด
                 // v2.32.0: แจ้งผู้ใช้ (ครั้งเดียวต่อการเปิดแอป) — เดิมเงียบ ทำให้ไม่รู้ว่าข้อมูลไม่ได้เก็บในเครื่อง
                 if (!storageWarned) {
                     storageWarned = true;
@@ -4247,12 +4250,17 @@
             return watch.filter(f => !keys.has(f) && (db.personnel || []).some(p => p && p[f] !== undefined && pendNorm(p[f]) !== ''));
         }
         // เติมรูป/ข้อมูลที่ Sheet ไม่ได้เก็บ จากข้อมูลในเครื่อง แล้วนำมาใช้งาน
-        function applyRemoteDB(remoteData) {
+        // v2.51.0: opts.partial = Sheet ส่งมาเฉพาะส่วนที่เปลี่ยน (ส่วนอื่นคงของในเครื่อง) • opts.quiet = วาดหน้าใหม่แบบไม่รบกวน (liveRender)
+        function applyRemoteDB(remoteData, opts = {}) {
+            const partial = !!(opts && opts.partial);
+            const absent = partial ? Object.keys(db).filter(k => !(k in remoteData)) : [];
+            const got = partial ? Object.keys(remoteData) : null;
+            absent.forEach(k => { remoteData[k] = db[k]; });
             try {
-                const rp0 = Array.isArray(remoteData.personnel) ? remoteData.personnel : [];
+                const rp0 = (!partial || got.includes('personnel')) && Array.isArray(remoteData.personnel) ? remoteData.personnel : [];
                 _sheetRawKeys = rp0.length ? new Set(rp0.flatMap(x => x && typeof x === 'object' ? Object.keys(x) : [])) : null;
             } catch (e) { _sheetRawKeys = null; }
-            if (remoteData.personnel && Array.isArray(remoteData.personnel)) {
+            if (remoteData.personnel && Array.isArray(remoteData.personnel) && !absent.includes('personnel')) {
                 remoteData.personnel.forEach(rp => {
                     const localP = db.personnel ? db.personnel.find(lp => lp.id === rp.id) : null;
                     if (rp.photo && (String(rp.photo).startsWith('data:image') || String(rp.photo).startsWith('http'))) {
@@ -4268,7 +4276,7 @@
                     if (rp.phone !== undefined) rp.phone = fixPhoneVal(rp.phone);
                 });
             }
-            if (remoteData.missions && Array.isArray(remoteData.missions)) {
+            if (remoteData.missions && Array.isArray(remoteData.missions) && !absent.includes('missions')) {
                 remoteData.missions.forEach(rm => {
                     const localM = db.missions ? db.missions.find(lm => lm.id === rm.id) : null;
                     if (!rm.imageData && localM && localM.imageData) { rm.imageData = localM.imageData; rm.imageName = localM.imageName || ''; }
@@ -4332,7 +4340,11 @@
             // v2.38.0: เวลาแก้ไขข้อมูล — รวมทีละส่วน / ทีละรายการ ใช้เวลาใหม่สุด (Sheet ไม่มีข้อมูลนี้ = ใช้ของในเครื่อง)
             // v2.40.0: รายการที่แก้ไขในเครื่องแต่ Sheet ยังส่งฉบับเก่ามา => คงฉบับในเครื่องแล้วส่งขึ้นใหม่
             let pendMerge = { localWins: false, stuck: [] };
-            try { pendMerge = pendApply(remoteData); } catch (e) { console.warn('pend merge', e); }
+            // v2.51.0: ส่วนที่ Sheet ไม่ได้ส่งมา (ไม่เปลี่ยน) ไม่นำมาตัดสินรายการที่รอยืนยัน — รอรอบที่ Sheet ส่งส่วนนั้นมา
+            const pendR = partial ? got.reduce((o, k) => { o[k] = remoteData[k]; return o; }, {}) : remoteData;
+            try { pendMerge = pendApply(pendR); } catch (e) { console.warn('pend merge', e); }
+            if (partial) got.forEach(k => { remoteData[k] = pendR[k]; });
+            absent.forEach(k => { remoteData[k] = db[k]; }); // คงของเดิมในเครื่องทุกประการ (ไม่ผ่านการรวม)
             const missingCols = sheetMissingPersonnelCols(remoteData.personnel);
             remoteData.editLog = mergeEditLog(db.editLog, remoteData.editLog);
             db = remoteData;
@@ -4349,8 +4361,9 @@
             _ohSig = orgSigNow();
             try { editLogPrune(editLogObj()); } catch (e) {}
             editSnapReset(); // ข้อมูลจาก Sheet / เครื่องอื่น ไม่นับเป็นการแก้ไขในเครื่องนี้
-            try { localStorage.setItem('hanuman_db', JSON.stringify(db)); } catch (err) {}
-            render();
+            try { localStorage.setItem('hanuman_db', JSON.stringify(db)); _dbPersistFail = false; } catch (err) { _dbPersistFail = true; syncBaseSet(null); }
+            if (opts && opts.quiet) liveRender(partial ? got : null);
+            else render();
             if (typeof vehDetailRefresh === 'function') vehDetailRefresh();
         }
 
@@ -4410,7 +4423,7 @@
         }
 
         // ---------- v2.41.0: ตรวจเวอร์ชัน Apps Script (Code.gs) — v3 รวมข้อมูลหลายเครื่องทีละรายการ / รายการที่ลบไม่ฟื้นกลับ ----------
-        const GS_VER_NEED = 4;
+        const GS_VER_NEED = 5; // v2.51.0: v5 = ส่ง / ดึงเฉพาะส่วนที่เปลี่ยน
         function gsVerKnown() { const v = localStorage.getItem('hanuman_gs_ver'); return v === null ? null : (+v || 0); }
         function gsNoteVer(r) {
             if (!r || typeof r !== 'object') return;
@@ -4449,13 +4462,55 @@
             };
             if (_gasCodeText) go(_gasCodeText); else gasCodePrefetch().then(go);
         }
-        async function callGas(payload) {
+        async function callGas(payload, rawBody) {
             const isGet = payload.action === 'getAll';
-            const res = await fetch(isGet ? GAS_WEB_APP_URL + (GAS_WEB_APP_URL.includes('?') ? '&' : '?') + 'action=getAll&t=' + Date.now() : GAS_WEB_APP_URL,
-                isGet ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+            const since = isGet && payload.since != null ? '&since=' + encodeURIComponent(payload.since) : ''; // v2.51.0: ขอเฉพาะส่วนที่เปลี่ยน
+            const res = await fetch(isGet ? GAS_WEB_APP_URL + (GAS_WEB_APP_URL.includes('?') ? '&' : '?') + 'action=getAll' + since + '&t=' + Date.now() : GAS_WEB_APP_URL,
+                isGet ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: rawBody || JSON.stringify(payload) });
             const text = await res.text();
             let json; try { json = JSON.parse(text); } catch (e) { const err = new Error('ไม่ได้รับข้อมูล JSON จาก Apps Script (ตรวจสอบสิทธิ์ "ทุกคน" และการ Deploy)'); err.badResponse = true; throw err; }
             return json;
+        }
+
+        // ---------- v2.51.0: ซิงค์เฉพาะส่วนที่เปลี่ยน (Apps Script v5) ----------
+        // ฐานการซิงค์ localStorage.hanuman_sync_base = { u: URL, rev, h: { ส่วน: ลายเซ็นของฉบับที่ Sheet มี ณ rev นี้ }, f: เวลาดึงทั้งหมดครั้งล่าสุด }
+        // - ส่งขึ้น: เฉพาะส่วนที่ลายเซ็นต่างจากฐาน (action syncPart) • Sheet ตอบกลับเฉพาะส่วนที่ต่างจากที่แอปมี
+        // - ดึงลง: getAll&since=rev → ไม่เปลี่ยน = { same } (ไม่ส่งข้อมูล) / เปลี่ยน = เฉพาะส่วนที่เปลี่ยน ({ part })
+        // - ไม่มีฐาน / ฐานไม่ตรง URL หรือ rev / Apps Script เก่า / เก็บข้อมูลในเครื่องไม่ได้ => ส่ง / ดึงทั้งหมดแบบเดิม
+        const GS_DELTA_VER = 5, SYNC_FULL_EVERY = 24 * 3600000;
+        let _secCache = {};
+        function secHash(k, txt) { // ลายเซ็นของส่วน (จำค่าเดิมไว้ — ส่วนใหญ่ เช่น รูปกำลังพล ไม่เปลี่ยน จึงไม่ต้องคำนวณใหม่)
+            const c = _secCache[k];
+            if (c && c.txt === txt) return c.h;
+            const h = editHash(txt);
+            _secCache[k] = { txt, h };
+            return h;
+        }
+        function secTxtOf(obj) {
+            const txt = {};
+            Object.keys(obj || {}).forEach(k => { const v = obj[k]; if (v !== undefined) txt[k] = JSON.stringify(v); });
+            return txt;
+        }
+        function secJson(txt, keys) { return '{' + (keys || Object.keys(txt)).map(k => JSON.stringify(k) + ':' + txt[k]).join(',') + '}'; }
+        function syncBaseGet() {
+            try {
+                const b = JSON.parse(localStorage.getItem('hanuman_sync_base') || 'null');
+                if (!b || typeof b !== 'object' || !b.h || b.u !== GAS_WEB_APP_URL) return null;
+                if (String(b.rev) !== String(localStorage.getItem('hanuman_rev'))) return null;
+                if ((gsVerKnown() || 0) < GS_DELTA_VER || _dbPersistFail) return null;
+                return b;
+            } catch (e) { return null; }
+        }
+        function syncBaseSet(b) {
+            try {
+                if (b && !_dbPersistFail) localStorage.setItem('hanuman_sync_base', JSON.stringify(Object.assign({ u: GAS_WEB_APP_URL }, b)));
+                else localStorage.removeItem('hanuman_sync_base');
+            } catch (e) { try { localStorage.removeItem('hanuman_sync_base'); } catch (x) {} }
+        }
+        function syncHashAll(txt) { const h = {}; Object.keys(txt).forEach(k => { h[k] = secHash(k, txt[k]); }); return h; }
+        function syncRemoteHashes(data) { const t = secTxtOf(data), h = {}; Object.keys(t).forEach(k => { h[k] = editHash(t[k]); }); return h; }
+        function syncBodyOf(action, baseRev, txt, keys, delta) {
+            return '{"action":' + JSON.stringify(action) + ',"baseRev":' + (+baseRev || 0) + (delta ? ',"delta":1' : '') + ',"data":' + secJson(txt, keys) + '}';
         }
 
         // บันทึกข้อมูล รูปภาพกำลังพล และภาพประกอบภารกิจลง Google Sheets (ยืนยันผลได้จริง)
@@ -4464,15 +4519,31 @@
             if (syncBusy) { syncAgain = true; return false; }
             syncBusy = true; clearTimeout(syncTimer);
             setSyncStatus('saving');
-            const sentJson = JSON.stringify(db);
+            const sentTxt = secTxtOf(db), sentKeys = Object.keys(sentTxt);
+            const sentJson = secJson(sentTxt, sentKeys);
             const sentAt = Date.now();
             try {
-                const payload = { action: 'syncAll', baseRev: +(localStorage.getItem('hanuman_rev') || 0), data: JSON.parse(sentJson) };
+                const baseRev = +(localStorage.getItem('hanuman_rev') || 0);
+                const base = syncBaseGet(), sentH = syncHashAll(sentTxt);
+                const canDelta = (gsVerKnown() || 0) >= GS_DELTA_VER;
+                // v2.51.0: ส่งเฉพาะส่วนที่ต่างจากฉบับใน Sheet (เดิมส่งทั้งฐานข้อมูลรวมรูปภาพทุกครั้ง)
+                let partKeys = null;
+                if (base && base.rev === baseRev && !showPopupAfter && Object.keys(base.h).every(k => k in sentTxt)) partKeys = sentKeys.filter(k => sentH[k] !== base.h[k]);
+                if (partKeys && !partKeys.length) { // ไม่มีส่วนใดต่างจากฉบับใน Sheet => ไม่ต้องส่ง
+                    pendConfirm(sentAt); setDirty(false); setSyncStatus('saved');
+                    return true;
+                }
+                const fullBody = () => syncBodyOf('syncAll', baseRev, sentTxt, sentKeys, canDelta);
                 let r;
-                try { r = await callGas(payload); }
+                try {
+                    if (partKeys) {
+                        r = await callGas({ action: 'syncPart' }, syncBodyOf('syncPart', baseRev, sentTxt, partKeys, true));
+                        if (r && r.ok === false && (r.needFull || /unknown action/i.test(r.error || ''))) { gsNoteVer(r); partKeys = null; r = await callGas({ action: 'syncAll' }, fullBody()); }
+                    } else r = await callGas({ action: 'syncAll' }, fullBody());
+                }
                 catch (e) {
-                    if (e.badResponse || e instanceof TypeError) { // Apps Script เวอร์ชันเก่า: ส่งแบบเดิม (อ่านผลไม่ได้)
-                        await fetch(GAS_WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+                    if (e.badResponse || e instanceof TypeError) { // Apps Script เวอร์ชันเก่า: ส่งแบบเดิม (อ่านผลไม่ได้) — ส่งทั้งหมดเสมอ
+                        await fetch(GAS_WEB_APP_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: syncBodyOf('syncAll', baseRev, sentTxt, sentKeys, false) });
                         setSyncStatus('legacy');
                         return true;
                     }
@@ -4480,12 +4551,22 @@
                 }
                 if (!r || r.ok === false) throw new Error((r && r.error) || 'Apps Script แจ้งข้อผิดพลาด');
                 gsNoteVer(r);
-                if (r.rev != null) localStorage.setItem('hanuman_rev', r.rev);
+                const v5 = (+r.gsVer || 0) >= GS_DELTA_VER;
                 localStorage.setItem('hanuman_last_sync', Date.now());
-                const editedMeanwhile = JSON.stringify(db) !== sentJson;
+                const editedMeanwhile = secJson(secTxtOf(db)) !== sentJson;
                 if (!r.changed) pendConfirm(sentAt); // v2.40.0: Sheet รับฉบับที่ส่งไปแล้ว (ไม่มีข้อมูลใหม่จากเครื่องอื่น)
                 if (!editedMeanwhile) setDirty(false);
-                if (r.changed && r.data && !editedMeanwhile) applyRemoteDB(r.data); // รวมข้อมูลที่แก้ใน Google Sheet / จากเครื่องอื่น
+                if (!r.changed) {
+                    if (r.rev != null) localStorage.setItem('hanuman_rev', r.rev);
+                    syncBaseSet(v5 && r.rev != null ? { rev: +r.rev, h: sentH, f: base ? base.f : Date.now() } : null);
+                } else if (r.data && !editedMeanwhile) { // รวมข้อมูลที่แก้ใน Google Sheet / จากเครื่องอื่น
+                    const rh = syncRemoteHashes(r.data);
+                    if (r.rev != null) localStorage.setItem('hanuman_rev', r.rev);
+                    applyRemoteDB(r.data, { partial: !!r.part, quiet: true });
+                    syncBaseSet(v5 && r.rev != null ? { rev: +r.rev, h: r.part ? Object.assign({}, sentH, rh) : rh, f: r.part && base ? base.f : Date.now() } : null);
+                }
+                // r.changed แต่มีการแก้ไขระหว่างส่ง: ไม่เลื่อน rev (รอบถัดไปเป็น stale → Sheet รวมทีละรายการ แล้วส่งส่วนที่ขาดกลับมา)
+                //   (เดิมเลื่อน rev ทั้งที่ยังไม่ได้รับข้อมูลของเครื่องอื่น => รอบถัดไปส่งทับข้อมูลเครื่องอื่นได้)
                 setSyncStatus(isDirty() ? 'pending' : 'saved');
                 syncRetryDelay = 0; clearTimeout(syncRetryTimer);
                 if (showPopupAfter) showStatusPopup('อัปโหลดขึ้น Google Sheets เรียบร้อย', 'ข้อมูล รูปภาพกำลังพล และภาพภารกิจทั้งหมดถูกบันทึกลงฐานข้อมูลแล้ว', 'upload');
@@ -4504,25 +4585,38 @@
 
         // ดึงข้อมูลจาก Google Sheets — ส่งข้อมูลที่ค้างในเครื่องก่อนเสมอ จึงไม่ทับข้อมูลที่เพิ่งเพิ่ม
         // v2.32.0: เรียกซ้อนกัน (เปิดแอป / กลับมาที่แอป / กดรีเฟรช) => รอผลรอบเดิม ไม่ยิงซ้ำ
-        function loadFromGoogleSheets(showPopupAfter = false) {
+        // v2.51.0: opts.full = ดึงทั้งหมด (ปุ่มในหน้าตั้งค่า) • opts.quiet = ตรวจเบื้องหลัง (ไม่วาดหน้าใหม่ระหว่างผู้ใช้กำลังใช้งาน)
+        function loadFromGoogleSheets(showPopupAfter = false, opts = {}) {
             if (!GAS_WEB_APP_URL) return Promise.resolve();
             if (loadInFlight) {
                 if (showPopupAfter) loadInFlight.then(() => showStatusPopup('ดึงข้อมูลล่าสุดเรียบร้อย', 'อัปเดตข้อมูลจาก Google Sheet แล้ว', 'success'));
                 return loadInFlight;
             }
-            loadInFlight = loadFromGoogleSheetsRun(showPopupAfter).finally(() => { loadInFlight = null; });
+            loadInFlight = loadFromGoogleSheetsRun(showPopupAfter, opts || {}).finally(() => { loadInFlight = null; liveLast = Date.now(); });
             return loadInFlight;
         }
-        async function loadFromGoogleSheetsRun(showPopupAfter = false) {
-            setSyncStatus('loading');
+        async function loadFromGoogleSheetsRun(showPopupAfter = false, opts = {}) {
+            const quiet = !!opts.quiet && !showPopupAfter;
+            if (!quiet) setSyncStatus('loading');
             try {
                 if (syncBusy) await waitSyncIdle(); // รอการส่งที่กำลังทำอยู่ให้เสร็จก่อน (เดิมแจ้งว่าส่งไม่สำเร็จทั้งที่กำลังส่ง)
                 if (isDirty()) await syncToGoogleSheets(false);
                 if (isDirty()) { setSyncStatus('error'); if (showPopupAfter) showStatusPopup('ยังส่งข้อมูลที่ค้างไม่สำเร็จ', 'ระบบจะไม่ดึงข้อมูลทับ เพื่อป้องกันข้อมูลที่เพิ่งเพิ่มสูญหาย กรุณาตรวจสอบการเชื่อมต่อ', 'delete', 5000); return; }
                 const seq0 = dbEditSeq;
-                const r = await callGas({ action: 'getAll' });
+                // v2.51.0: มีฐานการซิงค์ => ถาม Sheet ว่ามีอะไรเปลี่ยนหลัง rev ที่มี (ไม่เปลี่ยน = ไม่ส่งข้อมูลกลับมาเลย)
+                const base = opts.full ? null : syncBaseGet();
+                const since = base && Date.now() - (+base.f || 0) < SYNC_FULL_EVERY ? base.rev : null;
+                const r = await callGas(since != null ? { action: 'getAll', since } : { action: 'getAll' });
                 if (r && r.ok === false) throw new Error(r.error || 'Apps Script แจ้งข้อผิดพลาด');
                 if (r && r.ok !== undefined) gsNoteVer(r);
+                const v5 = r && (+r.gsVer || 0) >= GS_DELTA_VER;
+                if (r && r.same && since != null) { // ข้อมูลใน Sheet ยังเป็นฉบับเดียวกับในเครื่อง
+                    localStorage.setItem('hanuman_last_sync', Date.now());
+                    setSyncStatus(isDirty() ? 'pending' : 'loaded');
+                    if (showPopupAfter) showStatusPopup('ข้อมูลเป็นปัจจุบันแล้ว', 'ไม่มีข้อมูลใหม่ใน Google Sheet', 'success', 1600);
+                    return;
+                }
+                const partial = !!(r && r.part && since != null && r.data && typeof r.data === 'object');
                 const remoteData = r && r.ok !== undefined ? r.data : r; // รองรับทั้งรูปแบบใหม่และเก่า
                 // v2.32.0: ระหว่างรอข้อมูลมีการแก้ไขในเครื่อง => ไม่นำข้อมูลที่ดึงมาทับ (ส่งของในเครื่องขึ้นไป แล้วรวมผลจาก Sheet ตอนส่งแทน)
                 if (dbEditSeq !== seq0 || syncBusy) {
@@ -4531,14 +4625,17 @@
                     syncTimer = setTimeout(() => syncToGoogleSheets(false), 600);
                     return;
                 }
-                if (remoteData && typeof remoteData === 'object' && (remoteData.personnel || remoteData.missions)) {
+                if (partial || (remoteData && typeof remoteData === 'object' && (remoteData.personnel || remoteData.missions))) {
+                    const rh = v5 ? syncRemoteHashes(remoteData) : null;
                     if (r.rev != null) localStorage.setItem('hanuman_rev', r.rev);
                     localStorage.setItem('hanuman_last_sync', Date.now());
-                    applyRemoteDB(remoteData);
-                    setSyncStatus('loaded');
+                    if (!partial || Object.keys(remoteData).length) applyRemoteDB(remoteData, { partial, quiet });
+                    syncBaseSet(v5 && r.rev != null ? { rev: +r.rev, h: partial ? Object.assign({}, base.h, rh) : rh, f: partial ? base.f : Date.now() } : null);
+                    setSyncStatus(isDirty() ? 'pending' : 'loaded');
                     if (showPopupAfter) showStatusPopup('ดึงข้อมูลล่าสุดเรียบร้อย', 'อัปเดตข้อมูล รวมถึงรายการที่เพิ่ม/แก้ไขใน Google Sheet แล้ว', 'success');
                 } else {
                     // Sheet ยังไม่มีฐานข้อมูลหลัก -> ส่งข้อมูลในเครื่องขึ้นไป (พร้อมรวมรายชื่อที่พิมพ์ไว้ในชีต)
+                    syncBaseSet(null);
                     setDirty(true);
                     await syncToGoogleSheets(showPopupAfter);
                 }
@@ -4573,12 +4670,89 @@
         }
 
         // กลับมาที่หน้าแอป -> ดึงข้อมูลใหม่ (ถ้าห่างจากครั้งก่อนเกิน 2 นาที) / ออนไลน์อีกครั้ง -> ส่งข้อมูลที่ค้าง
+        // v2.51.0: Apps Script v5 ตรวจแบบเร็ว (ไม่เปลี่ยน = ไม่ส่งข้อมูล) จึงตรวจได้ถี่ขึ้น — 15 วินาที (เดิม 2 นาที)
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState !== 'visible' || !GAS_WEB_APP_URL) return;
             const t = +(localStorage.getItem('hanuman_last_sync') || 0);
-            if (Date.now() - t > 120000 && !isModalOpen('formModal')) loadFromGoogleSheets(false);
+            const gap = syncBaseGet() ? 15000 : 120000;
+            if (Date.now() - t > gap && !liveUiBusy(true)) loadFromGoogleSheets(false, { quiet: true });
         });
         window.addEventListener('online', () => { if (isDirty() && GAS_WEB_APP_URL) syncToGoogleSheets(false); });
+
+        // ---------- v2.51.0: อัปเดตอัตโนมัติเบื้องหลัง (ผู้ดูแลเห็นข้อมูลที่เจ้าหน้าที่กรอกได้เร็ว โดยไม่รบกวนการใช้งาน) ----------
+        // - ตรวจแบบเร็วกับ Apps Script v5 (getAll&since) ผู้ดูแลทุก 15 วินาที / เจ้าหน้าที่ทุก 60 วินาที เฉพาะตอนเปิดหน้าแอปอยู่
+        // - ไม่ตรวจระหว่างเปิดฟอร์ม / ป๊อปอัพ / กำลังพิมพ์ / โหมดจัดการ • มีข้อมูลใหม่ => วาดหน้าใหม่เฉพาะเมื่อหน้าที่เปิดอยู่ใช้ส่วนนั้น
+        //   และรอจนผู้ใช้ว่าง (ไม่ได้แตะ / เลื่อน / พิมพ์) แล้วคงตำแหน่งการเลื่อนไว้
+        const LIVE_EVERY = { admin: 15000, staff: 60000 };
+        const LIVE_POPS = ['formModal', 'settingsModal', 'confirmPopupModal', 'personPopupModal', 'quickImageModal', 'vcConfirmModal', 'vehDetailModal', 'thaiDatePickerPop', 'bwPop', 'pzMenuPop', 'pzShow'];
+        ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(ev => window.addEventListener(ev, () => { liveTouchAt = Date.now(); }, { passive: true, capture: true }));
+        window.addEventListener('scroll', () => { liveTouchAt = Date.now(); }, { passive: true });
+        function liveUiBusy(forFetch) {
+            if (LIVE_POPS.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden') && el.offsetParent !== null; })) return true;
+            const a = document.activeElement;
+            if (a && a !== document.body && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+            const page = currentRoute && currentRoute.page;
+            if (typeof mnuEditOn === 'function' && mnuEditing && mnuEditOn(mnuEditing)) return true;
+            if (/^borrow/.test(page || '') && ((typeof bwSelMode !== 'undefined' && bwSelMode) || (typeof bwManageOn !== 'undefined' && bwManageOn))) return true;
+            if (page === 'report_commander' && typeof cmdLockOpen !== 'undefined' && cmdLockOpen && Object.keys(cmdLockOpen).some(k => cmdLockOpen[k])) return true;
+            if (page === 'present' || (typeof orgChartFullscreen !== 'undefined' && orgChartFullscreen)) return true;
+            if (!forFetch) {
+                if (Date.now() - liveTouchAt < 2500) return true;
+                const sel = window.getSelection && window.getSelection();
+                if (sel && String(sel).trim()) return true;
+                if (liveDraftOnPage()) return true;
+            }
+            return false;
+        }
+        // หน้าที่มีฟอร์มกรอกค้างอยู่ (ค่าในช่องต่างจากตอนวาด) => ไม่วาดใหม่จนกว่าจะออกจากหน้า / บันทึก (กันข้อมูลที่กรอกหาย)
+        const LIVE_FORM_PAGES = ['loan_form', 'vcheck', 'report_commander'];
+        function liveDraftOnPage() {
+            const page = currentRoute && currentRoute.page;
+            if (LIVE_FORM_PAGES.includes(page) && !(page === 'vcheck' && typeof vcDraft !== 'undefined' && vcDraft && vcDraft.step !== 'form')) return true;
+            return Array.from(document.querySelectorAll('#appContent input, #appContent textarea, #appContent select')).some(el => {
+                if (el.type === 'hidden' || el.type === 'search' || /^ค้นหา/.test((el.placeholder || '').trim()) || /search|filter|q$/i.test(el.id || '')) return false; // ช่องค้นหา (แอปเก็บค่าไว้เอง)
+                if (el.type === 'checkbox' || el.type === 'radio') return el.checked !== el.defaultChecked;
+                if (el.tagName === 'SELECT') { const opts = Array.from(el.options); const d = Math.max(0, opts.findIndex(o => o.defaultSelected)); return opts.length > 0 && el.selectedIndex !== d; }
+                return el.value !== el.defaultValue;
+            });
+        }
+        function livePageUses(keys) {
+            if (!keys) return true;
+            const page = currentRoute && currentRoute.page;
+            const secs = typeof EDIT_PAGE_SECS !== 'undefined' ? EDIT_PAGE_SECS[page] : null;
+            if (!secs) return keys.some(k => k !== 'editLog'); // หน้าแรก / หน้าอื่น ๆ ใช้หลายส่วน
+            return keys.some(k => secs.includes(k) || k === 'personnel' || k === 'vehicles' || k === 'appConfig');
+        }
+        // วาดหน้าใหม่แบบไม่รบกวน: keys = ส่วนที่เปลี่ยน (null = ทั้งหมด)
+        function liveRender(keys) {
+            if (liveRenderDue) keys = liveRenderDue.keys && keys ? Array.from(new Set(liveRenderDue.keys.concat(keys))) : null;
+            if (!livePageUses(keys)) { liveRenderDue = null; try { editStampSync(); } catch (e) {} return; }
+            liveRenderDue = { keys };
+            liveRenderTry();
+        }
+        function liveRenderTry() {
+            if (!liveRenderDue) return;
+            if (liveUiBusy(false) || document.visibilityState !== 'visible') { clearTimeout(liveRenderTry._t); liveRenderTry._t = setTimeout(liveRenderTry, 1500); return; }
+            liveRenderDue = null;
+            const y = window.scrollY;
+            const boxes = Array.from(document.querySelectorAll('#appContent .scroll-10, #appContent .overflow-auto, #appContent .overflow-x-auto, #appContent .overflow-y-auto')).map(el => [el.scrollTop, el.scrollLeft]);
+            render();
+            requestAnimationFrame(() => {
+                window.scrollTo(0, y);
+                const now = document.querySelectorAll('#appContent .scroll-10, #appContent .overflow-auto, #appContent .overflow-x-auto, #appContent .overflow-y-auto');
+                if (now.length === boxes.length) now.forEach((el, i) => { el.scrollTop = boxes[i][0]; el.scrollLeft = boxes[i][1]; });
+            });
+        }
+        function liveTick() {
+            if (!GAS_WEB_APP_URL || document.visibilityState !== 'visible' || !navigator.onLine) return;
+            const role = typeof authRole === 'function' ? authRole() : null;
+            if (!role || !syncBaseGet()) return; // ยังไม่มีฐานการซิงค์ (Apps Script เก่า / ยังไม่เคยดึงทั้งหมด) => ไม่ดึงถี่
+            const every = LIVE_EVERY[role] || 60000;
+            const last = Math.max(liveLast, +(localStorage.getItem('hanuman_last_sync') || 0));
+            if (Date.now() - last < every || loadInFlight || syncBusy || isDirty() || liveUiBusy(true)) return;
+            loadFromGoogleSheets(false, { quiet: true });
+        }
+        setInterval(liveTick, 5000);
         window.addEventListener('beforeunload', e => { if (isDirty() && syncBusy) { e.preventDefault(); e.returnValue = ''; } });
 
         // ==========================================
@@ -4670,6 +4844,7 @@
 
         function render() {
             const app = document.getElementById('appContent');
+            liveRenderDue = null; // v2.51.0: วาดหน้าใหม่แล้ว ไม่ต้องวาดซ้ำจากการอัปเดตเบื้องหลัง
             if (typeof mnuEditSync === 'function') mnuEditSync();
             queueMicrotask(() => { try { editStampSync(); } catch (e) {} }); // v2.38.0: หมายเหตุเวลาแก้ไขท้ายหน้า
             queueMicrotask(() => { try { if (typeof bwSelSync === 'function') bwSelSync(); } catch (e) {} }); // v2.45.0: แถบรายการที่เลือก (เบิก-ยืม)
@@ -16222,7 +16397,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.50.0';
+        const APP_VERSION = '2.51.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -18613,8 +18788,14 @@ ${st.leader2Name}
                 clearTimeout(syncTimer);
                 if (isDirty()) await syncToGoogleSheets(false);
                 if (isDirty()) return; // ส่งไม่สำเร็จ — ระบบจะลองใหม่เอง
-                const r = await callGas({ action: 'getAll' });
-                if (r && r.ok === false) return;
+                // v2.51.0: Apps Script v5 — ถามเฉพาะส่วนที่เปลี่ยนหลัง rev ที่มี (เพิ่งส่งเสร็จ ส่วนใหญ่ได้ { same } ไม่ต้องโหลดทั้งฐานข้อมูล)
+                const base = syncBaseGet();
+                const r = await callGas(base ? { action: 'getAll', since: base.rev } : { action: 'getAll' });
+                if (!r || r.ok === false || r.same) return;
+                if (r.part) { // มีการเปลี่ยนจากเครื่องอื่น => รวมทุกส่วนตามปกติ (ไม่วาดหน้าใหม่ระหว่างกรอกผลตรวจ)
+                    if (!loadInFlight && !isDirty()) loadFromGoogleSheets(false, { quiet: true });
+                    return;
+                }
                 const remote = r && r.ok !== undefined ? r.data : r;
                 if (!remote || typeof remote !== 'object' || !(remote.personnel || remote.missions)) return;
                 const before = JSON.stringify(db.vehicleChecks || []);
