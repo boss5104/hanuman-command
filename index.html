@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.51.0: ดึง / บันทึกข้อมูลเร็วขึ้นมาก — ส่งและโหลดเฉพาะส่วนที่เปลี่ยน ไม่อ่านข้อมูลเดิมซ้ำ • ผู้ดูแลเห็นข้อมูลที่เจ้าหน้าที่กรอกภายในไม่กี่วินาที โดยไม่รบกวนหน้าที่กำลังใช้งาน (ผู้ดูแลกรุณาอัปเดตโค้ด Apps Script เป็น v5)">
-    <meta name="app-version" content="2.51.0">
+    <meta name="app-update-note" content="อัปเดต v2.52.0: การคืนรถ / วิทยุ — เจ้าหน้าที่กดคืนแล้วระบบแจ้งเตือนผู้ดูแลระบบ (กระดิ่งบนหัวแอป + ป๊อปอัพ) คืนสำเร็จเมื่อผู้ดูแลระบบตรวจสอบและกดรับทราบการคืน">
+    <meta name="app-version" content="2.52.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -2862,6 +2862,80 @@
         body.theme-dark .ln-tabs { border-color: #334155; } body.theme-dark .ln-open, body.theme-dark .ln-day-r { border-color: #1e293b; }
         body.theme-dark .ln-issue-ck { background: rgba(239,68,68,.08); color: #fca5a5; }
     </style>
+    <style id="v52Styles">
+        /* v2.52.0: การคืนต้องให้ผู้ดูแลระบบรับทราบ — สถานะ "รอรับทราบการคืน" (สีม่วง) • กระดิ่งแจ้งเตือน • ป๊อปอัพแจ้งคืนใหม่ */
+        .ln-pill.wait { background: #ede9fe; color: #5b21b6; } .ln-pill.sm { padding: 2px 8px; font-size: 11px; }
+        button.ln-pill.wait { border: 0; cursor: pointer; } button.ln-pill.wait:hover { background: #ddd6fe; }
+        .ln-card-wait { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 6px; padding: 3px 8px; border-radius: 999px; background: #ede9fe; color: #5b21b6; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+        .ln-hero-st .q b, .ln-hero-st .q i { color: #c4b5fd; }
+        .ln-open.wait .ln-open-ic { background: #ede9fe; color: #6d28d9; } .ln-open.wait:hover { background: #f5f3ff; }
+        .ln-open.rej .ln-open-ic { background: #fee2e2; color: #dc2626; }
+        .ln-open-st { display: flex; align-items: flex-start; gap: 5px; font-style: normal; font-size: 12px; font-weight: 600; margin-top: 3px; line-height: 1.35; }
+        .ln-open-st.wait { color: #6d28d9; } .ln-open-st.rej { color: #dc2626; } .ln-open-st i { margin-top: 2px; }
+        .ln-rej-t { color: #dc2626 !important; font-weight: 600; }
+        .ln-ack-note { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; background: #f5f3ff; border: 1px solid #ddd6fe; color: #4c1d95; font-size: 13px; line-height: 1.45; }
+        .ln-ack-note i { color: #7c3aed; margin-top: 3px; } .ln-ack-note b { color: #5b21b6; }
+        .ln-sum.ln-sum5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        @media (max-width: 639px) { .ln-sum.ln-sum5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ln-sum.ln-sum5 .t-wait { grid-column: 1 / -1; } }
+        .ln-sum .t-wait { border-left-color: #8b5cf6; } .ln-sum .t-wait.has { background: #f5f3ff; } .ln-sum .t-wait.has b { color: #6d28d9; }
+        .bw-act button.ack { color: #6d28d9; background: #f5f3ff; border-color: #ddd6fe; }
+        .bw-tbl-c tbody tr.st-wait td:first-child { box-shadow: inset 3px 0 0 #8b5cf6; } .ln-tbl tbody tr.st-wait { background: #faf5ff; }
+        .ln-cardi.wait { border-left-color: #8b5cf6; background: #fdfcff; } .ln-day-r.wait { background: #faf5ff; }
+        .ln-wait-t { color: #6d28d9 !important; font-weight: 600; } .ln-ack-t { display: block; color: #6d28d9; font-size: 11px; font-weight: 600; margin-top: 2px; }
+        .ln-ack-t i { margin-right: 3px; }
+        .bwp-ic.ln-ic-wait { background: #ede9fe; color: #6d28d9; }
+        .bw-sx.s-wait { border-color: #c4b5fd; } .bw-sx.s-wait .bw-sx-st { background: #f5f3ff; color: #5b21b6; } .bw-sx.s-wait .bw-sx-go { background: #6d28d9; color: #fff; border-color: #6d28d9; }
+        .bw-sx.s-wait:hover .bw-sx-go { background: #5b21b6; }
+        /* แผงรอรับทราบ (หน้ารายละเอียดการเบิกยืม) */
+        .ln-ackp { border: 1px solid #c4b5fd; border-left: 5px solid #7c3aed; padding: 4px 0 6px; margin-bottom: 14px; background: linear-gradient(180deg, #faf5ff, #fff 70%); }
+        .ln-ackp-h { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+        .ln-ackp-h > div { flex: 1; display: flex; flex-direction: column; } .ln-ackp-h b { font: 700 16px 'Prompt', sans-serif; color: #4c1d95; } .ln-ackp-h small { font-size: 12.5px; color: #6b7280; }
+        .ln-ackp-ic { width: 40px; height: 40px; border-radius: 12px; background: #7c3aed; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; animation: lnRing 2.4s ease-in-out infinite; }
+        @keyframes lnRing { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(14deg); } 80% { transform: rotate(-12deg); } 85% { transform: rotate(8deg); } 90% { transform: rotate(-5deg); } }
+        @media (prefers-reduced-motion: reduce) { .ln-ackp-ic { animation: none; } }
+        .ln-ackp-all { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 11px; background: #6d28d9; color: #fff; font: 600 13px 'Prompt', sans-serif; white-space: nowrap; }
+        .ln-ackp-all:hover { background: #5b21b6; }
+        .ln-ackp-r { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: 1px solid #ede9fe; }
+        .ln-ackp-ri { width: 36px; height: 36px; border-radius: 11px; background: #ede9fe; color: #6d28d9; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ln-ackp-m { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: pointer; } .ln-ackp-m b { color: #0a1128; font-size: 14.5px; }
+        .ln-ackp-m small { font-size: 12.5px; color: #475569; } .ln-ackp-m small b { font-size: 12.5px; color: #1e293b; } .ln-ackp-m small.n { color: #334155; } .ln-ackp-m small.t { color: #8b5cf6; font-size: 11.5px; }
+        .ln-ackp-m .bad { color: #dc2626; font-weight: 600; }
+        .ln-ackp-b { display: flex; gap: 6px; flex-shrink: 0; }
+        .ln-ackp-b button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font: 600 13px 'Prompt', sans-serif; border: 1px solid #ddd6fe; background: #fff; color: #5b21b6; white-space: nowrap; }
+        .ln-ackp-b button.ok { background: #047857; border-color: #047857; color: #fff; } .ln-ackp-b button.ok:hover { background: #065f46; } .ln-ackp-b button.chk:hover { background: #f5f3ff; }
+        @media (max-width: 639px) { .ln-ackp-r { flex-wrap: wrap; } .ln-ackp-b { width: 100%; padding-left: 48px; } .ln-ackp-b button { flex: 1; justify-content: center; } .ln-ackp-h { flex-wrap: wrap; } .ln-ackp-all { width: 100%; justify-content: center; } }
+        .bw-rinfo b .bad, .bw-rinfo small.bad { color: #dc2626; }
+        /* กระดิ่งบนหัวแอป */
+        .ln-bell { color: #e9d5ff !important; border-color: rgba(167,139,250,.6) !important; }
+        .ln-bell i { animation: lnRing 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+        @media (prefers-reduced-motion: reduce) { .ln-bell i { animation: none; } }
+        .ln-bell-n { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #7c3aed; color: #fff; font: 700 11px/19px 'Prompt', sans-serif; text-align: center; border: 2px solid #0a1128; pointer-events: none; }
+        /* ป๊อปอัพแจ้งคืนใหม่ */
+        .ln-toast { position: fixed; z-index: 95; top: 76px; right: 16px; width: min(400px, calc(100vw - 24px)); display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 18px; background: #fff; border: 1px solid #c4b5fd; border-left: 5px solid #7c3aed; box-shadow: 0 20px 40px -18px rgba(76,29,149,.55); transform: translateY(-14px); opacity: 0; pointer-events: none; transition: transform .25s ease, opacity .25s ease; flex-wrap: wrap; }
+        .ln-toast.show { transform: none; opacity: 1; pointer-events: auto; }
+        @media (min-width: 640px) { .ln-toast { top: 92px; right: 24px; } }
+        @media (max-width: 639px) { .ln-toast { right: 12px; top: 70px; } }
+        .ln-toast-ic { width: 40px; height: 40px; border-radius: 12px; background: #7c3aed; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ln-toast-ic i { animation: lnRing 2.4s ease-in-out infinite; }
+        .ln-toast-m { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ln-toast-m b { font: 700 14.5px 'Prompt', sans-serif; color: #0a1128; }
+        .ln-toast-m small { font-size: 12.5px; color: #475569; } .ln-toast-m small.q { color: #6d28d9; font-weight: 600; }
+        .ln-toast-b { display: flex; gap: 8px; width: 100%; padding-left: 52px; }
+        .ln-toast-b button { flex: 1; padding: 8px 10px; border-radius: 10px; font: 600 13px 'Prompt', sans-serif; border: 1px solid #ddd6fe; background: #fff; color: #5b21b6; }
+        .ln-toast-b button.go { background: #6d28d9; border-color: #6d28d9; color: #fff; } .ln-toast-b button.go:hover { background: #5b21b6; }
+        /* โหมดมืด */
+        body.theme-dark .ln-pill.wait, body.theme-dark .ln-card-wait { background: rgba(139,92,246,.2); color: #ddd6fe; }
+        body.theme-dark .ln-open-st.wait, body.theme-dark .ln-wait-t, body.theme-dark .ln-ack-t { color: #c4b5fd !important; }
+        body.theme-dark .ln-open.wait .ln-open-ic, body.theme-dark .ln-ackp-ri, body.theme-dark .bwp-ic.ln-ic-wait { background: rgba(139,92,246,.2); color: #c4b5fd; }
+        body.theme-dark .ln-open.wait:hover, body.theme-dark .ln-tbl tbody tr.st-wait, body.theme-dark .ln-day-r.wait, body.theme-dark .ln-cardi.wait, body.theme-dark .ln-sum .t-wait.has { background: rgba(139,92,246,.1); }
+        body.theme-dark .ln-ack-note { background: rgba(139,92,246,.12); border-color: rgba(139,92,246,.4); color: #ddd6fe; } body.theme-dark .ln-ack-note b { color: #e9d5ff; }
+        body.theme-dark .ln-ackp { background: #0f172a; border-color: rgba(139,92,246,.45); } body.theme-dark .ln-ackp-h b { color: #ddd6fe; } body.theme-dark .ln-ackp-r { border-color: rgba(139,92,246,.2); }
+        body.theme-dark .ln-ackp-m b, body.theme-dark .ln-ackp-m small b, body.theme-dark .ln-toast-m b { color: #f1f5f9; } body.theme-dark .ln-ackp-m small, body.theme-dark .ln-toast-m small { color: #cbd5e1; }
+        body.theme-dark .ln-ackp-b button, body.theme-dark .ln-toast-b button { background: #1e293b; border-color: #334155; color: #ddd6fe; }
+        body.theme-dark .ln-ackp-b button.ok { background: #047857; border-color: #047857; color: #fff; } body.theme-dark .ln-toast-b button.go { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+        body.theme-dark .ln-toast { background: #0f172a; border-color: rgba(139,92,246,.5); }
+        body.theme-dark .bw-sx.s-wait .bw-sx-st { background: rgba(139,92,246,.16); color: #ddd6fe; } body.theme-dark .bw-sx.s-wait { border-color: #5b21b6; }
+        body.theme-dark .bw-act button.ack { background: rgba(139,92,246,.16); border-color: #5b21b6; color: #ddd6fe; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -4848,6 +4922,7 @@
             if (typeof mnuEditSync === 'function') mnuEditSync();
             queueMicrotask(() => { try { editStampSync(); } catch (e) {} }); // v2.38.0: หมายเหตุเวลาแก้ไขท้ายหน้า
             queueMicrotask(() => { try { if (typeof bwSelSync === 'function') bwSelSync(); } catch (e) {} }); // v2.45.0: แถบรายการที่เลือก (เบิก-ยืม)
+            queueMicrotask(() => { try { if (typeof lnAckSync === 'function') lnAckSync(); } catch (e) {} }); // v2.52.0: แจ้งเตือนการคืนรอรับทราบ (ผู้ดูแลระบบ)
             // v2.4: ต้องเข้าสู่ระบบก่อน / เจ้าหน้าที่เห็นเฉพาะเมนูของเจ้าหน้าที่
             if (typeof authRole === 'function') {
                 const role = authRole();
@@ -16397,7 +16472,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.51.0';
+        const APP_VERSION = '2.52.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -29835,6 +29910,8 @@ ${st.leader2Name}
         //  ยืมอยู่ / เกินกำหนด = [สถานะ | รับคืน] → bwOpenReturn • คืนแล้ว = [คืนแล้ว | ⓘ] → bwRetInfo (ข้อมูลคืน / ยกเลิกคืน / เบิกอีกครั้ง)
         function bwStatusBtnHtml(r, today, sm) {
             const st = bwStatus(r, today), m = BW_ST[st], sn = escHtml(r.serial || bwName(r) || '');
+            // v2.52.0: เจ้าหน้าที่แจ้งคืนวิทยุแล้ว — รอผู้ดูแลระบบรับทราบ
+            if (st !== 'back' && typeof lnPend === 'function' && lnPend(r)) return `<button type="button" class="bw-sx s-wait ${sm ? 'sm' : ''}" onclick="event.stopPropagation(); lnAckOpen('r:${r.id}')" title="เจ้าหน้าที่แจ้งคืนแล้ว — ตรวจสอบ / รับทราบการคืน" aria-label="รอรับทราบการคืน ${sn}"><span class="bw-sx-st"><i class="fa-solid fa-hourglass-half"></i>รอรับทราบ</span><span class="bw-sx-go"><i class="fa-solid fa-check-double"></i><span>รับทราบ</span></span></button>`;
             if (st === 'back') return `<button type="button" class="bw-sx s-back ${sm ? 'sm' : ''}" onclick="event.stopPropagation(); bwRetInfo('${r.id}')" title="คืนแล้ว — ดูข้อมูลการคืน / ยกเลิกคืน / เบิกอีกครั้ง" aria-label="คืนแล้ว ${sn} — ดูข้อมูลการคืน"><span class="bw-sx-st"><i class="fa-solid ${m.icon}"></i>${m.short}</span><span class="bw-sx-go"><i class="fa-solid fa-circle-info"></i></span></button>`;
             return `<button type="button" class="bw-sx s-${st} ${sm ? 'sm' : ''}" onclick="event.stopPropagation(); bwOpenReturn('${r.id}')" title="${m.label} — กดเพื่อบันทึกการรับคืน" aria-label="${m.label} ${sn} — รับคืน"><span class="bw-sx-st"><i class="fa-solid ${m.icon}"></i>${m.short}</span><span class="bw-sx-go"><i class="fa-solid fa-arrow-right-to-bracket"></i><span>รับคืน</span></span></button>`;
         }
@@ -31045,6 +31122,9 @@ ${st.leader2Name}
         // =====================================================================
         BW_LOG_KEYS.push('borrowTime', 'returnedTime', 'loanNote');
         BW_RET_KEYS.push('returnedTime');
+        // v2.52.0: คืนสำเร็จเมื่อผู้ดูแลระบบรับทราบ — retReq = คำขอคืนจากเจ้าหน้าที่ (รอรับทราบ) • retRej = ผู้ดูแลไม่รับการคืน • ack* = ผู้รับทราบ / เวลา
+        BW_LOG_KEYS.push('ackAt', 'ackBy', 'retReqAt');
+        BW_RET_KEYS.push('retReq', 'retRej', 'ackAt', 'ackBy', 'ackDev', 'retReqAt');
 
         const LN_KIND = { veh: { label: 'รถยนต์', unit: 'คัน', icon: 'fa-car-side' }, radio: { label: 'วิทยุสื่อสาร', unit: 'เครื่อง', icon: 'fa-walkie-talkie' } };
         const LN_FORMS = {
@@ -31056,7 +31136,7 @@ ${st.leader2Name}
         const LN_UI_KEY = 'hanuman_ln_ui';
         const LN_VIEWS = { table: { label: 'ตาราง', icon: 'fa-table-list' }, card: { label: 'การ์ด', icon: 'fa-grip' }, day: { label: 'ตามวัน', icon: 'fa-calendar-day' }, board: { label: 'สถานะอุปกรณ์', icon: 'fa-border-all' } };
         let lnA = (() => {
-            try { const o = JSON.parse(localStorage.getItem(LN_UI_KEY) || 'null'); if (o && typeof o === 'object') return { cat: ['all', 'veh', 'radio'].includes(o.cat) ? o.cat : 'all', st: ['all', 'out', 'back'].includes(o.st) ? o.st : 'all', month: '', q: '', view: LN_VIEWS[o.view] ? o.view : 'table' }; } catch (e) {}
+            try { const o = JSON.parse(localStorage.getItem(LN_UI_KEY) || 'null'); if (o && typeof o === 'object') return { cat: ['all', 'veh', 'radio'].includes(o.cat) ? o.cat : 'all', st: ['all', 'out', 'wait', 'back'].includes(o.st) ? o.st : 'all', month: '', q: '', view: LN_VIEWS[o.view] ? o.view : 'table' }; } catch (e) {}
             return { cat: 'all', st: 'all', month: '', q: '', view: window.innerWidth < 640 ? 'card' : 'table' };
         })();
         function lnUiSave() { try { localStorage.setItem(LN_UI_KEY, JSON.stringify({ cat: lnA.cat, st: lnA.st, view: lnA.view })); } catch (e) {} }
@@ -31089,6 +31169,64 @@ ${st.leader2Name}
         function lnNum(v) { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) && n > 0 ? Math.round(n) : 0; }
         function lnKm(n) { return Number(n || 0).toLocaleString('th-TH'); }
 
+        // ---------- v2.52.0: การคืนต้องให้ผู้ดูแลระบบรับทราบ ----------
+        //  เจ้าหน้าที่กดคืน → บันทึกคำขอ retReq บนรายการ (ยังนับเป็น "เบิกอยู่" — เลือกเบิกต่อไม่ได้) → ผู้ดูแลระบบได้รับแจ้งเตือน
+        //  ผู้ดูแลระบบ "รับทราบการคืน" → lnAckApply() คืนสำเร็จ (returned: true + ackAt / ackBy) • "ไม่รับการคืน" → retRej (เจ้าหน้าที่เห็นเหตุผล แจ้งคืนใหม่ได้)
+        //  retReq.for = ลายเซ็นการเบิกครั้งนั้น — คำขอเก่าของการเบิกครั้งก่อน (แถววิทยุใช้ซ้ำ) จะไม่ถูกนับ
+        function lnReqSig(x) { return [x.borrowDate || '', x.borrowTime || '', x.pid || bwStr(x.name)].join('|'); }
+        function lnPend(x) { return x && !x.returned && x.retReq && typeof x.retReq === 'object' && x.retReq.for === lnReqSig(x) ? x.retReq : null; }
+        function lnRej(x) { return x && !x.returned && !lnPend(x) && x.retRej && typeof x.retRej === 'object' && x.retRej.for === lnReqSig(x) ? x.retRej : null; }
+        function lnSt(x) { return x.returned ? 'back' : lnPend(x) ? 'wait' : 'out'; }
+        function lnAckName() { return bwEditor() || 'ผู้ดูแลระบบ'; }
+        function lnAckStamp() { return { ackAt: bwNow(), ackBy: lnAckName(), ackDev: typeof editDevice === 'function' ? editDevice() : '' }; }
+        // รายการจริงในฐานข้อมูลจากรหัส k ('v:' การเบิกรถ / 'r:' แถววิทยุ)
+        function lnRaw(k) { return !k ? null : k[0] === 'v' ? lnVLoan(k.slice(2)) : k[0] === 'r' ? bwRec(k.slice(2)) : null; }
+        function lnRawName(k, x) { return k[0] === 'v' ? lnVehName(lnVeh(x.vehicleId)) || x.vlabel || 'รถ' : lnRName(x); }
+        // คำขอคืนที่รอผู้ดูแลระบบรับทราบ (เรียงตามเวลาที่แจ้ง)
+        function lnPendList() {
+            const out = [];
+            lnVLoans().forEach(x => { const rq = lnPend(x); if (rq) out.push({ k: 'v:' + x.id, kind: 'veh', x, rq, dev: lnRawName('v:', x) }); });
+            lnRadios().forEach(r => { const rq = lnPend(r); if (rq) out.push({ k: 'r:' + r.id, kind: 'radio', x: r, rq, dev: lnRName(r) }); });
+            return out.sort((a, b) => String(a.rq.at || '').localeCompare(String(b.rq.at || '')));
+        }
+        function lnReqMake(x, d) {
+            const rq = { for: lnReqSig(x), date: d.date, time: d.time || '', by: d.name || bwName(x), byPid: d.name ? d.pid || '' : x.pid || '', note: d.note || '', at: bwNow(), dev: typeof editDevice === 'function' ? editDevice() : '' };
+            if (d.km) rq.km = d.km;
+            if (d.issue) rq.issue = d.issue;
+            return rq;
+        }
+        // ผู้ดูแลระบบรับทราบ → คืนสำเร็จ (ใช้ข้อมูลจากคำขอคืน)
+        function lnAckApply(k) {
+            const x = lnRaw(k), rq = lnPend(x); if (!rq) return false;
+            const A = Object.assign(lnAckStamp(), { retReqAt: rq.at || '' });
+            if (k[0] === 'v') {
+                Object.assign(x, { returned: true, returnedOn: rq.date, returnedTime: rq.time || '', returnedBy: rq.by || bwName(x), returnedByPid: rq.byPid || '', returnNote: rq.note || '', receivedBy: A.ackBy }, A);
+                if (rq.km) x.mileIn = rq.km; else delete x.mileIn;
+                delete x.retReq; delete x.retRej;
+                bwStamp(x);
+            } else {
+                delete x.retReq; delete x.retRej;
+                Object.assign(x, A);
+                lnRadioReturn(x, { pid: rq.byPid, name: rq.by, date: rq.date, time: rq.time, note: rq.note, rc: A.ackBy, ack: true });
+            }
+            return true;
+        }
+        function lnAckReject(k, why) {
+            const x = lnRaw(k), rq = lnPend(x); if (!rq) return false;
+            x.retRej = { for: rq.for, at: bwNow(), by: lnAckName(), why: bwStr(why), req: { by: rq.by, date: rq.date, time: rq.time } };
+            delete x.retReq;
+            if (k[0] === 'r') bwHist(x, 'ผู้ดูแลระบบไม่รับการคืน' + (bwStr(why) ? ' — ' + bwStr(why) : ''));
+            bwStamp(x);
+            return true;
+        }
+        function lnReqCancel(k) {
+            const x = lnRaw(k); if (!lnPend(x)) return false;
+            delete x.retReq;
+            if (k[0] === 'r') bwHist(x, 'ยกเลิกการแจ้งคืน');
+            bwStamp(x);
+            return true;
+        }
+
         // ---------- แจ้งปัญหาอุปกรณ์ ----------
         function lnIssueOf(dev) { return lnArr('loanIssues').filter(x => x && x.id && !x.deleted && x.dev === dev).sort((a, b) => bwTs(b) - bwTs(a))[0] || null; }
         function lnIssueSet(dev, text) {
@@ -31115,7 +31253,7 @@ ${st.leader2Name}
         const LN_R_LOAN = ['pid', 'name', 'ext', 'unit', 'borrowDate', 'borrowTime', 'returnDate', 'loanNote'];
         function lnRadioBorrow(r, d) {
             if (r.returned && !r.logId && !lnRBlank(r)) bwLogSync(r); // รายการคืนแล้วรุ่นเก่า → เก็บเข้าประวัติก่อน
-            BW_RET_KEYS.forEach(k => delete r[k]); delete r.logId;
+            BW_RET_KEYS.forEach(k => delete r[k]); delete r.logId; // (รวม retReq / retRej / ack* ของครั้งก่อน)
             r.returned = false;
             Object.assign(r, { pid: d.pid || '', name: d.name || '', ext: !d.pid && !!d.ext, unit: !d.pid && d.ext ? d.unit || '' : '', borrowDate: d.date, borrowTime: d.time || '', returnDate: '' });
             if (d.note) r.loanNote = d.note; else delete r.loanNote;
@@ -31125,7 +31263,8 @@ ${st.leader2Name}
         function lnRadioReturn(r, d) {
             Object.assign(r, { returned: true, returnedOn: d.date, returnedTime: d.time || '', returnedBy: d.name || bwName(r), returnedByPid: d.name ? d.pid || '' : r.pid || '', receivedBy: d.rc || '', receivedByPid: '', returnNote: d.note || '' });
             bwLogSync(r);
-            bwHist(r, bwRetHistTxt(r.returnedBy, r.receivedBy) + (d.time ? ` (${d.time} น.)` : ''));
+            delete r.retReq; delete r.retRej;
+            bwHist(r, bwRetHistTxt(r.returnedBy, r.receivedBy) + (d.time ? ` (${d.time} น.)` : '') + (d.ack ? ' • ผู้ดูแลระบบรับทราบการคืน' : ''));
             bwStamp(r);
         }
         function lnRadioClear(r, why) {
@@ -31146,7 +31285,9 @@ ${st.leader2Name}
             if (L) bwLoans().filter(x => x.listId === L.id && !(x._k[0] === 'r' && lnRBlank(x))).forEach(x => {
                 out.push(Object.assign({}, x, { k: x._k, kind: 'radio', devKey: 'r:' + (x.recId || x.id), dev: lnRName(x), devSub: L.name, note: x.loanNote || '' }));
             });
-            return out.sort((a, b) => (+!!a.returned - +!!b.returned) || (lnMin(b.borrowDate, b.borrowTime) || 0) - (lnMin(a.borrowDate, a.borrowTime) || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+            out.forEach(x => { x.st = lnSt(x); x.rq = x.st === 'wait' ? lnPend(x) : null; }); // v2.52.0: out / wait (รอรับทราบการคืน) / back
+            const rank = x => x.st === 'wait' ? 0 : x.st === 'out' ? 1 : 2;
+            return out.sort((a, b) => (rank(a) - rank(b)) || (lnMin(b.borrowDate, b.borrowTime) || 0) - (lnMin(a.borrowDate, a.borrowTime) || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
         }
         function lnItem(k) { return lnItems().find(x => x.k === k) || null; }
 
@@ -31255,7 +31396,8 @@ ${st.leader2Name}
         function lnCounts() {
             const vs = lnVehicles(), rs = lnRadios();
             const vOut = vs.filter(v => lnVOpen(v.id)).length, rOut = rs.filter(r => !lnRAvail(r)).length;
-            return { vAll: vs.length, vOut, rAll: rs.length, rOut, rList: lnRadioList() };
+            const vWait = vs.filter(v => lnPend(lnVOpen(v.id))).length, rWait = rs.filter(r => lnPend(r)).length; // v2.52.0: แจ้งคืนแล้ว รอผู้ดูแลระบบรับทราบ
+            return { vAll: vs.length, vOut, rAll: rs.length, rOut, rList: lnRadioList(), vWait, rWait, wait: vWait + rWait };
         }
         function lnStaffCardHtml() {
             const C = lnCounts(), out = C.vOut + C.rOut;
@@ -31271,6 +31413,7 @@ ${st.leader2Name}
                 </div>
                 <div class="shrink-0 px-5 py-3 rounded-2xl border-2 border-gold-500 text-navy-900 font-bold text-sm text-center bg-white/70">
                     ${out ? `เบิกอยู่ ${out}` : 'เปิดเมนู'} <i class="fa-solid fa-arrow-right ml-1 text-gold-600"></i>
+                    ${C.wait ? `<span class="ln-card-wait"><i class="fa-solid fa-hourglass-half"></i>รอรับทราบการคืน ${C.wait}</span>` : ''}
                 </div>
             </div>`;
         }
@@ -31283,24 +31426,30 @@ ${st.leader2Name}
                     <span class="ln-big-t">${F.title}</span><span class="ln-big-s">${F.sub}</span>
                     <span class="ln-big-b ${tone}">${badge}</span></button>`; };
             const now = Date.now() / 60000;
-            const openRow = (icon, dev, who, d, t, go) => `<button type="button" class="ln-open" onclick="${go}">
-                    <span class="ln-open-ic"><i class="fa-solid ${icon}"></i></span>
-                    <span class="ln-open-m"><b>${escHtml(dev)}</b><small>${escHtml(who || 'ไม่ระบุผู้เบิก')} • ตั้งแต่ ${lnDTTxt(d, t)}</small></span>
-                    <span class="ln-open-d">${escHtml(lnDurTxt(now - lnMin(d, t))) || '-'}</span><i class="fa-solid fa-chevron-right ln-open-go"></i></button>`;
+            // v2.52.0: แจ้งคืนแล้ว = รอผู้ดูแลระบบรับทราบ (แตะดู / ยกเลิกการแจ้งคืน) • ผู้ดูแลไม่รับการคืน = แสดงเหตุผล แตะเพื่อแจ้งคืนใหม่
+            const openRow = (icon, dev, who, d, t, go, x, k) => {
+                const rq = lnPend(x), rj = lnRej(x);
+                return `<button type="button" class="ln-open ${rq ? 'wait' : rj ? 'rej' : ''}" onclick="${rq ? `lnReqInfo('${k}')` : go}">
+                    <span class="ln-open-ic"><i class="fa-solid ${rq ? 'fa-hourglass-half' : icon}"></i></span>
+                    <span class="ln-open-m"><b>${escHtml(dev)}</b><small>${escHtml(who || 'ไม่ระบุผู้เบิก')} • ตั้งแต่ ${lnDTTxt(d, t)}</small>
+                        ${rq ? `<em class="ln-open-st wait"><i class="fa-solid fa-hourglass-half"></i>แจ้งคืนแล้ว ${lnDTTxt(rq.date, rq.time)} — รอผู้ดูแลระบบรับทราบ</em>`
+                            : rj ? `<em class="ln-open-st rej"><i class="fa-solid fa-circle-xmark"></i>ผู้ดูแลระบบไม่รับการคืน${rj.why ? ' — ' + escHtml(rj.why) : ''} • แตะเพื่อแจ้งคืนใหม่</em>` : ''}</span>
+                    <span class="ln-open-d">${rq ? '<span class="ln-pill wait sm">รอรับทราบ</span>' : escHtml(lnDurTxt(now - lnMin(d, t))) || '-'}</span><i class="fa-solid fa-chevron-right ln-open-go"></i></button>`;
+            };
             container.innerHTML = `
                 ${bwHeroHtml('fa-hand-holding-hand', 'เบิก / ยืม', `รถยนต์ • วิทยุสื่อสาร • ${escHtml(formatThaiDateFullYear(todayIso()))}`,
                     authRole() === 'admin' ? `<button type="button" onclick="navigate('loan_admin')" class="${RS_BTN_GHOST}"><i class="fa-solid fa-clipboard-list mr-1.5"></i>รายละเอียดการเบิกยืม</button>` : '',
-                    `<div class="ln-hero-st"><span><i class="fa-solid fa-car-side"></i>รถเบิกอยู่ <b>${C.vOut}</b> / ${C.vAll} คัน</span><span><i class="fa-solid fa-walkie-talkie"></i>วิทยุเบิกอยู่ <b>${C.rOut}</b> / ${C.rAll} เครื่อง</span></div>`)}
+                    `<div class="ln-hero-st"><span><i class="fa-solid fa-car-side"></i>รถเบิกอยู่ <b>${C.vOut}</b> / ${C.vAll} คัน</span><span><i class="fa-solid fa-walkie-talkie"></i>วิทยุเบิกอยู่ <b>${C.rOut}</b> / ${C.rAll} เครื่อง</span>${C.wait ? `<span class="q"><i class="fa-solid fa-hourglass-half"></i>รอรับทราบการคืน <b>${C.wait}</b></span>` : ''}</div>`)}
                 <div class="ln-bigs">
                     ${big('vout', C.vAll ? `ว่าง ${C.vAll - C.vOut} คัน` : 'ยังไม่มีข้อมูลรถ', C.vAll - C.vOut ? 'ok' : 'mut')}
-                    ${big('vin', C.vOut ? `เบิกอยู่ ${C.vOut} คัน` : 'ไม่มีรถที่เบิกอยู่', C.vOut ? 'warn' : 'mut')}
+                    ${big('vin', C.vOut - C.vWait ? `เบิกอยู่ ${C.vOut - C.vWait} คัน` : C.vWait ? `รอรับทราบ ${C.vWait} คัน` : 'ไม่มีรถที่เบิกอยู่', C.vOut - C.vWait ? 'warn' : 'mut')}
                     ${big('rout', C.rList ? (C.rAll ? `ว่าง ${C.rAll - C.rOut} เครื่อง` : 'ยังไม่มีเครื่องวิทยุ') : 'ยังไม่มีรายการวิทยุ', C.rAll - C.rOut ? 'ok' : 'mut')}
-                    ${big('rin', C.rOut ? `เบิกอยู่ ${C.rOut} เครื่อง` : 'ไม่มีวิทยุที่เบิกอยู่', C.rOut ? 'warn' : 'mut')}
+                    ${big('rin', C.rOut - C.rWait ? `เบิกอยู่ ${C.rOut - C.rWait} เครื่อง` : C.rWait ? `รอรับทราบ ${C.rWait} เครื่อง` : 'ไม่มีวิทยุที่เบิกอยู่', C.rOut - C.rWait ? 'warn' : 'mut')}
                 </div>
                 <div class="bw-card ln-opens">
-                    <div class="ln-sec-h"><i class="fa-solid fa-clock-rotate-left"></i>กำลังเบิกอยู่ <small>${vOpen.length + rOpen.length} รายการ — แตะเพื่อคืน</small></div>
-                    ${vOpen.length + rOpen.length ? vOpen.map(x => openRow('fa-car-side', lnVehName(lnVeh(x.vehicleId)) || x.vlabel || 'รถ', bwName(x), x.borrowDate, x.borrowTime, `lnGo('vin', '${x.vehicleId}')`)).join('')
-                        + rOpen.map(r => openRow('fa-walkie-talkie', lnRName(r), bwName(r), r.borrowDate, r.borrowTime, `lnGo('rin', '${r.id}')`)).join('')
+                    <div class="ln-sec-h"><i class="fa-solid fa-clock-rotate-left"></i>กำลังเบิกอยู่ <small>${vOpen.length + rOpen.length} รายการ — แตะเพื่อคืน${C.wait ? ' • คืนสำเร็จเมื่อผู้ดูแลระบบรับทราบ' : ''}</small></div>
+                    ${vOpen.length + rOpen.length ? vOpen.map(x => openRow('fa-car-side', lnVehName(lnVeh(x.vehicleId)) || x.vlabel || 'รถ', bwName(x), x.borrowDate, x.borrowTime, `lnGo('vin', '${x.vehicleId}')`, x, 'v:' + x.id)).join('')
+                        + rOpen.map(r => openRow('fa-walkie-talkie', lnRName(r), bwName(r), r.borrowDate, r.borrowTime, `lnGo('rin', '${r.id}')`, r, 'r:' + r.id)).join('')
                         : '<div class="ln-empty"><i class="fa-solid fa-circle-check"></i>ไม่มีรายการที่ยังไม่คืน</div>'}
                 </div>`;
         }
@@ -31309,26 +31458,27 @@ ${st.leader2Name}
         // ---------- ฟอร์มเบิก / คืน ----------
         function lnTileVeh(v, mode) {
             const open = lnVOpen(v.id), probs = lnProblems('veh', v.id), bad = probs.some(p => p.lv >= 2);
-            const off = mode === 'out' ? !!open : !open;
+            const wait = lnPend(open); // v2.52.0: แจ้งคืนแล้ว รอผู้ดูแลระบบรับทราบ — ยังเบิก / คืนซ้ำไม่ได้
+            const off = mode === 'out' ? !!open : !open || !!wait;
             const on = lnF.sel.includes(v.id);
             const st = vehStatusOf(v);
             return `<button type="button" class="ln-tile ${off ? 'off' : ''} ${on ? 'on' : ''} ${probs.length && !off ? (bad ? 'warn bad' : 'warn') : ''}" data-ln-id="${v.id}" ${off ? 'disabled aria-disabled="true"' : `onclick="lnPick('${v.id}')"`}>
                 <span class="ln-tile-img">${v.photo ? `<img src="${escHtml(v.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="fa-solid ${getVehicleTypeIcon(v.type)}"></i></span>
                 <span class="ln-tile-m"><b>${escHtml(bwStr(v.brand) || bwStr(v.type) || 'รถ')}</b><span class="ln-plate">${escHtml(v.plate || '-')}</span>
-                    <small>${off ? (mode === 'out' ? `<i class="fa-solid fa-lock"></i>เบิกแล้ว — ${escHtml(bwName(open) || 'ไม่ระบุ')}` : 'ว่าง (ไม่ได้เบิก)')
-                        : mode === 'out' ? `<i class="fa-solid ${(VEH_STATUS[st] || {}).icon || 'fa-circle-check'}"></i>${escHtml(st)}` : `${escHtml(bwName(open) || 'ไม่ระบุ')} • ${lnDTTxt(open.borrowDate, open.borrowTime)}`}</small></span>
+                    <small>${off ? (wait ? `<i class="fa-solid fa-hourglass-half"></i>แจ้งคืนแล้ว — รอผู้ดูแลระบบรับทราบ` : mode === 'out' ? `<i class="fa-solid fa-lock"></i>เบิกแล้ว — ${escHtml(bwName(open) || 'ไม่ระบุ')}` : 'ว่าง (ไม่ได้เบิก)')
+                        : mode === 'out' ? `<i class="fa-solid ${(VEH_STATUS[st] || {}).icon || 'fa-circle-check'}"></i>${escHtml(st)}` : `${escHtml(bwName(open) || 'ไม่ระบุ')} • ${lnDTTxt(open.borrowDate, open.borrowTime)}${lnRej(open) ? '<br><span class="ln-rej-t"><i class="fa-solid fa-circle-xmark"></i>ผู้ดูแลไม่รับการคืน — แจ้งคืนใหม่</span>' : ''}`}</small></span>
                 ${probs.length && !off ? `<span class="ln-tile-w" title="มีปัญหา ${probs.length} รายการ"><i class="fa-solid fa-triangle-exclamation"></i>${probs.length}</span>` : ''}
                 <span class="ln-tile-ck"><i class="fa-solid fa-check"></i></span>
             </button>`;
         }
         function lnTileRadio(r, mode) {
-            const av = lnRAvail(r), off = mode === 'out' ? !av : av;
+            const av = lnRAvail(r), wait = lnPend(r), off = mode === 'out' ? !av : av || !!wait;
             const probs = lnProblems('radio', r.id), on = lnF.sel.includes(r.id);
             return `<button type="button" class="ln-tile sm ${off ? 'off' : ''} ${on ? 'on' : ''} ${probs.length && !off ? 'warn bad' : ''}" data-ln-id="${r.id}" ${off ? 'disabled aria-disabled="true"' : `onclick="lnPick('${r.id}')"`}>
                 <span class="ln-tile-img r"><i class="fa-solid fa-walkie-talkie"></i></span>
                 <span class="ln-tile-m"><b>${escHtml(bwStr(r.serial) || 'ไม่ระบุหมายเลข')}</b>
-                    <small>${off ? (mode === 'out' ? `<i class="fa-solid fa-lock"></i>เบิกแล้ว — ${escHtml(bwName(r) || 'ไม่ระบุ')}` : 'ว่าง (ไม่ได้เบิก)')
-                        : mode === 'out' ? (r.location ? escHtml(r.location) : '<i class="fa-solid fa-circle-check"></i>ว่าง พร้อมเบิก') : `${escHtml(bwName(r) || 'ไม่ระบุ')} • ${lnDTTxt(r.borrowDate, r.borrowTime)}`}</small></span>
+                    <small>${off ? (wait ? `<i class="fa-solid fa-hourglass-half"></i>แจ้งคืนแล้ว — รอรับทราบ` : mode === 'out' ? `<i class="fa-solid fa-lock"></i>เบิกแล้ว — ${escHtml(bwName(r) || 'ไม่ระบุ')}` : 'ว่าง (ไม่ได้เบิก)')
+                        : mode === 'out' ? (r.location ? escHtml(r.location) : '<i class="fa-solid fa-circle-check"></i>ว่าง พร้อมเบิก') : `${escHtml(bwName(r) || 'ไม่ระบุ')} • ${lnDTTxt(r.borrowDate, r.borrowTime)}${lnRej(r) ? '<br><span class="ln-rej-t"><i class="fa-solid fa-circle-xmark"></i>ไม่รับการคืน — แจ้งใหม่</span>' : ''}`}</small></span>
                 ${probs.length && !off ? `<span class="ln-tile-w" title="มีปัญหา"><i class="fa-solid fa-triangle-exclamation"></i></span>` : ''}
                 <span class="ln-tile-ck"><i class="fa-solid fa-check"></i></span>
             </button>`;
@@ -31342,14 +31492,18 @@ ${st.leader2Name}
             const veh = F.kind === 'veh', mode = F.out ? 'out' : 'in', today = todayIso();
             const RL = lnRadioList();
             let pool = veh ? lnVehicles() : lnRadios();
-            const isOff = x => veh ? (F.out ? !!lnVOpen(x.id) : !lnVOpen(x.id)) : (F.out ? !lnRAvail(x) : lnRAvail(x));
+            const isOut = x => veh ? !!lnVOpen(x.id) : !lnRAvail(x);
+            const isWait = x => !!lnPend(veh ? lnVOpen(x.id) : x); // v2.52.0: แจ้งคืนแล้ว รอผู้ดูแลระบบรับทราบ
+            const isOff = x => F.out ? isOut(x) : !isOut(x) || isWait(x);
             lnF.sel = lnF.sel.filter(id => pool.some(x => x.id === id && !isOff(x)));
-            // คืน: แสดงเฉพาะที่เบิกอยู่ / เบิก: ทั้งหมด (ที่เบิกแล้วเป็นสีเทา)
-            if (!F.out) pool = pool.filter(x => !isOff(x));
+            // คืน: แสดงเฉพาะที่เบิกอยู่ (ที่แจ้งคืนแล้วเป็นสีเทา) / เบิก: ทั้งหมด (ที่เบิกแล้วเป็นสีเทา)
+            if (!F.out) pool = pool.filter(isOut);
+            const waitN = F.out ? 0 : pool.filter(isWait).length;
             const free = pool.filter(x => !isOff(x)).length;
             const tiles = pool.map(x => veh ? lnTileVeh(x, mode) : lnTileRadio(x, mode)).join('');
             const empty = !veh && !RL ? `<div class="ln-empty"><i class="fa-solid fa-walkie-talkie"></i>ยังไม่มีรายการ “วิทยุสื่อสาร” ในรายการเบิก-ยืม<small>ผู้ดูแลระบบเพิ่มได้ที่ หน้าแรก → รายการเบิก-ยืม → เพิ่มรายการเบิก-ยืม “วิทยุสื่อสาร” แล้วเพิ่มหมายเลขเครื่อง</small></div>`
                 : !pool.length ? `<div class="ln-empty"><i class="fa-solid ${F.out ? 'fa-box-open' : 'fa-circle-check'}"></i>${F.out ? (veh ? 'ยังไม่มีข้อมูลรถในตารางสถานะรถ' : 'ยังไม่มีเครื่องวิทยุในรายการ') : (veh ? 'ไม่มีรถที่เบิกอยู่' : 'ไม่มีวิทยุที่เบิกอยู่')}</div>` : '';
+            const ackNote = !F.out && authRole() !== 'admin' ? `<div class="ln-ack-note"><i class="fa-solid fa-user-shield"></i><span>กดยืนยันการคืนแล้ว ระบบจะแจ้งผู้ดูแลระบบให้ตรวจสอบ — <b>คืนสำเร็จเมื่อผู้ดูแลระบบรับทราบการคืน</b>${waitN ? ` • รอรับทราบอยู่ ${waitN} ${LN_KIND[F.kind].unit}` : ''}</span></div>` : '';
             container.innerHTML = `
                 <div class="ln-head ${F.out ? 'out' : 'in'}">
                     <button type="button" class="ln-back" onclick="navigate('loan_menu', {}, false)" aria-label="กลับ"><i class="fa-solid fa-arrow-left"></i></button>
@@ -31360,7 +31514,8 @@ ${st.leader2Name}
                 <div class="ln-form" data-noswipe>
                     <section class="ln-sec">
                         <div class="ln-sec-h"><span class="ln-n">1</span>${F.out ? (veh ? 'เลือกรถที่จะเบิก' : 'เลือกวิทยุที่จะเบิก') : (veh ? 'เลือกรถที่จะคืน' : 'เลือกวิทยุที่จะคืน')} <em class="req">*</em>
-                            <small>${pool.length ? `${F.out ? 'ว่าง' : 'เบิกอยู่'} ${free} ${LN_KIND[F.kind].unit}${veh ? '' : ' • เลือกได้หลายเครื่อง'}` : ''}</small></div>
+                            <small>${pool.length ? `${F.out ? 'ว่าง' : 'รอคืน'} ${free} ${LN_KIND[F.kind].unit}${veh ? '' : ' • เลือกได้หลายเครื่อง'}` : ''}</small></div>
+                        ${ackNote}
                         ${F.out && pool.length ? `<div class="ln-legend"><span><i class="lg-ok"></i>ว่าง เลือกได้</span><span><i class="lg-off"></i>เบิกแล้ว (เลือกไม่ได้)</span><span><i class="lg-warn"></i>มีปัญหา — แตะเพื่อดูรายละเอียด</span></div>` : ''}
                         ${empty || `<div class="ln-grid ${veh ? '' : 'sm'}" id="lnGrid">${tiles}</div>`}
                         <div id="lnSelSum"></div>
@@ -31392,7 +31547,7 @@ ${st.leader2Name}
                     ${F.out ? '' : `<label class="ln-issue-ck"><input type="checkbox" id="ln_iss" onchange="document.getElementById('ln_iss_t').classList.toggle('bw-hide', !this.checked); if (this.checked) document.getElementById('ln_iss_t').focus()">
                         <span><i class="fa-solid fa-flag"></i>พบปัญหา / ชำรุด — แจ้งเตือนผู้เบิกคนถัดไป</span></label>
                         <input type="text" id="ln_iss_t" class="bw-inp bw-hide" placeholder="ระบุปัญหา เช่น ไฟเบรกซ้ายไม่ติด / แบตเตอรี่เสื่อม">`}
-                    <div class="ln-submit"><button type="button" class="ln-go ${F.out ? 'out' : 'in'}" onclick="lnSubmit()"><i class="fa-solid ${F.out ? 'fa-file-signature' : 'fa-circle-check'}"></i>${F.out ? 'บันทึกการเบิก' : 'ยืนยันการคืน'}<span id="ln_go_n"></span></button></div>
+                    <div class="ln-submit"><button type="button" class="ln-go ${F.out ? 'out' : 'in'}" onclick="lnSubmit()"><i class="fa-solid ${F.out ? 'fa-file-signature' : 'fa-circle-check'}"></i>${F.out ? 'บันทึกการเบิก' : authRole() === 'admin' ? 'ยืนยันการคืน' : 'แจ้งคืน (ส่งให้ผู้ดูแลระบบ)'}<span id="ln_go_n"></span></button></div>
                 </div>`;
             lnSelPaint();
             if (!F.out && lnF.sel.length) lnPrefillReturner();
@@ -31505,6 +31660,7 @@ ${st.leader2Name}
                 if (src0 && src0.borrowDate && lnMin(d, t || '23:59') < lnMin(src0.borrowDate, src0.borrowTime || '00:00')) return lnFieldErr('ln_dt_h', 'วันที่ / เวลาคืน อยู่ก่อนเวลาเบิก');
                 if (F.kind === 'veh' && src0 && km && lnNum(src0.mileOut) && km < lnNum(src0.mileOut)) return lnFieldErr('ln_km', `เลขไมล์น้อยกว่าตอนออก (${lnKm(lnNum(src0.mileOut))} กม.)`);
             }
+            const admin = authRole() === 'admin'; // v2.52.0: เจ้าหน้าที่คืน = แจ้งคืน (รอผู้ดูแลระบบรับทราบ)
             const go = () => {
                 let pid = who.pid;
                 if (!pid && who.add) pid = bwAddPersonnel(who.name).id;
@@ -31519,9 +31675,12 @@ ${st.leader2Name}
                             if (km) o.mileOut = km; if (note) o.purpose = note;
                             bwStamp(o, true); lnArr('vehicleLoans').push(o); n++;
                         } else {
-                            const L = lnVOpen(vid); if (!L) return;
-                            Object.assign(L, { returned: true, returnedOn: d, returnedTime: t, returnedBy: who.name, returnedByPid: pid || '', mileIn: km || '', returnNote: note });
-                            if (!L.mileIn) delete L.mileIn;
+                            const L = lnVOpen(vid); if (!L || lnPend(L)) return;
+                            if (admin) { // ผู้ดูแลระบบคืนเอง = รับทราบในตัว
+                                Object.assign(L, { returned: true, returnedOn: d, returnedTime: t, returnedBy: who.name, returnedByPid: pid || '', mileIn: km || '', returnNote: note, receivedBy: lnAckName() }, lnAckStamp());
+                                if (!L.mileIn) delete L.mileIn;
+                                delete L.retReq; delete L.retRej;
+                            } else { L.retReq = lnReqMake(L, Object.assign({}, P, { km, issue: issT })); delete L.retRej; }
                             bwStamp(L); n++;
                             if (issT) lnIssueSet('v:' + vid, issT);
                         }
@@ -31530,7 +31689,12 @@ ${st.leader2Name}
                     lnF.sel.forEach(id => {
                         const r = bwRec(id); if (!r) return;
                         if (F.out) { if (!lnRAvail(r)) return; lnRadioBorrow(r, P); n++; }
-                        else { if (lnRAvail(r)) return; lnRadioReturn(r, Object.assign({}, P, { rc: bwEditor() })); n++; if (issT) lnIssueSet('r:' + id, issT); }
+                        else {
+                            if (lnRAvail(r) || lnPend(r)) return;
+                            if (admin) { Object.assign(r, lnAckStamp()); lnRadioReturn(r, Object.assign({}, P, { rc: lnAckName(), ack: true })); }
+                            else { r.retReq = lnReqMake(r, Object.assign({}, P, { issue: issT })); delete r.retRej; bwHist(r, 'แจ้งคืน — ' + (who.name || '') + (t ? ` (${t} น.)` : '') + ' • รอผู้ดูแลระบบรับทราบ'); bwStamp(r); }
+                            n++; if (issT) lnIssueSet('r:' + id, issT);
+                        }
                     });
                 }
                 if (!n) { showStatusPopup('ไม่ได้บันทึก', 'รายการที่เลือกถูกเบิก / คืนไปแล้ว กรุณาเลือกใหม่', 'edit', 2400); lnF.sel = []; render(); return; }
@@ -31538,7 +31702,7 @@ ${st.leader2Name}
                 const what = F.kind === 'veh' ? lnVehName(lnVeh(lnF.sel[0])) : n > 1 ? `วิทยุ ${n} เครื่อง` : lnRName(bwRec(lnF.sel[0]));
                 lnF = { k: '', sel: [], ack: {}, retAuto: true };
                 navigate('loan_menu', {}, false);
-                showStatusPopup(F.out ? 'บันทึกการเบิกเรียบร้อย' : 'บันทึกการคืนเรียบร้อย', `${what} • ${F.out ? 'ผู้เบิก' : 'ผู้คืน'} ${who.name} • ${lnDTTxt(d, t)}${!F.out && F.kind === 'veh' && km ? ` • ไมล์ ${lnKm(km)} กม.` : ''}`, 'success', 2600);
+                showStatusPopup(F.out ? 'บันทึกการเบิกเรียบร้อย' : admin ? 'บันทึกการคืนเรียบร้อย' : 'แจ้งคืนเรียบร้อย — รอผู้ดูแลระบบรับทราบ', `${what} • ${F.out ? 'ผู้เบิก' : 'ผู้คืน'} ${who.name} • ${lnDTTxt(d, t)}${!F.out && F.kind === 'veh' && km ? ` • ไมล์ ${lnKm(km)} กม.` : ''}${!F.out && !admin ? ' • คืนสำเร็จเมื่อผู้ดูแลระบบกดรับทราบ' : ''}`, 'success', !F.out && !admin ? 3600 : 2600);
             };
             if (!F.out && F.kind === 'veh' && !km) { bwConfirm('ยังไม่ได้ใส่เลขไมล์', 'ต้องการบันทึกการคืนรถโดยไม่ใส่เลขไมล์หลังกลับมาถึงใช่หรือไม่?', 'บันทึกต่อ', go); return; }
             go();
@@ -31547,11 +31711,12 @@ ${st.leader2Name}
         // ---------- ส่วนผู้ดูแลระบบ: รายละเอียดการเบิกยืม ----------
         function lnFiltered() {
             const toks = String(lnA.q || '').toLowerCase().split(/\s+/).filter(Boolean);
-            return lnItems().filter(x => (lnA.cat === 'all' || x.kind === lnA.cat) && (lnA.st === 'all' || (lnA.st === 'out') === !x.returned)
+            return lnItems().filter(x => (lnA.cat === 'all' || x.kind === lnA.cat) && (lnA.st === 'all' || (lnA.st === 'wait' ? x.st === 'wait' : (lnA.st === 'out') === !x.returned))
                 && (!lnA.month || String(x.borrowDate || '').slice(0, 7) === lnA.month || (x.returned && String(x.returnedOn || '').slice(0, 7) === lnA.month))
                 && (!toks.length || (() => { const h = [x.dev, x.devSub, bwName(x), x.name, x.unit, x.returnedBy, x.receivedBy, x.note, x.returnNote, x.serial, x.plate, fmtThaiDMY(x.borrowDate), x.returnedOn && fmtThaiDMY(x.returnedOn)].map(bwStr).join(' ').toLowerCase(); const f = h.replace(/\s+/g, ''); return toks.every(w => h.includes(w) || f.includes(w)); })()));
         }
         function lnPillHtml(x) {
+            if (!x.returned && lnPend(x)) return '<span class="ln-pill wait"><i class="fa-solid fa-hourglass-half"></i>รอรับทราบการคืน</span>';
             return x.returned ? '<span class="ln-pill back"><i class="fa-solid fa-circle-check"></i>คืนแล้ว</span>' : `<span class="ln-pill out"><i class="fa-solid fa-hand-holding"></i>${x.kind === 'veh' ? 'เบิกอยู่' : 'ยืมอยู่'}</span>`;
         }
         function lnKmHtml(x) {
@@ -31562,7 +31727,8 @@ ${st.leader2Name}
         }
         function lnActHtml(x) {
             return `<div class="bw-act" onclick="event.stopPropagation()">
-                ${x.returned ? '' : `<button type="button" onclick="lnEdit('${x.k}', { ret: 1 })" title="รับคืน" aria-label="รับคืน" class="ret"><i class="fa-solid fa-arrow-right-to-bracket"></i></button>`}
+                ${x.returned ? '' : lnPend(x) ? `<button type="button" onclick="lnAckOpen('${x.k}')" title="ตรวจสอบ / รับทราบการคืน" aria-label="รับทราบการคืน" class="ack"><i class="fa-solid fa-check-double"></i></button>`
+                    : `<button type="button" onclick="lnEdit('${x.k}', { ret: 1 })" title="รับคืน" aria-label="รับคืน" class="ret"><i class="fa-solid fa-arrow-right-to-bracket"></i></button>`}
                 <button type="button" onclick="lnEdit('${x.k}')" title="แก้ไข" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button>
                 <button type="button" class="del" onclick="lnDelAsk('${x.k}')" title="ลบ" aria-label="ลบ"><i class="fa-solid fa-trash-can"></i></button></div>`;
         }
@@ -31587,9 +31753,11 @@ ${st.leader2Name}
                 ${bwHeroHtml('fa-clipboard-list', 'รายละเอียดการเบิกยืม', `รถยนต์ • วิทยุสื่อสาร — ข้อมูลที่ส่วนเจ้าหน้าที่บันทึก • ณ ${escHtml(formatThaiDateFullYear(today))}`,
                     `<button type="button" onclick="lnEdit()" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มรายการ</button><button type="button" onclick="lnPrint()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-print mr-1.5"></i>พิมพ์</button><button type="button" onclick="lnCopy()" class="${RS_BTN_GHOST}"><i class="fa-regular fa-copy mr-1.5"></i>คัดลอก</button>`,
                     `<div class="ln-hero-st"><span><i class="fa-solid fa-car-side"></i>รถเบิกอยู่ <b>${C.vOut}</b> / ${C.vAll}</span><span><i class="fa-solid fa-walkie-talkie"></i>วิทยุเบิกอยู่ <b>${C.rOut}</b> / ${C.rAll}</span>${probs ? `<span class="w"><i class="fa-solid fa-triangle-exclamation"></i>อุปกรณ์มีปัญหา <b>${probs}</b></span>` : ''}</div>`)}
+                ${lnAckPanelHtml()}
                 <div class="ln-quick">${Object.entries(LN_FORMS).map(([k, F]) => `<button type="button" onclick="lnGo('${k}')" class="${F.out ? 'out' : 'in'}"><i class="fa-solid ${F.icon}"></i>${F.title}</button>`).join('')}</div>
                 <div class="ln-tabs" role="tablist">${tab('all', 'ทั้งหมด', 'fa-layer-group')}${tab('veh', 'รถยนต์', 'fa-car-side')}${tab('radio', 'วิทยุสื่อสาร', 'fa-walkie-talkie')}</div>
-                <div class="ln-sum">
+                <div class="ln-sum ln-sum5">
+                    <button type="button" class="t-wait ${lnA.st === 'wait' ? 'on' : ''} ${cnt(lnA.cat, x => x.st === 'wait') ? 'has' : ''}" onclick="lnSet({ st: '${lnA.st === 'wait' ? 'all' : 'wait'}' })"><span>รอรับทราบการคืน</span><b>${cnt(lnA.cat, x => x.st === 'wait')}</b></button>
                     <button type="button" class="t-out ${lnA.st === 'out' ? 'on' : ''}" onclick="lnSet({ st: '${lnA.st === 'out' ? 'all' : 'out'}' })"><span>ยังไม่คืน</span><b>${cnt(lnA.cat, x => !x.returned)}</b></button>
                     <button type="button" class="t-back ${lnA.st === 'back' ? 'on' : ''}" onclick="lnSet({ st: '${lnA.st === 'back' ? 'all' : 'back'}' })"><span>คืนแล้ว</span><b>${cnt(lnA.cat, x => x.returned)}</b></button>
                     <div class="t-today"><span>เบิกวันนี้</span><b>${cnt(lnA.cat, x => x.borrowDate === today)}</b></div>
@@ -31597,7 +31765,7 @@ ${st.leader2Name}
                 </div>
                 <div class="bw-tb ln-tb">
                     <div class="ln-tb-r">
-                        <div class="ln-seg">${[['all', 'ทั้งหมด'], ['out', 'ยังไม่คืน'], ['back', 'คืนแล้ว']].map(([k, t]) => `<button type="button" class="${lnA.st === k ? 'on' : ''}" onclick="lnSet({ st: '${k}' })">${t}</button>`).join('')}</div>
+                        <div class="ln-seg">${[['all', 'ทั้งหมด'], ['out', 'ยังไม่คืน'], ['wait', 'รอรับทราบ'], ['back', 'คืนแล้ว']].map(([k, t]) => `<button type="button" class="${lnA.st === k ? 'on' : ''}" onclick="lnSet({ st: '${k}' })">${t}</button>`).join('')}</div>
                         <select class="bw-inp ln-month" onchange="lnSet({ month: this.value })" aria-label="เดือน"><option value="">ทุกเดือน</option>${months.map(m => `<option value="${m}" ${lnA.month === m ? 'selected' : ''}>${mLabel(m)}</option>`).join('')}</select>
                     </div>
                     <div class="ln-tb-r">
@@ -31615,26 +31783,28 @@ ${st.leader2Name}
             if (!vis.length) { box.innerHTML = `<div class="bw-card ln-empty big"><i class="fa-solid fa-folder-open"></i>ไม่พบรายการ${lnA.q || lnA.month || lnA.st !== 'all' ? '<small>ลองล้างตัวกรอง / คำค้นหา</small>' : '<small>เมื่อเจ้าหน้าที่บันทึกการเบิก-คืน รายการจะแสดงที่นี่</small>'}</div>`; return; }
             const who = x => `${escHtml(bwName(x) || '-')}${x.ext && x.unit ? `<small>${escHtml(x.unit)}</small>` : ''}`;
             const dev = x => `<div class="ln-dev"><i class="fa-solid ${x.kind === 'veh' ? 'fa-car-side' : 'fa-walkie-talkie'}"></i><span><b>${escHtml(x.dev)}</b>${x.devSub ? `<small>${escHtml(x.devSub)}</small>` : ''}</span></div>`;
-            const foot = `<div class="ln-foot">แสดง ${vis.length} รายการ • ยังไม่คืน ${vis.filter(x => !x.returned).length} • คืนแล้ว ${vis.filter(x => x.returned).length}</div>`;
+            const nW = vis.filter(x => x.st === 'wait').length;
+            const foot = `<div class="ln-foot">แสดง ${vis.length} รายการ • ยังไม่คืน ${vis.filter(x => !x.returned).length}${nW ? ` (รอรับทราบ ${nW})` : ''} • คืนแล้ว ${vis.filter(x => x.returned).length}</div>`;
             if (lnA.view === 'table') {
                 box.innerHTML = `<div class="bw-card bw-card-tbl"><div class="bw-tbl-wrap ${vis.length > 10 ? 'scroll-10' : ''}"><table class="bw-tbl bw-tbl-c ln-tbl">
                     <thead><tr><th class="c-no">ลำดับ</th><th>รายการ</th><th>ผู้เบิก</th><th>วัน / เวลาเบิก</th><th>วัน / เวลาคืน</th><th>ผู้คืน</th><th>เลขไมล์</th><th>หมายเหตุ</th><th>สถานะ</th><th class="c-rb">จัดการ</th></tr></thead>
-                    <tbody>${vis.map((x, i) => `<tr class="${x.returned ? 'st-back' : 'st-out'}" onclick="lnInfo('${x.k}')" tabindex="0">
+                    <tbody>${vis.map((x, i) => `<tr class="${x.returned ? 'st-back' : x.rq ? 'st-wait' : 'st-out'}" onclick="lnInfo('${x.k}')" tabindex="0">
                         <td class="c-no">${i + 1}</td><td>${dev(x)}</td><td>${who(x)}</td>
                         <td class="nw">${lnDTTxt(x.borrowDate, x.borrowTime)}</td>
-                        <td class="nw">${x.returned ? lnDTTxt(x.returnedOn, x.returnedTime) + (x.borrowDate && x.returnedOn ? `<small>${escHtml(lnDurTxt(lnMin(x.returnedOn, x.returnedTime || '00:00') - lnMin(x.borrowDate, x.borrowTime || '00:00')))}</small>` : '') : '<span class="mut">—</span>'}</td>
-                        <td>${x.returned ? escHtml(x.returnedBy || '-') : '<span class="mut">—</span>'}</td>
+                        <td class="nw">${x.returned ? lnDTTxt(x.returnedOn, x.returnedTime) + (x.borrowDate && x.returnedOn ? `<small>${escHtml(lnDurTxt(lnMin(x.returnedOn, x.returnedTime || '00:00') - lnMin(x.borrowDate, x.borrowTime || '00:00')))}</small>` : '') : x.rq ? `<span class="ln-wait-t">แจ้งคืน ${lnDTTxt(x.rq.date, x.rq.time)}</span>` : '<span class="mut">—</span>'}</td>
+                        <td>${x.returned ? escHtml(x.returnedBy || '-') + (x.ackAt ? `<small class="ln-ack-t"><i class="fa-solid fa-check-double"></i>รับทราบ ${escHtml(x.ackBy || '')}</small>` : '') : x.rq ? `<span class="ln-wait-t">${escHtml(x.rq.by || '-')}</span>` : '<span class="mut">—</span>'}</td>
                         <td class="nw">${lnKmHtml(x)}</td>
                         <td class="c-note">${escHtml(x.note || '')}${x.returnNote ? `<small>คืน: ${escHtml(x.returnNote)}</small>` : ''}</td>
                         <td>${lnPillHtml(x)}</td><td class="c-rb">${lnActHtml(x)}</td></tr>`).join('')}</tbody></table></div>${foot}</div>`;
                 return;
             }
-            const card = x => `<div class="ln-cardi ${x.returned ? 'back' : 'out'}" onclick="lnInfo('${x.k}')" tabindex="0">
+            const card = x => `<div class="ln-cardi ${x.returned ? 'back' : x.rq ? 'wait' : 'out'}" onclick="lnInfo('${x.k}')" tabindex="0">
                     <div class="ln-cardi-h">${dev(x)}${lnPillHtml(x)}</div>
                     <div class="ln-cardi-g">
                         <div><span>ผู้เบิก</span><b>${who(x)}</b></div>
                         <div><span>เบิก</span><b>${lnDTTxt(x.borrowDate, x.borrowTime)}</b></div>
-                        ${x.returned ? `<div><span>ผู้คืน</span><b>${escHtml(x.returnedBy || '-')}</b></div><div><span>คืน</span><b>${lnDTTxt(x.returnedOn, x.returnedTime)}</b></div>` : `<div class="wide"><span>ระยะเวลา</span><b>${escHtml(lnDurTxt(Date.now() / 60000 - lnMin(x.borrowDate, x.borrowTime || '00:00')) || '-')}</b></div>`}
+                        ${x.returned ? `<div><span>ผู้คืน</span><b>${escHtml(x.returnedBy || '-')}</b></div><div><span>คืน</span><b>${lnDTTxt(x.returnedOn, x.returnedTime)}</b></div>`
+                            : x.rq ? `<div><span>แจ้งคืนโดย</span><b class="ln-wait-t">${escHtml(x.rq.by || '-')}</b></div><div><span>แจ้งคืน</span><b class="ln-wait-t">${lnDTTxt(x.rq.date, x.rq.time)}</b></div>` : `<div class="wide"><span>ระยะเวลา</span><b>${escHtml(lnDurTxt(Date.now() / 60000 - lnMin(x.borrowDate, x.borrowTime || '00:00')) || '-')}</b></div>`}
                         ${x.kind === 'veh' && (x.mileOut || x.mileIn) ? `<div class="wide"><span>เลขไมล์</span><b>${lnKmHtml(x)}</b></div>` : ''}
                         ${x.note || x.returnNote ? `<div class="wide"><span>หมายเหตุ</span><b>${escHtml([x.note, x.returnNote && 'คืน: ' + x.returnNote].filter(Boolean).join(' • '))}</b></div>` : ''}
                     </div>${lnActHtml(x)}</div>`;
@@ -31647,7 +31817,7 @@ ${st.leader2Name}
             const byDay = new Map();
             vis.slice().sort((a, b) => String(b.borrowDate || '').localeCompare(String(a.borrowDate || '')) || String(a.borrowTime || '').localeCompare(String(b.borrowTime || ''))).forEach(x => { const d = x.borrowDate || ''; if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(x); });
             box.innerHTML = [...byDay.entries()].map(([d, xs]) => `<div class="bw-card ln-day"><div class="ln-day-h"><i class="fa-regular fa-calendar"></i>${d ? escHtml(formatThaiDateFullYear(d)) : 'ไม่ระบุวันที่'}<small>${xs.length} รายการ</small></div>
-                ${xs.map(x => `<div class="ln-day-r ${x.returned ? 'back' : 'out'}" onclick="lnInfo('${x.k}')" tabindex="0">
+                ${xs.map(x => `<div class="ln-day-r ${x.returned ? 'back' : x.rq ? 'wait' : 'out'}" onclick="lnInfo('${x.k}')" tabindex="0">
                     <span class="ln-day-t">${escHtml(x.borrowTime || '--:--')}</span>${dev(x)}
                     <span class="ln-day-w">${who(x)}</span>
                     <span class="ln-day-s">${x.returned ? `คืน ${lnDTTxt(x.returnedOn, x.returnedTime)}${x.returnedBy ? ' • ' + escHtml(x.returnedBy) : ''}` : lnPillHtml(x)}</span>
@@ -31660,7 +31830,7 @@ ${st.leader2Name}
                 const n = lnItems().filter(x => x.devKey === dk).length;
                 return `<div class="ln-bd ${open ? 'out' : 'free'} ${probs.length ? 'warn' : ''}">
                     <div class="ln-bd-h"><span class="ln-bd-ic"><i class="fa-solid ${icon}"></i></span><span class="min-w-0"><b>${escHtml(name)}</b><small>${escHtml(sub || '')}</small></span>
-                        <span class="ln-pill ${open ? 'out' : 'free'}">${open ? 'เบิกอยู่' : 'ว่าง'}</span></div>
+                        ${open && lnPend(open) ? `<button type="button" class="ln-pill wait" onclick="lnAckOpen('${kind === 'veh' ? 'v:' + open.id : 'r:' + open.id}')">รอรับทราบ</button>` : `<span class="ln-pill ${open ? 'out' : 'free'}">${open ? 'เบิกอยู่' : 'ว่าง'}</span>`}</div>
                     ${open ? `<div class="ln-bd-o"><i class="fa-solid fa-user"></i>${escHtml(bwName(open) || 'ไม่ระบุ')} • ${lnDTTxt(open.borrowDate, open.borrowTime)}<small>${escHtml(lnDurTxt(now - lnMin(open.borrowDate, open.borrowTime || '00:00')))}</small></div>` : ''}
                     ${probs.length ? `<ul class="ln-probs sm">${probs.slice(0, 4).map(p => `<li class="lv${p.lv}"><i class="fa-solid ${p.icon || 'fa-circle-exclamation'}"></i><span>${escHtml(p.text)}</span></li>`).join('')}</ul>` : ''}
                     <div class="ln-bd-a">
@@ -31703,7 +31873,9 @@ ${st.leader2Name}
                     ${row('ผู้เบิก', escHtml(bwName(x) || '-') + (x.ext && x.unit ? ` <small>(${escHtml(x.unit)})</small>` : ''))}
                     ${row('วัน / เวลาเบิก', lnDTTxt(x.borrowDate, x.borrowTime))}
                     ${x.kind === 'veh' ? row('ภารกิจ', escHtml(x.purpose || '')) : row('หมายเหตุ', escHtml(x.note || ''))}
-                    ${x.returned ? row('ผู้คืน', escHtml(x.returnedBy || '-')) + row('วัน / เวลาคืน', lnDTTxt(x.returnedOn, x.returnedTime)) + row('ผู้รับคืน', escHtml(x.receivedBy || '')) : ''}
+                    ${x.returned ? row('ผู้คืน', escHtml(x.returnedBy || '-')) + row('วัน / เวลาคืน', lnDTTxt(x.returnedOn, x.returnedTime)) + row('ผู้รับคืน', escHtml(x.receivedBy || ''))
+                        + row('รับทราบการคืน', x.ackAt ? `${escHtml(x.ackBy || 'ผู้ดูแลระบบ')} <small>(${escHtml(bwFmtT(x.ackAt))}${x.retReqAt ? ' • แจ้งคืน ' + escHtml(bwFmtT(x.retReqAt)) : ''})</small>` : '') : ''}
+                    ${x.rq ? row('แจ้งคืนโดย', escHtml(x.rq.by || '-')) + row('วัน / เวลาคืน (แจ้ง)', lnDTTxt(x.rq.date, x.rq.time)) + (x.kind === 'veh' && x.rq.km ? row('เลขไมล์ (แจ้ง)', lnKm(x.rq.km) + ' กม.') : '') + row('หมายเหตุ (แจ้ง)', escHtml(x.rq.note || '')) + row('แจ้งเมื่อ', escHtml(bwFmtT(x.rq.at)) + (x.rq.dev ? ` <small>(${escHtml(x.rq.dev)})</small>` : '')) : ''}
                     ${row('ระยะเวลาใช้งาน', escHtml(dur))}
                     ${x.kind === 'veh' && (x.mileOut || x.mileIn) ? row('เลขไมล์', lnKmHtml(x)) : ''}
                     ${row('หมายเหตุการคืน', escHtml(x.returnNote || ''))}
@@ -31712,7 +31884,7 @@ ${st.leader2Name}
                 <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button>
                     <button type="button" class="bwp-b danger" onclick="bwPopClose(); lnDelAsk('${k}')"><i class="fa-solid fa-trash-can"></i>ลบ</button>
                     <button type="button" class="bwp-b ghost" onclick="bwPopClose(); lnEdit('${k}')"><i class="fa-solid fa-pen"></i>แก้ไข</button>
-                    ${x.returned ? '' : `<button type="button" class="bwp-b pri" onclick="bwPopClose(); lnEdit('${k}', { ret: 1 })"><i class="fa-solid fa-arrow-right-to-bracket"></i>รับคืน</button>`}</div>`, true);
+                    ${x.returned ? '' : x.rq ? `<button type="button" class="bwp-b pri" onclick="bwPopClose(); lnAckOpen('${k}')"><i class="fa-solid fa-check-double"></i>ตรวจสอบ / รับทราบการคืน</button>` : `<button type="button" class="bwp-b pri" onclick="bwPopClose(); lnEdit('${k}', { ret: 1 })"><i class="fa-solid fa-arrow-right-to-bracket"></i>รับคืน</button>`}</div>`, true);
         }
 
         // ---------- เพิ่ม / แก้ไข (ผู้ดูแลระบบ) ----------
@@ -31725,6 +31897,7 @@ ${st.leader2Name}
             let oldLog = false;
             if (x && x.kind === 'radio' && x.k[0] === 'l') { const e = bwLogGet(x.k.slice(2)), r = e && bwRec(e.recId); oldLog = !(r && r.logId === e.id && r.returned); }
             const ret = x ? (!!x.returned || !!o.ret) : !!o.retNew;
+            const rq = x && !x.returned ? lnPend(x) : null; // v2.52.0: แก้ไขก่อนรับทราบ — ใช้ข้อมูลที่เจ้าหน้าที่แจ้งคืน
             const devOpts = veh ? lnVehicles().map(v => { const op = lnVOpen(v.id); return `<option value="${v.id}" ${x && x.vehicleId === v.id ? 'selected' : ''}>${escHtml(lnVehName(v))}${op && (!x || op.id !== x.id) ? ' — เบิกอยู่' : ''}</option>`; }).join('')
                 : lnRadios().map(r => `<option value="${r.id}" ${x && (x.recId || x.id) === r.id ? 'selected' : ''}>${escHtml(lnRName(r))}${!lnRAvail(r) && (!x || (x.recId || x.id) !== r.id) ? ' — ยืมอยู่' : ''}</option>`).join('');
             openModal(x ? `แก้ไขการเบิก — ${x.dev}` : 'เพิ่มรายการเบิก', `
@@ -31747,14 +31920,15 @@ ${st.leader2Name}
                             ${oldLog ? '<button type="button" class="on" disabled><i class="fa-solid fa-circle-check"></i>คืนแล้ว (ประวัติ)</button>'
                                 : [[0, 'fa-hand-holding', 'ยังไม่คืน'], [1, 'fa-circle-check', 'คืนแล้ว']].map(([v, ic, t]) => `<button type="button" data-v="${v}" class="${!!v === ret ? 'on' : ''}" onclick="lneSetRet(${v})"><i class="fa-solid ${ic}"></i>${t}</button>`).join('')}</div>
                         <div class="bwf-retf">
-                            <div><label class="bwf-l">ผู้คืน <em class="req">*</em></label><div id="lne_rb_w">${bwPfHtml('lner', x && x.returned ? { pid: x.returnedByPid, name: x.returnedBy } : x ? { pid: x.pid, name: bwName(x) } : {}, {})}</div></div>
+                            ${rq ? `<div class="ln-ack-note"><i class="fa-solid fa-hourglass-half"></i><span>เจ้าหน้าที่แจ้งคืนเมื่อ ${escHtml(bwFmtT(rq.at))} — ข้อมูลด้านล่างมาจากการแจ้งคืน • บันทึก = <b>รับทราบการคืน</b></span></div>` : ''}
+                            <div><label class="bwf-l">ผู้คืน <em class="req">*</em></label><div id="lne_rb_w">${bwPfHtml('lner', x && x.returned ? { pid: x.returnedByPid, name: x.returnedBy } : rq ? { pid: rq.byPid, name: rq.by } : x ? { pid: x.pid, name: bwName(x) } : {}, {})}</div></div>
                             <div class="bwf-2">
-                                <div><label class="bwf-l">วันที่คืน</label>${thaiDateBtnHtml('lne_rd', x && x.returnedOn ? x.returnedOn : today, '', 'เลือกวันที่', { noClear: true })}</div>
-                                <div><label class="bwf-l">เวลาคืน</label>${lnTimeHtml('lne_rt', x && x.returned ? x.returnedTime || '' : '', { blank: !!(x && x.returned) })}</div>
+                                <div><label class="bwf-l">วันที่คืน</label>${thaiDateBtnHtml('lne_rd', x && x.returnedOn ? x.returnedOn : rq ? rq.date || today : today, '', 'เลือกวันที่', { noClear: true })}</div>
+                                <div><label class="bwf-l">เวลาคืน</label>${lnTimeHtml('lne_rt', x && x.returned ? x.returnedTime || '' : rq ? rq.time || '' : '', { blank: !!(x && x.returned) || !!rq })}</div>
                             </div>
                             <div class="bwf-2">
-                                ${veh ? `<div><label class="bwf-l">เลขไมล์หลังกลับมาถึง</label><input type="text" id="lne_mi" inputmode="numeric" class="bw-inp" value="${x && x.mileIn ? lnNum(x.mileIn) : ''}"></div>` : ''}
-                                <div><label class="bwf-l">หมายเหตุการคืน</label><input type="text" id="lne_rn" class="bw-inp" value="${escHtml(x ? x.returnNote || '' : '')}" placeholder="เช่น สภาพปกติ"></div>
+                                ${veh ? `<div><label class="bwf-l">เลขไมล์หลังกลับมาถึง</label><input type="text" id="lne_mi" inputmode="numeric" class="bw-inp" value="${x && x.mileIn ? lnNum(x.mileIn) : rq && rq.km ? lnNum(rq.km) : ''}"></div>` : ''}
+                                <div><label class="bwf-l">หมายเหตุการคืน</label><input type="text" id="lne_rn" class="bw-inp" value="${escHtml(x ? x.returnNote || (rq ? rq.note || '' : '') : '')}" placeholder="เช่น สภาพปกติ"></div>
                             </div>
                         </div>
                     </div>
@@ -31801,13 +31975,17 @@ ${st.leader2Name}
                 const mo = lnNum(fv('lne_mo')), mi = lnNum(fv('lne_mi'));
                 if (ret && mo && mi && mi < mo) { showStatusPopup('เลขไมล์ไม่ถูกต้อง', 'เลขไมล์หลังกลับน้อยกว่าเลขไมล์ก่อนออก', 'edit', 2200); return; }
                 let o = x ? lnVLoan(x.k.slice(2)) : null;
-                const isNew = !o;
+                const isNew = !o, wasRet = !!(o && o.returned);
                 if (isNew) { o = { id: bwNewId('vln') }; lnArr('vehicleLoans').push(o); }
                 Object.assign(o, W, { vehicleId: devId, vlabel: lnVehName(v), plate: bwStr(v && v.plate), borrowDate: bd, borrowTime: bt || '', returned: ret });
                 if (mo) o.mileOut = mo; else delete o.mileOut;
                 if (note) o.purpose = note; else delete o.purpose;
-                if (ret) { Object.assign(o, R); if (mi) o.mileIn = mi; else delete o.mileIn; }
-                else ['returnedOn', 'returnedTime', 'returnedBy', 'returnedByPid', 'returnNote', 'mileIn'].forEach(kk => delete o[kk]);
+                if (ret) {
+                    Object.assign(o, R); if (mi) o.mileIn = mi; else delete o.mileIn;
+                    if (!wasRet && !o.ackAt) { if (o.retReq && o.retReq.at) o.retReqAt = o.retReq.at; Object.assign(o, lnAckStamp()); if (!o.receivedBy) o.receivedBy = o.ackBy; } // v2.52.0: ผู้ดูแลระบบบันทึกการคืน = รับทราบ
+                    delete o.retReq; delete o.retRej;
+                }
+                else ['returnedOn', 'returnedTime', 'returnedBy', 'returnedByPid', 'returnNote', 'mileIn', 'receivedBy', 'ackAt', 'ackBy', 'ackDev', 'retReqAt'].forEach(kk => delete o[kk]);
                 bwStamp(o, isNew);
             } else {
                 const L = { pid, name: who.name, ext: W.ext, unit: W.unit, date: bd, time: bt || '', note };
@@ -31815,7 +31993,7 @@ ${st.leader2Name}
                     const r = bwRec(devId); if (!r) return;
                     if (lnRAvail(r)) {
                         lnRadioBorrow(r, L);
-                        if (ret) lnRadioReturn(r, { pid: rpid, name: rb.name, date: rd, time: rt || '', note: rn });
+                        if (ret) { Object.assign(r, lnAckStamp()); lnRadioReturn(r, { pid: rpid, name: rb.name, date: rd, time: rt || '', note: rn, rc: lnAckName(), ack: true }); }
                     } else if (ret) {
                         const e = Object.assign({ id: bwNewId('bwl'), recId: r.id, listId: r.listId, serial: r.serial, borrowDate: bd, borrowTime: bt || '', returned: true }, W, R);
                         if (note) e.loanNote = note;
@@ -31829,7 +32007,11 @@ ${st.leader2Name}
                     if (row) {
                         Object.assign(row, W, { borrowDate: bd, borrowTime: bt || '' });
                         if (note) row.loanNote = note; else delete row.loanNote;
-                        if (ret) { Object.assign(row, R, { returned: true }); bwLogSync(row); }
+                        if (ret) {
+                            if (!row.returned) { if (lnPend(row)) row.retReqAt = row.retReq.at || ''; Object.assign(row, lnAckStamp()); if (!row.receivedBy) row.receivedBy = row.ackBy; } // v2.52.0
+                            delete row.retReq; delete row.retRej;
+                            Object.assign(row, R, { returned: true }); bwLogSync(row);
+                        }
                         else if (row.returned) { bwLogDrop(row); BW_RET_KEYS.forEach(kk => delete row[kk]); row.returned = false; }
                         bwHist(row, 'แก้ไขข้อมูลการเบิก'); bwStamp(row);
                     } else if (log) {
@@ -31862,12 +32044,171 @@ ${st.leader2Name}
             showStatusPopup('ลบเรียบร้อย', x.dev, 'delete', 1400);
         }
 
+        // ---------- v2.52.0: รับทราบการคืน (ผู้ดูแลระบบ) ----------
+        function lnReqLineHtml(P) {
+            const x = P.x, rq = P.rq, out = lnNum(x.mileOut), km = lnNum(rq.km);
+            return [`ผู้คืน <b>${escHtml(rq.by || '-')}</b>`, `คืน ${lnDTTxt(rq.date, rq.time)}`,
+                P.kind === 'veh' && km ? `ไมล์ ${lnKm(km)} กม.${out && km >= out ? ` (${lnKm(km - out)} กม.)` : ''}` : '',
+                x.borrowDate ? `ใช้งาน ${escHtml(lnDurTxt(lnMin(rq.date, rq.time || '00:00') - lnMin(x.borrowDate, x.borrowTime || '00:00')))}` : ''].filter(Boolean).join(' • ');
+        }
+        function lnAckPanelHtml() {
+            const L = lnPendList().filter(P => lnA.cat === 'all' || P.kind === lnA.cat);
+            if (!L.length) return '';
+            return `<div class="bw-card ln-ackp" id="lnAckPanel">
+                <div class="ln-ackp-h"><span class="ln-ackp-ic"><i class="fa-solid fa-bell"></i></span>
+                    <div class="min-w-0"><b>รอรับทราบการคืน ${L.length} รายการ</b><small>เจ้าหน้าที่แจ้งคืนแล้ว — ตรวจสอบอุปกรณ์แล้วกด “รับทราบ” จึงคืนสำเร็จ</small></div>
+                    ${L.length > 1 ? `<button type="button" class="ln-ackp-all" onclick="lnAckAllAsk()"><i class="fa-solid fa-check-double"></i>รับทราบทั้งหมด</button>` : ''}</div>
+                ${L.map(P => `<div class="ln-ackp-r">
+                    <span class="ln-ackp-ri"><i class="fa-solid ${P.kind === 'veh' ? 'fa-car-side' : 'fa-walkie-talkie'}"></i></span>
+                    <div class="ln-ackp-m" onclick="lnAckOpen('${P.k}')"><b>${escHtml(P.dev)}</b><small>${lnReqLineHtml(P)}</small>
+                        ${P.rq.note || P.rq.issue ? `<small class="n">${P.rq.issue ? `<span class="bad"><i class="fa-solid fa-flag"></i>${escHtml(P.rq.issue)}</span> ` : ''}${escHtml(P.rq.note || '')}</small>` : ''}
+                        <small class="t">แจ้งเมื่อ ${escHtml(bwFmtT(P.rq.at))}</small></div>
+                    <div class="ln-ackp-b"><button type="button" class="chk" onclick="lnAckOpen('${P.k}')"><i class="fa-solid fa-magnifying-glass"></i><span>ตรวจสอบ</span></button>
+                        <button type="button" class="ok" onclick="lnAckDo('${P.k}')"><i class="fa-solid fa-check"></i><span>รับทราบ</span></button></div>
+                </div>`).join('')}
+            </div>`;
+        }
+        function lnAckOpen(k) {
+            const x = lnRaw(k), rq = lnPend(x);
+            if (!rq) { showStatusPopup('ไม่มีการแจ้งคืนที่รอรับทราบ', 'รายการนี้ได้รับทราบ / ยกเลิกไปแล้ว', 'edit', 1800); render(); return; }
+            const P = { k, kind: k[0] === 'v' ? 'veh' : 'radio', x, rq, dev: lnRawName(k, x) };
+            const row = (a, b) => b ? `<div><span>${a}</span><b>${b}</b></div>` : '';
+            const out = lnNum(x.mileOut), km = lnNum(rq.km);
+            const probs = lnProblems(P.kind, P.kind === 'veh' ? x.vehicleId : x.id);
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic ln-ic-wait"><i class="fa-solid fa-hourglass-half"></i></span><div><b>รับทราบการคืน — ${escHtml(P.dev)}</b><small>เจ้าหน้าที่แจ้งคืนเมื่อ ${escHtml(bwFmtT(rq.at))}${rq.dev ? ' • ' + escHtml(rq.dev) : ''}</small></div></div>
+                <div class="bw-rinfo">
+                    ${row('ผู้เบิก', escHtml(bwName(x) || '-'))}
+                    ${row('วัน / เวลาเบิก', lnDTTxt(x.borrowDate, x.borrowTime))}
+                    ${row('ผู้คืน', escHtml(rq.by || '-'))}
+                    ${row('วัน / เวลาคืน', lnDTTxt(rq.date, rq.time))}
+                    ${x.borrowDate ? row('ระยะเวลาใช้งาน', escHtml(lnDurTxt(lnMin(rq.date, rq.time || '00:00') - lnMin(x.borrowDate, x.borrowTime || '00:00')))) : ''}
+                    ${P.kind === 'veh' ? row('เลขไมล์', out || km ? `${out ? lnKm(out) : '?'} → ${km ? lnKm(km) : 'ไม่ได้ระบุ'}${out && km && km >= out ? ` <small>(${lnKm(km - out)} กม.)</small>` : ''}${out && km && km < out ? ' <small class="bad">น้อยกว่าตอนออก</small>' : ''}` : 'ไม่ได้ระบุ') : ''}
+                    ${row('หมายเหตุการคืน', escHtml(rq.note || ''))}
+                    ${row('แจ้งปัญหา', rq.issue ? `<span class="bad">${escHtml(rq.issue)}</span>` : '')}
+                </div>
+                ${probs.length ? `<ul class="ln-probs sm">${probs.slice(0, 4).map(p => `<li class="lv${p.lv}"><i class="fa-solid ${p.icon || 'fa-circle-exclamation'}"></i><span>${escHtml(p.text)}</span></li>`).join('')}</ul>` : ''}
+                <div class="bwp-note"><i class="fa-solid fa-user-shield"></i> ผู้รับทราบ: <b>${escHtml(lnAckName())}</b> — รับทราบแล้วจะ “คืนสำเร็จ” ${P.kind === 'veh' ? 'และรถพร้อมให้เบิกต่อ' : 'และวิทยุพร้อมให้เบิกต่อ'}</div>
+                <div class="bwp-btns">
+                    <button type="button" class="bwp-b ghost" onclick="lnAckRejectAsk('${k}')"><i class="fa-solid fa-circle-xmark"></i>ไม่รับการคืน</button>
+                    <button type="button" class="bwp-b ghost" onclick="bwPopClose(); lnEdit('${k}', { ret: 1 })"><i class="fa-solid fa-pen"></i>แก้ไขก่อนรับทราบ</button>
+                    <button type="button" class="bwp-b pri" onclick="bwPopClose(); lnAckDo('${k}')"><i class="fa-solid fa-check-double"></i>รับทราบการคืน</button></div>`, true);
+        }
+        function lnAckDo(k) {
+            const x = lnRaw(k), name = x ? lnRawName(k, x) : '';
+            if (!lnAckApply(k)) { showStatusPopup('ไม่มีการแจ้งคืนที่รอรับทราบ', '', 'edit', 1600); render(); return; }
+            saveDB(); render(); lnAckSync();
+            showStatusPopup('รับทราบการคืนแล้ว', `${name} • คืนสำเร็จ`, 'success', 1800);
+        }
+        function lnAckAllAsk() {
+            const L = lnPendList().filter(P => lnA.cat === 'all' || P.kind === lnA.cat); if (!L.length) return;
+            bwConfirm('รับทราบการคืนทั้งหมด', `รับทราบการคืน ${L.length} รายการ (${L.map(P => P.dev).slice(0, 6).join(', ')}${L.length > 6 ? ' …' : ''}) ใช่หรือไม่?`, 'รับทราบทั้งหมด', () => {
+                let n = 0; L.forEach(P => { if (lnAckApply(P.k)) n++; });
+                saveDB(); render(); lnAckSync();
+                showStatusPopup('รับทราบการคืนแล้ว', `${n} รายการ • คืนสำเร็จ`, 'success', 1800);
+            });
+        }
+        function lnAckRejectAsk(k) {
+            const x = lnRaw(k); if (!lnPend(x)) return;
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic red"><i class="fa-solid fa-circle-xmark"></i></span><div><b>ไม่รับการคืน — ${escHtml(lnRawName(k, x))}</b><small>รายการจะกลับเป็น “เบิกอยู่” เจ้าหน้าที่เห็นเหตุผลและแจ้งคืนใหม่ได้</small></div></div>
+                <textarea id="lnrj_t" class="bw-inp" rows="2" placeholder="เหตุผล เช่น ยังไม่ได้นำรถมาคืน / เลขไมล์ไม่ถูกต้อง"></textarea>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="lnAckOpen('${k}')">ย้อนกลับ</button>
+                    <button type="button" class="bwp-b danger" onclick="lnAckRejectDo('${k}')"><i class="fa-solid fa-circle-xmark"></i>ไม่รับการคืน</button></div>`);
+            setTimeout(() => { const t = document.getElementById('lnrj_t'); if (t) t.focus(); }, 60);
+        }
+        function lnAckRejectDo(k) {
+            const why = fv('lnrj_t');
+            if (!lnAckReject(k, why)) { bwPopClose(); render(); return; }
+            saveDB(); bwPopClose(); render(); lnAckSync();
+            showStatusPopup('ไม่รับการคืน', bwStr(why) || 'แจ้งเจ้าหน้าที่ให้แจ้งคืนใหม่', 'edit', 1800);
+        }
+        // เจ้าหน้าที่: ดูการแจ้งคืนที่รอรับทราบ / ยกเลิกการแจ้งคืน
+        function lnReqInfo(k) {
+            const x = lnRaw(k), rq = lnPend(x); if (!rq) { render(); return; }
+            const row = (a, b) => b ? `<div><span>${a}</span><b>${b}</b></div>` : '';
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic ln-ic-wait"><i class="fa-solid fa-hourglass-half"></i></span><div><b>${escHtml(lnRawName(k, x))}</b><small>แจ้งคืนแล้ว — รอผู้ดูแลระบบรับทราบ</small></div></div>
+                <div class="bw-rinfo">
+                    ${row('ผู้เบิก', escHtml(bwName(x) || '-'))}${row('วัน / เวลาเบิก', lnDTTxt(x.borrowDate, x.borrowTime))}
+                    ${row('ผู้คืน', escHtml(rq.by || '-'))}${row('วัน / เวลาคืน', lnDTTxt(rq.date, rq.time))}
+                    ${k[0] === 'v' && rq.km ? row('เลขไมล์', lnKm(rq.km) + ' กม.') : ''}${row('หมายเหตุ', escHtml(rq.note || ''))}
+                    ${row('แจ้งเมื่อ', escHtml(bwFmtT(rq.at)))}
+                </div>
+                <div class="bwp-note"><i class="fa-solid fa-circle-info"></i> การคืนจะสำเร็จเมื่อผู้ดูแลระบบตรวจสอบและกดรับทราบ — ระหว่างนี้ยังนับเป็น “เบิกอยู่”</div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button>
+                    <button type="button" class="bwp-b danger" onclick="lnReqCancelAsk('${k}')"><i class="fa-solid fa-rotate-left"></i>ยกเลิกการแจ้งคืน</button></div>`);
+        }
+        function lnReqCancelAsk(k) {
+            bwConfirm('ยกเลิกการแจ้งคืน', 'ยกเลิกการแจ้งคืนรายการนี้ (กลับเป็นเบิกอยู่) ใช่หรือไม่?', 'ยกเลิกการแจ้งคืน', () => {
+                if (!lnReqCancel(k)) { showStatusPopup('ยกเลิกไม่ได้', 'ผู้ดูแลระบบรับทราบ / ดำเนินการไปแล้ว', 'edit', 2000); bwPopClose(); render(); return; }
+                saveDB(); bwPopClose(); render();
+                showStatusPopup('ยกเลิกการแจ้งคืนแล้ว', '', 'success', 1400);
+            }, true);
+        }
+
+        // ---------- v2.52.0: แจ้งเตือนผู้ดูแลระบบ (ปุ่มกระดิ่งบนหัวแอป + ป๊อปอัพเมื่อมีการแจ้งคืนใหม่) ----------
+        //  ตรวจทุก 4 วินาที / หลังวาดหน้า — รายการที่เคยแจ้งเตือนแล้วเก็บใน localStorage.hanuman_ln_seen (k@เวลาแจ้ง)
+        const LN_SEEN_KEY = 'hanuman_ln_seen';
+        let lnToastT = 0;
+        function lnSeenGet() { try { const a = JSON.parse(localStorage.getItem(LN_SEEN_KEY) || 'null'); return Array.isArray(a) ? a : null; } catch (e) { return null; } }
+        function lnAckSync() {
+            let bell = document.getElementById('hdrLnBell');
+            const admin = typeof authRole === 'function' && authRole() === 'admin';
+            const L = admin ? lnPendList() : [];
+            if (!bell) {
+                const host = document.querySelector('.app-head-actions'), ref = document.getElementById('hdrSyncBtn');
+                if (!host || !admin) return;
+                bell = document.createElement('button');
+                bell.type = 'button'; bell.id = 'hdrLnBell';
+                bell.className = 'hdr-btn ln-bell relative p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition';
+                bell.onclick = () => lnAckGo();
+                host.insertBefore(bell, ref || host.firstChild);
+            }
+            bell.style.display = L.length ? '' : 'none';
+            const t = `มีการแจ้งคืนรอรับทราบ ${L.length} รายการ`;
+            if (bell.dataset.n !== String(L.length)) {
+                bell.dataset.n = String(L.length);
+                bell.title = t; bell.setAttribute('aria-label', t);
+                bell.innerHTML = `<i class="fa-solid fa-bell text-sm"></i><span class="ln-bell-n">${L.length > 99 ? '99+' : L.length}</span>`;
+                try { if (navigator.setAppBadge) { if (L.length) navigator.setAppBadge(L.length); else navigator.clearAppBadge(); } } catch (e) {}
+            }
+            if (!admin) return;
+            // แจ้งเตือนรายการใหม่ (ยังไม่เคยแจ้งบนเครื่องนี้)
+            const keys = L.map(P => P.k + '@' + (P.rq.at || ''));
+            const seen = lnSeenGet() || [];
+            const fresh = L.filter((P, i) => !seen.includes(keys[i]));
+            try { localStorage.setItem(LN_SEEN_KEY, JSON.stringify(keys)); } catch (e) {}
+            if (fresh.length) lnToast(fresh, L.length);
+            else if (!L.length) lnToastClose();
+        }
+        function lnAckGo() {
+            lnToastClose();
+            const go = () => { const p = document.getElementById('lnAckPanel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+            if ((currentRoute || {}).page === 'loan_admin') { if (lnA.cat !== 'all' && !document.getElementById('lnAckPanel')) { lnA.cat = 'all'; lnUiSave(); render(); } go(); return; }
+            lnA.cat = 'all'; lnUiSave();
+            navigate('loan_admin');
+            setTimeout(go, 80);
+        }
+        function lnToast(fresh, total) {
+            let el = document.getElementById('lnAckToast');
+            if (!el) { el = document.createElement('div'); el.id = 'lnAckToast'; el.className = 'ln-toast'; el.setAttribute('role', 'alert'); el.setAttribute('data-noswipe', ''); document.body.appendChild(el); }
+            const P = fresh[fresh.length - 1];
+            el.innerHTML = `<span class="ln-toast-ic"><i class="fa-solid fa-bell"></i></span>
+                <div class="ln-toast-m"><b>${fresh.length > 1 ? `แจ้งคืนใหม่ ${fresh.length} รายการ` : `แจ้งคืน${P.kind === 'veh' ? 'รถ' : 'วิทยุ'} — ${escHtml(P.dev)}`}</b>
+                    <small>${fresh.length > 1 ? escHtml(fresh.map(x => x.dev).slice(0, 4).join(', ') + (fresh.length > 4 ? ' …' : '')) : `${escHtml(P.rq.by || '-')} • ${lnDTTxt(P.rq.date, P.rq.time)}`}</small>
+                    <small class="q">รอผู้ดูแลระบบตรวจสอบและรับทราบ${total > fresh.length ? ` • ทั้งหมด ${total} รายการ` : ''}</small></div>
+                <div class="ln-toast-b"><button type="button" class="go" onclick="lnAckGo()">ตรวจสอบ</button><button type="button" onclick="lnToastClose()">ภายหลัง</button></div>`;
+            el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+            try { if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } catch (e) {}
+            clearTimeout(lnToastT); lnToastT = setTimeout(lnToastClose, 30000);
+        }
+        function lnToastClose() { const el = document.getElementById('lnAckToast'); if (el) el.classList.remove('show'); clearTimeout(lnToastT); }
+        setInterval(() => { try { lnAckSync(); } catch (e) {} }, 4000);
+
         // ---------- พิมพ์ / คัดลอก ----------
         function lnPrint() {
             const vis = lnFiltered(), E = escHtml, today = todayIso();
             const sec = kd => { const xs = vis.filter(x => x.kind === kd); if (!xs.length) return ''; const V = kd === 'veh';
                 return `<h3>${LN_KIND[kd].label} <small>(${xs.length} รายการ)</small></h3><table><thead><tr><th style="width:5%">ลำดับ</th><th style="width:16%">${V ? 'รถ' : 'วิทยุ'}</th><th style="width:16%">ผู้เบิก</th><th style="width:11%">วัน / เวลาเบิก</th><th style="width:11%">วัน / เวลาคืน</th><th style="width:14%">ผู้คืน</th>${V ? '<th style="width:10%">เลขไมล์</th>' : ''}<th style="width:8%">สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>
-                ${xs.map((x, i) => `<tr class="${x.returned ? 'b' : 'o'}"><td class="c">${i + 1}</td><td class="b">${E(x.dev)}</td><td>${E(bwName(x) || '-')}${x.ext && x.unit ? `<br><small>${E(x.unit)}</small>` : ''}</td><td class="c">${lnDTTxt(x.borrowDate, x.borrowTime)}</td><td class="c">${x.returned ? lnDTTxt(x.returnedOn, x.returnedTime) : '-'}</td><td>${E(x.returned ? x.returnedBy || '-' : '-')}</td>${V ? `<td class="c">${x.mileOut || x.mileIn ? `${x.mileOut ? lnKm(lnNum(x.mileOut)) : '?'} → ${x.mileIn ? lnKm(lnNum(x.mileIn)) : '…'}${x.mileOut && x.mileIn ? `<br><small>${lnKm(lnNum(x.mileIn) - lnNum(x.mileOut))} กม.</small>` : ''}` : '-'}</td>` : ''}<td class="c st">${x.returned ? 'คืนแล้ว' : 'ยังไม่คืน'}</td><td>${E([x.note, x.returnNote && 'คืน: ' + x.returnNote].filter(Boolean).join(' • '))}</td></tr>`).join('')}</tbody></table>`; };
+                ${xs.map((x, i) => `<tr class="${x.returned ? 'b' : 'o'}"><td class="c">${i + 1}</td><td class="b">${E(x.dev)}</td><td>${E(bwName(x) || '-')}${x.ext && x.unit ? `<br><small>${E(x.unit)}</small>` : ''}</td><td class="c">${lnDTTxt(x.borrowDate, x.borrowTime)}</td><td class="c">${x.returned ? lnDTTxt(x.returnedOn, x.returnedTime) : '-'}</td><td>${E(x.returned ? x.returnedBy || '-' : '-')}</td>${V ? `<td class="c">${x.mileOut || x.mileIn ? `${x.mileOut ? lnKm(lnNum(x.mileOut)) : '?'} → ${x.mileIn ? lnKm(lnNum(x.mileIn)) : '…'}${x.mileOut && x.mileIn ? `<br><small>${lnKm(lnNum(x.mileIn) - lnNum(x.mileOut))} กม.</small>` : ''}` : '-'}</td>` : ''}<td class="c st">${x.returned ? 'คืนแล้ว' : x.rq ? 'รอรับทราบการคืน' : 'ยังไม่คืน'}</td><td>${E([x.note, x.returnNote && 'คืน: ' + x.returnNote].filter(Boolean).join(' • '))}</td></tr>`).join('')}</tbody></table>`; };
             const sub = [`ข้อมูล ณ ${formatThaiDateFullYear(today)}`, lnA.cat !== 'all' ? LN_KIND[lnA.cat].label : '', lnA.st === 'out' ? 'ยังไม่คืน' : lnA.st === 'back' ? 'คืนแล้ว' : '', lnA.month ? 'เดือน ' + formatThaiDateFullYear(lnA.month + '-01').replace(/^1 /, '') : '', lnA.q ? `ค้นหา “${lnA.q}”` : ''].filter(Boolean).join(' • ');
             const fonts = Array.from(document.querySelectorAll('link[href*="fonts.googleapis"]')).map(l => `<link rel="stylesheet" href="${l.href}">`).join('');
             const ifr = document.createElement('iframe');
@@ -31911,7 +32252,7 @@ ${st.leader2Name}
             ['veh', 'radio'].forEach(kd => {
                 const xs = vis.filter(x => x.kind === kd); if (!xs.length) return;
                 L.push('', `${kd === 'veh' ? '🚓' : '📻'} ${LN_KIND[kd].label} (${xs.length})`);
-                xs.forEach((x, i) => L.push(`${i + 1}) ${x.dev} — ${bwName(x) || '-'} | เบิก ${lnDTTxt(x.borrowDate, x.borrowTime)}` + (x.returned ? ` | ✅ คืน ${lnDTTxt(x.returnedOn, x.returnedTime)}${x.returnedBy ? ' โดย ' + x.returnedBy : ''}` : ' | ⏳ ยังไม่คืน')
+                xs.forEach((x, i) => L.push(`${i + 1}) ${x.dev} — ${bwName(x) || '-'} | เบิก ${lnDTTxt(x.borrowDate, x.borrowTime)}` + (x.returned ? ` | ✅ คืน ${lnDTTxt(x.returnedOn, x.returnedTime)}${x.returnedBy ? ' โดย ' + x.returnedBy : ''}` : x.rq ? ` | 🕓 แจ้งคืน ${lnDTTxt(x.rq.date, x.rq.time)}${x.rq.by ? ' โดย ' + x.rq.by : ''} — รอรับทราบ` : ' | ⏳ ยังไม่คืน')
                     + (kd === 'veh' && x.mileOut && x.mileIn ? ` | ${lnKm(lnNum(x.mileIn) - lnNum(x.mileOut))} กม.` : '')));
             });
             const txt = L.join('\n');
@@ -31939,7 +32280,7 @@ ${st.leader2Name}
             personnel: { grp: 'main', icon: 'fa-users-viewfinder', no: 'หมวด 3', title: 'ตารางสถานะกำลังพล', desc: 'ทำเนียบนายตำรวจ กำลังพล ทีม A, B, C, D เบอร์โทรศัพท์ และแผนภาพสายการบังคับบัญชา', go: "navigate('personnel_menu')", foot: 'ตรวจสอบกำลังพล', badge: () => `${db.personnel.length} นาย` },
             vehicles: { grp: 'main', icon: 'fa-truck-field', no: 'หมวด 4', title: 'ตารางสถานะรถ', desc: 'แผนภาพยานพาหนะประจำหน่วย แบ่งตามประเภทรถ ยี่ห้อ หมายเลขทะเบียน และสถานะความพร้อม', go: "navigate('vehicles')", foot: 'ดูสถานะยานพาหนะ', badge: () => `${db.vehicles.length} คัน` },
             borrow: { grp: 'main', icon: 'fa-hand-holding-hand', no: 'หมวด 6', title: 'รายการเบิก-ยืม', desc: 'เบิก-คืนอุปกรณ์ วิทยุ อาวุธ เสื้อเกราะ ฯลฯ • ใครยืมอะไร คืนแล้วหรือยัง ผู้คืน / ผู้รับคืน', go: "navigate('borrow')", foot: 'เปิดรายการเบิก-ยืม', badge: () => { if (typeof bwAllRecs !== 'function') return ''; const n = bwAllRecs().filter(r => !r.returned).length; return n ? `ยังไม่คืน ${n}` : bwLists().length ? `${bwLists().length} รายการ` : ''; } },
-            loan_admin: { grp: 'main', icon: 'fa-clipboard-list', no: 'หมวด 7', title: 'รายละเอียดการเบิกยืม', desc: 'การเบิก-คืนรถยนต์ / วิทยุสื่อสารที่เจ้าหน้าที่บันทึก • แยกประเภท ดูได้หลายแบบ แก้ไข / เพิ่ม / ลบ / พิมพ์', go: "navigate('loan_admin')", foot: 'เปิดรายละเอียด', badge: () => { if (typeof lnCounts !== 'function') return ''; const c = lnCounts(), n = c.vOut + c.rOut; return n ? `เบิกอยู่ ${n}` : ''; } },
+            loan_admin: { grp: 'main', icon: 'fa-clipboard-list', no: 'หมวด 7', title: 'รายละเอียดการเบิกยืม', desc: 'การเบิก-คืนรถยนต์ / วิทยุสื่อสารที่เจ้าหน้าที่บันทึก • แยกประเภท ดูได้หลายแบบ แก้ไข / เพิ่ม / ลบ / พิมพ์', go: "navigate('loan_admin')", foot: 'เปิดรายละเอียด', badge: () => { if (typeof lnCounts !== 'function') return ''; const c = lnCounts(), n = c.vOut + c.rOut; return c.wait ? `รอรับทราบการคืน ${c.wait}` : n ? `เบิกอยู่ ${n}` : ''; } },
             borrow_hist: { grp: 'main', icon: 'fa-clock-rotate-left', no: 'หัวข้อ 6.1', title: 'ประวัติการเบิก-ยืม', desc: 'ดูย้อนหลังทุกครั้งที่เบิก-คืน • ใครเคยเบิกอะไร คืนเมื่อไร ผู้คืน / ผู้รับคืน', go: "navigate('borrow_hist')", foot: 'เปิดประวัติ' },
             routine: { grp: 'main', icon: 'fa-book-bookmark', no: 'หมวด 5', nos: { duty: 'หัวข้อ 1.3' }, title: 'ระเบียบปฏิบัติประจำ (รปจ.)', desc: 'กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร สรุปเป็นตาราง ส่งออกภาพ / ข้อความ', go: "navigate('routine')", foot: 'เปิด รปจ.', badge: () => (typeof rpjAll === 'function' && rpjAll().length) ? `${rpjAll().length} กิจกรรม` : '' },
             // ----- ตารางเวร / รายงาน -----

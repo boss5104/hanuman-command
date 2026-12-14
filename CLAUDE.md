@@ -145,3 +145,10 @@ Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้น�
 - อัปเดตเบื้องหลัง `liveTick()` (ทุก 5 วิ ตรวจตาม `LIVE_EVERY`: ผู้ดูแล 15 วิ / เจ้าหน้าที่ 60 วิ) เฉพาะเมื่อมีฐานการซิงค์ เปิดหน้าแอปอยู่ ไม่มีข้อมูลค้างส่ง • กลับมาที่แอป ตรวจเมื่อห่างเกิน 15 วิ • `vcReconcile()` ใช้ since แทนการโหลดทั้งหมด
 - แก้บัค: ส่งขึ้นแล้ว Sheet มีข้อมูลใหม่แต่ในเครื่องแก้ไขระหว่างส่ง → ไม่เลื่อน `hanuman_rev` (เดิมเลื่อน ทำให้รอบถัดไปส่งทับข้อมูลเครื่องอื่นได้)
 - ทดสอบ Code.gs ด้วย mock SpreadsheetApp ใน Node ได้ (โหลดไฟล์ด้วย `vm` แล้วเรียก `handle_()`)
+
+## v2.52.0 — การคืนรถ / วิทยุ ต้องให้ผู้ดูแลระบบรับทราบ
+- เจ้าหน้าที่กดคืน (`lnSubmit`, ไม่ใช่ admin) = แจ้งคืน: เก็บคำขอ `retReq = { for, date, time, by, byPid, km?, note, issue?, at, dev }` บนรายการ (`vehicleLoans` / แถววิทยุใน `borrows`) — ยัง `returned: false` (นับเป็นเบิกอยู่ เลือกเบิก / คืนซ้ำไม่ได้) • `retReq.for = lnReqSig(x)` (วันที่/เวลาเบิก + ผู้เบิก) คำขอของการเบิกครั้งก่อนไม่นับ
+- อ่านสถานะ: `lnPend(x)` (รอรับทราบ) / `lnRej(x)` (ผู้ดูแลไม่รับการคืน `retRej`) / `lnSt(x)` = `out` / `wait` / `back` • รายการรอ `lnPendList()` • `lnCounts().wait`
+- ผู้ดูแลระบบ: `lnAckOpen(k)` (ตรวจสอบ) → `lnAckDo(k)` → `lnAckApply(k)` คืนสำเร็จ (`ackAt` / `ackBy` / `ackDev` / `retReqAt`, ผู้รับคืน = ผู้รับทราบ) • รับทราบทั้งหมด `lnAckAllAsk()` • ไม่รับ `lnAckRejectAsk()` / `lnAckReject()` • แก้ไขก่อนรับทราบ = `lnEdit(k, { ret: 1 })` (เติมข้อมูลจากคำขอ บันทึก = รับทราบ) • ผู้ดูแลคืนเอง (ฟอร์ม / แก้ไข) = รับทราบในตัว
+- เจ้าหน้าที่ดู / ยกเลิกการแจ้งคืน `lnReqInfo(k)` / `lnReqCancel(k)` • แจ้งเตือนผู้ดูแล `lnAckSync()` (หลัง `render()` + ทุก 4 วิ): กระดิ่ง `#hdrLnBell` บนหัวแอป + ป๊อปอัพ `#lnAckToast` เมื่อมีคำขอใหม่ (เคยแจ้งแล้วเก็บใน `localStorage.hanuman_ln_seen`) → `lnAckGo()` • แผง `lnAckPanelHtml()` บนหน้า `loan_admin` • ตัวกรอง `lnA.st = 'wait'`
+- ฟิลด์ใหม่อยู่ใน `BW_RET_KEYS` (ล้างเมื่อเบิกใหม่ / ยกเลิกคืน) และ `ackAt` / `ackBy` / `retReqAt` ใน `BW_LOG_KEYS` • หน้าเบิก-ยืม: แถววิทยุที่รอรับทราบ → ปุ่ม `bw-sx s-wait` • สไตล์ใน `<style id="v52Styles">` • Apps Script ไม่ต้องแก้
