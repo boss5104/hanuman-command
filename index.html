@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.57.0: ปุ่ม “อัปเดตข้อมูล” บนหัวแอป — แจ้งสำเร็จเมื่อข้อมูลบันทึกใน Google Sheet แล้วเท่านั้น • รายการเบิก-ยืม (ผู้ดูแลระบบ) รวมรายละเอียดการเบิกยืม แยกหัวข้อ วิทยุ / รถยนต์ / อาวุธ / อุปกรณ์อื่น กดเปิด-ปิดได้ พร้อมปุ่มดำเนินการเดิม • คลังอาวุธ ตารางแยกประเภท ย่อ / ขยายได้ เพิ่มรายการ / ประเภทได้ในตาราง • รายการที่มีเลขประจำอุปกรณ์ แตะเพื่อเปิดหน้ารายละเอียดเลข • เบิก / คืน (เจ้าหน้าที่) แตะรายการแล้วไปหน้ากรอกรายละเอียดทันที">
-    <meta name="app-version" content="2.57.0">
+    <meta name="app-update-note" content="อัปเดต v2.58.0: จัดระเบียบปุ่มบนหัวแอป — ปุ่ม “อัปเดตข้อมูล” รวมกับสถานะการซิงค์ล่าสุดและปุ่มรีเฟรชเป็นกลุ่มเดียว ไม่ทับปุ่มโหมดหน้าจออีกต่อไป • ปุ่มทุกปุ่มขนาดเท่ากัน จอแคบเหลือเฉพาะไอคอน">
+    <meta name="app-version" content="2.58.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -1256,7 +1256,7 @@
         body.theme-dark .m-cardhead.bg-rose-50\/70 { background: rgba(159, 18, 57, .28); border-color: rgba(244, 63, 94, .3); }
     </style>
     <!-- Tailwind ต้องอยู่หลังสไตล์ใน <head> (ลำดับเดียวกับ CDN เดิมที่แทรกไว้ท้าย head) -->
-    <link rel="stylesheet" href="css/tailwind.css?v=0e197c57aa">
+    <link rel="stylesheet" href="css/tailwind.css?v=4866586f2a">
     <!-- ===== v2.32.0: ปรับโฉมให้ทันสมัย เป็นทางการ เรียบร้อย (ชั้นตกแต่งสุดท้าย — อยู่หลัง Tailwind จึงปรับปุ่ม/ระยะได้โดยไม่ต้องแก้ทุกหน้า) ===== -->
     <style id="v32Styles">
         html { -webkit-text-size-adjust: 100%; }
@@ -3412,7 +3412,6 @@
         .ln-go:disabled { opacity: .45; cursor: not-allowed; }
         .ln-dform { max-width: 760px; }
         .ln-dform .bwf-2 > div { min-width: 0; } .ln-dform .ln-time, .ln-dform .ln-time-box { max-width: 100%; box-sizing: border-box; }
-        #hdrSaveBtn span { white-space: nowrap; }
         .ln-dform .ln-sec { padding: 14px 16px; } .ln-dform .ln-sec-h { font-size: 14.5px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; } .ln-dform .ln-sec-h > i { width: 18px; text-align: center; }
         .ln-dform .bwf-l { display: block; margin-bottom: 5px; font: 600 13px 'Prompt', sans-serif; color: #334155; }
         .ln-selc { border-color: #c5a059 !important; background: #fffdf6 !important; }
@@ -3444,6 +3443,67 @@
         body.theme-dark .arm-sntag { background: rgba(99,102,241,.2); color: #c7d2fe; } body.theme-dark .bwx-tag.wait { background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.4); color: #fcd34d; } body.theme-dark .bwx-tag.over { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.4); color: #fca5a5; }
         body.theme-dark .ln-steps button.done { background: #052e1f; border-color: #065f46; color: #6ee7b7; }
     </style>
+    <style id="v58Styles">
+        /* v2.58.0: หัวแอป — จัดกลุ่มปุ่มให้เป็นระเบียบ: [อัปเดตข้อมูล + สถานะ | รีเฟรช] [โหมดจอ] [กระดิ่ง] [ตั้งค่า] | [ผู้ใช้] [หน้าหลัก]
+           ป้ายข้อความ (.hdr-lbl) แสดงเมื่อจอกว้างพอ (≥ 1180px) • จอแคบกว่านั้นเหลือไอคอน ขนาดเท่ากันทุกปุ่ม ไม่ทับกัน */
+        .app-head-actions { gap: 8px; }
+        .app-head-actions > * { margin: 0 !important; }
+        .hdr-lbl { display: none; white-space: nowrap; }
+        .hdr-grp { display: inline-flex; align-items: stretch; height: 40px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+            background: rgba(18, 34, 64, .92); border: 1px solid rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+        .hdr-grp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 40px; padding: 0 11px; color: #cbd5e1; transition: background .15s, color .15s; }
+        .hdr-grp-btn + .hdr-grp-btn { border-left: 1px solid rgba(255, 255, 255, .1); }
+        .hdr-grp-btn:hover:not(:disabled) { background: #1c335e; color: #e6c25b; }
+        .hdr-grp-btn:focus-visible { outline: 2px solid #c5a059; outline-offset: -2px; }
+        .hdr-save > i { color: #6ee7b7; }
+        .hdr-save:hover:not(:disabled) > i { color: #e6c25b; }
+        .hdr-save-t { flex-direction: column; align-items: flex-start; line-height: 1.15; text-align: left; }
+        .hdr-save-t b { font: 600 12.5px 'Prompt', sans-serif; color: #f1f5f9; }
+        .hdr-save-t small { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font: 400 10.5px 'Prompt', sans-serif; color: #94a3b8; max-width: 150px; }
+        .hdr-save-t small > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hdr-st-dot { width: 6px; height: 6px; border-radius: 999px; background: #10b981; flex-shrink: 0; }
+        #hdrSyncSub.st-pending .hdr-st-dot, #hdrSyncSub.st-legacy .hdr-st-dot { background: #f59e0b; }
+        #hdrSyncSub.st-saving .hdr-st-dot, #hdrSyncSub.st-loading .hdr-st-dot { background: #e6c25b; animation: hdrDotPulse 1s ease-in-out infinite; }
+        #hdrSyncSub.st-error .hdr-st-dot { background: #ef4444; } #hdrSyncSub.st-error { color: #fca5a5; }
+        #hdrSyncSub.st-offline .hdr-st-dot { background: #94a3b8; }
+        #hdrSaveBtn.busy { opacity: 1; } #hdrSaveBtn.busy > i { color: #e6c25b; }
+        .hdr-sep { display: none; width: 1px; height: 26px; background: rgba(255, 255, 255, .14); flex-shrink: 0; }
+        #authChip .hdr-out { color: #94a3b8; font-size: 12px; }
+        #authChip:hover .hdr-out { color: #fca5a5; }
+        .hdr-home .hdr-lbl { margin-left: 7px; }
+        /* จอ ≥ 640px: ปุ่มสูง 40px • ยังไม่แสดงป้าย = ปุ่มสี่เหลี่ยมจัตุรัส */
+        @media (min-width: 640px) {
+            .app-head-actions > .hdr-sep { display: block; height: 26px; }
+            .app-head-actions #authChip:not(.hidden) { width: auto; min-width: 40px; padding: 0 11px !important; justify-content: center; }
+            .app-head-actions .hdr-home { width: 40px; padding: 0 !important; justify-content: center; }
+        }
+        /* จอ < 1024px: โหมดจอเหลือปุ่มเดียว (แตะเพื่อสลับ) • ซ่อนไอคอนผู้ใช้ เหลือปุ่มออกจากระบบ */
+        @media (max-width: 1023px) {
+            .theme-seg { padding: 0 !important; }
+            .theme-seg button { width: 38px !important; }
+            .theme-seg button:not(.is-on) { display: none !important; }
+            .theme-seg button.is-on { background: transparent !important; box-shadow: none !important; --tw-ring-shadow: 0 0 #0000 !important; }
+            #authChip #authChipIcon { display: none; }
+        }
+        /* จอ ≥ 1180px: แสดงป้ายข้อความ (อัปเดตข้อมูล + สถานะ / ชื่อผู้ใช้ / หน้าหลัก) */
+        @media (min-width: 1180px) {
+            .hdr-lbl { display: inline; }
+            .hdr-save-t.hdr-lbl { display: inline-flex; }
+            .hdr-save { padding: 0 14px 0 13px; }
+            .app-head-actions .hdr-home { width: auto; padding: 0 16px !important; }
+            .hdr-sync-dot { display: none; }
+        }
+        @media (max-width: 1179px) { .hdr-sync-dot { display: block; } .hdr-sync-dot.hidden { display: none; } }
+        /* มือถือ (< 640px): ปุ่มขนาด 38px เท่ากันทุกปุ่ม */
+        @media (max-width: 639px) {
+            .app-head-actions { gap: 6px; }
+            .hdr-grp { height: 38px; }
+            .hdr-grp-btn { min-width: 37px; padding: 0; }
+            .theme-seg { height: 38px; }
+            .hdr-sync-dot { top: 4px; right: 4px; }
+        }
+        @media (max-width: 380px) { .app-head-actions { gap: 4px; } .hdr-grp-btn, .app-head-actions .hdr-btn:not(.hidden), .theme-seg button { width: 35px !important; min-width: 35px; } }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -3458,42 +3518,46 @@
                 </div>
             </div>
             
-            <div class="app-head-actions flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
-                <span id="syncStatus" class="hidden xl:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-navy-800/90 text-gold-300 border border-gold-500/30">
-                    <i class="fa-solid fa-cloud-arrow-up mr-1.5 text-emerald-400"></i> เชื่อมต่อฐานข้อมูลแล้ว
-                </span>
+            <div class="app-head-actions flex items-center shrink-0">
+                <!-- v2.58.0: กลุ่มการซิงค์ (อัปเดตข้อมูล + สถานะล่าสุด | รีเฟรช) • ป้ายสถานะเต็ม #syncStatus ซ่อนไว้ (ใช้เป็นคำอธิบายปุ่ม) -->
+                <span id="syncStatus" class="hidden" aria-hidden="true">เชื่อมต่อฐานข้อมูลแล้ว</span>
+                <div id="hdrSyncGrp" class="hdr-grp" role="group" aria-label="ซิงค์ข้อมูลกับ Google Sheet">
+                    <button type="button" id="hdrSaveBtn" onclick="gsUpdateNow()" class="hdr-grp-btn hdr-save" title="อัปเดตข้อมูล — ส่งข้อมูลในเครื่องขึ้น Google Sheet และยืนยันว่าบันทึกแล้ว" aria-label="อัปเดตข้อมูลขึ้น Google Sheet">
+                        <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                        <span class="hdr-save-t hdr-lbl"><b>อัปเดตข้อมูล</b><small id="hdrSyncSub"><span class="hdr-st-dot"></span><span id="hdrSyncSubTxt">เชื่อมต่อแล้ว</span></small></span>
+                    </button>
+                    <button type="button" id="hdrSyncBtn" onclick="loadFromGoogleSheets(true)" class="hdr-grp-btn relative" title="รีเฟรชข้อมูลล่าสุดจาก Google Sheet" aria-label="รีเฟรชข้อมูลล่าสุดจาก Google Sheet">
+                        <i class="fa-solid fa-rotate text-sm"></i>
+                        <span id="hdrSyncDot" class="hdr-sync-dot hidden" aria-hidden="true"></span>
+                    </button>
+                </div>
 
-                <!-- ปุ่มเลือกโหมดแสดงผล: ปกติ / Dark Mode / โหมดถนอมสายตา -->
-                <div class="theme-seg flex items-center bg-navy-800/90 border border-white/15 rounded-xl p-0.5" title="เปลี่ยนโหมดหน้าจอ">
-                    <button type="button" id="themeBtn-light" onclick="themeTap('light')" class="px-2 py-1.5 rounded-lg text-xs transition flex items-center gap-1" title="โหมดสว่างปกติ">
+                <!-- ปุ่มเลือกโหมดแสดงผล: ปกติ / Dark Mode / โหมดถนอมสายตา (จอแคบเหลือปุ่มเดียว แตะเพื่อสลับ) -->
+                <div class="theme-seg flex items-center bg-navy-800/90 border border-white/15 rounded-xl p-0.5" role="group" title="เปลี่ยนโหมดหน้าจอ" aria-label="เปลี่ยนโหมดหน้าจอ">
+                    <button type="button" id="themeBtn-light" onclick="themeTap('light')" class="px-2 py-1.5 rounded-lg text-xs transition flex items-center gap-1" title="โหมดสว่างปกติ" aria-label="โหมดสว่างปกติ">
                         <i class="fa-solid fa-sun text-amber-300"></i>
                     </button>
-                    <button type="button" id="themeBtn-dark" onclick="themeTap('dark')" class="px-2 py-1.5 rounded-lg text-xs transition flex items-center gap-1" title="Dark Mode (โหมดมืด)">
+                    <button type="button" id="themeBtn-dark" onclick="themeTap('dark')" class="px-2 py-1.5 rounded-lg text-xs transition flex items-center gap-1" title="Dark Mode (โหมดมืด)" aria-label="โหมดมืด">
                         <i class="fa-solid fa-moon text-indigo-300"></i>
                     </button>
-                    <button type="button" id="themeBtn-eyecare" onclick="themeTap('eyecare')" class="px-2 py-1.5 rounded-lg text-xs transition flex items-center gap-1" title="โหมดถนอมสายตา">
+                    <button type="button" id="themeBtn-eyecare" onclick="themeTap('eyecare')" class="px-2 py-1.5 rounded-lg text-xs transition flex items-center gap-1" title="โหมดถนอมสายตา" aria-label="โหมดถนอมสายตา">
                         <i class="fa-solid fa-eye text-emerald-300"></i>
                     </button>
                 </div>
 
-                <button type="button" id="hdrSaveBtn" onclick="gsUpdateNow()" class="hdr-btn relative flex items-center gap-1.5 p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition" title="อัปเดตข้อมูล — ส่งข้อมูลในเครื่องขึ้น Google Sheet และยืนยันว่าบันทึกแล้ว" aria-label="อัปเดตข้อมูลขึ้น Google Sheet">
-                    <i class="fa-solid fa-cloud-arrow-up text-sm"></i><span class="hidden md:inline font-semibold text-xs">อัปเดตข้อมูล</span>
-                </button>
-                <button id="hdrSyncBtn" onclick="loadFromGoogleSheets(true)" class="hdr-btn relative p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition" title="รีเฟรชข้อมูลล่าสุดจาก Google Sheet" aria-label="รีเฟรชข้อมูลล่าสุดจาก Google Sheet">
-                    <i class="fa-solid fa-rotate text-sm"></i>
-                    <span id="hdrSyncDot" class="hdr-sync-dot hidden" aria-hidden="true"></span>
-                </button>
-                <button onclick="openSettingsModal()" class="hdr-btn admin-only p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition" title="ตั้งค่าการเชื่อมต่อ Google Sheet">
+                <!-- กระดิ่งแจ้งเตือน #hdrBell (ผู้ดูแลระบบ) แทรกก่อนปุ่มตั้งค่าใน ntfSync() -->
+                <button type="button" id="hdrGearBtn" onclick="openSettingsModal()" class="hdr-btn admin-only p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition" title="ตั้งค่าการเชื่อมต่อ Google Sheet" aria-label="ตั้งค่า">
                     <i class="fa-solid fa-gear text-sm"></i>
                 </button>
+                <span class="hdr-sep" aria-hidden="true"></span>
                 <!-- v2.4: ผู้ใช้ที่เข้าสู่ระบบ + ออกจากระบบ -->
-                <button type="button" id="authChip" onclick="authLogoutAsk()" class="hdr-btn hidden items-center gap-1.5 px-2.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 text-xs text-gray-200 transition" title="ออกจากระบบ">
+                <button type="button" id="authChip" onclick="authLogoutAsk()" class="hdr-btn hidden items-center gap-1.5 px-2.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/10 text-xs text-gray-200 transition" title="ออกจากระบบ" aria-label="ออกจากระบบ">
                     <i id="authChipIcon" class="fa-solid fa-user-shield text-gold-400"></i>
-                    <span id="authChipLabel" class="hidden md:inline font-semibold"></span>
-                    <i class="fa-solid fa-right-from-bracket text-gray-400"></i>
+                    <span id="authChipLabel" class="hdr-lbl font-semibold"></span>
+                    <i class="fa-solid fa-right-from-bracket hdr-out"></i>
                 </button>
-                <button onclick="navigate('home')" class="hdr-btn px-3 sm:px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-500/50 font-semibold text-xs sm:text-sm transition">
-                    <i class="fa-solid fa-house sm:mr-1"></i> <span class="hidden sm:inline">หน้าหลัก</span>
+                <button type="button" id="hdrHomeBtn" onclick="navigate('home')" class="hdr-btn hdr-home px-3 sm:px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-500/50 font-semibold text-xs sm:text-sm transition" title="หน้าหลัก" aria-label="หน้าหลัก">
+                    <i class="fa-solid fa-house"></i><span class="hdr-lbl">หน้าหลัก</span>
                 </button>
             </div>
         </div>
@@ -3872,7 +3936,7 @@
         function themeTap(theme) {
             const order = ['light', 'dark', 'eyecare'];
             const cur = localStorage.getItem('hanuman_theme') || 'light';
-            if (theme === cur && window.matchMedia && window.matchMedia('(max-width: 639px)').matches) {
+            if (theme === cur && window.matchMedia && window.matchMedia('(max-width: 1023px)').matches) { // v2.58.0: จอ < 1024px ปุ่มโหมดจอเหลือปุ่มเดียว
                 theme = order[(order.indexOf(cur) + 1) % order.length];
             }
             setAppTheme(theme);
@@ -4832,6 +4896,13 @@
             const dot = document.getElementById('hdrSyncDot'), btn = document.getElementById('hdrSyncBtn');
             if (dot) { dot.className = 'hdr-sync-dot st-' + (map[state] ? state : 'pending'); }
             if (btn) btn.title = (el.textContent || '').trim() + ' — กดเพื่อรีเฟรชข้อมูลล่าสุดจาก Google Sheet';
+            // v2.58.0: สถานะสั้น ๆ ใต้ปุ่ม "อัปเดตข้อมูล"
+            const sub = document.getElementById('hdrSyncSub'), subT = document.getElementById('hdrSyncSubTxt'), save = document.getElementById('hdrSaveBtn');
+            const short = { loading: 'กำลังโหลด…', saving: 'กำลังบันทึก…', pending: 'รอบันทึกขึ้น Sheet', saved: time ? `บันทึกแล้ว ${time}` : 'บันทึกแล้ว', loaded: time ? `ล่าสุด ${time}` : 'อัปเดตจาก Sheet แล้ว',
+                error: 'ซิงค์ไม่สำเร็จ', offline: 'ออฟไลน์ (ข้อมูลในเครื่อง)', legacy: 'ส่งแล้ว (ยืนยันผลไม่ได้)' };
+            if (sub) sub.className = 'st-' + (map[state] ? state : 'pending');
+            if (subT) subT.textContent = (short[state] || (el.textContent || '').trim()).trim();
+            if (save) save.title = 'อัปเดตข้อมูล — ส่งข้อมูลในเครื่องขึ้น Google Sheet และยืนยันว่าบันทึกแล้ว\nสถานะ: ' + (el.textContent || '').trim();
         }
 
         // v2.40.0: ช่องข้อมูลกำลังพลที่ Sheet ไม่ส่งมาเลยสักรายการ (ไม่มีหัวคอลัมน์) แต่ในเครื่องมีข้อมูล — ใช้แจ้งเตือน
@@ -17007,7 +17078,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.57.0';
+        const APP_VERSION = '2.58.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -32945,7 +33016,7 @@ ${st.leader2Name}
             const admin = ntfAdmin();
             if (!admin) { if (bell) bell.style.display = 'none'; ntfClose(); ntfToastClose(); return; }
             if (!bell) {
-                const host = document.querySelector('.app-head-actions'), ref = document.getElementById('hdrSyncBtn');
+                const host = document.querySelector('.app-head-actions'), ref = document.getElementById('hdrGearBtn'); // v2.58.0: ก่อนปุ่มตั้งค่า
                 if (!host) return;
                 bell = document.createElement('button');
                 bell.type = 'button'; bell.id = 'hdrBell';
