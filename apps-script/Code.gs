@@ -1,5 +1,5 @@
 /**
- * HANUMAN TACTICAL COMMAND — Google Apps Script backend (v4)
+ * HANUMAN TACTICAL COMMAND — Google Apps Script backend (v5)
  *
  * • เก็บฐานข้อมูลหลักทั้งหมดในแผ่นงาน "Database_JSON" แบบแบ่งชิ้น (ไม่ติดเพดาน 50,000 ตัวอักษร/เซลล์)
  * • แผ่นงาน "สถานะกำลังพล" และ "สถานะยานพาหนะ" ซิงค์ 2 ทาง
@@ -17,10 +17,16 @@
  * • แผ่นงาน "ตารางเวรหนุมาน" แสดงตารางที่จัดระเบียบแล้ว (ทีมละ 1 เวรต่อวัน ใช้รายการที่บันทึกล่าสุด)
  * • ตอบกลับ gsVer เพื่อให้แอปตรวจว่าใช้ Apps Script เวอร์ชันล่าสุดหรือไม่
  *
+ * v5 (ใช้คู่กับแอป v2.51.0 ขึ้นไป) — ดึง / บันทึกเร็วขึ้น ไม่อ่าน / เขียนข้อมูลที่ไม่เปลี่ยนซ้ำ:
+ * • getAll&since=<rev>: ข้อมูลไม่เปลี่ยน => ตอบ { same: true } ทันที (ไม่อ่านฐานข้อมูล ไม่ส่งข้อมูลกลับ)
+ *                       มีการเปลี่ยน   => ส่งเฉพาะส่วนที่เปลี่ยนหลัง rev นั้น ({ part: true }) — meta.secRev เก็บ rev ล่าสุดที่แต่ละส่วนเปลี่ยน
+ * • syncPart: แอปส่งเฉพาะส่วนที่แก้ไข (ส่วนอื่นใช้ของเดิมใน Sheet) • ตอบกลับเฉพาะส่วนที่ต่างจากที่แอปมี (delta)
+ * • Database_JSON เขียนใหม่เฉพาะแถวที่เปลี่ยน (ส่วนที่แก้ล่าสุดอยู่ท้าย) • แผ่นงานแสดงผล / กำลังพล / ยานพาหนะ เขียนเมื่อข้อมูลเปลี่ยนเท่านั้น
+ *
  * ติดตั้ง: Extensions › Apps Script › วางทับ Code.gs เดิมทั้งหมด › บันทึก
  *         Deploy › Manage deployments › ✏️ แก้ไข › Version: New version › Deploy (URL เดิมไม่เปลี่ยน)
  */
-var GS_VER = 4;
+var GS_VER = 5;
 var DB_SHEET = 'Database_JSON';
 var CHUNK = 45000;
 var DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -73,8 +79,9 @@ function handle_(req) {
   try {
     var a = req.action || 'getAll';
     if (a === 'ping') return { ok: true, now: Date.now(), name: SpreadsheetApp.getActive().getName(), gsVer: GS_VER };
-    if (a === 'getAll') return getAll_();
-    if (a === 'syncAll') return syncAll_(req);
+    if (a === 'getAll') return getAll_(req);
+    if (a === 'syncAll') return syncAll_(req, false);
+    if (a === 'syncPart') return syncAll_(req, true); // v5: ส่งเฉพาะส่วนที่แก้ไข
     return { ok: false, error: 'unknown action: ' + a, gsVer: GS_VER };
   } catch (err) {
     return { ok: false, error: String((err && err.message) || err), gsVer: GS_VER };
@@ -88,10 +95,11 @@ function dbSheet_() {
   return sh;
 }
 function readStore_() {
-  var sh = dbSheet_(); var n = sh.getLastRow(); var store = { meta: { rev: 0, sheetIds: {} }, db: null };
+  var sh = dbSheet_(); var n = sh.getLastRow(); var store = { meta: { rev: 0, sheetIds: {} }, db: null, txt: {}, vals: null };
   if (n < 1) return store;
   var vals = sh.getRange(1, 1, n, Math.max(3, sh.getLastColumn())).getValues();
   if (String(vals[0][0]) === 'key' && String(vals[0][1]) === 'part') {
+    store.vals = vals; // v5: ใช้เทียบตอนเขียน (เขียนเฉพาะแถวที่เปลี่ยน)
     var parts = {};
     for (var i = 1; i < vals.length; i++) {
       var k = String(vals[i][0] || ''); if (!k) continue;
@@ -100,7 +108,7 @@ function readStore_() {
     var db = {};
     Object.keys(parts).forEach(function (k) {
       var txt = parts[k].sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }).join('');
-      try { var v = JSON.parse(txt); if (k === '__meta') store.meta = v; else db[k] = v; } catch (e) { }
+      try { var v = JSON.parse(txt); if (k === '__meta') store.meta = v; else { db[k] = v; store.txt[k] = txt; } } catch (e) { }
     });
     store.db = Object.keys(db).length ? db : null;
     if (!store.meta.sheetIds) store.meta.sheetIds = {};
@@ -115,18 +123,60 @@ function readStore_() {
   try { var o2 = JSON.parse(joined); if (o2 && (o2.personnel || o2.missions)) store.db = o2; } catch (e) { }
   return store;
 }
-function writeStore_(db, meta) {
+// v5: meta.secRev[ส่วน] = rev ล่าสุดที่ส่วนนั้นเปลี่ยน (ใช้ส่งเฉพาะส่วนที่เปลี่ยน) • เรียงส่วนที่ไม่ค่อยเปลี่ยนไว้ก่อน
+//     แล้วเขียนเฉพาะแถวตั้งแต่จุดแรกที่ต่างจากของเดิม (เดิมล้างแล้วเขียนใหม่ทั้งแผ่นงานทุกครั้ง)
+function writeStore_(db, meta, st) {
+  var txt = {}, old = (st && st.txt) || {};
+  Object.keys(db).forEach(function (k) { txt[k] = JSON.stringify(db[k] == null ? null : db[k]); });
+  if (!meta.secRev || typeof meta.secRev !== 'object') { meta.secRev = {}; meta.secBase = meta.rev || 0; }
+  Object.keys(txt).forEach(function (k) { if (old[k] !== txt[k]) meta.secRev[k] = meta.rev || 0; });
+  Object.keys(meta.secRev).forEach(function (k) { if (!(k in txt)) delete meta.secRev[k]; });
+  var keys = Object.keys(txt).map(function (k, i) { return [k, i]; })
+    .sort(function (a, b) { return ((meta.secRev[a[0]] || 0) - (meta.secRev[b[0]] || 0)) || (a[1] - b[1]); })
+    .map(function (x) { return x[0]; });
   var rows = [['key', 'part', 'data']];
-  var put = function (k, v) {
-    var txt = JSON.stringify(v == null ? null : v);
-    for (var p = 0, i = 0; p < txt.length || i === 0; p += CHUNK, i++) rows.push([k, i, "'" + txt.substr(p, CHUNK)]);
+  var put = function (k, t) {
+    for (var p = 0, i = 0; p < t.length || i === 0; p += CHUNK, i++) rows.push([k, i, "'" + t.substr(p, CHUNK)]);
   };
-  Object.keys(db).forEach(function (k) { put(k, db[k]); });
-  put('__meta', meta);
+  keys.forEach(function (k) { put(k, txt[k]); });
+  put('__meta', JSON.stringify(meta));
   var sh = dbSheet_();
-  sh.clearContents();
-  sh.getRange(1, 1, rows.length, 3).setValues(rows);
-  sh.getRange(1, 1, 1, 3).setFontWeight('bold');
+  var vals = st && st.vals, from = 0;
+  if (vals && vals.length) {
+    var lim = Math.min(vals.length, rows.length);
+    while (from < lim && String(vals[from][0]) === String(rows[from][0]) && String(vals[from][1]) === String(rows[from][1])
+      && String(vals[from][2] == null ? '' : vals[from][2]) === (from ? rows[from][2].slice(1) : rows[from][2])) from++;
+    if (from < rows.length) sh.getRange(from + 1, 1, rows.length - from, 3).setValues(rows.slice(from));
+    if (vals.length > rows.length) sh.getRange(rows.length + 1, 1, vals.length - rows.length, Math.max(3, vals[0].length)).clearContent();
+  } else {
+    sh.clearContents();
+    sh.getRange(1, 1, rows.length, 3).setValues(rows);
+    sh.getRange(1, 1, 1, 3).setFontWeight('bold');
+  }
+  saveProps_(meta, rows.length);
+  return txt;
+}
+// v5: สถานะล่าสุดสำหรับตรวจแบบเร็ว (getAll&since=) โดยไม่ต้องอ่านฐานข้อมูลทั้งหมด
+function saveProps_(meta, nRows) {
+  try {
+    PropertiesService.getScriptProperties().setProperties({ hm_rev: String(meta.rev || 0), hm_rows: String(nRows), hm_sheet: sheetSig_() });
+  } catch (e) { }
+}
+// ลายเซ็นของแผ่นงานที่แก้ไขได้ 2 ทาง (กำลังพล / ยานพาหนะ) — แก้ในชีตแล้วการตรวจแบบเร็วจะรู้
+function sheetSig_() {
+  var ss = SpreadsheetApp.getActive(), out = [];
+  [PERSONNEL_SPEC, VEHICLE_SPEC].forEach(function (spec) {
+    var sh = ss.getSheetByName(spec.sheet);
+    if (!sh) { out.push('-'); return; }
+    var lr = sh.getLastRow(), lc = sh.getLastColumn();
+    out.push(lr && lc ? JSON.stringify(sh.getRange(1, 1, lr, lc).getDisplayValues()) : '0');
+  });
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, out.join('\u0001'), Utilities.Charset.UTF_8));
+}
+// ส่วนที่เปลี่ยนหลัง rev ที่แอปมี (null = บอกไม่ได้ ต้องส่งทั้งหมด)
+function changedSince_(meta, since) {
+  if (isNaN(since) || !meta.secRev || since < (meta.secBase || 0) || since > (meta.rev || 0)) return null;
+  return function (k) { return (meta.secRev[k] || 0) > since; };
 }
 
 /* ---------- utilities ---------- */
@@ -194,6 +244,7 @@ function readRows_(spec, info) {
   var sh = info.sh; var first = info.headerRow + 1; var n = sh.getLastRow() - info.headerRow;
   if (n <= 0) return [];
   var vals = sh.getRange(first, 1, n, info.width).getValues(); var rows = [];
+  rows.vals = vals; // v5: ค่าดิบในแผ่นงาน — เทียบก่อนเขียน (ไม่เปลี่ยน = ไม่เขียน)
   vals.forEach(function (r) {
     var o = {}; var any = false;
     spec.cols.forEach(function (c) { var i = info.map[c.k]; var v = i >= 0 ? r[i] : ''; if (v instanceof Date) v = Utilities.formatDate(v, 'Asia/Bangkok', 'yyyy-MM-dd'); v = c.text ? normPhone_(v) : str_(v); if (c.inp) v = c.inp(v); o[c.k] = v; if (v) any = true; });
@@ -202,15 +253,28 @@ function readRows_(spec, info) {
   });
   return rows;
 }
-function writeRows_(spec, info, items) {
-  var sh = info.sh; var first = info.headerRow + 1; var old = Math.max(0, sh.getLastRow() - info.headerRow);
-  var data = items.map(function (it) {
+function rowsData_(spec, info, items) {
+  return items.map(function (it) {
     var row = []; for (var i = 0; i < info.width; i++) row.push('');
     spec.cols.forEach(function (c) { var i = info.map[c.k]; if (i < 0) return; var v = c.out ? c.out(it[c.k]) : it[c.k]; row[i] = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : "'" + String(v)); });
     if (info.idIdx >= 0) row[info.idIdx] = "'" + (it.id || '');
     if (info.sigIdx >= 0) row[info.sigIdx] = "'" + sig_(spec, it);
     return row;
   });
+}
+// v5: ข้อมูลในแผ่นงานตรงกับที่จะเขียนอยู่แล้วหรือไม่ (vals = ค่าดิบทุกแถวใต้หัวตาราง)
+function sameRows_(vals, data) {
+  if (!vals || vals.length !== data.length) return false;
+  for (var r = 0; r < data.length; r++) for (var c = 0; c < data[r].length; c++) {
+    var want = String(data[r][c]); if (want.charAt(0) === "'") want = want.slice(1);
+    var have = vals[r][c]; if (have instanceof Date) return false;
+    if (String(have == null ? '' : have) !== want) return false;
+  }
+  return true;
+}
+function writeRows_(spec, info, items, data) {
+  var sh = info.sh; var first = info.headerRow + 1; var old = Math.max(0, sh.getLastRow() - info.headerRow);
+  data = data || rowsData_(spec, info, items);
   var total = Math.max(old, data.length);
   if (!total) return;
   var blank = []; for (var i = 0; i < info.width; i++) blank.push('');
@@ -257,15 +321,22 @@ function mergeSheet_(spec, items, lastIds) {
     out.push(it); // รายการใหม่จากแอป
   });
   if (spec.key === 'personnel') out.sort(function (a, b) { var d = rankOrder_(a.rank) - rankOrder_(b.rank); return d || (str_(a.firstName) + str_(a.lastName)).localeCompare(str_(b.firstName) + str_(b.lastName)); });
-  writeRows_(spec, info, out);
+  var data = rowsData_(spec, info, out);
+  if (!sameRows_(rows.vals || [], data)) writeRows_(spec, info, out, data); // v5: เขียนเฉพาะเมื่อแผ่นงานต่างจากข้อมูล
   return { items: out, ids: out.map(function (x) { return x.id; }), changed: changed };
 }
-function exportSheets_(db) {
+// v5: เขียนแผ่นงานแสดงผลเฉพาะเมื่อข้อมูลเปลี่ยน (ลายเซ็นเก็บใน meta.exp)
+function exportSheets_(db, meta) {
+  if (!meta.exp || typeof meta.exp !== 'object') meta.exp = {};
+  var ss = SpreadsheetApp.getActive();
   EXPORT_SPECS.forEach(function (spec) {
     try {
       var list = Array.isArray(db[spec.key]) ? db[spec.key] : [];
       if (spec.prep) list = spec.prep(list);
+      var sig = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(list), Utilities.Charset.UTF_8));
+      if (meta.exp[spec.key] === sig && ss.getSheetByName(spec.sheet)) return;
       var info = ensureSheet_(spec, false); writeRows_(spec, info, list);
+      meta.exp[spec.key] = sig;
     } catch (e) { }
   });
 }
@@ -421,7 +492,17 @@ function resolveDuty_(list) {
   return out.map(function (s) { return { id: s.id, team: s.team, status: s.status, startDate: s.startDate, endDate: s.endDate, note: s.note }; });
 }
 
-function getAll_() {
+function getAll_(req) {
+  req = req || {};
+  var since = req.since != null && req.since !== '' ? Number(req.since) : NaN;
+  // v5: ตรวจแบบเร็ว — rev ตรงกับที่แอปมี + แผ่นงานไม่ถูกแก้ => ไม่ต้องอ่าน / ส่งข้อมูลทั้งหมด
+  if (!isNaN(since)) {
+    try {
+      var pv = PropertiesService.getScriptProperties().getProperties();
+      if (pv.hm_rev != null && Number(pv.hm_rev) === since && pv.hm_rows === String(dbSheet_().getLastRow()) && pv.hm_sheet === sheetSig_())
+        return { ok: true, same: true, rev: since, gsVer: GS_VER };
+    } catch (e) { }
+  }
   var lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
     var st = readStore_(); var db = st.db;
@@ -434,29 +515,52 @@ function getAll_() {
       var r = mergeSheet_(spec, Array.isArray(db[spec.key]) ? db[spec.key] : [], meta.sheetIds[spec.key]);
       db[spec.key] = r.items; meta.sheetIds[spec.key] = r.ids; if (r.changed) changed = true;
     });
-    if (changed) { meta.rev = (meta.rev || 0) + 1; meta.updatedAt = Date.now(); writeStore_(db, meta); }
-    return { ok: true, rev: meta.rev || 0, data: db, sheetChanged: changed, gsVer: GS_VER };
+    if (changed) { meta.rev = (meta.rev || 0) + 1; meta.updatedAt = Date.now(); writeStore_(db, meta, st); }
+    else saveProps_(meta, dbSheet_().getLastRow());
+    var res = { ok: true, rev: meta.rev || 0, sheetChanged: changed, gsVer: GS_VER };
+    var has = changedSince_(meta, since);
+    if (has) { // v5: ส่งเฉพาะส่วนที่เปลี่ยนหลัง rev ที่แอปมี
+      var part = {}; Object.keys(db).forEach(function (k) { if (has(k)) part[k] = db[k]; });
+      res.part = true; res.data = part;
+    } else res.data = db;
+    return res;
   } finally { lock.releaseLock(); }
 }
 
-function syncAll_(req) {
+// part = true (syncPart, v5): แอปส่งมาเฉพาะส่วนที่แก้ไข — ส่วนที่ไม่ได้ส่งใช้ของใน Sheet (แอปมีฉบับเดียวกับ rev ที่ระบุ)
+function syncAll_(req, part) {
   var client = req.data; if (!client || typeof client !== 'object') return { ok: false, error: 'no data', gsVer: GS_VER };
   var lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
     var st = readStore_(); var meta = st.meta; var server = st.db;
     var baseRev = Number(req.baseRev || 0); var stale = !!server && baseRev < (meta.rev || 0);
+    if (part && (!server || baseRev > (meta.rev || 0) || (stale && !changedSince_(meta, baseRev))))
+      return { ok: false, needFull: true, rev: meta.rev || 0, gsVer: GS_VER }; // ระบุส่วนที่ขาดไม่ได้ => ให้แอปส่งทั้งหมด
+    var sent = {}; Object.keys(client).forEach(function (k) { sent[k] = JSON.stringify(client[k] == null ? null : client[k]); });
+    var prevHas = stale ? changedSince_(meta, baseRev) : null;
     var db = client;
     if (stale) db = mergeStale_(server, client); // v3: รวมทีละรายการตามเวลาแก้ไข (เดิม: แอปทับทั้งก้อน + รายการที่ลบฟื้นกลับ)
-    else keepLog_(server, client);
+    else {
+      if (part) { db = {}; Object.keys(server).forEach(function (k) { db[k] = server[k]; }); Object.keys(client).forEach(function (k) { db[k] = client[k]; }); }
+      keepLog_(server, db);
+    }
     var changed = stale;
     [PERSONNEL_SPEC, VEHICLE_SPEC].forEach(function (spec) {
       var r = mergeSheet_(spec, Array.isArray(db[spec.key]) ? db[spec.key] : [], meta.sheetIds[spec.key]);
       db[spec.key] = r.items; meta.sheetIds[spec.key] = r.ids; if (r.changed) changed = true;
     });
     try { pruneLog_(db); } catch (e) { }
-    exportSheets_(db);
+    exportSheets_(db, meta);
     meta.rev = (meta.rev || 0) + 1; meta.updatedAt = Date.now();
-    writeStore_(db, meta);
-    return changed ? { ok: true, rev: meta.rev, changed: true, data: db, gsVer: GS_VER } : { ok: true, rev: meta.rev, changed: false, gsVer: GS_VER };
+    var txt = writeStore_(db, meta, st);
+    if (!changed) return { ok: true, rev: meta.rev, changed: false, gsVer: GS_VER };
+    if (!req.delta) return { ok: true, rev: meta.rev, changed: true, data: db, gsVer: GS_VER };
+    // v5: ตอบกลับเฉพาะส่วนที่ต่างจากที่แอปมี — ส่วนที่ส่งมา: เทียบกับที่ส่ง • ส่วนที่ไม่ได้ส่ง: เปลี่ยนหลัง baseRev
+    var out = {};
+    Object.keys(db).forEach(function (k) {
+      if (k in sent) { if (txt[k] !== sent[k]) out[k] = db[k]; }
+      else if (!part || (prevHas && prevHas(k)) || (meta.secRev[k] || 0) === meta.rev) out[k] = db[k]; // ส่งทั้งหมด: ส่วนที่แอปไม่มีเลย
+    });
+    return { ok: true, rev: meta.rev, changed: true, part: true, data: out, gsVer: GS_VER };
   } finally { lock.releaseLock(); }
 }
