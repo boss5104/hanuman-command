@@ -152,3 +152,13 @@ Deploy เป็นไฟล์ static (Vercel) — ไม่มีขั้น�
 - ผู้ดูแลระบบ: `lnAckOpen(k)` (ตรวจสอบ) → `lnAckDo(k)` → `lnAckApply(k)` คืนสำเร็จ (`ackAt` / `ackBy` / `ackDev` / `retReqAt`, ผู้รับคืน = ผู้รับทราบ) • รับทราบทั้งหมด `lnAckAllAsk()` • ไม่รับ `lnAckRejectAsk()` / `lnAckReject()` • แก้ไขก่อนรับทราบ = `lnEdit(k, { ret: 1 })` (เติมข้อมูลจากคำขอ บันทึก = รับทราบ) • ผู้ดูแลคืนเอง (ฟอร์ม / แก้ไข) = รับทราบในตัว
 - เจ้าหน้าที่ดู / ยกเลิกการแจ้งคืน `lnReqInfo(k)` / `lnReqCancel(k)` • แจ้งเตือนผู้ดูแล `lnAckSync()` (หลัง `render()` + ทุก 4 วิ): กระดิ่ง `#hdrLnBell` บนหัวแอป + ป๊อปอัพ `#lnAckToast` เมื่อมีคำขอใหม่ (เคยแจ้งแล้วเก็บใน `localStorage.hanuman_ln_seen`) → `lnAckGo()` • แผง `lnAckPanelHtml()` บนหน้า `loan_admin` • ตัวกรอง `lnA.st = 'wait'`
 - ฟิลด์ใหม่อยู่ใน `BW_RET_KEYS` (ล้างเมื่อเบิกใหม่ / ยกเลิกคืน) และ `ackAt` / `ackBy` / `retReqAt` ใน `BW_LOG_KEYS` • หน้าเบิก-ยืม: แถววิทยุที่รอรับทราบ → ปุ่ม `bw-sx s-wait` • สไตล์ใน `<style id="v52Styles">` • Apps Script ไม่ต้องแก้
+
+## v2.53.0 — ศูนย์แจ้งเตือน (ผู้ดูแลระบบ): กระดิ่ง + ตัวเลขบนหัวแอป
+- โค้ดอยู่ใน `<script>` "v2.53.0: ศูนย์แจ้งเตือน" (ก่อนสคริปต์จัดการเมนู) • สไตล์ใน `<style id="v53Styles">`
+- กระดิ่ง `#hdrBell` (แทน `#hdrLnBell` ของ v2.52.0) แสดงตลอดสำหรับผู้ดูแลระบบ — ตัวเลข = จำนวนรายการที่ต้องดำเนินการ (`ntfItems()`) + `navigator.setAppBadge` • เจ้าหน้าที่ไม่เห็น
+- `ntfSync()` เรียกหลัง `render()` (ผ่าน `lnAckSync()` ที่เหลือเป็นตัวเรียกต่อ) และทุก 4 วิ • แผง `#ntfPanel` (`ntfOpen()` / `ntfClose()` / `ntfRender()`, คลิกนอกแผง / Esc = ปิด) • ป๊อปอัพรายการใหม่ `#ntfToast` (`ntfToast()`, เคยแจ้งแล้วเก็บใน `localStorage.hanuman_ntf_seen` — ครั้งแรกจำไว้เฉย ๆ ไม่แจ้ง)
+- ประเภท `NTF_SRC` (เพิ่มประเภทใหม่: เพิ่มใน `NTF_SRC` + `ntfItems()` + `ntfDo()`):
+  - `ret` แจ้งคืนรถ / วิทยุ รอรับทราบ (`lnPendList()`) → ตรวจสอบ `lnAckOpen` / รับทราบ `lnAckDo`
+  - `iss` แจ้งปัญหาอุปกรณ์จากเจ้าหน้าที่ (`ntfIssOpen()`: `db.loanIssues` ที่ยังไม่แก้ `role !== 'admin'` ไม่มี `ack.at`) → รับทราบ `ntfIssAck()` (ปัญหายังแสดงที่อุปกรณ์จนกด "แก้ไขแล้ว") / แก้ไข `lnIssueEdit` • `lnIssueSet()` เก็บ `role` ผู้แจ้งแล้ว
+  - `vc` ผลตรวจสภาพรถครั้งล่าสุดของแต่ละคันที่ไม่ใช่ `ready` (เจ้าหน้าที่ตรวจ `by !== 'admin'`, ไม่เกิน `NTF_VC_DAYS` วัน) ที่ยังไม่รับทราบ (`ack.sig === vcAckSig(r)`) → ดูผล `openVcDetail` / รับทราบ `ntfVcAck()`
+- การรับทราบเก็บบนรายการ `ack = { at, by, dev }` + `updatedAt` ใหม่ → ซิงค์ผ่าน `mergeLeaves()` / `mergeVehicleChecks()` ตามปกติ • รับทราบทั้งหมดต่อประเภท `ntfAckAllAsk(t)` • Apps Script ไม่ต้องแก้
