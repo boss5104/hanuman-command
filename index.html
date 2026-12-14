@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.52.0: การคืนรถ / วิทยุ — เจ้าหน้าที่กดคืนแล้วระบบแจ้งเตือนผู้ดูแลระบบ (กระดิ่งบนหัวแอป + ป๊อปอัพ) คืนสำเร็จเมื่อผู้ดูแลระบบตรวจสอบและกดรับทราบการคืน">
-    <meta name="app-version" content="2.52.0">
+    <meta name="app-update-note" content="อัปเดต v2.53.0: การแจ้งเตือนรูประฆังพร้อมตัวเลขบนเมนูด้านบน (ผู้ดูแลระบบ) — รวมรายการที่เจ้าหน้าที่กรอกเข้ามาและต้องดำเนินการ: แจ้งคืนรถ / วิทยุ • แจ้งปัญหาอุปกรณ์ • ผลตรวจสภาพรถที่ไม่พร้อมใช้งาน กดดู / รับทราบได้จากกระดิ่งทันที">
+    <meta name="app-version" content="2.53.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -2935,6 +2935,47 @@
         body.theme-dark .ln-toast { background: #0f172a; border-color: rgba(139,92,246,.5); }
         body.theme-dark .bw-sx.s-wait .bw-sx-st { background: rgba(139,92,246,.16); color: #ddd6fe; } body.theme-dark .bw-sx.s-wait { border-color: #5b21b6; }
         body.theme-dark .bw-act button.ack { background: rgba(139,92,246,.16); border-color: #5b21b6; color: #ddd6fe; }
+    </style>
+    <style id="v53Styles">
+        /* v2.53.0: ศูนย์แจ้งเตือน (ผู้ดูแลระบบ) — กระดิ่ง #hdrBell + แผง #ntfPanel */
+        .ntf-bell.has { color: #fde68a !important; border-color: rgba(251,191,36,.65) !important; }
+        .ntf-bell.has i { animation: lnRing 2.4s ease-in-out infinite; transform-origin: 50% 10%; }
+        @media (prefers-reduced-motion: reduce) { .ntf-bell.has i { animation: none; } }
+        .ntf-bell[aria-expanded="true"] { background: #1e293b !important; color: #fbbf24 !important; }
+        .ntf-bell-n { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff; font: 700 11px/15px 'Prompt', sans-serif; text-align: center; border: 2px solid #0a1128; pointer-events: none; box-shadow: 0 2px 6px rgba(220,38,38,.45); }
+        .ntf-panel { position: fixed; z-index: 96; top: 70px; right: 12px; width: min(440px, calc(100vw - 24px)); max-height: min(72vh, 640px); display: flex; flex-direction: column; border-radius: 18px; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 26px 50px -20px rgba(10,17,40,.55); overflow: hidden; transform: translateY(-10px); opacity: 0; pointer-events: none; transition: transform .2s ease, opacity .2s ease; }
+        .ntf-panel.show { transform: none; opacity: 1; pointer-events: auto; }
+        @media (min-width: 640px) { .ntf-panel { top: 88px; right: 24px; } }
+        .ntf-h { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: linear-gradient(135deg, #0a1128, #1e2a4f); color: #fff; }
+        .ntf-h-ic { width: 34px; height: 34px; border-radius: 10px; background: rgba(251,191,36,.18); color: #fbbf24; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ntf-h > div { flex: 1; display: flex; flex-direction: column; } .ntf-h b { font: 700 15px 'Prompt', sans-serif; } .ntf-h small { font-size: 12px; color: #fcd34d; }
+        .ntf-x { width: 32px; height: 32px; border-radius: 10px; color: #cbd5e1; } .ntf-x:hover { background: rgba(255,255,255,.1); color: #fff; }
+        .ntf-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 0 8px; }
+        .ntf-g + .ntf-g { border-top: 1px solid #eef2f7; }
+        .ntf-g-h { display: flex; align-items: center; gap: 7px; padding: 10px 14px 6px; font-size: 12.5px; color: #334155; }
+        .ntf-g-h > i { width: 16px; text-align: center; } .ntf-g.ret .ntf-g-h > i { color: #7c3aed; } .ntf-g.iss .ntf-g-h > i { color: #dc2626; } .ntf-g.vc .ntf-g-h > i { color: #d97706; }
+        .ntf-g-h b { font-weight: 700; } .ntf-g-n { min-width: 20px; padding: 0 6px; border-radius: 999px; background: #f1f5f9; color: #0f172a; font: 700 11px/18px 'Prompt', sans-serif; text-align: center; }
+        .ntf-g-h button { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 8px; font: 600 11.5px 'Prompt', sans-serif; color: #1d4ed8; } .ntf-g-h button:hover { background: #eff6ff; }
+        .ntf-it { display: flex; align-items: flex-start; gap: 10px; padding: 9px 14px; flex-wrap: wrap; }
+        .ntf-it:hover { background: #f8fafc; }
+        .ntf-it-ic { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #fef3c7; color: #b45309; }
+        .ntf-it.t-ret .ntf-it-ic { background: #ede9fe; color: #6d28d9; } .ntf-it.lv2 .ntf-it-ic { background: #fee2e2; color: #b91c1c; }
+        .ntf-it-m { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
+        .ntf-it-m b { font: 600 13.5px 'Prompt', sans-serif; color: #0a1128; line-height: 1.35; }
+        .ntf-it-m small { font-size: 12px; color: #475569; line-height: 1.4; } .ntf-it-m small.n { color: #b45309; } .ntf-it.lv2 .ntf-it-m small.n { color: #b91c1c; }
+        .ntf-it-m small.t { color: #94a3b8; font-size: 11px; } .ntf-it-m small.t i { margin-right: 4px; }
+        .ntf-it-b { display: flex; gap: 6px; width: 100%; padding-left: 44px; }
+        .ntf-it-b button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 8px; border-radius: 9px; font: 600 12px 'Prompt', sans-serif; border: 1px solid #e2e8f0; background: #fff; color: #1e293b; }
+        .ntf-it-b button:hover { background: #f1f5f9; } .ntf-it-b button.ok { background: #047857; border-color: #047857; color: #fff; } .ntf-it-b button.ok:hover { background: #065f46; }
+        .ntf-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 26px 20px; color: #64748b; }
+        .ntf-empty i { font-size: 30px; color: #10b981; margin-bottom: 4px; } .ntf-empty b { color: #0a1128; font: 600 14px 'Prompt', sans-serif; } .ntf-empty small { font-size: 12px; }
+        body.theme-dark .ntf-panel { background: #0f172a; border-color: #334155; }
+        body.theme-dark .ntf-g + .ntf-g { border-color: #1e293b; } body.theme-dark .ntf-g-h { color: #cbd5e1; } body.theme-dark .ntf-g-n { background: #1e293b; color: #f1f5f9; }
+        body.theme-dark .ntf-g-h button { color: #93c5fd; } body.theme-dark .ntf-g-h button:hover { background: #1e293b; }
+        body.theme-dark .ntf-it:hover { background: #111c33; } body.theme-dark .ntf-it-m b, body.theme-dark .ntf-empty b { color: #f1f5f9; } body.theme-dark .ntf-it-m small { color: #cbd5e1; }
+        body.theme-dark .ntf-it-m small.n { color: #fcd34d; } body.theme-dark .ntf-it.lv2 .ntf-it-m small.n { color: #fca5a5; }
+        body.theme-dark .ntf-it-ic { background: rgba(245,158,11,.18); color: #fcd34d; } body.theme-dark .ntf-it.t-ret .ntf-it-ic { background: rgba(139,92,246,.2); color: #c4b5fd; } body.theme-dark .ntf-it.lv2 .ntf-it-ic { background: rgba(239,68,68,.18); color: #fca5a5; }
+        body.theme-dark .ntf-it-b button { background: #1e293b; border-color: #334155; color: #e2e8f0; } body.theme-dark .ntf-it-b button.ok { background: #047857; border-color: #047857; color: #fff; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -16472,7 +16513,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.52.0';
+        const APP_VERSION = '2.53.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -31232,7 +31273,7 @@ ${st.leader2Name}
         function lnIssueSet(dev, text) {
             lnArr('loanIssues').forEach(x => { if (x && !x.deleted && x.dev === dev) { x.deleted = true; x.resolvedBy = bwEditor(); bwStamp(x); } });
             text = bwStr(text);
-            if (text) { const o = { id: bwNewId('lni'), dev, text }; bwStamp(o, true); lnArr('loanIssues').push(o); }
+            if (text) { const o = { id: bwNewId('lni'), dev, text, role: typeof authRole === 'function' ? authRole() || '' : '' }; bwStamp(o, true); lnArr('loanIssues').push(o); } // v2.53.0: role = ผู้แจ้ง (staff → แจ้งเตือนผู้ดูแลระบบ)
         }
         // ปัญหาของอุปกรณ์ (แสดงเป็นป๊อปอัพเมื่อเลือก) — lv 2 = ร้ายแรง / 1 = ควรระวัง
         function lnProblems(kind, id) {
@@ -32144,64 +32185,16 @@ ${st.leader2Name}
             }, true);
         }
 
-        // ---------- v2.52.0: แจ้งเตือนผู้ดูแลระบบ (ปุ่มกระดิ่งบนหัวแอป + ป๊อปอัพเมื่อมีการแจ้งคืนใหม่) ----------
-        //  ตรวจทุก 4 วินาที / หลังวาดหน้า — รายการที่เคยแจ้งเตือนแล้วเก็บใน localStorage.hanuman_ln_seen (k@เวลาแจ้ง)
-        const LN_SEEN_KEY = 'hanuman_ln_seen';
-        let lnToastT = 0;
-        function lnSeenGet() { try { const a = JSON.parse(localStorage.getItem(LN_SEEN_KEY) || 'null'); return Array.isArray(a) ? a : null; } catch (e) { return null; } }
-        function lnAckSync() {
-            let bell = document.getElementById('hdrLnBell');
-            const admin = typeof authRole === 'function' && authRole() === 'admin';
-            const L = admin ? lnPendList() : [];
-            if (!bell) {
-                const host = document.querySelector('.app-head-actions'), ref = document.getElementById('hdrSyncBtn');
-                if (!host || !admin) return;
-                bell = document.createElement('button');
-                bell.type = 'button'; bell.id = 'hdrLnBell';
-                bell.className = 'hdr-btn ln-bell relative p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition';
-                bell.onclick = () => lnAckGo();
-                host.insertBefore(bell, ref || host.firstChild);
-            }
-            bell.style.display = L.length ? '' : 'none';
-            const t = `มีการแจ้งคืนรอรับทราบ ${L.length} รายการ`;
-            if (bell.dataset.n !== String(L.length)) {
-                bell.dataset.n = String(L.length);
-                bell.title = t; bell.setAttribute('aria-label', t);
-                bell.innerHTML = `<i class="fa-solid fa-bell text-sm"></i><span class="ln-bell-n">${L.length > 99 ? '99+' : L.length}</span>`;
-                try { if (navigator.setAppBadge) { if (L.length) navigator.setAppBadge(L.length); else navigator.clearAppBadge(); } } catch (e) {}
-            }
-            if (!admin) return;
-            // แจ้งเตือนรายการใหม่ (ยังไม่เคยแจ้งบนเครื่องนี้)
-            const keys = L.map(P => P.k + '@' + (P.rq.at || ''));
-            const seen = lnSeenGet() || [];
-            const fresh = L.filter((P, i) => !seen.includes(keys[i]));
-            try { localStorage.setItem(LN_SEEN_KEY, JSON.stringify(keys)); } catch (e) {}
-            if (fresh.length) lnToast(fresh, L.length);
-            else if (!L.length) lnToastClose();
-        }
+        // ---------- v2.52.0 → v2.53.0: แจ้งเตือนผู้ดูแลระบบ — ย้ายไปศูนย์แจ้งเตือนรวม (กระดิ่งบนหัวแอป) ntfSync() ใน <script> "v2.53.0: ศูนย์แจ้งเตือน" ----------
+        function lnAckSync() { if (typeof ntfSync === 'function') ntfSync(); }
         function lnAckGo() {
-            lnToastClose();
+            if (typeof ntfClose === 'function') { ntfClose(); ntfToastClose(); }
             const go = () => { const p = document.getElementById('lnAckPanel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
             if ((currentRoute || {}).page === 'loan_admin') { if (lnA.cat !== 'all' && !document.getElementById('lnAckPanel')) { lnA.cat = 'all'; lnUiSave(); render(); } go(); return; }
             lnA.cat = 'all'; lnUiSave();
             navigate('loan_admin');
             setTimeout(go, 80);
         }
-        function lnToast(fresh, total) {
-            let el = document.getElementById('lnAckToast');
-            if (!el) { el = document.createElement('div'); el.id = 'lnAckToast'; el.className = 'ln-toast'; el.setAttribute('role', 'alert'); el.setAttribute('data-noswipe', ''); document.body.appendChild(el); }
-            const P = fresh[fresh.length - 1];
-            el.innerHTML = `<span class="ln-toast-ic"><i class="fa-solid fa-bell"></i></span>
-                <div class="ln-toast-m"><b>${fresh.length > 1 ? `แจ้งคืนใหม่ ${fresh.length} รายการ` : `แจ้งคืน${P.kind === 'veh' ? 'รถ' : 'วิทยุ'} — ${escHtml(P.dev)}`}</b>
-                    <small>${fresh.length > 1 ? escHtml(fresh.map(x => x.dev).slice(0, 4).join(', ') + (fresh.length > 4 ? ' …' : '')) : `${escHtml(P.rq.by || '-')} • ${lnDTTxt(P.rq.date, P.rq.time)}`}</small>
-                    <small class="q">รอผู้ดูแลระบบตรวจสอบและรับทราบ${total > fresh.length ? ` • ทั้งหมด ${total} รายการ` : ''}</small></div>
-                <div class="ln-toast-b"><button type="button" class="go" onclick="lnAckGo()">ตรวจสอบ</button><button type="button" onclick="lnToastClose()">ภายหลัง</button></div>`;
-            el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-            try { if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } catch (e) {}
-            clearTimeout(lnToastT); lnToastT = setTimeout(lnToastClose, 30000);
-        }
-        function lnToastClose() { const el = document.getElementById('lnAckToast'); if (el) el.classList.remove('show'); clearTimeout(lnToastT); }
-        setInterval(() => { try { lnAckSync(); } catch (e) {} }, 4000);
 
         // ---------- พิมพ์ / คัดลอก ----------
         function lnPrint() {
@@ -32262,6 +32255,199 @@ ${st.leader2Name}
         document.addEventListener('keydown', e => {
             if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('.ln-cardi, .ln-day-r, .ln-tbl tbody tr') && e.target.getAttribute('onclick')) e.target.click();
         });
+    </script>
+    <!-- ===== v2.53.0: ศูนย์แจ้งเตือน (ผู้ดูแลระบบ) — กระดิ่ง + ตัวเลขบนหัวแอป ===== -->
+    <script>
+        // =====================================================================
+        // v2.53.0: ศูนย์แจ้งเตือน — รายการที่เจ้าหน้าที่กรอก / แจ้งเข้ามา และผู้ดูแลระบบต้องดำเนินการ
+        //  แหล่งข้อมูล (NTF_SRC — เพิ่มประเภทใหม่ได้ที่นี่):
+        //   ret = แจ้งคืนรถ / วิทยุ รอรับทราบ (lnPendList) → ตรวจสอบ lnAckOpen / รับทราบ lnAckDo
+        //   iss = แจ้งปัญหาอุปกรณ์จากเจ้าหน้าที่ (db.loanIssues ที่ยังไม่แก้ และยังไม่รับทราบ ack.at) → รับทราบ ntfIssAck / แก้ไข lnIssueEdit
+        //   vc  = ผลตรวจสภาพรถครั้งล่าสุดของแต่ละคันที่ไม่พร้อม 100% (เจ้าหน้าที่ตรวจ, ไม่เกิน NTF_VC_DAYS วัน, ยังไม่รับทราบ ack.sig) → ดูผล openVcDetail / รับทราบ ntfVcAck
+        //  การรับทราบเก็บบนรายการ (ack = { at, by, dev }) + updatedAt ใหม่ → ซิงค์ไปเครื่องอื่นตามปกติ
+        //  กระดิ่ง #hdrBell (ตัวเลข = จำนวนรายการที่ต้องดำเนินการ) • แผง #ntfPanel • ป๊อปอัพรายการใหม่ #ntfToast (เคยแจ้งแล้วเก็บใน localStorage.hanuman_ntf_seen)
+        //  ntfSync() เรียกหลัง render() (ผ่าน lnAckSync) และทุก 4 วินาที
+        // =====================================================================
+        const NTF_SEEN_KEY = 'hanuman_ntf_seen';
+        const NTF_VC_DAYS = 14;
+        const NTF_SRC = {
+            ret: { label: 'แจ้งคืนรถ / วิทยุ รอรับทราบ', short: 'แจ้งคืน', icon: 'fa-hourglass-half', cls: 'ret' },
+            iss: { label: 'แจ้งปัญหาอุปกรณ์', short: 'แจ้งปัญหา', icon: 'fa-flag', cls: 'iss' },
+            vc: { label: 'ผลตรวจสภาพรถที่ต้องติดตาม', short: 'ผลตรวจรถ', icon: 'fa-clipboard-check', cls: 'vc' }
+        };
+        let ntfOpenState = false, ntfToastT = 0, ntfPanelSig = '';
+        function ntfAdmin() { return typeof authRole === 'function' && authRole() === 'admin'; }
+        function ntfAckStamp() { return { at: bwNow(), by: bwEditor() || 'ผู้ดูแลระบบ', dev: typeof editDevice === 'function' ? editDevice() : '' }; }
+        function ntfTs(t) { const x = Date.parse(t || ''); return isFinite(x) ? x : 0; }
+        function ntfAgo(t) {
+            const ms = ntfTs(t); if (!ms) return '';
+            const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+            if (m < 1) return 'เมื่อสักครู่';
+            if (m < 60) return m + ' นาทีที่แล้ว';
+            if (m < 1440) return Math.floor(m / 60) + ' ชม.ที่แล้ว';
+            if (m < 1440 * 7) return Math.floor(m / 1440) + ' วันที่แล้ว';
+            return bwFmtT(t);
+        }
+        // ---------- แหล่งข้อมูล ----------
+        function ntfIssDevName(dev) {
+            const id = String(dev || '').slice(2);
+            if (dev[0] === 'v') { const v = lnVeh(id); return v ? lnVehName(v) : 'รถ (ไม่พบข้อมูล)'; }
+            const r = bwRec(id); return r ? lnRName(r) : 'วิทยุ (ไม่พบข้อมูล)';
+        }
+        function ntfIssOpen() { // ปัญหาที่เจ้าหน้าที่แจ้ง (ผู้ดูแลระบบแจ้งเองไม่นับ) ยังไม่แก้ และยังไม่รับทราบ
+            return lnArr('loanIssues').filter(x => x && x.id && !x.deleted && x.dev && bwStr(x.text) && x.role !== 'admin' && !(x.ack && x.ack.at));
+        }
+        function vcAckSig(r) { return [r.date || '', r.time || '', r.overall || '', bwStr(r.watch), bwStr(r.action), r.mileage || ''].join('|'); }
+        function ntfVcOpen() {
+            if (typeof vcLive !== 'function') return [];
+            const lim = new Date(); lim.setDate(lim.getDate() - NTF_VC_DAYS);
+            const limIso = `${lim.getFullYear()}-${pad2(lim.getMonth() + 1)}-${pad2(lim.getDate())}`;
+            return (db.vehicles || []).filter(v => v && v.id).map(v => vehLastCheck(v)).filter(r => r && r.overall && r.overall !== 'ready' && r.by !== 'admin' && String(r.date || '') >= limIso && !(r.ack && r.ack.sig === vcAckSig(r)));
+        }
+        function ntfItems() {
+            if (!ntfAdmin()) return [];
+            const out = [];
+            try {
+                lnPendList().forEach(P => out.push({ t: 'ret', key: 'ret:' + P.k + '@' + (P.rq.at || ''), id: P.k, at: P.rq.at || '', lv: 1,
+                    icon: P.kind === 'veh' ? 'fa-car-side' : 'fa-walkie-talkie', title: `แจ้งคืน${P.kind === 'veh' ? 'รถ' : 'วิทยุ'} — ${P.dev}`,
+                    sub: `${P.rq.by || '-'} • คืน ${lnDTTxt(P.rq.date, P.rq.time)}`, note: [P.kind === 'veh' && P.rq.km ? `ไมล์ ${lnKm(lnNum(P.rq.km))}` : '', P.rq.issue ? 'แจ้งปัญหา: ' + P.rq.issue : '', P.rq.note].filter(Boolean).join(' • ') }));
+            } catch (e) {}
+            try {
+                ntfIssOpen().forEach(x => out.push({ t: 'iss', key: 'iss:' + x.id + '@' + bwStr(x.text), id: x.id, dev: x.dev, at: x.createdAt || x.updatedAt || '', lv: 2,
+                    icon: x.dev[0] === 'v' ? 'fa-car-side' : 'fa-walkie-talkie', title: `แจ้งปัญหา — ${ntfIssDevName(x.dev)}`,
+                    sub: [x.createdBy || x.updatedBy || '', x.createdAt ? bwFmtT(x.createdAt) : ''].filter(Boolean).join(' • '), note: bwStr(x.text) }));
+            } catch (e) {}
+            try {
+                ntfVcOpen().forEach(r => { const o = VC_OVERALL[r.overall] || VC_OVERALL.usable; let note = ''; try { note = vcRecNote(r); } catch (e) {}
+                    out.push({ t: 'vc', key: 'vc:' + r.id + '@' + (r.updatedAt || ''), id: r.id, at: r.updatedAt || r.createdAt || '', lv: r.overall === 'grounded' ? 2 : 1,
+                        icon: r.overall === 'grounded' ? 'fa-ban' : 'fa-triangle-exclamation', title: `ผลตรวจรถ: ${o.short} — ${[r.vehicle && (r.vehicle.brand || r.vehicle.type), r.vehicle && r.vehicle.plate].filter(Boolean).join(' ') || 'รถ'}`,
+                        sub: `${r.inspectorName || '-'}${r.team ? ` (ชุด ${r.team})` : ''} • ตรวจ ${lnDTTxt(r.date, r.time)}`, note }); });
+            } catch (e) {}
+            return out;
+        }
+        // ---------- การรับทราบ ----------
+        function ntfIssAck(id, quiet) {
+            const x = lnArr('loanIssues').find(o => o && o.id === id && !o.deleted); if (!x) return false;
+            x.ack = ntfAckStamp(); bwStamp(x);
+            if (!quiet) { saveDB(); render(); ntfRefresh(); showStatusPopup('รับทราบการแจ้งปัญหาแล้ว', 'ปัญหายังแสดงที่อุปกรณ์จนกว่าจะกด “แก้ไขแล้ว”', 'success', 1800); }
+            return true;
+        }
+        function ntfVcAck(id, quiet) {
+            const r = (db.vehicleChecks || []).find(o => o && o.id === id && !o.deleted); if (!r) return false;
+            r.ack = Object.assign(ntfAckStamp(), { sig: vcAckSig(r) }); r.updatedAt = new Date().toISOString();
+            if (!quiet) { saveDB(); render(); ntfRefresh(); showStatusPopup('รับทราบผลการตรวจแล้ว', '', 'success', 1500); }
+            return true;
+        }
+        function ntfAckAllAsk(t) {
+            const L = ntfItems().filter(x => x.t === t); if (!L.length) return;
+            bwConfirm('รับทราบทั้งหมด', `รับทราบ “${NTF_SRC[t].label}” ทั้งหมด ${L.length} รายการ ใช่หรือไม่?`, 'รับทราบทั้งหมด', () => {
+                let n = 0; L.forEach(x => { if (t === 'iss' ? ntfIssAck(x.id, true) : ntfVcAck(x.id, true)) n++; });
+                saveDB(); bwPopClose(); render(); ntfRefresh();
+                showStatusPopup('รับทราบแล้ว', `${n} รายการ`, 'success', 1500);
+            });
+        }
+        function ntfDo(t, id, act) {
+            if (act === 'ack') { if (t === 'ret') { ntfClose(); lnAckDo(id); ntfRefresh(); } else if (t === 'iss') ntfIssAck(id); else ntfVcAck(id); return; }
+            ntfClose();
+            if (t === 'ret') lnAckOpen(id);
+            else if (t === 'iss') { const x = lnArr('loanIssues').find(o => o && o.id === id); if (x) lnIssueEdit(x.dev); }
+            else openVcDetail(id);
+        }
+        // ---------- กระดิ่ง / แผง ----------
+        function ntfSync() {
+            let bell = document.getElementById('hdrBell');
+            const admin = ntfAdmin();
+            if (!admin) { if (bell) bell.style.display = 'none'; ntfClose(); ntfToastClose(); return; }
+            if (!bell) {
+                const host = document.querySelector('.app-head-actions'), ref = document.getElementById('hdrSyncBtn');
+                if (!host) return;
+                bell = document.createElement('button');
+                bell.type = 'button'; bell.id = 'hdrBell';
+                bell.className = 'hdr-btn ntf-bell relative p-2 sm:p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-gray-300 hover:text-gold-400 border border-white/10 transition';
+                bell.setAttribute('aria-haspopup', 'true'); bell.setAttribute('aria-expanded', 'false');
+                bell.onclick = (e) => { e.stopPropagation(); ntfToggle(); };
+                host.insertBefore(bell, ref || host.firstChild);
+            }
+            bell.style.display = '';
+            const L = ntfItems(), n = L.length;
+            if (bell.dataset.n !== String(n)) {
+                bell.dataset.n = String(n);
+                const t = n ? `การแจ้งเตือน — ต้องดำเนินการ ${n} รายการ` : 'การแจ้งเตือน — ไม่มีรายการที่ต้องดำเนินการ';
+                bell.title = t; bell.setAttribute('aria-label', t);
+                bell.classList.toggle('has', n > 0);
+                bell.innerHTML = `<i class="fa-solid fa-bell text-sm"></i>${n ? `<span class="ntf-bell-n">${n > 99 ? '99+' : n}</span>` : ''}`;
+                try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
+            }
+            if (ntfOpenState) ntfRender(L);
+            // ป๊อปอัพรายการใหม่ (ยังไม่เคยแจ้งบนเครื่องนี้) — ครั้งแรกหลังอัปเดตเวอร์ชัน = จำไว้เฉย ๆ ไม่แจ้ง
+            const keys = L.map(x => x.key);
+            let seen = null; try { const a = JSON.parse(localStorage.getItem(NTF_SEEN_KEY) || 'null'); if (Array.isArray(a)) seen = a; } catch (e) {}
+            const fresh = seen ? L.filter(x => !seen.includes(x.key)) : [];
+            if (!seen || keys.join('\n') !== seen.join('\n')) { try { localStorage.setItem(NTF_SEEN_KEY, JSON.stringify(keys)); } catch (e) {} }
+            if (fresh.length && !ntfOpenState) ntfToast(fresh, n);
+            else if (!n) ntfToastClose();
+        }
+        function ntfRefresh() { const b = document.getElementById('hdrBell'); if (b) b.dataset.n = ''; ntfPanelSig = ''; ntfSync(); }
+        function ntfItemHtml(x) {
+            const ack = x.t === 'ret' ? 'รับทราบการคืน' : 'รับทราบ', view = x.t === 'ret' ? 'ตรวจสอบ' : x.t === 'iss' ? 'ดู / แก้ไข' : 'ดูผลตรวจ';
+            return `<div class="ntf-it lv${x.lv} t-${x.t}">
+                <span class="ntf-it-ic"><i class="fa-solid ${x.icon}"></i></span>
+                <div class="ntf-it-m" onclick="ntfDo('${x.t}', '${escHtml(x.id)}', 'view')"><b>${escHtml(x.title)}</b>
+                    ${x.sub ? `<small>${escHtml(x.sub)}</small>` : ''}${x.note ? `<small class="n">${escHtml(x.note)}</small>` : ''}
+                    ${x.at ? `<small class="t"><i class="fa-regular fa-clock"></i>${escHtml(ntfAgo(x.at))}</small>` : ''}</div>
+                <div class="ntf-it-b"><button type="button" onclick="ntfDo('${x.t}', '${escHtml(x.id)}', 'view')">${view}</button><button type="button" class="ok" onclick="ntfDo('${x.t}', '${escHtml(x.id)}', 'ack')"><i class="fa-solid fa-check"></i>${ack}</button></div>
+            </div>`;
+        }
+        function ntfRender(L) {
+            L = L || ntfItems();
+            const sig = L.map(x => x.key).join('\n') + '|' + Math.floor(Date.now() / 60000);
+            const el = document.getElementById('ntfPanel'); if (!el) return;
+            if (sig === ntfPanelSig && el.innerHTML) return;
+            ntfPanelSig = sig;
+            const grp = Object.keys(NTF_SRC).map(t => {
+                const xs = L.filter(x => x.t === t).sort((a, b) => b.lv - a.lv || ntfTs(b.at) - ntfTs(a.at)); if (!xs.length) return '';
+                const S = NTF_SRC[t];
+                const more = t === 'ret' ? `<button type="button" onclick="lnAckGo()">ไปหน้ารับทราบ<i class="fa-solid fa-chevron-right"></i></button>` : xs.length > 1 ? `<button type="button" onclick="ntfAckAllAsk('${t}')"><i class="fa-solid fa-check-double"></i>รับทราบทั้งหมด</button>` : '';
+                return `<section class="ntf-g ${S.cls}"><div class="ntf-g-h"><i class="fa-solid ${S.icon}"></i><b>${S.label}</b><span class="ntf-g-n">${xs.length}</span>${more}</div>${xs.map(ntfItemHtml).join('')}</section>`;
+            }).join('');
+            el.innerHTML = `<div class="ntf-h"><span class="ntf-h-ic"><i class="fa-solid fa-bell"></i></span><div class="min-w-0"><b>การแจ้งเตือน</b><small>${L.length ? `ต้องดำเนินการ ${L.length} รายการ` : 'จากการกรอกข้อมูลของเจ้าหน้าที่'}</small></div><button type="button" class="ntf-x" onclick="ntfClose()" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button></div>
+                <div class="ntf-body">${grp || `<div class="ntf-empty"><i class="fa-solid fa-circle-check"></i><b>ไม่มีรายการที่ต้องดำเนินการ</b><small>แจ้งคืนรถ / วิทยุ • แจ้งปัญหาอุปกรณ์ • ผลตรวจสภาพรถที่ไม่พร้อมใช้งาน จะแสดงที่นี่</small></div>`}</div>`;
+        }
+        function ntfToggle() { if (ntfOpenState) ntfClose(); else ntfOpen(); }
+        function ntfOpen() {
+            if (!ntfAdmin()) return;
+            ntfToastClose();
+            let el = document.getElementById('ntfPanel');
+            if (!el) { el = document.createElement('div'); el.id = 'ntfPanel'; el.className = 'ntf-panel'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'การแจ้งเตือน'); el.setAttribute('data-noswipe', ''); el.onclick = e => e.stopPropagation(); document.body.appendChild(el); }
+            ntfOpenState = true; ntfPanelSig = '';
+            ntfRender();
+            el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+            const b = document.getElementById('hdrBell'); if (b) b.setAttribute('aria-expanded', 'true');
+        }
+        function ntfClose() {
+            if (!ntfOpenState) return;
+            ntfOpenState = false;
+            const el = document.getElementById('ntfPanel'); if (el) el.classList.remove('show');
+            const b = document.getElementById('hdrBell'); if (b) b.setAttribute('aria-expanded', 'false');
+        }
+        document.addEventListener('click', () => { if (ntfOpenState) ntfClose(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && ntfOpenState) { e.stopPropagation(); ntfClose(); } }, true);
+        // ---------- ป๊อปอัพรายการใหม่ ----------
+        function ntfToast(fresh, total) {
+            let el = document.getElementById('ntfToast');
+            if (!el) { el = document.createElement('div'); el.id = 'ntfToast'; el.className = 'ln-toast'; el.setAttribute('role', 'alert'); el.setAttribute('data-noswipe', ''); el.onclick = e => e.stopPropagation(); document.body.appendChild(el); }
+            const P = fresh[fresh.length - 1];
+            el.innerHTML = `<span class="ln-toast-ic"><i class="fa-solid fa-bell"></i></span>
+                <div class="ln-toast-m"><b>${fresh.length > 1 ? `รายการใหม่ ${fresh.length} รายการ` : escHtml(P.title)}</b>
+                    <small>${fresh.length > 1 ? escHtml(Object.keys(NTF_SRC).map(t => { const c = fresh.filter(x => x.t === t).length; return c ? `${NTF_SRC[t].short} ${c}` : ''; }).filter(Boolean).join(' • ')) : escHtml(P.sub || '')}</small>
+                    <small class="q">รอผู้ดูแลระบบดำเนินการ${total > fresh.length ? ` • ทั้งหมด ${total} รายการ` : ''}</small></div>
+                <div class="ln-toast-b"><button type="button" class="go" onclick="ntfOpen()">ดูการแจ้งเตือน</button><button type="button" onclick="ntfToastClose()">ภายหลัง</button></div>`;
+            el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+            try { if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } catch (e) {}
+            clearTimeout(ntfToastT); ntfToastT = setTimeout(ntfToastClose, 30000);
+        }
+        function ntfToastClose() { const el = document.getElementById('ntfToast'); if (el) el.classList.remove('show'); clearTimeout(ntfToastT); }
+        setInterval(() => { try { ntfSync(); } catch (e) {} }, 4000);
     </script>
     <script>
         // =====================================================================
