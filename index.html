@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.53.0: การแจ้งเตือนรูประฆังพร้อมตัวเลขบนเมนูด้านบน (ผู้ดูแลระบบ) — รวมรายการที่เจ้าหน้าที่กรอกเข้ามาและต้องดำเนินการ: แจ้งคืนรถ / วิทยุ • แจ้งปัญหาอุปกรณ์ • ผลตรวจสภาพรถที่ไม่พร้อมใช้งาน กดดู / รับทราบได้จากกระดิ่งทันที">
-    <meta name="app-version" content="2.53.0">
+    <meta name="app-update-note" content="อัปเดต v2.54.0: เพิ่มเมนู &quot;ข้อมูลกำลังพลทั้งหมด&quot; ในหน้าหลักเจ้าหน้าที่ — ดูรายชื่อ ยศ ตำแหน่ง ชื่อเล่น เบอร์โทร และสังกัดทีม พร้อมค้นหาเฉพาะบุคคล (ดูอย่างเดียว)">
+    <meta name="app-version" content="2.54.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4969,6 +4969,7 @@
                 const role = authRole();
                 if (!role) { updateBreadcrumbs([]); app.innerHTML = ''; return; }
                 if (role === 'staff' && !STAFF_PAGES.includes(currentRoute.page)) currentRoute = { page: 'home', params: {} };
+                if (role === 'staff' && currentRoute.page === 'personnel_list' && (currentRoute.params || {}).filter !== 'all') currentRoute = { page: 'personnel_list', params: { ...(currentRoute.params || {}), filter: 'all', title: 'ข้อมูลกำลังพลทั้งหมด' } }; // v2.54.0: เจ้าหน้าที่ดูได้เฉพาะข้อมูลกำลังพลทั้งหมด
                 if (role === 'staff' && currentRoute.page === 'home') { renderStaffHome(app); return; }
             }
             saveRouteState();
@@ -9343,10 +9344,12 @@ ${st.leader2Name}
             };
         }
 
+        function personnelStaffRO() { return typeof authRole === 'function' && authRole() === 'staff'; } // v2.54.0
         function buildPersonnelTableRowsHtml(displayList, isTeamView) {
             if (displayList.length === 0) {
                 return '<tr><td colspan="8" class="text-center py-8 text-gray-400">ไม่พบข้อมูลกำลังพลที่ตรงกับคำค้นหา</td></tr>';
             }
+            const staffRO = personnelStaffRO(); // v2.54.0: เจ้าหน้าที่ดูอย่างเดียว (ไม่มีปุ่มแก้ไข / ลบ)
             return displayList.map(p => {
                 const imgSrc = photoSrc(p.photo, p.firstName || 'P');
                 return `
@@ -9370,14 +9373,14 @@ ${st.leader2Name}
                             ${teamLabelOf(p.team) ? `<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-navy-900">${teamLabelOf(p.team)}</span>` : '<span class="text-gray-400">-</span>'}
                         </td>
                         <td class="px-4 py-3 text-sm text-gray-500 hidden md:table-cell">${p.note || '-'}</td>
-                        <td class="m-act px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                        ${staffRO ? '' : `<td class="m-act px-4 py-3 text-right space-x-1 whitespace-nowrap">
                             <button onclick="openPersonnelModal('${p.id}')" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg" title="แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
                             ${isTeamView ? `
                                 <button onclick="removeFromTeam('${p.id}')" class="p-1.5 text-orange-600 hover:bg-orange-50 rounded-lg" title="นำออกจากทีม"><i class="fa-solid fa-user-minus"></i></button>
                             ` : `
                                 <button onclick="deleteItem('personnel', '${p.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="ลบออกจากระบบ"><i class="fa-solid fa-trash"></i></button>
                             `}
-                        </td>
+                        </td>`}
                     </tr>
                 `;
             }).join('');
@@ -9422,7 +9425,11 @@ ${st.leader2Name}
         function renderPersonnelList(container, filter, title) {
             filter = filter || 'all';
             if (!title) title = ORG_TEAMS.includes(filter) ? `ข้อมูลกำลังพล ทีม ${filter}` : filter === 'officer' ? 'ข้อมูลนายตำรวจ' : 'ข้อมูลกำลังพลทั้งหมด'; // v2.32.0: กันหัวข้อ "undefined"
-            updateBreadcrumbs([
+            const staffRO = personnelStaffRO(); // v2.54.0: เจ้าหน้าที่ = ดูอย่างเดียว
+            updateBreadcrumbs(staffRO ? [
+                { label: 'หน้าหลักเจ้าหน้าที่', action: "navigate('home')" },
+                { label: title }
+            ] : [
                 { label: 'หน้าหลัก', action: "navigate('home')" },
                 { label: '3. ตารางสถานะกำลังพล', action: "navigate('personnel_menu')" },
                 { label: title }
@@ -9447,7 +9454,7 @@ ${st.leader2Name}
                         </p>
                         <p class="text-[11px] text-gold-600 font-medium mt-0.5"><i class="fa-solid fa-arrow-down-wide-short mr-1"></i>${rankOrderHint}</p>
                     </div>
-                    <div class="m-actions flex flex-wrap items-center gap-2.5">
+                    ${staffRO ? '' : `<div class="m-actions flex flex-wrap items-center gap-2.5">
                         ${isTeamView ? `
                             <button onclick="openPullPersonnelToTeamModal('${filter}')" class="btn-formal px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center transition">
                                 <i class="fa-solid fa-download mr-2"></i> ดึงข้อมูลจากฐานข้อมูลกำลังพล
@@ -9457,7 +9464,7 @@ ${st.leader2Name}
                         <button onclick="openPersonnelModal(null, '${filter}')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-medium text-xs sm:text-sm shadow-md flex items-center transition">
                             <i class="fa-solid fa-user-plus mr-2"></i> เพิ่มข้อมูลใหม่
                         </button>
-                    </div>
+                    </div>`}
                 </div>
 
                 <!-- ช่องค้นหา ยศ ชื่อ สกุล แสดงแค่คนเดียว เมื่อลบกลับมาแสดงทั้งหมด (ข้อ 3) -->
@@ -9478,7 +9485,7 @@ ${st.leader2Name}
 
                 <div class="glass-card rounded-2xl overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="m-cards w-full text-left border-collapse" style="--m-act-w:84px">
+                        <table class="m-cards w-full text-left border-collapse" style="--m-act-w:${staffRO ? '0px' : '84px'}">
                             <thead class="bg-navy-900 text-white text-xs uppercase">
                                 <tr>
                                     ${isBulk('personnel') ? '<th class="pl-4 py-3.5 w-8"></th>' : ''}
@@ -9489,7 +9496,7 @@ ${st.leader2Name}
                                     <th class="px-4 py-3.5">เบอร์โทรศัพท์</th>
                                     <th class="px-4 py-3.5">สังกัดทีม</th>
                                     <th class="px-4 py-3.5 hidden md:table-cell">หมายเหตุ</th>
-                                    <th class="px-4 py-3.5 text-right">จัดการ</th>
+                                    ${staffRO ? '' : '<th class="px-4 py-3.5 text-right">จัดการ</th>'}
                                 </tr>
                             </thead>
                             <tbody id="personnelTableBody" class="font-body">${rows}</tbody>
@@ -16513,7 +16520,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.53.0';
+        const APP_VERSION = '2.54.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -18643,7 +18650,7 @@ ${st.leader2Name}
         // ---------- 1) เข้าสู่ระบบ ----------
         const AUTH_PINS = { staff: '1234', admin: '9999' };
         const AUTH_LABEL = { staff: 'เจ้าหน้าที่', admin: 'ผู้ดูแลระบบ' };
-        const STAFF_PAGES = ['home', 'vcheck', 'vcheck_history', 'loan_menu', 'loan_form']; // v2.50.0: เบิก / ยืม
+        const STAFF_PAGES = ['home', 'vcheck', 'vcheck_history', 'loan_menu', 'loan_form', 'personnel_list']; // v2.50.0: เบิก / ยืม • v2.54.0: ข้อมูลกำลังพลทั้งหมด (ดูอย่างเดียว)
         let authState = { role: null, pick: 'staff', pin: '', busy: false };
 
         function authRole() { return authState.role; }
@@ -19010,6 +19017,19 @@ ${st.leader2Name}
                         </div>
                     </div>
                     ${typeof lnStaffCardHtml === 'function' ? lnStaffCardHtml() : ''}
+                    <div onclick="navigate('personnel_list', { filter: 'all', title: 'ข้อมูลกำลังพลทั้งหมด' })" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col sm:flex-row sm:items-center gap-5">
+                        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-4xl shadow-lg border border-gold-500/30 shrink-0 relative">
+                            <i class="fa-solid fa-users"></i>
+                            <span class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 text-navy-950 text-sm flex items-center justify-center shadow"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        </div>
+                        <div class="flex-grow">
+                            <span class="text-xs font-semibold text-gold-600 uppercase tracking-wider">รายชื่อ • เบอร์โทร • สังกัดทีม</span>
+                            <h3 class="text-xl sm:text-2xl font-bold text-navy-900 mt-0.5">ข้อมูลกำลังพลทั้งหมด</h3>
+                        </div>
+                        <div class="shrink-0 px-5 py-3 rounded-2xl border-2 border-gold-500 text-navy-900 font-bold text-sm text-center bg-white/70">
+                            ${db.personnel.length} นาย <i class="fa-solid fa-arrow-right ml-1 text-gold-600"></i>
+                        </div>
+                    </div>
                     </div>
                     <div class="glass-card rounded-2xl p-5">
                         <div class="text-sm font-bold text-navy-900 mb-3"><i class="fa-solid fa-chart-pie text-gold-600 mr-1.5"></i>สรุปผลวันนี้</div>
