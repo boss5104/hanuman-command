@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.66.2: นำเข้าคลังอาวุธ — แสดงบัญชีแถวของทุกรายการ (ในแผ่นงาน N แถว → นำเข้า M) พร้อมเหตุผลของแถวที่ไม่ได้นำเข้า: ตัดยอด / เลขซ้ำ / ซ้ำกับแผ่นงานอื่น / มีในคลังแล้ว / ไม่มีเลข • แถวที่ไม่มีเลขประจำอุปกรณ์ใช้รหัสครุภัณฑ์แทน • ปุ่มใช้เลขที่ซ้ำกับแผ่นงานอื่นในรายการนี้ • หน้ารายการแสดงผลการนำเข้าครั้งล่าสุด">
-    <meta name="app-version" content="2.66.2">
+    <meta name="app-update-note" content="อัปเดต v2.66.3: นำเข้าคลังอาวุธ — แถวที่เลขประจำอุปกรณ์เป็น “-” ใช้รหัสครุภัณฑ์แทน (Sig Sauer M18E ครบ 28) • กล้องเล็งจุดแดงที่ใช้เลขปืนไม่ถูกตัดเป็นข้อมูลซ้ำ • เลขลำดับสั้น ๆ (1, 2, 001/006) ไม่นับเป็นเลขซ้ำข้ามรายการ • แผ่นงานรวมหลายรายการ (อาวุธยุทธภัณฑ์) แยกเป็นรายการ • รายการที่ไม่มีเลขนำเข้าเป็นจำนวน">
+    <meta name="app-version" content="2.66.3">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -17930,7 +17930,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.66.2';
+        const APP_VERSION = '2.66.3';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -36235,6 +36235,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             out.kind = 'detail';
             const idx = k => roles.indexOf(k);
             const nameCols = roles.map((r, c) => r === 'name' ? c : -1).filter(c => c >= 0);
+            // v2.66.3: ไม่มีช่องชื่อ → ใช้ช่อง "รายการครุภัณฑ์" (ARM_NM_KEY) จัดกลุ่ม — แผ่นงานรวมหลายรายการแยกได้ (ช่องยังเป็นข้อมูลเพิ่มเติมเหมือนเดิม)
+            const grpCols = nameCols.length ? nameCols : (typeof ARM_NM_KEY !== 'undefined' ? roles.map((r, c) => r === 'x' && ARM_NM_KEY.test(head[c] || '') ? c : -1).filter(c => c >= 0).slice(0, 1) : []);
             const stC = idx('status'), whoC = idx('who'), rkC = idx('rank'), fnC = idx('first'), lnC = idx('last'), doC = idx('dOut'), diC = idx('dIn');
             const snNorm = v => armImpNorm(v).replace(/[^a-z0-9ก-๙]/g, '');
             // ช่องเพิ่มเติม: ชื่อช่องอื่น ๆ (ตัดช่องว่างที่เป็นส่วนของเลขหลัก เช่น RTP62 / 10229 ของ RTP-62/010229)
@@ -36260,7 +36262,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const noC = idx('no'), noSn = [];
             const units = data.map(r => {
                 let sn = T(r, snCol), alt = '';
-                const nm = nameCols.map(c => T(r, c)).filter(Boolean).join(' ');
+                const nm = grpCols.map(c => T(r, c)).filter(Boolean).join(' ');
                 if (/^รวม/.test(nm)) return null;
                 if (/^(หมายเลข|ลำดับ|รวม)/.test(sn)) return null;
                 if (!sn || sn === '-') {
@@ -36296,13 +36298,16 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 const hit = rules.find(g => { const t = tally(g); return t.total === check.total && (check.out == null || t.out === check.out); }) || rules.find(g => tally(g).total === check.total);
                 if (hit) rule = hit;
             }
-            // แยกรายการตามชื่อ (เฉพาะเมื่อมีหลายรุ่นชัดเจน: อย่างน้อย 2 กลุ่ม กลุ่มละ ≥ 2 แถว)
+            // แยกรายการตามชื่อ (เมื่อมีหลายรายการชัดเจน: ≥ 2 กลุ่ม ทุกแถวมีชื่อ และแถวในกลุ่มที่มี ≥ 2 แถว ≥ 60%
+            //   v2.66.3: แผ่นงานรวมหลายรายการ (เช่น "อาวุธยุทธภัณฑ์") แยกได้แม้บางรายการมีแถวเดียว • นับแถวที่ไม่มีเลขด้วย)
             const groups = new Map();
             units.forEach(u => { const k = u.nm || ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(u); });
             const gl = [...groups.entries()];
+            const allN = new Map(); units.concat(noSn).forEach(u => { const k = u.nm || ''; allN.set(k, (allN.get(k) || 0) + 1); });
+            const allRows = units.length + noSn.length, multi = [...allN.values()].filter(n => n >= 2).reduce((a, b) => a + b, 0);
             const title = armImpCleanName(out.title), sheetNm = armImpCleanName(out.name);
-            const titleHit = gl.some(([k]) => k && [title, sheetNm].some(t => t && armImpNorm(armImpCleanName(k)) === armImpNorm(t)));
-            const split = !titleHit && gl.length >= 2 && gl.every(([k, us]) => k && us.length >= 2);
+            const titleHit = [...allN.keys()].some(k => k && [title, sheetNm].some(t => t && armImpNorm(armImpCleanName(k)) === armImpNorm(t)));
+            const split = !titleHit && allN.size >= 2 && [...allN.keys()].every(Boolean) && multi >= allRows * 0.6;
             const topName = gl.slice().sort((a, b) => b[1].length - a[1].length).map(([k]) => k).find(Boolean) || '';
             const pickName = () => {
                 if (title && title.length <= 48) return title;
@@ -36341,9 +36346,14 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 it.cat = armCatOf([nm, out.title, out.name, ...new Set(us.map(u => u.nm))].join(' '));
                 return it;
             };
-            out.items = split ? gl.map(([k, us]) => mk(armImpCleanName(k), us, k)) : [mk(pickName(), units)];
-            if (split) { const left = noSn.filter(n => !groups.has(n.nm || '')); if (left.length && out.items[0]) { out.items[0].acct.noSn = out.items[0].acct.noSn.concat(left); out.items[0].acct.rows += left.length; } }
-            if (!split && (check.total != null || check.out != null)) out.items[0].checks = [{ src: 'ยอดท้ายแผ่นงาน', total: check.total, out: check.out, left: check.left }];
+            out.items = split ? gl.map(([k, us]) => mk(armImpCleanName(k), us, k)) : (units.length ? [mk(pickName(), units)] : []);
+            // v2.66.3: รายการที่ไม่มีเลขประจำอุปกรณ์เลย = รายการนับจำนวน (ไม่ตัดทิ้ง)
+            const cnt = new Map(); noSn.filter(n => split ? !groups.has(n.nm || '') : !units.length).forEach(n => { const k = split ? n.nm : (n.nm || pickName()); cnt.set(k, (cnt.get(k) || []).concat(n)); });
+            cnt.forEach((ns, k) => {
+                const nm = armImpCleanName(k) || sheetNm || 'รายการ';
+                out.items.push({ name: nm, sheet: out.name, names: [nm, out.title, out.name].filter(Boolean), useSerial: false, total: ns.length, out: 0, unit: '', info: {}, cat: armCatOf([nm, out.name].join(' ')), noSnRows: ns.map(n => n.row) });
+            });
+            if (!split && out.items[0] && (check.total != null || check.out != null)) out.items[0].checks = [{ src: 'ยอดท้ายแผ่นงาน', total: check.total, out: check.out, left: check.left }];
             out.check = check;
             return out;
         }
@@ -36482,12 +36492,13 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const all = armItemsAll();
             if (it.useSerial && it.serials.length) {
                 const mine = new Set(it.serials.map(s => s.sn.toLowerCase()).concat((it.gone || []).map(s => s.sn.toLowerCase())));
+                const kind = typeof armImpItemKind === 'function' ? armImpItemKind(it) : null; // v2.66.3: เทียบเฉพาะรายการชนิดเดียวกัน (กล้องเล็งที่ใช้เลขปืน ไม่รวมเข้ากับปืน)
                 let best = null, bn = 0;
-                all.forEach(x => { if (!x.useSerial) return; const n = armSer(x).filter(s => mine.has(s.sn.toLowerCase())).length; if (n > bn) { bn = n; best = x; } });
+                all.forEach(x => { if (!x.useSerial || (kind && armImpKind(armName(x)) !== kind)) return; const n = armSer(x).filter(s => mine.has(s.sn.toLowerCase())).length; if (n > bn) { bn = n; best = x; } });
                 if (best && bn >= Math.max(1, Math.min(mine.size, armSer(best).length) * 0.5)) return best;
             }
             const n = armImpNorm(it.name);
-            return all.find(x => armImpNorm(x.name) === n) || null;
+            return all.find(x => armImpNorm(x.name) === n || armImpNorm(armName(x)) === n) || null;
         }
         function armImpLoad(parsed, file) {
             armImp = Object.assign({ file: file || 'ข้อความที่วาง', at: new Date().toISOString(), open: new Set(), mode: 'nodup' }, parsed);
@@ -37748,11 +37759,30 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         //  3) รายการนับจำนวน (ไม่มีเลข) ชื่อซ้ำกันในไฟล์ = ข้ามรายการหลัง (it.dupName) • ชื่อตรงกับคลัง = รวม (อัปเดตยอด ไม่สร้างซ้ำ)
         //  4) รายการใหม่ที่ทุกเลขมีอยู่แล้ว = ข้ามทั้งรายการ (it.dupAll)
         const armSnKey = sn => String(sn || '').trim().toLowerCase();
+        // v2.66.3: เลขซ้ำข้ามรายการ นับเฉพาะ (1) เลขจริง — ไม่ใช่เลขลำดับสั้น ๆ "1" / "001/006" / "0"
+        //   (2) รายการชนิดเดียวกัน — อุปกรณ์ติดอาวุธ (กล้องเล็ง ฯลฯ ที่ใช้เลขปืนเป็นเลขอ้างอิง) ไม่ใช่ชนิดเดียวกับตัวปืน
+        const ARM_ACC_RE = /กล้อง|ศูนย์เล็ง|เลเซอร์|ไฟฉาย|ซองปืน|ซองพก|แมก|ด้าม|สายสะพาย|ขาทราย|เก็บเสียง|อุปกรณ์|เข็มขัด|สำหรับติด|\bdot\b|scope|sight|laser|light|holster|suppressor/i;
+        function armImpSnStrong(sn) { const k = armSnKey(sn).replace(/[\s\-]/g, ''); return k.length >= 5 && /\d/.test(k) && !/^\d{1,4}\/\d{1,4}$/.test(k) && !/^0+$/.test(k); }
+        function armImpKind(name) {
+            const t = String(name || '').replace(/^\s*(อาวุธ|ครุภัณฑ์)\s*/, '').trim();
+            if (!ARM_ACC_RE.test(t)) return armCatOf(t);
+            return 'acc:' + armImpNorm((t.match(/^\S+/) || [''])[0]);
+        }
+        function armImpItemKind(it) { // ชื่อรายการก่อน แล้วชื่อในแถว / หัวเอกสาร — ใช้ชนิดแรกที่ไม่ใช่ "อื่น ๆ"
+            const L = [it && it.name].concat((it && it.names) || []).filter(Boolean);
+            for (const n of L) { const k = armImpKind(n); if (k !== 'other') return k; }
+            return 'other';
+        }
         function armImpExistingSnMap(exceptId) {
             const m = new Map();
-            armItemsAll().forEach(x => { if (!x.useSerial || x.id === exceptId) return; armSer(x).forEach(s => { const k = armSnKey(s.sn); if (k && !m.has(k)) m.set(k, armName(x)); }); });
+            armItemsAll().forEach(x => {
+                if (!x.useSerial || x.id === exceptId) return;
+                const nm = armName(x), kind = armImpKind(nm);
+                armSer(x).forEach(s => { if (!armImpSnStrong(s.sn)) return; const k = armSnKey(s.sn); if (!m.has(k)) m.set(k, []); m.get(k).push({ name: nm, kind }); });
+            });
             return m;
         }
+        function armImpSnHit(map, sn, kind) { const L = armImpSnStrong(sn) && map.get(armSnKey(sn)); return L ? L.find(e => e.kind === kind) || null : null; }
         function armImpDedup() {
             if (!armImp) return;
             const seen = new Map(), names = new Map();
@@ -37764,12 +37794,14 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     const wasAuto = it.dupAll; it.dupAll = false;
                     const userSkip = armImp.dedupDone && it.act === 'skip' && !wasAuto; // ผู้ใช้ตั้ง "ข้าม" เอง — ไม่จองเลข
                     if (wasAuto && it.act === 'skip') it.act = it.mid && armItem(it.mid) ? 'merge' : 'new';
-                    const keep = [], dupF = [];
+                    const keep = [], dupF = [], kind = armImpItemKind(it);
                     it.serOrig.forEach(s => {
                         const k = armSnKey(s.sn);
-                        if (!k) { keep.push(s); return; }
-                        if (seen.has(k)) { dupF.push({ sn: s.sn, of: seen.get(k) }); return; }
-                        if (!userSkip) seen.set(k, `${it.name || 'รายการ'}${it.sheet ? ' • ' + it.sheet : ''}`); keep.push(s);
+                        if (!k || !armImpSnStrong(s.sn)) { keep.push(s); return; }
+                        const hit = armImpSnHit(seen, s.sn, kind);
+                        if (hit) { dupF.push({ sn: s.sn, of: hit.name }); return; }
+                        if (!userSkip) { if (!seen.has(k)) seen.set(k, []); seen.get(k).push({ name: `${it.name || 'รายการ'}${it.sheet ? ' • ' + it.sheet : ''}`, kind }); }
+                        keep.push(s);
                     });
                     it.serAll = keep; it.dupF = dupF;
                     armImpApplyDup(it);
@@ -37786,8 +37818,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function armImpDupTake(i) { const it = armImp && armImp.items[i]; if (!it) return; it.dupFTake = !it.dupFTake; armImp.mode = ''; armImpDedup(); render(); }
         function armImpApplyDup(it) {
             if (!it || !it.useSerial || !Array.isArray(it.serAll)) return;
-            const ex = armImpExistingSnMap(it.act === 'merge' ? it.mid : null);
-            it.dupE = it.serAll.filter(s => ex.has(armSnKey(s.sn))).map(s => ({ sn: s.sn, of: ex.get(armSnKey(s.sn)) }));
+            const ex = armImpExistingSnMap(it.act === 'merge' ? it.mid : null), kind = armImpItemKind(it);
+            it.dupE = it.serAll.map(s => { const h = armImpSnHit(ex, s.sn, kind); return h ? { sn: s.sn, of: h.name } : null; }).filter(Boolean);
             const drop = new Set(it.dupKeep ? [] : it.dupE.map(d => armSnKey(d.sn)));
             it.serials = it.serAll.filter(s => !drop.has(armSnKey(s.sn)));
             it.total = it.serials.length; it.out = it.serials.filter(s => s.out).length;
