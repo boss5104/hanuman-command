@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.67.1: แจ้งเตือนยอดรายงานผู้บังคับบัญชาที่น่าสงสัย ย้ายจากกระดิ่งไปแสดงบนหน้ารายงานผู้บังคับบัญชา (แถบด้านบน + กล่องใต้ข้อ 4 + ถามก่อนส่ง LINE)">
-    <meta name="app-version" content="2.67.1">
+    <meta name="app-update-note" content="อัปเดต v2.68.0: หมายเหตุแก้ไขล่าสุดท้ายหน้า — แสดงเฉพาะเวลาและผู้แก้ไข แตะเพื่อดูรายการที่แก้ไขล่าสุด (10 รายการ เลื่อนดูที่เหลือ) และแตะรายการเพื่อไปที่ส่วนนั้นพร้อมไฮไลต์">
+    <meta name="app-version" content="2.68.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4135,6 +4135,31 @@
         body.theme-dark .cmd-ab-r { background: rgba(255,255,255,.04); border-color: #334155; } body.theme-dark .cmd-ab-h b, body.theme-dark .cmd-ab .cmd-ab-m { color: #f1f5f9; }
         body.theme-dark .cmd-ab-m span { color: #fde68a; } body.theme-dark .cmd-ab button.g { background: #1e293b; color: #e2e8f0; border-color: #334155; }
     </style>
+    <style id="v68Styles">
+        /* v2.68.0: หมายเหตุเวลาแก้ไข — ปุ่มย่อ (เวลา + ผู้แก้ไข) • รายการที่แก้ไขล่าสุด 10 แถว เลื่อนดูที่เหลือ • แตะ = ไปที่ส่วนนั้น + ไฮไลต์ */
+        .edit-stamp-pop { width: min(520px, 100%); }
+        .edit-stamp-pop .es-h small { font-weight: 500; color: #94a3b8; font-size: 10.5px; margin-left: 4px; }
+        .edit-stamp-pop ul.es-list { position: relative; }
+        .edit-stamp-pop ul.es-scroll { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: 8px; box-shadow: inset 0 -10px 10px -10px rgba(15,23,42,.18); }
+        .edit-stamp-pop li.es-go { cursor: pointer; align-items: center; border-radius: 8px; padding-left: 6px; padding-right: 4px; transition: background .15s; }
+        .edit-stamp-pop li.es-go:hover, .edit-stamp-pop li.es-go:focus-visible { background: #fdf6e3; outline: none; }
+        .edit-stamp-pop li.es-go:active { background: #fbecc4; }
+        .edit-stamp-pop li .es-go-i { flex: none; font-size: 9px; color: #c5a059; opacity: .7; }
+        body.theme-dark .edit-stamp-pop li.es-go:hover, body.theme-dark .edit-stamp-pop li.es-go:focus-visible { background: rgba(197,160,89,.14); }
+        .es-hl { outline-offset: 2px; }
+        tr.es-hl > td { background: rgba(254,243,199,.75) !important; transition: background .6s; }
+        .es-hl-tag { position: fixed; z-index: 9990; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 999px; background: linear-gradient(135deg, #0a1128, #1e2a4a); color: #fff; border: 1.5px solid #c5a059; box-shadow: 0 8px 22px rgba(10,17,40,.3); font-size: 12px; line-height: 1.3; pointer-events: none; white-space: nowrap; animation: esTagIn .5s cubic-bezier(.34,1.56,.64,1) both; }
+        .es-hl-tag b { color: #e6c25b; font-weight: 700; }
+        .es-hl-tag small { color: #cbd5e1; font-size: 11px; }
+        .es-hl-tag .es-hl-emo { font-size: 15px; display: inline-block; transform-origin: 70% 80%; animation: esWiggle .7s ease-in-out .35s 3; }
+        .es-hl-tag .es-hl-emo2 { font-size: 13px; display: inline-block; animation: esTwinkle 1s ease-in-out infinite; }
+        .es-hl-tag.out { opacity: 0; transform: translateY(-6px) scale(.96); transition: opacity .45s, transform .45s; }
+        @keyframes esTagIn { 0% { opacity: 0; transform: translateY(10px) scale(.7); } 100% { opacity: 1; transform: none; } }
+        @keyframes esWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 75% { transform: rotate(14deg); } }
+        @keyframes esTwinkle { 0%, 100% { opacity: .5; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+        @media (prefers-reduced-motion: reduce) { .es-hl-tag, .es-hl-tag .es-hl-emo, .es-hl-tag .es-hl-emo2 { animation: none; } }
+        @media print { .es-hl-tag { display: none !important; } }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5452,6 +5477,17 @@
             const rec = (page === 'mission_detail' || page === 'mission_expenses') && params.id ? 'missions:' + params.id : '';
             return { page, secs, rec };
         }
+        // v2.68.0: ปุ่มย่อ = "แก้ไขล่าสุด <เวลา> โดย <ผู้แก้ไข>" อย่างเดียว • แตะ = รายการที่แก้ไขล่าสุด (แสดง 10 รายการ ที่เหลือเลื่อนดู)
+        //          แตะรายการ / ส่วน = ไปที่หน้านั้น + ไฮไลต์ตำแหน่งที่แก้ไข (editStampGo → editTarget → editFlash)
+        const EDIT_STAMP_REC_MAX = 120, EDIT_STAMP_ROWS = 10;
+        // "โดย ชื่อ" (ไม่มีชื่อผู้แก้ไข = "จาก เครื่อง")
+        function editWhoShort(e) {
+            if (!e) return '';
+            if (e.who) return `โดย ${e.who}`;
+            if (e.dev) return `จาก ${e.dev}`;
+            const by = editByTxt(e.by); return by ? `โดย ${by}` : '';
+        }
+        function editDShort(v) { const s = String(v || ''), i = s.indexOf(' | '); return i > 0 ? `โดย ${s.slice(0, i)}` : s ? `จาก ${s}` : ''; }
         function editStampSync() {
             const el = document.getElementById('editStamp');
             if (!el) return;
@@ -5466,45 +5502,160 @@
             const recLabel = key => { const i = key.indexOf(':'); return editRecLabel(key.slice(0, i), key.slice(i + 1)); };
             const recT = info.rec ? +L.r[info.rec] || 0 : 0;
             const top = L.s[secs[0]];
-            let mainTxt, who;
-            if (recT) {
-                mainTxt = `แก้ไขรายการนี้ล่าสุด ${editFmt(recT)}`;
-                who = editDTxt(L.d[info.rec]);
-            } else {
-                // การแก้ไขครั้งล่าสุด: ทุกส่วน / รายการที่ประทับเวลาเดียวกัน (บันทึกพร้อมกัน)
-                const sameSecs = secs.filter(k => +L.s[k].t === +top.t);
-                const sameRecs = Object.keys(L.r).filter(key => +L.r[key] === +top.t && want.has(secOf(key)));
-                const parts = sameSecs.map(k => {
-                    const rs = sameRecs.filter(key => secOf(key) === k); // v2.61.0: หาชื่อเฉพาะ 2 รายการที่แสดง (เดิมหาทุกรายการ — ช้ามากหลังนำเข้า / บันทึกหลายรายการพร้อมกัน)
-                    if (!rs.length) return editSecLabel(k);
-                    return `${editSecLabel(k)}: ${rs.slice(0, 2).map(recLabel).join(', ')}${rs.length > 2 ? ` และอีก ${rs.length - 2} รายการ` : ''}`;
-                });
-                mainTxt = `แก้ไขล่าสุด ${editFmt(top.t)} • ${parts.join(' / ')}`;
-                who = editWhoTxt(top);
-            }
-            const mainHtml = `${escHtml(mainTxt)}${who ? ` • ${escHtml(who)}` : ''}`;
+            const mainTxt = recT ? `แก้ไขรายการนี้ล่าสุด ${editFmt(recT)}` : `แก้ไขล่าสุด ${editFmt(top.t)}`;
+            const who = recT ? editDShort(L.d[info.rec]) : editWhoShort(top);
+            const mainHtml = `${escHtml(mainTxt)}${who ? ` ${escHtml(who)}` : ''}`;
             let detail = '';
             if (editStampOpen) {
                 const whoHtml = e => { const w = editWhoTxt(e); return w ? `<em>${escHtml(w)}</em>` : ''; };
-                const secRows = secs.map(k => `<li><span>${escHtml(editSecLabel(k))}</span><b>${editFmt(L.s[k].t)}${whoHtml(L.s[k])}</b></li>`).join('');
-                const recs = Object.keys(L.r).filter(key => want.has(secOf(key))).sort((a, b) => L.r[b] - L.r[a]).slice(0, 10);
-                const recRows = recs.map(key => `<li><span>${escHtml(recLabel(key))} <small>${escHtml(editSecLabel(secOf(key)))}</small></span><b>${editFmt(L.r[key])}${L.d[key] ? `<em>${escHtml(editDTxt(L.d[key]))}</em>` : ''}</b></li>`).join('');
+                const tgC = new Map(), tg = k => { if (!tgC.has(k)) { let T = null; try { T = editTarget(k); } catch (e) {} tgC.set(k, T); } return tgC.get(k); };
+                const goAttr = k => tg(k) ? ` class="es-go" data-k="${escHtml(k)}" onclick="editStampGo(this.dataset.k)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')editStampGo(this.dataset.k)" title="ไปที่ส่วนนี้"` : '';
+                const chev = k => tg(k) ? '<i class="fa-solid fa-chevron-right es-go-i"></i>' : '';
+                const recs = Object.keys(L.r).filter(key => want.has(secOf(key)) && +L.r[key]).sort((a, b) => L.r[b] - L.r[a]).slice(0, EDIT_STAMP_REC_MAX);
+                const recRows = recs.map(key => `<li${goAttr(key)}><span>${escHtml(recLabel(key))} <small>${escHtml(editSecLabel(secOf(key)))}</small></span><b>${editFmt(L.r[key])}${L.d[key] ? `<em>${escHtml(editDTxt(L.d[key]))}</em>` : ''}</b>${chev(key)}</li>`).join('');
+                const secRows = secs.map(k => `<li${goAttr(k)}><span>${escHtml(editSecLabel(k))}</span><b>${editFmt(L.s[k].t)}${whoHtml(L.s[k])}</b>${chev(k)}</li>`).join('');
                 const myName = editDeviceName();
                 detail = `<div class="edit-stamp-pop" data-noswipe>
-                    <div class="es-h">เวลาแก้ไขข้อมูลแต่ละส่วน</div><ul>${secRows}</ul>
-                    ${recRows ? `<div class="es-h">รายการที่แก้ไขล่าสุด</div><ul>${recRows}</ul>` : ''}
+                    ${recRows ? `<div class="es-h">รายการที่แก้ไขล่าสุด <small>${recs.length > EDIT_STAMP_ROWS ? `${EDIT_STAMP_ROWS} รายการล่าสุด • เลื่อนดูอีก ${recs.length - EDIT_STAMP_ROWS} รายการ` : `${recs.length} รายการ`} • แตะเพื่อไปที่รายการ</small></div><ul class="es-list">${recRows}</ul>` : ''}
+                    <div class="es-h">เวลาแก้ไขข้อมูลแต่ละส่วน</div><ul class="es-list">${secRows}</ul>
                     <div class="es-dev"><span><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(editDevice())}</b>${myName ? '' : ' <small>(อัตโนมัติ)</small>'}</span>
                         <button type="button" onclick="editDeviceRename()">${myName ? 'เปลี่ยนชื่อเครื่อง' : 'ตั้งชื่อเครื่องนี้'}</button></div>
                     <div class="es-dev"><span><i class="fa-solid fa-user-pen"></i>ผู้แก้ไขบนเครื่องนี้: <b>${escHtml(editEditorName() || 'ยังไม่ระบุ')}</b></span>
                         <button type="button" onclick="editEditorPick()">${editEditorName() ? 'เปลี่ยนชื่อผู้แก้ไข' : 'บันทึกชื่อผู้แก้ไข'}</button></div>
                 </div>`;
             }
+            const keep = Array.from(el.querySelectorAll('.es-list')).map(u => u.scrollTop); // วาดใหม่ระหว่างเปิดอยู่ = คงตำแหน่งเลื่อน
             el.classList.remove('hidden');
-            el.innerHTML = `<button type="button" class="edit-stamp-btn" onclick="editStampToggle()" title="แตะเพื่อดูเวลาแก้ไขข้อมูลแต่ละส่วน">
+            el.innerHTML = `<button type="button" class="edit-stamp-btn" onclick="editStampToggle()" title="แตะเพื่อดูรายการที่แก้ไขล่าสุด">
                     <i class="fa-solid fa-pen-to-square"></i><span>${mainHtml}</span><i class="fa-solid fa-chevron-${editStampOpen ? 'up' : 'down'} es-chev"></i>
                 </button>${detail}`;
+            if (editStampOpen) editStampFit(el, keep);
+        }
+        // สูงประมาณ 10 แถว แล้วเลื่อนดูที่เหลือ (แถวสูงไม่เท่ากัน → วัดจากแถวที่ 11 จริง)
+        function editStampFit(el, keep) {
+            el.querySelectorAll('.es-list').forEach((u, i) => {
+                const li = u.children;
+                u.style.maxHeight = '';
+                if (li.length > EDIT_STAMP_ROWS) { u.style.maxHeight = Math.max(120, li[EDIT_STAMP_ROWS].offsetTop - li[0].offsetTop) + 'px'; u.classList.add('es-scroll'); }
+                if (keep && keep[i]) u.scrollTop = keep[i];
+            });
         }
         function editStampToggle() { editStampOpen = !editStampOpen; editStampSync(); }
+
+        // ---------- v2.68.0: แตะการแก้ไข = ไปที่ส่วนนั้น + ไฮไลต์ ----------
+        // key = 'ส่วน' หรือ 'ส่วน:รหัสรายการ' → { page, params, hl (CSS selector), pre, after, fn } หรือ null (ไปไม่ได้ / เจ้าหน้าที่เปิดหน้านั้นไม่ได้)
+        const EDIT_SEC_PAGE = {
+            personnel: ['personnel_list', { filter: 'all', title: 'ข้อมูลกำลังพลทั้งหมด' }], missions: ['missions_list'], missionBills: ['missions_list'],
+            vehicles: ['vehicles'], vehicleRepairs: ['vehicles'], vehicleProfiles: ['vehicles'], vehicleChecks: ['vcheck_history'],
+            dutyHanuman: ['duty_hanuman'], dutyW5: ['duty_w5'], dutyBusy: ['duty_w5'], leaves: ['roster_status'], dailyRoll: ['roster_daily'],
+            cmdDaily: ['report_commander'], tmRoster: ['report_tm'], orgHierarchy: ['personnel_chart'], routine: ['routine'], routineCfg: ['routine'],
+            borrowLists: ['borrow'], borrows: ['borrow'], borrowLog: ['borrow_hist'], vehicleLoans: ['borrow'], loanIssues: ['borrow'],
+            armTypes: ['armory'], armItems: ['armory'], supplyLog: ['sup_log']
+        };
+        function editTarget(key) {
+            key = String(key || '');
+            const i = key.indexOf(':'), sec = i < 0 ? key : key.slice(0, i), id = i < 0 ? '' : key.slice(i + 1);
+            const role = typeof authRole === 'function' ? authRole() : 'admin', staff = role === 'staff';
+            const ok = T => T && (!T.page || !staff || (typeof STAFF_PAGES !== 'undefined' && STAFF_PAGES.includes(T.page))) ? T : null;
+            const base = () => {
+                if (sec === 'presets' || sec === 'appConfig') return staff || typeof openSettingsModal !== 'function' ? null : { fn: () => openSettingsModal() };
+                if (staff && (sec === 'vehicleLoans' || sec === 'loanIssues' || sec === 'borrows' || sec === 'borrowLog')) return { page: 'loan_menu' };
+                const P = EDIT_SEC_PAGE[sec]; return P ? { page: P[0], params: { ...(P[1] || {}) } } : null;
+            };
+            if (!id) return ok(base());
+            const S = id.replace(/["\\]/g, '\\$&');
+            const ym = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? { m: parseInt(p[1], 10), y: parseInt(p[0], 10) } : null; };
+            if (EDIT_DATE_KEY.test(id)) {
+                if (sec === 'cmdDaily') return ok({ page: 'report_commander', after: () => { if (typeof openCmdDayRecord === 'function' && cmdReportState.sec3StartDate !== id) openCmdDayRecord(id); } });
+                if (sec === 'dailyRoll') return ok({ page: 'roster_daily', params: { date: id } });
+                return ok(base());
+            }
+            const items = editItemsMemo(sec), x = items && items[id];
+            if (!x || x.deleted) return ok(base());
+            const T = base() || {};
+            switch (sec) {
+                case 'personnel': T.hl = `[id="person-row-${S}"]`; break;
+                case 'missions': T.params = { highlightId: `mission-card-${id}` }; T.hl = `[id="mission-card-${S}"]`; break;
+                case 'missionBills': if (x.missionId) { T.params = { highlightId: `mission-card-${x.missionId}` }; T.hl = `[id="mission-card-${String(x.missionId).replace(/["\\]/g, '\\$&')}"]`; } break;
+                case 'vehicles': case 'vehicleProfiles': T.hl = `[id="vehicle-card-${S}"]`; break;
+                case 'vehicleRepairs': if (x.vehicleId) T.hl = `[id="vehicle-card-${String(x.vehicleId).replace(/["\\]/g, '\\$&')}"]`; break;
+                case 'vehicleChecks': T.after = () => { if (typeof openVcDetail === 'function') openVcDetail(id); }; T.noFlash = true; break;
+                case 'dutyHanuman': { const d = ym(x.startDate); if (d) T.params = { month: d.m - 1, year: d.y }; T.hl = `[id="dh-row-${S}"]`; break; }
+                case 'dutyW5': case 'dutyBusy': { const d = ym(sec === 'dutyW5' ? x.date : x.startDate); T.params = { fMonth: d ? String(d.m) : 'all', fYear: d ? String(d.y) : 'all' }; T.hl = `[id="${sec === 'dutyW5' ? 'w5' : 'busy'}-row-${S}"]`; break; }
+                case 'leaves': if (x.startDate) T.params = { date: x.startDate }; break;
+                case 'routine': T.hl = `[id^="rpj-it-${S}-"]`; break;
+                case 'borrowLists': if (!staff) { T.page = 'borrow_list'; T.params = { id }; } break;
+                case 'borrows': if (!staff && x.listId) { T.page = 'borrow_list'; T.params = { id: x.listId, highlightId: 'bw-row-' + id }; T.hl = `[id="bw-row-${S}"]`; } break;
+                case 'borrowLog': if (!staff) T.params = { devOf: 'l:' + id }; break;
+                case 'vehicleLoans': if (!staff && x.vehicleId && (db.vehicles || []).some(v => v && v.id === x.vehicleId)) { T.page = 'vehicles'; T.params = {}; T.hl = `[id="vehicle-card-${String(x.vehicleId).replace(/["\\]/g, '\\$&')}"]`; } break;
+                case 'loanIssues': { const dv = String(x.dev || ''); if (!staff && dv.startsWith('v:')) { T.page = 'vehicles'; T.params = {}; T.hl = `[id="vehicle-card-${dv.slice(2).replace(/["\\]/g, '\\$&')}"]`; } break; }
+                case 'armTypes': T.pre = () => { if (typeof armUi !== 'undefined') { armUi.closed = (armUi.closed || []).filter(t => t !== id); armUi.q = ''; armUiSave(); } }; T.hl = `[id="arm-sec-${S}"]`; break;
+                case 'armItems':
+                    if (x.useSerial && typeof armSer === 'function' && armSer(x).length) { T.page = 'arm_item'; T.params = { id }; }
+                    else { T.pre = () => { if (typeof armUi !== 'undefined') { armUi.closed = (armUi.closed || []).filter(t => t !== x.typeId); armUi.q = ''; armUiSave(); } }; T.hl = `[id="arm-row-${S}"]`; }
+                    break;
+                case 'supplyLog': T.hl = `[id="sl-${S}"]`; break;
+            }
+            return ok(T.page || T.fn ? T : null);
+        }
+        function editStampGo(key) {
+            const T = editTarget(key); if (!T) return;
+            editStampOpen = false;
+            const t = (() => { const L = editParseLog(db.editLog), i = String(key).indexOf(':'); return i < 0 ? (L.s[key] || {}).t : L.r[key]; })();
+            try { if (T.pre) T.pre(); } catch (e) {}
+            if (T.fn) { editStampSync(); try { T.fn(); } catch (e) {} return; }
+            navigate(T.page, T.params || {});
+            if (T.after) setTimeout(() => { try { T.after(); } catch (e) {} }, 80);
+            if (!T.noFlash) editFlash(T.hl, t ? editFmt(t) : '');
+        }
+        // ไฮไลต์ตำแหน่งที่แก้ไข: รอหน้าวาดเสร็จ (สูงสุด ~1.8 วิ) → เลื่อนไปกึ่งกลาง + กรอบทองกะพริบ + ป้าย "✏️ แก้ไขล่าสุด" ลอยเหนือรายการ
+        // ไม่พบรายการ (ถูกตัวกรองซ่อน / ส่วนทั้งส่วน) = ไฮไลต์กล่องแรกของหน้า
+        function editFlash(sel, when) {
+            let n = 0;
+            const find = () => { if (!sel) return null; try { const el = document.querySelector('#appContent ' + sel) || document.querySelector(sel); return el && el.getClientRects().length ? el : null; } catch (e) { return null; } };
+            // ส่วนทั้งส่วน: กล่องแรกของหน้าที่ไม่อยู่ใต้หัวแอป / แถบนำทางที่ค้างด้านบน
+            const fallback = () => {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                const bar = ['header', '#breadcrumbBar'].map(q => document.querySelector(q)).filter(Boolean).reduce((m, e) => { const r = e.getBoundingClientRect(); return r.height && r.top < 40 ? Math.max(m, r.bottom) : m; }, 0);
+                return Array.from(document.querySelectorAll('#appContent > *, #appContent > * > *')).find(e => { const r = e.getBoundingClientRect(); return r.height > 60 && r.height < window.innerHeight * 0.9 && r.top >= bar - 2; }) || null;
+            };
+            const tick = () => {
+                let el = find();
+                if (!el && sel && ++n < 16) { setTimeout(tick, 110); return; }
+                const exact = !!el;
+                if (!el) el = fallback();
+                if (!el) return;
+                if (exact) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.remove('search-target-highlight', 'es-hl'); void el.offsetWidth;
+                el.classList.add('search-target-highlight', 'es-hl');
+                setTimeout(() => el.classList.remove('search-target-highlight', 'es-hl'), 4600);
+                editFlashTag(el, when, exact);
+            };
+            setTimeout(tick, 150);
+        }
+        function editFlashTag(el, when, exact) {
+            document.querySelectorAll('.es-hl-tag').forEach(t => t.remove());
+            const tag = document.createElement('div');
+            tag.className = 'es-hl-tag';
+            tag.setAttribute('aria-hidden', 'true');
+            tag.innerHTML = `<span class="es-hl-emo">✏️</span><b>${exact ? 'แก้ไขล่าสุด' : 'ส่วนที่แก้ไขล่าสุด'}</b>${when ? `<small>${escHtml(when)}</small>` : ''}<span class="es-hl-emo2">✨</span>`;
+            document.body.appendChild(tag);
+            const place = () => {
+                if (!el.isConnected) { tag.remove(); return; }
+                const r = el.getBoundingClientRect(), w = tag.offsetWidth, h = tag.offsetHeight;
+                let top = r.top - h - 8; if (top < 6) top = Math.min(r.bottom + 8, window.innerHeight - h - 6);
+                const left = Math.max(6, Math.min(r.left + 10, window.innerWidth - w - 6));
+                tag.style.top = top + 'px'; tag.style.left = left + 'px';
+            };
+            place();
+            const onMove = () => place();
+            window.addEventListener('scroll', onMove, { passive: true, capture: true });
+            window.addEventListener('resize', onMove, { passive: true });
+            const iv = setInterval(place, 120); // ระหว่างเลื่อนแบบ smooth
+            setTimeout(() => clearInterval(iv), 900);
+            setTimeout(() => { tag.classList.add('out'); }, 3600);
+            setTimeout(() => { tag.remove(); window.removeEventListener('scroll', onMove, { capture: true }); window.removeEventListener('resize', onMove); }, 4100);
+        }
 
         function syncPersonnelToOrgChart() {
             ensureOrgHierarchy();
@@ -18004,7 +18155,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.67.1';
+        const APP_VERSION = '2.68.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
