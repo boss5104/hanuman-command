@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.68.0: หมายเหตุแก้ไขล่าสุดท้ายหน้า — แสดงเฉพาะเวลาและผู้แก้ไข แตะเพื่อดูรายการที่แก้ไขล่าสุด (10 รายการ เลื่อนดูที่เหลือ) และแตะรายการเพื่อไปที่ส่วนนั้นพร้อมไฮไลต์">
-    <meta name="app-version" content="2.68.0">
+    <meta name="app-update-note" content="อัปเดต v2.69.0: คลังอาวุธ — สรุปผู้เบิก (ใครเบิกอะไร) เลือกหลายคน 4 รูปแบบ (ละเอียด / ใบเดียว / ใบละคน / ย่อ) • เช็คลิสต์ตรวจอาวุธประจำตัว บันทึกผลตรวจ ครบ / ไม่ครบ / ชำรุด เห็นตรงกันทุกเครื่อง • ดูตัวอย่างก่อนส่งออก ภาพ / PDF / พิมพ์ / Word / Excel / CSV / ข้อความ">
+    <meta name="app-version" content="2.69.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4160,6 +4160,175 @@
         @media (prefers-reduced-motion: reduce) { .es-hl-tag, .es-hl-tag .es-hl-emo, .es-hl-tag .es-hl-emo2 { animation: none; } }
         @media print { .es-hl-tag { display: none !important; } }
     </style>
+    <style id="v69Styles">
+        /* v2.69.0: คลังอาวุธ — สรุปผู้เบิก / เช็คลิสต์ตรวจอาวุธประจำตัว • ปุ่มกระชับ เป็นทางการ */
+        .axm { display: grid; gap: 10px; }
+        .axm-sec { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px 12px; background: #fff; min-width: 0; }
+        .axm-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 8px; font: 700 13px/1.3 'Prompt', sans-serif; color: #0a1128; }
+        .axm-h .n { flex: none; width: 20px; height: 20px; border-radius: 6px; background: #0a1128; color: #f3d98b; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+        .axm-h .r { margin-left: auto; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font: 500 12px 'Prompt', sans-serif; color: #64748b; }
+        .axm-h .r b { color: #0a1128; }
+        .ax-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; overflow: hidden; background: #fff; vertical-align: middle; }
+        .ax-seg > button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; font: 600 12.5px/1.2 'Prompt', sans-serif; color: #334155; background: transparent; border: 0; border-right: 1px solid #e2e8f0; white-space: nowrap; }
+        .ax-seg > button:last-child { border-right: 0; }
+        .ax-seg > button i { font-size: 12px; color: #a3803b; }
+        .ax-seg > button:hover { background: #f8fafc; }
+        .ax-seg > button.on { background: #0a1128; color: #f3d98b; } .ax-seg > button.on i { color: #f3d98b; }
+        .ax-seg.sm > button { padding: 4px 9px; font-size: 11.5px; }
+        .ax-row2 { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ax-cap { margin-top: 6px; font-size: 12px; color: #64748b; line-height: 1.45; }
+        .ax-opts { display: flex; flex-wrap: wrap; gap: 5px; }
+        .ax-opt { position: relative; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 7px; border: 1px solid #d5dbe3; background: #fff; font: 600 12px/1.25 'Prompt', sans-serif; color: #475569; cursor: pointer; user-select: none; }
+        .ax-opt input { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+        .ax-opt i { font-size: 12px; color: #94a3b8; }
+        .ax-opt.on { border-color: #0a1128; color: #0a1128; background: #f6f1e4; } .ax-opt.on i { color: #0a1128; }
+        .ax-opt:focus-within { outline: 2px solid #c5a059; outline-offset: 1px; }
+        .ax-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+        .ax-search { position: relative; flex: 1 1 200px; min-width: 0; }
+        .ax-search i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #94a3b8; }
+        .ax-search input { width: 100%; padding: 6px 10px 6px 30px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff; color: #0a1128; }
+        .ax-mini { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0a1128; font: 600 12px/1.2 'Prompt', sans-serif; white-space: nowrap; }
+        .ax-mini:hover { border-color: #0a1128; } .ax-mini i { font-size: 11.5px; color: #a3803b; }
+        .ax-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; }
+        .ax-teams-l { font: 600 11.5px 'Prompt', sans-serif; color: #64748b; margin-right: 2px; }
+        .ax-teams button { padding: 3px 9px; border-radius: 999px; border: 1px solid #d5dbe3; background: #fff; font: 600 11.5px 'Prompt', sans-serif; color: #475569; }
+        .ax-teams button b { margin-left: 5px; color: #a3803b; }
+        .ax-teams button.on { background: #0a1128; border-color: #0a1128; color: #f3d98b; } .ax-teams button.on b { color: #fff; }
+        .ax-people { max-height: 228px; overflow: auto; border: 1px solid #e2e8f0; border-radius: 9px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .ax-pr { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; margin: 0; }
+        .ax-pr:last-child { border-bottom: 0; }
+        .ax-pr input { width: 15px; height: 15px; accent-color: #0a1128; margin: 0; }
+        .ax-pr b { display: block; font: 600 13px/1.3 'Prompt', sans-serif; color: #0a1128; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ax-pr small { display: block; font-size: 11.5px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ax-pr.on { background: #fbf7ec; }
+        .ax-cnt { font: 700 11px/1 'Prompt', sans-serif; padding: 4px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; white-space: nowrap; font-style: normal; }
+        .ax-empty { padding: 14px; text-align: center; color: #64748b; font-size: 12.5px; }
+        .ax-sel { display: inline-flex; align-items: center; gap: 5px; } .ax-sel i { color: #a3803b; }
+        .ax-sel select { padding: 3px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font: 600 12px 'Prompt', sans-serif; background-color: #fff; color: #0a1128; }
+        .ax-fmtbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; }
+        .ax-tip { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; font-size: 12px; color: #475569; line-height: 1.45; } .ax-tip i { color: #a3803b; margin-top: 2px; }
+        .ax-prev { padding: 8px; border-radius: 10px; background: #e5e7eb; border: 1px solid #d1d5db; max-height: min(64vh, 680px); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .ax-prev > div { position: relative; overflow: hidden; }
+        .ax-gap { height: 14px; background: #e5e7eb; }
+        .ax-ttab { background: #fff; max-height: min(55vh, 520px); overflow: auto; border: 1px solid #d1d5db; border-radius: 10px; overscroll-behavior: contain; }
+        .ax-ttab .ax-tcap { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; } .ax-ttab .ax-tcap b { display: block; font: 700 13px 'Prompt', sans-serif; color: #0a1128; } .ax-ttab .ax-tcap small { font-size: 11.5px; color: #64748b; }
+        .ax-ttab table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+        .ax-ttab td, .ax-ttab th { border: 1px solid #e2e8f0; padding: 3px 7px; white-space: nowrap; color: #0a1128; }
+        .ax-ttab th { background: #f1f5f9; font: 600 11.5px 'Prompt', sans-serif; }
+        .ax-ttab tr.t td { font-weight: 700; background: #fbf5e6; } .ax-ttab tr.s td { color: #64748b; text-align: center; }
+        .ax-ta { width: 100%; font-size: 13px; line-height: 1.6; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0a1128; }
+        .ax-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .ax-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 13px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; color: #0a1128; font: 600 12.5px/1.2 'Prompt', sans-serif; }
+        .ax-b:hover { border-color: #0a1128; } .ax-b.pri { background: #0a1128; border-color: #0a1128; color: #f3d98b; } .ax-b.line { background: #06c755; border-color: #06c755; color: #fff; } .ax-b:disabled { opacity: .6; }
+        .ax-inp { width: 100%; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff; color: #0a1128; }
+        .ax-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ax-grid2 label { margin: 0; } .ax-grid2 label > span { display: block; font: 600 11.5px 'Prompt', sans-serif; color: #64748b; margin-bottom: 3px; }
+        @media (max-width: 560px) {
+            .ax-grid2 { grid-template-columns: 1fr; } .axm-sec { padding: 9px 10px 10px; }
+            .axm-h .r { margin-left: 0; width: 100%; } .ax-acts .ax-b { flex: 1 1 140px; }
+            .ax-seg > button { padding: 6px 9px; } .ax-fmtbar .ax-seg:first-child > button { flex: 1 1 auto; justify-content: center; }
+            .ax-fmtbar .ax-seg:first-child { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+            .ax-fmtbar .ax-seg:first-child > button { border-bottom: 1px solid #e2e8f0; }
+            .ax-people { max-height: 200px; }
+        }
+        /* เมนูรายงาน / แถบบนหน้าคลังอาวุธ */
+        .ax-rmenu { display: grid; gap: 6px; margin-top: 10px; }
+        .ax-rmenu button { display: grid; grid-template-columns: 30px minmax(0, 1fr) 12px; align-items: center; gap: 10px; text-align: left; padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0a1128; }
+        .ax-rmenu button:hover { border-color: #c5a059; background: #fffbf0; }
+        .ax-rmenu button > i:first-child { width: 30px; height: 30px; border-radius: 8px; background: #0a1128; color: #f3d98b; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+        .ax-rmenu b { display: block; font: 700 13px/1.3 'Prompt', sans-serif; } .ax-rmenu small { display: block; font-size: 11.5px; color: #64748b; line-height: 1.4; } .ax-rmenu .cv { font-size: 11px; color: #94a3b8; }
+        .ax-rstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; padding: 7px 10px; border: 1px solid #e7dcc0; border-left: 3px solid #c5a059; border-radius: 10px; background: #fffdf7; font: 600 12.5px 'Prompt', sans-serif; color: #0a1128; }
+        .ax-rstrip .t { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; } .ax-rstrip .t i { color: #a3803b; } .ax-rstrip .t b { color: #b45309; }
+        @media (max-width: 560px) { .ax-rstrip .t { width: 100%; } .ax-rstrip .ax-mini { flex: 1 1 auto; justify-content: center; } }
+
+        /* เช็คลิสต์ตรวจอาวุธประจำตัว */
+        .akc-kpi { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+        .akc-kpi > span { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 6px 10px; min-width: 0; }
+        .akc-kpi small { display: block; font: 600 11px 'Prompt', sans-serif; color: #cbd5e1; }
+        .akc-kpi b { display: block; font: 700 18px/1.25 'Prompt', sans-serif; color: #fff; } .akc-kpi b.d { font-size: 14px; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .akc-kpi .ok b { color: #86efac; } .akc-kpi .miss b { color: #fca5a5; } .akc-kpi .bad b { color: #fcd34d; }
+        .akc-prog { display: flex; align-items: center; gap: 10px; margin-top: 8px; } .akc-prog > span { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+        .akc-prog > span i { display: block; height: 100%; background: linear-gradient(90deg, #c5a059, #e6c25b); border-radius: 999px; } .akc-prog em { font: 500 11.5px 'Prompt', sans-serif; color: #cbd5e1; font-style: normal; white-space: nowrap; }
+        .akc-date { display: inline-flex; align-items: center; gap: 6px; } .akc-date > span { font: 600 12px 'Prompt', sans-serif; color: #64748b; white-space: nowrap; }
+        .akc-date .tdp-btn { padding-top: 6px; padding-bottom: 6px; }
+        .akc-teams button span { white-space: nowrap; }
+        .akc-types { align-items: center; } .akc-tl { font: 600 12px 'Prompt', sans-serif; color: #64748b; margin-right: 2px; }
+        .akc-list { display: grid; gap: 8px; }
+        .akc-hr, .akc-r { display: grid; grid-template-columns: var(--akc-cols); align-items: center; gap: 0 10px; }
+        .akc-hr { padding: 2px 13px; font: 600 11.5px 'Prompt', sans-serif; color: #64748b; }
+        .akc-hr .c-act { text-align: center; }
+        .akc-p { border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; overflow: hidden; }
+        .akc-p.ps-ok { border-color: #bbf7d0; } .akc-p.ps-miss { border-color: #fecaca; } .akc-p.ps-bad { border-color: #fde68a; }
+        .akc-ph { display: flex; align-items: center; gap: 10px; padding: 7px 12px; background: #f8f6ef; border-bottom: 1px solid #ece4cf; }
+        .akc-ph .no { width: 26px; height: 26px; border-radius: 7px; background: #0a1128; color: #f3d98b; font: 700 12px 'Prompt', sans-serif; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+        .akc-ph .nm { min-width: 0; flex: 1; } .akc-ph .nm b { display: block; font: 700 14px/1.3 'Prompt', sans-serif; color: #0a1128; } .akc-ph .nm small { display: block; font-size: 12px; color: #64748b; }
+        .akc-pst { display: inline-flex; align-items: center; gap: 5px; font: 600 11.5px 'Prompt', sans-serif; padding: 3px 9px; border-radius: 999px; background: #e2e8f0; color: #334155; white-space: nowrap; }
+        .akc-pst.ok { background: #dcfce7; color: #166534; } .akc-pst.miss { background: #fee2e2; color: #991b1b; } .akc-pst.bad { background: #fef3c7; color: #92400e; } .akc-pst.part { background: #e0e7ff; color: #3730a3; }
+        .akc-allok { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 8px; border: 1px solid #86efac; background: #fff; color: #166534; font: 600 12px 'Prompt', sans-serif; white-space: nowrap; }
+        .akc-allok:hover { background: #f0fdf4; }
+        .akc-r { padding: 6px 13px; border-top: 1px solid #f1f5f9; font-size: 13px; color: #0a1128; }
+        .akc-ph + .akc-r { border-top: 0; }
+        .akc-r .c-no { font: 600 12px 'Prompt', sans-serif; color: #94a3b8; text-align: center; }
+        .akc-r .c-dev { min-width: 0; } .akc-r .c-dev b { display: block; font: 600 13px/1.35 'Prompt', sans-serif; } .akc-r .c-dev small { display: block; color: #64748b; font-size: 11.5px; } .akc-r .c-dev small.w { color: #b45309; }
+        .akc-r .c-i { min-width: 0; overflow-wrap: anywhere; } .akc-r .c-sn { font-weight: 600; } .akc-r .c-qn { white-space: nowrap; } .akc-r .c-s { font-size: 12px; color: #475569; } .akc-r i.z { color: #cbd5e1; font-style: normal; }
+        .akc-r .c-act { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+        .akc-r.st-ok { background: #f6fdf8; } .akc-r.st-miss { background: #fff6f6; } .akc-r.st-bad { background: #fffbeb; }
+        .akc-ntxt { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: #92400e; padding: 2px 0 0 46px; } .akc-ntxt i { margin-top: 3px; font-size: 11px; }
+        .akc-st { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: #fff; flex: none; }
+        .akc-st button { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; font: 600 12px/1.2 'Prompt', sans-serif; color: #475569; background: #fff; border: 0; border-right: 1px solid #e2e8f0; white-space: nowrap; }
+        .akc-st button:last-child { border-right: 0; } .akc-st button i { font-size: 11px; opacity: .75; }
+        .akc-st button.ok:hover { background: #f0fdf4; } .akc-st button.miss:hover { background: #fef2f2; } .akc-st button.bad:hover { background: #fffbeb; }
+        .akc-st button.ok.on { background: #16a34a; color: #fff; } .akc-st button.miss.on { background: #dc2626; color: #fff; } .akc-st button.bad.on { background: #d97706; color: #fff; } .akc-st button.on i { opacity: 1; }
+        .akc-st.sm button { padding: 3px 8px; font-size: 11.5px; }
+        .akc-nb { width: 30px; height: 28px; flex: none; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #94a3b8; font-size: 12px; }
+        .akc-nb.has { color: #a3803b; border-color: #c5a059; background: #fffbf0; } .akc-nb:hover { border-color: #0a1128; color: #0a1128; }
+        .akc-pick { display: grid; gap: 6px; margin-top: 10px; max-height: 50vh; overflow: auto; }
+        .akc-pk { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid #e2e8f0; border-radius: 9px; }
+        .akc-pk b { display: block; font: 600 13px 'Prompt', sans-serif; color: #0a1128; } .akc-pk small { font-size: 11.5px; color: #64748b; }
+        .akc-cols-pop { margin-top: 10px; }
+        .akc-mxw { overflow: auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; max-height: 74vh; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        .akc-mx { border-collapse: separate; border-spacing: 0; font-size: 12.5px; min-width: 100%; }
+        .akc-mx th { position: sticky; top: 0; z-index: 2; background: #0a1128; color: #f3d98b; font: 600 11.5px/18px 'Prompt', sans-serif; padding: 5px 8px; border-right: 1px solid #1e2b4a; border-bottom: 1px solid #1e2b4a; white-space: nowrap; text-align: center; }
+        .akc-mx thead tr:nth-child(2) th { top: 29px; background: #1c2a4a; }
+        .akc-mx th.it { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+        .akc-mx td { border-right: 1px solid #eef2f7; border-bottom: 1px solid #eef2f7; padding: 5px 8px; vertical-align: middle; background: #fff; color: #0a1128; }
+        .akc-mx .sk1 { position: sticky; left: 0; z-index: 1; width: 36px; min-width: 36px; } .akc-mx .sk2 { position: sticky; left: 36px; z-index: 1; min-width: 170px; box-shadow: 2px 0 0 #e2e8f0; }
+        .akc-mx th.sk1, .akc-mx th.sk2 { z-index: 3; }
+        .akc-mx td.c { text-align: center; color: #94a3b8; font-weight: 600; } .akc-mx td.sk2 b { display: block; font: 600 13px 'Prompt', sans-serif; white-space: nowrap; } .akc-mx td.sk2 small { display: block; font-size: 11px; color: #64748b; white-space: nowrap; }
+        .akc-mx td.cell { text-align: center; font-weight: 600; white-space: nowrap; } .akc-mx td.cell.z { color: #cbd5e1; font-weight: 400; }
+        .akc-mx td.mx-act { text-align: center; white-space: nowrap; }
+        .akc-mx tr.ps-ok td { background: #f6fdf8; } .akc-mx tr.ps-miss td { background: #fff6f6; } .akc-mx tr.ps-bad td { background: #fffbeb; }
+        .mx-v { display: flex; align-items: center; justify-content: center; gap: 5px; line-height: 1.5; }
+        .mx-v i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #fff; border: 1.5px solid #cbd5e1; flex: none; }
+        .mx-v.st-ok i { background: #16a34a; border-color: #16a34a; } .mx-v.st-miss i { background: #dc2626; border-color: #dc2626; } .mx-v.st-bad i { background: #d97706; border-color: #d97706; }
+        .akc-mx-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; font-size: 12px; color: #64748b; } .akc-mx-note .mx-v { display: inline-flex; }
+        @media (max-width: 760px) {
+            .akc-hr { display: none; }
+            .akc-r { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; padding: 8px 10px; }
+            .akc-r .c-no { display: none; }
+            .akc-r .c-dev { flex: 1 1 100%; }
+            .akc-r .c-i { font-size: 12px; color: #334155; } .akc-r .c-i::before { content: attr(data-l) ' '; color: #94a3b8; font-weight: 500; }
+            .akc-r .c-act { flex: 1 1 100%; justify-content: stretch; margin-top: 4px; } .akc-r .akc-st { flex: 1; } .akc-r .akc-st button { flex: 1; justify-content: center; padding: 7px 4px; }
+            .akc-r .akc-nb { height: 33px; width: 38px; }
+            .akc-ntxt { padding-left: 0; }
+            .akc-ph { flex-wrap: wrap; padding: 8px 10px; } .akc-ph .nm { flex: 1 1 calc(100% - 40px); }
+            .akc-ph .akc-pst { margin-left: 36px; } .akc-ph .akc-allok { margin-left: auto; }
+            .akc-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); } .akc-kpi > span { padding: 5px 8px; } .akc-kpi b { font-size: 16px; }
+            .akc-prog em { white-space: normal; }
+            .akc-date { width: 100%; } .akc-date .tdp-btn { flex: 1; }
+        }
+        body.theme-dark .axm-sec, body.theme-dark .ax-seg, body.theme-dark .ax-opt, body.theme-dark .ax-mini, body.theme-dark .ax-teams button, body.theme-dark .ax-b:not(.pri):not(.line), body.theme-dark .ax-search input, body.theme-dark .ax-inp, body.theme-dark .ax-ta, body.theme-dark .ax-sel select, body.theme-dark .ax-rmenu button, body.theme-dark .akc-p, body.theme-dark .akc-st, body.theme-dark .akc-st button, body.theme-dark .akc-nb, body.theme-dark .akc-allok, body.theme-dark .akc-pk, body.theme-dark .akc-mxw { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .axm-h, body.theme-dark .ax-pr b, body.theme-dark .ax-rmenu b, body.theme-dark .akc-ph .nm b, body.theme-dark .akc-r, body.theme-dark .akc-pk b, body.theme-dark .akc-mx td, body.theme-dark .axm-h .r b { color: #e2e8f0; }
+        body.theme-dark .ax-seg > button { color: #cbd5e1; border-color: #334155; } body.theme-dark .ax-seg > button:hover { background: #1e293b; }
+        body.theme-dark .ax-seg > button.on, body.theme-dark .ax-teams button.on { background: #c5a059; color: #0a1128; } body.theme-dark .ax-seg > button.on i { color: #0a1128; }
+        body.theme-dark .ax-opt.on { background: rgba(197,160,89,.16); border-color: #c5a059; color: #f3d98b; } body.theme-dark .ax-opt.on i { color: #f3d98b; }
+        body.theme-dark .ax-people { border-color: #334155; } body.theme-dark .ax-pr { border-color: #1e293b; } body.theme-dark .ax-pr.on { background: rgba(197,160,89,.1); }
+        body.theme-dark .ax-rstrip { background: rgba(197,160,89,.08); border-color: #5b4a24; color: #e2e8f0; }
+        body.theme-dark .akc-ph { background: #172033; border-color: #334155; } body.theme-dark .akc-r { border-color: #1e293b; }
+        body.theme-dark .akc-r.st-ok, body.theme-dark .akc-mx tr.ps-ok td { background: rgba(22,163,74,.1); } body.theme-dark .akc-r.st-miss, body.theme-dark .akc-mx tr.ps-miss td { background: rgba(220,38,38,.1); } body.theme-dark .akc-r.st-bad, body.theme-dark .akc-mx tr.ps-bad td { background: rgba(217,119,6,.1); }
+        body.theme-dark .akc-st button.ok.on { background: #16a34a; color: #fff; } body.theme-dark .akc-st button.miss.on { background: #dc2626; color: #fff; } body.theme-dark .akc-st button.bad.on { background: #d97706; color: #fff; }
+        body.theme-dark .akc-mx td { background: #0f172a; border-color: #1e293b; }
+        @media print { .ax-rstrip { display: none !important; } }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -4953,7 +5122,7 @@
             // v2.40.0: เบอร์โทรที่เลข 0 ข้างหน้าหาย (Sheet แปลงเป็นตัวเลข) => เติมคืน
             db.personnel.forEach(p => { if (p && typeof p === 'object' && p.phone !== undefined && p.phone !== null) p.phone = fixPhoneVal(p.phone); });
             // v2.44.0: รายการเบิก-ยืม (หมวด / อุปกรณ์)
-            ['borrowLists', 'borrows', 'borrowLog', 'vehicleLoans', 'loanIssues', 'armTypes', 'armItems', 'supplyLog'].forEach(k => { // v2.55.0: คลังอาวุธ / ประวัติการดำเนินการ (ส่วนพัสดุ) • v2.50.0: vehicleLoans / loanIssues • v2.48.0: borrowLog = ประวัติการเบิก-ยืม (ครั้งที่คืนแล้ว)
+            ['borrowLists', 'borrows', 'borrowLog', 'vehicleLoans', 'loanIssues', 'armTypes', 'armItems', 'supplyLog', 'armChecks'].forEach(k => { // v2.69.0: armChecks = ผลตรวจอาวุธประจำตัว • v2.55.0: คลังอาวุธ / ประวัติการดำเนินการ (ส่วนพัสดุ) • v2.50.0: vehicleLoans / loanIssues • v2.48.0: borrowLog = ประวัติการเบิก-ยืม (ครั้งที่คืนแล้ว)
                 db[k] = parse(db[k], []); if (!Array.isArray(db[k])) db[k] = [];
                 db[k] = db[k].filter(x => x && typeof x === 'object' && x.id);
             });
@@ -5411,7 +5580,7 @@
             presets: 'ตัวเลือกที่ตั้งไว้', appConfig: 'ตั้งค่าระบบ',
             borrowLists: 'รายการเบิก-ยืม', borrows: 'อุปกรณ์เบิก-ยืม', borrowLog: 'ประวัติการเบิก-ยืม',
             vehicleLoans: 'การเบิก-คืนรถ', loanIssues: 'แจ้งปัญหาอุปกรณ์',
-            armTypes: 'ประเภทคลังอาวุธ', armItems: 'คลังอาวุธ', supplyLog: 'ประวัติการดำเนินการ (ส่วนพัสดุ)'
+            armTypes: 'ประเภทคลังอาวุธ', armItems: 'คลังอาวุธ', supplyLog: 'ประวัติการดำเนินการ (ส่วนพัสดุ)', armChecks: 'ผลตรวจอาวุธประจำตัว'
         };
         // ส่วนข้อมูลที่เกี่ยวกับแต่ละหน้า (หน้าที่ไม่อยู่ในรายการ = ทุกส่วน)
         const EDIT_PAGE_SECS = {
@@ -5426,7 +5595,7 @@
             routine: ['routine', 'routineCfg'],
             borrow: ['borrowLists', 'borrows', 'borrowLog', 'vehicleLoans', 'loanIssues', 'armItems', 'armTypes'], borrow_list: ['borrows', 'borrowLists', 'borrowLog'], borrow_hist: ['borrowLog', 'borrows', 'borrowLists'],
             loan_menu: ['vehicleLoans', 'borrows', 'borrowLog', 'loanIssues'], loan_form: ['vehicleLoans', 'borrows', 'borrowLog', 'loanIssues'], loan_admin: ['vehicleLoans', 'borrows', 'borrowLog', 'loanIssues'],
-            supply: ['borrows', 'borrowLists', 'vehicleLoans', 'armItems', 'armTypes', 'supplyLog'], armory: ['armItems', 'armTypes'], arm_item: ['armItems', 'armTypes', 'supplyLog'], sup_log: ['supplyLog'], arm_import: ['armItems', 'armTypes'] // v2.55.0: ส่วนพัสดุ • v2.59.0: นำเข้าคลังอาวุธ
+            supply: ['borrows', 'borrowLists', 'vehicleLoans', 'armItems', 'armTypes', 'supplyLog'], armory: ['armItems', 'armTypes'], arm_item: ['armItems', 'armTypes', 'supplyLog'], sup_log: ['supplyLog'], arm_import: ['armItems', 'armTypes'], arm_check: ['armChecks', 'armItems', 'armTypes', 'personnel', 'borrows', 'vehicleLoans', 'supplyLog'] // v2.69.0: เช็คลิสต์ • v2.55.0: ส่วนพัสดุ • v2.59.0: นำเข้าคลังอาวุธ
         };
         function editFmt(t) {
             const d = new Date(+t); if (!(+t) || isNaN(d)) return '-';
@@ -5550,7 +5719,7 @@
             dutyHanuman: ['duty_hanuman'], dutyW5: ['duty_w5'], dutyBusy: ['duty_w5'], leaves: ['roster_status'], dailyRoll: ['roster_daily'],
             cmdDaily: ['report_commander'], tmRoster: ['report_tm'], orgHierarchy: ['personnel_chart'], routine: ['routine'], routineCfg: ['routine'],
             borrowLists: ['borrow'], borrows: ['borrow'], borrowLog: ['borrow_hist'], vehicleLoans: ['borrow'], loanIssues: ['borrow'],
-            armTypes: ['armory'], armItems: ['armory'], supplyLog: ['sup_log']
+            armTypes: ['armory'], armItems: ['armory'], supplyLog: ['sup_log'], armChecks: ['arm_check']
         };
         function editTarget(key) {
             key = String(key || '');
@@ -5595,6 +5764,7 @@
                     else { T.pre = () => { if (typeof armUi !== 'undefined') { armUi.closed = (armUi.closed || []).filter(t => t !== x.typeId); armUi.q = ''; armUiSave(); } }; T.hl = `[id="arm-row-${S}"]`; }
                     break;
                 case 'supplyLog': T.hl = `[id="sl-${S}"]`; break;
+                case 'armChecks': if (x.date) T.pre = () => { if (typeof akcDate !== 'undefined') akcDate = x.date; }; break; // v2.69.0
             }
             return ok(T.page || T.fn ? T : null);
         }
@@ -5777,7 +5947,7 @@
                     });
                 });
             }
-            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll', 'routine', 'routineCfg', 'vehicleRepairs', 'vehicleProfiles', 'tmRoster', 'borrowLists', 'borrows', 'borrowLog', 'vehicleLoans', 'loanIssues', 'armTypes', 'armItems', 'supplyLog'].forEach(k => {
+            ['dutyBusy', 'presets', 'missionBills', 'orgHierarchy', 'cmdDaily', 'appConfig', 'vehicleChecks', 'leaves', 'dailyRoll', 'routine', 'routineCfg', 'vehicleRepairs', 'vehicleProfiles', 'tmRoster', 'borrowLists', 'borrows', 'borrowLog', 'vehicleLoans', 'loanIssues', 'armTypes', 'armItems', 'supplyLog', 'armChecks'].forEach(k => {
                 const rv = remoteData[k];
                 if (rv === undefined || rv === null || rv === '') remoteData[k] = db[k];
             });
@@ -5821,7 +5991,7 @@
             const lniMerge = mergeLeaves(db.loanIssues, remoteData.loanIssues);
             remoteData.loanIssues = lniMerge.list;
             // v2.55.0: คลังอาวุธ / ประวัติการดำเนินการ (ส่วนพัสดุ) — รวมทีละรายการ (ลบแล้วไม่ฟื้น)
-            const supMerges = ['armTypes', 'armItems', 'supplyLog'].map(k => { const m = mergeLeaves(db[k], remoteData[k]); remoteData[k] = m.list; return m; });
+            const supMerges = ['armTypes', 'armItems', 'supplyLog', 'armChecks'].map(k => { const m = mergeLeaves(db[k], remoteData[k]); remoteData[k] = m.list; return m; });
             // v2.38.0: เวลาแก้ไขข้อมูล — รวมทีละส่วน / ทีละรายการ ใช้เวลาใหม่สุด (Sheet ไม่มีข้อมูลนี้ = ใช้ของในเครื่อง)
             // v2.40.0: รายการที่แก้ไขในเครื่องแต่ Sheet ยังส่งฉบับเก่ามา => คงฉบับในเครื่องแล้วส่งขึ้นใหม่
             let pendMerge = { localWins: false, stuck: [] };
@@ -6410,6 +6580,7 @@
                 case 'armory': renderArmory(app); break; // v2.55.0: คลังอาวุธ
                 case 'arm_item': renderArmItem(app, params); break; // v2.57.0: เลขประจำอุปกรณ์ของรายการ
                 case 'arm_import': renderArmImport(app); break; // v2.59.0: นำเข้าข้อมูลคลังอาวุธ
+                case 'arm_check': renderArmCheck(app); break; // v2.69.0: เช็คลิสต์ตรวจอาวุธประจำตัว
                 case 'sup_log': renderSupLog(app); break; // v2.55.0: ประวัติการดำเนินการ
                 default: renderHome(app);
             }
@@ -18155,7 +18326,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.68.0';
+        const APP_VERSION = '2.69.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -34522,7 +34693,7 @@ ${st.leader2Name}
                      <button type="button" onclick="armImpOpen()" class="${RS_BTN_GHOST}" title="อัปโหลด Excel (หลายแผ่นงาน) / CSV / ข้อความ — แยกประเภท นับ คำนวณยอดอัตโนมัติ"><i class="fa-solid fa-file-import mr-1.5"></i><span class="lb-l">นำเข้าไฟล์ / ข้อความ</span><span class="lb-s">นำเข้า</span></button>
                      <button type="button" onclick="armEditType()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-folder-plus mr-1.5"></i><span>เพิ่มประเภท</span></button>
                      ${whoBtnHtml(RS_BTN_GHOST + ' arm-who-btn')}
-                     <button type="button" onclick="armSumOpen()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i><span class="lb-l">สรุปยอด / ส่งออก</span><span class="lb-s">ส่งออก</span></button>
+                     <button type="button" onclick="axReportMenu()" class="${RS_BTN_GHOST}" title="สรุปยอดคลัง • สรุปผู้เบิก • เช็คลิสต์ตรวจอาวุธประจำตัว"><i class="fa-solid fa-file-export mr-1.5"></i><span class="lb-l">รายงาน / ส่งออก</span><span class="lb-s">รายงาน</span></button>
                      <button type="button" onclick="armMoreMenu()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-ellipsis mr-1.5"></i><span>เพิ่มเติม</span></button>`,
                     S.n ? `<div class="arl-kpi">
                         <span><small>จำนวนรายการ</small><b>${armNum(S.n)}</b></span>
@@ -34530,6 +34701,7 @@ ${st.leader2Name}
                         <span class="o"><small>เบิกอยู่</small><b>${armNum(S.out)}</b></span>
                         <span class="l"><small>คงเหลือในคลัง</small><b>${armNum(S.left)}</b></span>
                         <div class="arl-kpi-bar" title="เบิกอยู่ ${pct}%"><span><i style="width:${pct}%"></i></span><em>เบิกอยู่ ${pct}% ของยอดทั้งหมด</em></div></div>` : '')}</div>
+                ${typeof axStripHtml === 'function' ? axStripHtml() : ''}
                 ${types.length ? `<div class="bw-tb arm-tb arl-tb">
                     <div class="bw-tb-r">
                         <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i>
@@ -34615,6 +34787,8 @@ ${st.leader2Name}
                     ${armTypes().map(t => `<button type="button" onclick="bwPopClose(); armEditType('${t.id}')"><i class="fa-solid ${escHtml(t.icon || 'fa-box')}"></i>แก้ไขประเภท “${escHtml(t.name)}”</button>`).join('')}
                     <div class="bwp-mg">รายงาน / ข้อมูล</div>
                     <button type="button" onclick="bwPopClose(); armSumOpen()"><i class="fa-solid fa-file-export"></i>สรุปยอด / ส่งออก ภาพ • PDF • LINE • Excel</button>
+                    <button type="button" onclick="bwPopClose(); apsOpen()"><i class="fa-solid fa-users-viewfinder"></i>สรุปผู้เบิก — ใครเบิกอะไร (เลือกหลายคน)</button>
+                    <button type="button" onclick="bwPopClose(); navigate('arm_check')"><i class="fa-solid fa-clipboard-check"></i>เช็คลิสต์ตรวจอาวุธประจำตัว</button>
                     <button type="button" onclick="bwPopClose(); navigate('sup_log', { kind: 'arm' })"><i class="fa-solid fa-clock-rotate-left"></i>ประวัติการเบิก-คืน คลังอาวุธ</button>
                     <button type="button" onclick="bwPopClose(); supBackupOpen()"><i class="fa-solid fa-file-zipper"></i>สำรองข้อมูล / เปิดไฟล์สำรอง</button>
                     ${armItemsAll().length || armTypes().length ? `<div class="bwp-mg">ลบข้อมูล</div>
@@ -35754,6 +35928,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 { category: 'เมนูระบบ', badgeColor: M, title: '6. ส่วนพัสดุ', subtitle: 'รายการเบิก-ยืม • รายละเอียดการเบิกยืม • คลังอาวุธ • ประวัติการดำเนินการ • สำรองข้อมูล', keywords: 'ส่วนพัสดุ พัสดุ เบิก ยืม คืน คลัง อาวุธ', action: () => navigate('supply') },
                 { category: 'เมนูระบบ', badgeColor: M, title: '6.3 คลังอาวุธ', subtitle: 'จำนวนทั้งหมด / เบิก / คงเหลือ • เลขประจำอุปกรณ์ • สรุปยอดส่งออก', keywords: 'คลังอาวุธ อาวุธ ปืน กระสุน m4 เสื้อเกราะ สรุปยอด', action: () => navigate('armory') },
                 { category: 'เมนูระบบ', badgeColor: M, title: '6.5 ประวัติการดำเนินการ (ส่วนพัสดุ)', subtitle: 'ทุกการเบิก ยืม คืน แจ้งคืน รับทราบ แก้ไข ลบ', keywords: 'ประวัติ การดำเนินการ เบิก คืน log', action: () => navigate('sup_log') },
+                { category: 'เมนูระบบ', badgeColor: M, title: 'สรุปผู้เบิกคลังอาวุธ', subtitle: 'ใครเบิกอะไรอยู่บ้าง • เลือกหลายคน • ภาพ / PDF / Word / ข้อความ', keywords: 'สรุปผู้เบิก ใครเบิก ใครยืม อาวุธประจำตัว รายบุคคล ส่งออก', action: () => apsOpen() },
+                { category: 'เมนูระบบ', badgeColor: M, title: 'เช็คลิสต์ตรวจอาวุธประจำตัว', subtitle: 'ตารางตรวจรายบุคคล • บันทึกผลตรวจ • ภาพ / PDF / Word / Excel', keywords: 'เช็คลิสต์ ตรวจอาวุธ อาวุธประจำตัว ตรวจสอบ checklist', action: () => navigate('arm_check') },
                 { category: 'เมนูระบบ', badgeColor: M, title: '6.6 สำรองข้อมูลส่วนพัสดุ', subtitle: 'ดาวน์โหลดไฟล์สำรอง / เปิดดูไฟล์สำรอง', keywords: 'สำรอง backup ดาวน์โหลด ไฟล์สำรอง', action: () => supBackupOpen() }
             ];
             armItemsAll().forEach(it => {
@@ -37394,7 +37570,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     const T = armType(it.typeId), cat = T ? T.name : 'คลังอาวุธ', icon = (T && T.icon) || 'fa-gun', dev = armName(it) || '-', unit = armUnit(it), go = () => armOpenItem(it.id);
                     if (it.useSerial) {
                         // v2.64.0: แตะ = เปิดหน้าเลขประจำอุปกรณ์ที่เลขนั้น • เบิกอยู่ = มีปุ่มคืน (ผู้เบิกจากช่อง "ชื่อ นามสกุล" ของไฟล์ ถ้าไม่ได้ระบุ)
-                        armSer(it).forEach(s => out.push({ k: 'arm', icon, cat, dev, sn: bwStr(s.sn), who: s.out ? whoPersonName(s.whoPid, armSnWho(s)) : '', pid: s.out ? s.whoPid || '' : '', at: s.out ? s.at || '' : '', st: s.out ? 'out' : 'in', qty: 1, unit, note: s.out ? bwStr(s.note) : '',
+                        armSer(it).forEach(s => out.push({ k: 'arm', itemId: it.id, typeId: it.typeId, x: s.x || null, icon, cat, dev, sn: bwStr(s.sn), who: s.out ? whoPersonName(s.whoPid, armSnWho(s)) : '', pid: s.out ? s.whoPid || '' : '', at: s.out ? s.at || '' : '', st: s.out ? 'out' : 'in', qty: 1, unit, note: s.out ? bwStr(s.note) : '',
                             back: !s.out && s.ret ? s.ret.date || '' : '', go: () => navigate('arm_item', { id: it.id, sn: s.sn }), ret: s.out ? rtnArm(it, [s.sn]) : null }));
                         return;
                     }
@@ -37409,8 +37585,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                             if (x.act === 'borrow') { c.n += Math.max(1, +x.qty || 1); c.at = x.date ? x.date + (x.time ? ' ' + x.time : '') : x.at; } else c.n = Math.max(0, c.n - Math.max(1, +x.qty || 1));
                             per.set(key, c);
                         });
-                    [...per.values()].filter(c => c.n > 0).forEach(c => { const n = Math.min(c.n, left); if (n <= 0) return; left -= n; out.push({ k: 'arm', icon, cat, dev, sn: '', who: c.who, pid: c.pid, at: c.at, st: 'out', qty: n, unit, go, ret: rtnArm(it, null, { who: c.who, pid: c.pid, qty: n }) }); });
-                    if (left > 0) out.push({ k: 'arm', icon, cat, dev, sn: '', who: '', pid: '', at: '', st: 'out', qty: left, unit, go, anon: true, ret: rtnArm(it, null, { qty: left }) });
+                    [...per.values()].filter(c => c.n > 0).forEach(c => { const n = Math.min(c.n, left); if (n <= 0) return; left -= n; out.push({ k: 'arm', itemId: it.id, typeId: it.typeId, icon, cat, dev, sn: '', who: c.who, pid: c.pid, at: c.at, st: 'out', qty: n, unit, go, ret: rtnArm(it, null, { who: c.who, pid: c.pid, qty: n }) }); });
+                    if (left > 0) out.push({ k: 'arm', itemId: it.id, typeId: it.typeId, icon, cat, dev, sn: '', who: '', pid: '', at: '', st: 'out', qty: left, unit, go, anon: true, ret: rtnArm(it, null, { qty: left }) });
                 });
             } catch (e) { console.warn('who arm', e); }
             try {
@@ -37477,7 +37653,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             return `<div class="who-p">
                 <div class="who-ph"><span class="who-av"><i class="fa-solid fa-user"></i></span><div class="min-w-0"><b>${escHtml(P.name)}</b>
                     <small>เบิกอยู่ ${armNum(n)} รายการ • ${Object.entries(cats).map(([c, k]) => `${escHtml(c)} ${armNum(k)}`).join(' • ')}</small></div>
-                    <button type="button" class="who-cp" onclick="whoCopyPerson('${escHtml(P.key).replace(/'/g, '&#39;')}')" title="คัดลอกสรุปของบุคคลนี้"><i class="fa-regular fa-copy"></i></button></div>
+                    ${typeof apsOpenFor === 'function' && P.items.some(x => x.k === 'arm') ? `<button type="button" class="who-cp" onclick="bwPopClose(); apsOpenFor(${escHtml(JSON.stringify(P.pid || ''))}, ${escHtml(JSON.stringify(P.name || ''))})" title="สรุป / ส่งออกรายการที่บุคคลนี้เบิก (ภาพ / PDF / ข้อความ)"><i class="fa-solid fa-file-export"></i></button>` : ''}<button type="button" class="who-cp" onclick="whoCopyPerson('${escHtml(P.key).replace(/'/g, '&#39;')}')" title="คัดลอกสรุปของบุคคลนี้"><i class="fa-regular fa-copy"></i></button></div>
                 <div class="who-list">${P.items.slice(0, MAX).map(x => whoItemHtml(x, { person: true })).join('')}
                     ${P.items.length > MAX ? `<button type="button" class="who-more" onclick="whoOpen(${escHtml(JSON.stringify(P.name))})">ดูทั้งหมด ${armNum(P.items.length)} รายการ</button>` : ''}</div>
             </div>`;
@@ -38512,6 +38688,1052 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
     </script>
     <script>
         // =====================================================================
+        // v2.69.0: คลังอาวุธ — สรุปผู้เบิก (ใครเบิกอะไร) • เช็คลิสต์ตรวจอาวุธประจำตัว
+        //  - ผู้ถือครอง axHolders(o) อ่านสดจาก whoIndex() (คลังอาวุธ + เลือกรวมวิทยุ / รถ / อุปกรณ์อื่น) → [{ key, name, pos, teamLbl, items }]
+        //  - ส่งออกกลาง ax*: axCur = { fmts, ui, save, units(m), autoOrient, name, text, table } → ภาพ / PDF / พิมพ์ / Word / Excel / CSV / ข้อความ
+        //    units(m) = [{ eb, title, sub, body, page, fname }] (m = 'img' | 'print' | 'word') • table() = ตารางสำหรับ Excel / CSV
+        //  - สรุปผู้เบิก apsOpen(keys) (หน้าต่าง: เลือกหลายคน / รูปแบบ ละเอียด · ใบเดียว · ใบละคน · ย่อ / ข้อมูลที่แสดง / ตัวอย่าง)
+        //  - เช็คลิสต์ หน้า arm_check (renderArmCheck) — ผลตรวจเก็บใน db.armChecks (รหัสคงที่ต่อวัน + รายการ → ซิงค์ทุกเครื่อง)
+        // =====================================================================
+
+        // ---------- ข้อมูลผู้ถือครอง ----------
+        function axIso(at) {
+            const s = bwStr(at); if (!s) return '';
+            if (/T\d/.test(s)) { const d = new Date(s); if (!isNaN(d)) return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+            const m = s.match(/^(\d{4}-\d{2}-\d{2})/); return m ? m[1] : '';
+        }
+        function axTime(at, time) {
+            if (bwStr(time)) return bwStr(time).replace(':', '.');
+            const s = bwStr(at);
+            if (/T\d/.test(s)) { const d = new Date(s); if (!isNaN(d)) return `${pad2(d.getHours())}.${pad2(d.getMinutes())}`; }
+            const m = s.match(/\s(\d{1,2})[:.](\d{2})/); return m ? `${pad2(+m[1])}.${m[2]}` : '';
+        }
+        let _axPIdx = null, _axPTag = '';
+        function axPIdx() {
+            const P = db.personnel || [], tag = dbEditSeq + ':' + P.length;
+            if (_axPIdx && _axPTag === tag) return _axPIdx;
+            const m = new Map();
+            P.forEach(p => { if (!p || !p.id || p.deleted) return; [personFullName(p), `${p.firstName || ''}${p.lastName || ''}`].forEach(n => { const k = whoNorm(n); if (k.length > 2 && !m.has(k)) m.set(k, p); }); });
+            _axPIdx = m; _axPTag = tag; return m;
+        }
+        function axWhoSplit(s) { s = bwStr(s); const m = s.match(/^(.*\S)\s*\(([^()]+)\)\s*$/); return m ? { name: m[1].trim(), unit: m[2].trim() } : { name: s, unit: '' }; }
+        function axTeamLbl(t, p) { return t === 'HQ' ? (p && isOfficerRank(p) ? 'นายตำรวจ' : 'กองบัญชาการ / ไม่สังกัดทีม') : 'ทีม ' + t; }
+        function axPersonOf(pid, who) {
+            const sp = axWhoSplit(who);
+            let p = pid ? bwPerson(pid) : null;
+            if (!p && sp.name && !sp.unit) p = axPIdx().get(whoNorm(sp.name)) || null;
+            if (p) { const t = rsTeamKey(p); return { key: 'p:' + p.id, pid: p.id, p, name: personFullName(p), pos: bwStr(p.position), team: t, teamLbl: axTeamLbl(t, p), unit: '', ext: false }; }
+            if (!sp.name) return { key: 'anon', pid: '', p: null, name: 'ไม่ทราบผู้เบิก', pos: '', team: 'ZZ', teamLbl: 'ไม่มีประวัติการเบิก', unit: '', ext: true, anon: true };
+            return { key: 'n:' + whoNorm(sp.name) + (sp.unit ? '@' + whoNorm(sp.unit) : ''), pid: '', p: null, name: sp.name, pos: '', team: 'EXT', teamLbl: sp.unit || 'นอกหน่วย', unit: sp.unit, ext: true };
+        }
+        const AX_TEAM_ORD = { A: 1, B: 2, C: 3, D: 4, HQ: 5, EXT: 6, ZZ: 9 };
+        const AX_K_ORD = { arm: 0, radio: 1, veh: 2, bw: 3 };
+        // o = { other: รวมวิทยุ/รถ/อื่น, anon: รวมยอดที่ไม่ทราบผู้เบิก, allPeople: รวมกำลังพลที่ไม่ได้เบิก, sort: team | rank | name | count }
+        function axHolders(o = {}) {
+            let I = []; try { I = whoIndex(); } catch (e) { console.warn('ax holders', e); }
+            const tOrd = new Map(armTypes().map((t, i) => [t.id, i])), iOrd = new Map(armItemsAll().map((it, i) => [it.id, i])), today = todayIso();
+            const byK = new Map();
+            I.forEach(x => {
+                if (x.st === 'in' || (x.k !== 'arm' && !o.other)) return;
+                const P = axPersonOf(x.pid, x.anon ? '' : x.who);
+                if (P.anon && !o.anon) return;
+                let H = byK.get(P.key); if (!H) { H = Object.assign(P, { items: [], qty: 0 }); byK.set(P.key, H); }
+                const iso = axIso(x.at), q = Math.max(1, +x.qty || 1);
+                H.items.push({ k: x.k, itemId: x.itemId || '', typeId: x.typeId || '', type: x.cat || '', icon: x.icon || 'fa-box', dev: bwStr(x.dev) || '-', sn: bwStr(x.sn), qty: q, unit: bwStr(x.unit),
+                    iso, time: axTime(x.at, x.time), days: iso ? bwDayDiff(iso, today) : null, note: bwStr(x.note), wait: x.st === 'wait', xx: x.x || null,
+                    o1: AX_K_ORD[x.k] || 0, o2: x.k === 'arm' ? (tOrd.has(x.typeId) ? tOrd.get(x.typeId) : 999) : 0, o3: x.k === 'arm' ? (iOrd.has(x.itemId) ? iOrd.get(x.itemId) : 9999) : 0 });
+                H.qty += q;
+            });
+            if (o.allPeople) (db.personnel || []).forEach(p => {
+                if (!p || !p.id || p.deleted || byK.has('p:' + p.id)) return;
+                byK.set('p:' + p.id, Object.assign(axPersonOf(p.id, ''), { items: [], qty: 0 }));
+            });
+            const L = [...byK.values()];
+            L.forEach(H => H.items.sort((a, b) => a.o1 - b.o1 || a.o2 - b.o2 || a.o3 - b.o3 || a.dev.localeCompare(b.dev, 'th') || a.sn.localeCompare(b.sn, 'th', { numeric: true })));
+            const s = o.sort || 'team', rk = H => H.p ? getRankOrder(H.p.rank) : 9999, nm = H => H.p ? `${H.p.firstName || ''} ${H.p.lastName || ''}`.trim() : H.name;
+            L.sort((a, b) => (!!a.anon - !!b.anon) || (s === 'count' ? b.qty - a.qty : 0) || (s === 'team' ? (AX_TEAM_ORD[a.team] || 7) - (AX_TEAM_ORD[b.team] || 7) : 0)
+                || (s === 'name' ? 0 : rk(a) - rk(b)) || nm(a).localeCompare(nm(b), 'th'));
+            return L;
+        }
+        function axInfoTxt(H) { return [H.pos, H.teamLbl].filter(Boolean).join(' • '); }
+        function axQtyTxt(x) { return `${armNum(x.qty)} ${x.unit || ''}`.trim(); }
+        function axDaysTxt(x) { return x.days == null ? '-' : x.days <= 0 ? 'วันนี้' : `${armNum(x.days)} วัน`; }
+        function axDateTxt(x) { return x.iso ? fmtThaiDMY(x.iso) + (x.time ? ` ${x.time} น.` : '') : '-'; }
+        function axXTxt(xx) {
+            if (!xx || typeof xx !== 'object') return '';
+            return Object.entries(xx).filter(([k, v]) => bwStr(k) && bwStr(v) && !(typeof ARM_WHO_COL_RE !== 'undefined' && ARM_WHO_COL_RE.test(k))).map(([k, v]) => `${k}: ${bwStr(v)}`).join(' • ');
+        }
+        // "ปืน M4 2 กระบอก (12345, 12346)" — รวมรายการชื่อเดียวกัน
+        function axItemsBrief(items, o = {}) {
+            const g = new Map();
+            items.forEach(x => { const k = x.k + '|' + x.dev; if (!g.has(k)) g.set(k, { dev: x.dev, unit: x.unit, qty: 0, sns: [] }); const e = g.get(k); e.qty += x.qty; if (x.sn && o.sn !== false) e.sns.push(x.sn); });
+            return [...g.values()].map(e => `${e.dev}${e.qty > 1 || !e.sns.length ? ` ${armNum(e.qty)} ${e.unit}`.trimEnd() : ''}${e.sns.length ? ` (${e.sns.join(', ')})` : ''}`);
+        }
+        function axPeopleN(P) { return P.filter(H => !H.anon).length; }
+        function axItemsN(P) { return P.reduce((a, H) => a + H.items.length, 0); }
+
+        // ---------- เอกสาร (ภาพ / ตัวอย่าง / พิมพ์) — ขอบเขต .axs ----------
+        const AX_CSS = `
+            .axs .axs-scope { margin: -4px 0 10px; font-size: 12px; color: #475569; }
+            .axs table.axs-sum { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0 0 12px; }
+            .axs .axs-sum td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: center; background: #fff; vertical-align: middle; }
+            .axs .axs-sum small { display: block; font: 600 11.5px/1.35 'Prompt', sans-serif; color: #475569; }
+            .axs .axs-sum b { display: block; font: 700 19px/1.25 'Prompt', sans-serif; color: #0a1128; }
+            .axs .axs-sum td.w b { font: 600 12.5px/1.45 'Sarabun', sans-serif; color: #1e293b; }
+            .axs .axs-sum .ok b { color: #15803d; } .axs .axs-sum .miss b { color: #b91c1c; } .axs .axs-sum .bad b { color: #b45309; } .axs .axs-sum .o b { color: #b45309; }
+            .axs table.axs-t { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0 0 2px; }
+            .axs .axs-t th { background: #0a1128; color: #f3d98b; font: 600 12px/1.3 'Prompt', sans-serif; padding: 6px 5px; border: 1px solid #0a1128; text-align: center; vertical-align: middle; }
+            .axs .axs-t thead tr + tr th { background: #1c2a4a; border-color: #0a1128; }
+            .axs .axs-t td { border: 1px solid #cbd5e1; padding: 4px 6px; color: #0a1128; vertical-align: middle; line-height: 1.4; background: #fff; }
+            .axs .axs-t td.c { text-align: center; } .axs .axs-t td.n { text-align: center; font-weight: 600; white-space: nowrap; }
+            .axs .axs-t td.b { font-weight: 700; } .axs .axs-t td.s { font-size: 11.5px; color: #334155; } .axs .axs-t td.z { color: #94a3b8; text-align: center; }
+            .axs .axs-t td.p { font-weight: 700; } .axs .axs-t td small { display: block; font: 500 11px/1.35 'Sarabun', sans-serif; color: #64748b; }
+            .axs .axs-t td.bx { text-align: center; width: 42px; padding: 3px; }
+            .axs .axs-t td.mx { text-align: center; font-size: 12px; font-weight: 600; }
+            .axs .axs-t tr.alt td { background: #fafbfc; }
+            .axs .axs-t tr.tot td { background: #fbf5e6; font: 700 12.5px 'Prompt', sans-serif; border-top: 2px solid #0a1128; }
+            .axs table.axs-ph { width: 100%; border-collapse: collapse; margin: 14px 0 0; }
+            .axs .axs-ph td { padding: 6px 9px; background: #f6f1e4; border: 1px solid #e7dcc0; border-bottom: 0; vertical-align: middle; }
+            .axs .axs-ph td.no { width: 34px; text-align: center; font: 700 13px 'Prompt', sans-serif; background: #0a1128; color: #f3d98b; border-color: #0a1128; }
+            .axs .axs-ph td.nm b { font: 700 14px 'Prompt', sans-serif; color: #0a1128; } .axs .axs-ph td.nm small { font-size: 12px; color: #475569; margin-left: 8px; }
+            .axs .axs-ph td.ct { text-align: right; white-space: nowrap; font: 600 12px 'Prompt', sans-serif; color: #475569; } .axs .axs-ph td.ct b { color: #b45309; font-size: 14px; }
+            .axs .axs-ps { text-align: right; font-size: 12.5px; color: #334155; margin: 8px 4px 0; }
+            .axs .axs-box { display: inline-block; width: 14px; height: 14px; border: 1.5px solid #334155; border-radius: 2px; vertical-align: middle; position: relative; box-sizing: border-box; background: #fff; }
+            .axs .axs-box.on { background: #0a1128; border-color: #0a1128; }
+            .axs .axs-box.on::after { content: ''; position: absolute; left: 3.5px; top: 0.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+            .axs table.axs-sign { width: 100%; border-collapse: collapse; margin-top: 26px; table-layout: fixed; }
+            .axs .axs-sign td { text-align: center; vertical-align: top; color: #1e293b; font-size: 13.5px; line-height: 2.05; padding: 0 6px; border: 0; }
+            .axs table.axs-info { width: 100%; border-collapse: collapse; margin: 0 0 12px; table-layout: fixed; }
+            .axs .axs-info td { border: 1px solid #cbd5e1; padding: 6px 9px; font-size: 13.5px; vertical-align: top; background: #fff; }
+            .axs .axs-info td small { display: block; font: 600 11px 'Prompt', sans-serif; color: #64748b; } .axs .axs-info td b { font: 700 14px 'Prompt', sans-serif; color: #0a1128; }
+            .axs .axs-cert { margin: 12px 2px 0; font-size: 13.5px; line-height: 1.75; color: #1e293b; text-indent: 2.5em; }
+            .axs .axs-none { text-align: center; color: #64748b; padding: 22px 10px; font-size: 14px; }
+            .axs .axs-dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 4px; vertical-align: 1px; background: #cbd5e1; }
+            .axs .axs-dot.ok { background: #16a34a; } .axs .axs-dot.miss { background: #dc2626; } .axs .axs-dot.bad { background: #d97706; }`;
+        // Word (.doc ผ่าน HTML) — หน่วย pt, เส้นดำ, หัวตารางเทา (พิมพ์ประหยัดหมึก) • ฟอนต์ราชการ TH SarabunPSK
+        const AX_WORD_CSS = `
+            @page AxP { size: 595.3pt 841.9pt; margin: 42pt 36pt 42pt 42pt; mso-page-orientation: portrait; }
+            @page AxL { size: 841.9pt 595.3pt; margin: 36pt 36pt 36pt 36pt; mso-page-orientation: landscape; }
+            div.AxP { page: AxP; } div.AxL { page: AxL; }
+            body { font-family: 'TH SarabunPSK', 'TH Sarabun New', 'Sarabun', Tahoma, sans-serif; font-size: 14pt; color: #000; }
+            p { margin: 0; } .w-title { text-align: center; font-size: 18pt; font-weight: bold; } .w-sub { text-align: center; font-size: 14pt; margin: 0 0 8pt; }
+            table { border-collapse: collapse; } table.axs-t { width: 100%; }
+            .axs-t th { border: 1pt solid #000; background: #d9d9d9; font-weight: bold; text-align: center; vertical-align: middle; padding: 2pt 3pt; font-size: 13pt; }
+            .axs-t td { border: 1pt solid #000; padding: 1pt 4pt; vertical-align: top; font-size: 13pt; }
+            td.c, td.n, td.z, td.bx, td.mx { text-align: center; } td.b, td.p { font-weight: bold; } small { font-size: 11pt; color: #333; font-weight: normal; }
+            tr.tot td { background: #f2f2f2; font-weight: bold; }
+            table.axs-sum { width: 100%; margin-bottom: 8pt; } .axs-sum td { border: 1pt solid #000; text-align: center; padding: 2pt; } .axs-sum b { font-size: 15pt; }
+            table.axs-ph { width: 100%; margin-top: 10pt; } .axs-ph td { border: 1pt solid #000; background: #f2f2f2; padding: 2pt 4pt; } .axs-ph td.no { background: #d9d9d9; text-align: center; font-weight: bold; width: 28pt; } .axs-ph td.ct { text-align: right; }
+            table.axs-sign { width: 100%; margin-top: 24pt; } .axs-sign td { text-align: center; border: none; vertical-align: top; line-height: 150%; }
+            table.axs-info { width: 100%; margin-bottom: 8pt; } .axs-info td { border: 1pt solid #000; padding: 2pt 4pt; }
+            .axs-cert { text-indent: 36pt; margin-top: 8pt; line-height: 150%; } .axs-ps { text-align: right; margin-top: 4pt; } .axs-none { text-align: center; }
+            .wbox { font-family: 'Segoe UI Symbol', 'MS Gothic', sans-serif; font-size: 13pt; }`;
+        function axBr(m) { return m === 'word' ? '<br>' : ''; }
+        function axBox(on, m) { return m === 'word' ? `<span class="wbox">${on ? '☑' : '☐'}</span>` : `<span class="axs-box ${on ? 'on' : ''}"></span>`; }
+        function axSignHtml(roles, dots = 34) {
+            const d = '.'.repeat(dots);
+            return `<table class="axs-sign"><tr>${roles.map(([r, nm]) => `<td>ลงชื่อ ${d} ${escHtml(r)}<br>(${nm ? escHtml(nm) : d})<br>ตำแหน่ง ${d}<br>วันที่ ......... / ......... / .........</td>`).join('')}</tr></table>`;
+        }
+        function axSumHtml(cells, m) { // [[label, value, cls]]
+            return `<table class="axs-sum"><tr>${cells.map(([l, v, c]) => `<td class="${c || ''}"><small>${escHtml(l)}</small>${axBr(m)}<b>${v}</b></td>`).join('')}</tr></table>`;
+        }
+        // ตารางรายการ: คอลัมน์ { k, h, w } • ช่อง axCellHtml(k, x, i, m) / ข้อความ axCellTxt(k, x, i)
+        function axItemCols(o, noNo) {
+            const C = noNo ? [] : [{ k: 'no', h: 'ลำดับ', w: 46 }];
+            if (o.type) C.push({ k: 'type', h: 'ประเภท', w: 112 });
+            C.push({ k: 'dev', h: 'รายการ' });
+            if (o.sn) C.push({ k: 'sn', h: 'เลขประจำอุปกรณ์', w: 150 });
+            if (o.qty) C.push({ k: 'qty', h: 'จำนวน', w: 84 });
+            if (o.date) C.push({ k: 'date', h: 'วันที่เบิก', w: 112 });
+            if (o.days) C.push({ k: 'days', h: 'ระยะเวลา', w: 72 });
+            if (o.extra) C.push({ k: 'extra', h: 'ข้อมูลเพิ่มเติม', w: 170 });
+            if (o.note) C.push({ k: 'note', h: 'หมายเหตุ', w: 150 });
+            return C;
+        }
+        function axThRow(C, rs) { return C.map(c => `<th${rs ? ` rowspan="${rs}"` : ''}${c.w ? ` style="width:${c.w}px"` : ''}>${c.h}</th>`).join(''); }
+        function axCellHtml(k, x, i, m) {
+            const E = escHtml;
+            switch (k) {
+                case 'no': return `<td class="c">${i + 1}</td>`;
+                case 'type': return `<td class="s">${E(x.type || '-')}</td>`;
+                case 'dev': return `<td class="b">${E(x.dev)}${x.wait ? `${axBr(m)}<small>แจ้งคืนแล้ว • รอรับทราบ</small>` : ''}</td>`;
+                case 'sn': return x.sn ? `<td class="c">${E(x.sn)}</td>` : '<td class="z">-</td>';
+                case 'qty': return `<td class="n">${E(axQtyTxt(x))}</td>`;
+                case 'date': return x.iso ? `<td class="c">${E(fmtThaiDMY(x.iso))}${x.time ? `${axBr(m)}<small>${E(x.time)} น.</small>` : ''}</td>` : '<td class="z">-</td>';
+                case 'days': return x.days == null ? '<td class="z">-</td>' : `<td class="c">${E(axDaysTxt(x))}</td>`;
+                case 'extra': { const t = axXTxt(x.xx); return t ? `<td class="s">${E(t)}</td>` : '<td class="z">-</td>'; }
+                case 'note': return x.note ? `<td class="s">${E(x.note)}</td>` : '<td class="z">-</td>';
+            }
+            return '<td></td>';
+        }
+        function axCellTxt(k, x, i) {
+            switch (k) {
+                case 'no': return i + 1;
+                case 'type': return x.type || '';
+                case 'dev': return x.dev + (x.wait ? ' (แจ้งคืนแล้ว รอรับทราบ)' : '');
+                case 'sn': return x.sn || '';
+                case 'qty': return x.qty;
+                case 'unit': return x.unit || '';
+                case 'date': return axDateTxt(x) === '-' ? '' : axDateTxt(x);
+                case 'days': return x.days == null ? '' : x.days;
+                case 'extra': return axXTxt(x.xx);
+                case 'note': return x.note || '';
+            }
+            return '';
+        }
+        // คอลัมน์ Excel — "จำนวน" แยกเป็นตัวเลข + หน่วยนับ
+        function axXCols(C) { return C.flatMap(c => c.k === 'qty' ? [{ k: 'qty', h: 'จำนวน', xw: 8 }, { k: 'unit', h: 'หน่วยนับ', xw: 9 }] : [Object.assign({ xw: { no: 6, type: 16, dev: 30, sn: 20, date: 18, days: 9, extra: 28, note: 24 }[c.k] || 14 }, c, c.k === 'days' ? { h: 'ระยะเวลา (วัน)' } : {})]); }
+
+        // ---------- ส่งออกกลาง ----------
+        const AX_FMTS = {
+            img: { icon: 'fa-image', t: 'ภาพ' }, pdf: { icon: 'fa-file-pdf', t: 'PDF' }, print: { icon: 'fa-print', t: 'พิมพ์' },
+            doc: { icon: 'fa-file-word', t: 'Word' }, xlsx: { icon: 'fa-file-excel', t: 'Excel' }, csv: { icon: 'fa-file-csv', t: 'CSV' }, txt: { icon: 'fa-font', t: 'ข้อความ' }
+        };
+        const AX_OR = { auto: 'อัตโนมัติ', p: 'แนวตั้ง', l: 'แนวนอน' };
+        const AX_LIB = {
+            h2c: () => typeof html2canvas !== 'undefined' ? '' : 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+            pdf: () => window.jspdf ? '' : 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+            xlsx: () => typeof XLSX !== 'undefined' ? '' : PZ_CDN.xlsx
+        };
+        async function axLibs(...ks) {
+            for (const k of ks) {
+                const src = AX_LIB[k](); if (!src) continue;
+                try { await loadScriptOnce(src); } catch (e) {}
+                if (AX_LIB[k]()) throw new Error('โหลดไลบรารีส่งออกไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต' + (k === 'pdf' ? ' — หรือใช้ “พิมพ์ / บันทึก PDF”' : ''));
+            }
+        }
+        let axCur = null, _axSoon = 0;
+        function axOrient() { const u = axCur.ui.orient; return u === 'p' || u === 'l' ? u : axCur.autoOrient(); }
+        function axW() { return axOrient() === 'l' ? 1160 : 820; }
+        function axUnits(m) { try { return axCur.units(m) || []; } catch (e) { console.warn('ax units', e); return []; } }
+        function axFmtBarHtml() {
+            const c = axCur, f = c.ui.fmt, or = c.ui.orient || 'auto';
+            return `<div class="ax-seg" role="tablist" aria-label="รูปแบบไฟล์">${c.fmts.map(k => `<button type="button" role="tab" class="${f === k ? 'on' : ''}" aria-selected="${f === k}" onclick="axFmtSet('${k}')"><i class="fa-solid ${AX_FMTS[k].icon}"></i>${AX_FMTS[k].t}</button>`).join('')}</div>
+                ${['txt', 'csv', 'xlsx'].includes(f) ? '' : `<div class="ax-seg sm" role="group" aria-label="แนวกระดาษ">${Object.entries(AX_OR).map(([k, t]) => `<button type="button" class="${or === k ? 'on' : ''}" aria-pressed="${or === k}" onclick="axOrSet('${k}')"><i class="fa-solid ${k === 'auto' ? 'fa-wand-magic-sparkles' : k === 'p' ? 'fa-file-lines' : 'fa-file-lines fa-rotate-270'}"></i>${t}${k === 'auto' && or === 'auto' ? ` (${axOrient() === 'l' ? 'แนวนอน' : 'แนวตั้ง'})` : ''}</button>`).join('')}</div>`}`;
+        }
+        function axFmtSet(k) { if (!axCur || !axCur.fmts.includes(k)) return; axCur.ui.fmt = k; axCur.save(); axPane(); }
+        function axOrSet(k) { if (!axCur) return; axCur.ui.orient = AX_OR[k] ? k : 'auto'; axCur.save(); axPane(); }
+        function axPane() {
+            const c = axCur; if (!c) return;
+            if (!c.fmts.includes(c.ui.fmt)) c.ui.fmt = c.fmts[0];
+            const bar = document.getElementById('axFmtBar'); if (bar) bar.innerHTML = axFmtBarHtml();
+            const pane = document.getElementById('axPane'); if (!pane) return;
+            const f = c.ui.fmt, B = (cls, act, icon, label) => `<button type="button" class="ax-b ${cls}" onclick="${act}"><i class="${icon}"></i>${label}</button>`;
+            const orTxt = axOrient() === 'l' ? 'A4 แนวนอน' : 'A4 แนวตั้ง', n = c.multi ? c.multi() : 1;
+            const tips = {
+                img: `ภาพ JPEG ความละเอียดสูง${n > 1 ? ` • ${n} ภาพ (ภาพละคน)` : ''} — บันทึกลงเครื่อง หรือส่งทาง LINE`,
+                pdf: `${orTxt}${n > 1 ? ` • ขึ้นหน้าใหม่ทุกคน (${n} คน)` : ''} • แบ่งหน้าตรงช่องว่างระหว่างแถว ไม่ตัดกลางบรรทัด`,
+                print: `${orTxt} • หัวตารางพิมพ์ซ้ำทุกหน้า ไม่ตัดกลางแถว — เลือก “บันทึกเป็น PDF” ในหน้าต่างพิมพ์ได้ (ตัวอักษรคมชัด)`,
+                doc: `Microsoft Word (.doc) ${orTxt} • แก้ไขต่อได้ • ฟอนต์ TH SarabunPSK 14 pt เส้นตารางสีดำ`,
+                xlsx: 'Microsoft Excel (.xlsx) • หัวเอกสาร / หัวตาราง / ผสานเซลล์ตามบุคคล / ความกว้างคอลัมน์ จัดไว้แล้ว',
+                csv: 'CSV (UTF-8) • เปิดด้วย Excel / Google Sheets ได้ทันที ภาษาไทยไม่เพี้ยน',
+                txt: 'แก้ไขข้อความได้ก่อนส่ง (เปลี่ยนตัวเลือกด้านบน = สร้างข้อความใหม่)'
+            };
+            let body, acts;
+            if (f === 'txt') { body = '<textarea id="axText" rows="14" class="ax-ta" aria-label="ข้อความสรุป"></textarea>'; acts = B('', "xpCopy('axText')", 'fa-solid fa-copy', 'คัดลอกข้อความ') + B('line', "shareTextToLine(document.getElementById('axText').value)", 'fa-brands fa-line', 'ส่งข้อความทาง LINE'); }
+            else if (f === 'xlsx' || f === 'csv') { body = '<div class="ax-ttab" id="axPrevT"></div>'; acts = f === 'xlsx' ? B('pri', 'runWithBusy(this, axXlsx)', 'fa-solid fa-file-arrow-down', 'ดาวน์โหลด Excel (.xlsx)') : B('pri', 'axCsv()', 'fa-solid fa-file-arrow-down', 'ดาวน์โหลด CSV'); }
+            else {
+                body = '<div class="ax-prev"><div id="axPrev"></div></div>';
+                acts = f === 'img' ? B('pri', 'runWithBusy(this, axImgSave)', 'fa-solid fa-download', n > 1 ? `บันทึกภาพ (${n})` : 'บันทึกภาพ') + B('line', 'runWithBusy(this, axImgLine)', 'fa-brands fa-line', 'ส่งภาพทาง LINE')
+                    : f === 'pdf' ? B('pri', 'runWithBusy(this, axPdf)', 'fa-solid fa-file-arrow-down', 'ดาวน์โหลด PDF') + B('', 'axPrint()', 'fa-solid fa-print', 'พิมพ์')
+                    : f === 'print' ? B('pri', 'axPrint()', 'fa-solid fa-print', 'พิมพ์ / บันทึก PDF')
+                    : B('pri', 'axWord()', 'fa-solid fa-file-arrow-down', 'ดาวน์โหลด Word (.doc)');
+            }
+            pane.innerHTML = `<div class="ax-tip"><i class="fa-solid fa-circle-info"></i><span>${tips[f]}</span></div>${body}<div class="ax-acts">${acts}</div>`;
+            axPreview();
+        }
+        function axPreviewSoon() { clearTimeout(_axSoon); _axSoon = setTimeout(axPreview, 220); }
+        function axPreview() {
+            const c = axCur; if (!c) return;
+            const f = c.ui.fmt;
+            if (f === 'txt') { const ta = document.getElementById('axText'); if (ta) ta.value = c.text(); return; }
+            if (f === 'xlsx' || f === 'csv') { const el = document.getElementById('axPrevT'); if (el) el.innerHTML = axTablePrevHtml(c.table()); return; }
+            if (!document.getElementById('axPrev')) return;
+            const W = axW(), us = axUnits('img');
+            mountScaledPreview('axPrev', us.length ? us.map(u => axSheetHtml(u, W)).join('<div class="ax-gap"></div>')
+                : `<div class="xp-sheet axs" style="width:${W}px"><style>${AX_CSS}</style><div class="axs-none">${escHtml(c.empty || 'ไม่มีข้อมูลตามตัวเลือก')}</div></div>`, W);
+        }
+        function axSheetHtml(u, W) {
+            return `<div class="xp-sheet axs" style="width:${W}px"><style>${AX_CSS}</style>${xpHeadHtml(escHtml(u.eb), escHtml(u.title), u.sub)}${u.body}${xpFootHtml()}</div>`;
+        }
+        async function axRenderAll() {
+            await axLibs('h2c');
+            const W = axW(), us = axUnits('img'), out = [];
+            if (!us.length) throw new Error(axCur.empty || 'ไม่มีข้อมูลสำหรับส่งออก');
+            for (const u of us) out.push({ u, url: await renderHtmlToJpeg(axSheetHtml(u, W), W) });
+            return out;
+        }
+        async function axImgSave() {
+            const R = await axRenderAll(), nm = axCur.name();
+            R.forEach((r, i) => downloadDataUrl(r.url, safeFileName(R.length > 1 ? `${nm}_${String(i + 1).padStart(2, '0')}_${r.u.fname || ''}` : nm) + '.jpg', true));
+            showStatusPopup('บันทึกภาพเรียบร้อย', R.length > 1 ? `${R.length} ภาพ (ภาพละคน)` : nm, 'success', 2000);
+        }
+        async function axImgLine() { const R = await axRenderAll(); await shareImagesToLine(R.map(r => r.url), axCur.name(), axCur.text()); }
+        // PDF — แต่ละส่วน (ใบละคน = คนละส่วน) เริ่มหน้าใหม่ • ภาพยาวแบ่งหน้าตรงแถวพิกเซลที่ไม่มีตัวอักษร
+        async function axPdf() {
+            await axLibs('h2c', 'pdf');
+            const o = axOrient(), W = axW(), us = axUnits('img');
+            if (!us.length) throw new Error(axCur.empty || 'ไม่มีข้อมูลสำหรับส่งออก');
+            const { jsPDF } = window.jspdf, pdf = new jsPDF(o, 'mm', 'a4');
+            const PW = o === 'l' ? 297 : 210, PH = o === 'l' ? 210 : 297, M = 8, pw = PW - M * 2, ph = PH - M * 2;
+            let pages = 0;
+            for (const u of us) {
+                const url = await renderHtmlToJpeg(axSheetHtml(u, W), W);
+                const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+                const full = document.createElement('canvas'); full.width = img.width; full.height = img.height;
+                const fg = full.getContext('2d', { willReadFrequently: true }); fg.drawImage(img, 0, 0);
+                const clean = y => { const px = fg.getImageData(0, y, full.width, 1).data; for (let k = 0; k < px.length; k += 8) if (px[k] * .299 + px[k + 1] * .587 + px[k + 2] * .114 < 175) return false; return true; };
+                const sliceH = Math.floor(img.width * ph / pw);
+                for (let y = 0; y < img.height;) {
+                    let h = Math.min(sliceH, img.height - y);
+                    if (y + h < img.height) for (let cy = y + h, lim = y + Math.floor(sliceH * .6); cy > lim; cy--) if (clean(cy)) { h = cy - y; break; }
+                    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = h;
+                    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, h); g.drawImage(full, 0, y, img.width, h, 0, 0, img.width, h);
+                    if (pages++) pdf.addPage('a4', o);
+                    pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', M, M, pw, h * pw / img.width);
+                    y += h;
+                }
+            }
+            pdf.save(safeFileName(axCur.name()) + '.pdf');
+            showStatusPopup('บันทึก PDF เรียบร้อย', `${axCur.name()} • ${pages} หน้า`, 'success', 2200);
+        }
+        // พิมพ์ (ตัวอักษรจริง คมชัด) — iframe A4 • หัวตารางพิมพ์ซ้ำ • ใบละคน = ขึ้นหน้าใหม่
+        function axPrint() {
+            const c = axCur, o = axOrient(), E = escHtml, us = axUnits('print');
+            if (!us.length) { showStatusPopup('ไม่มีข้อมูลสำหรับพิมพ์', c.empty || '', 'edit', 1800); return; }
+            const fonts = Array.from(document.querySelectorAll('link[href*="fonts.googleapis"]')).map(l => `<link rel="stylesheet" href="${l.href}">`).join('');
+            const logo = new URL('icons/logo-160.png?v=2.35.0', location.href).href;
+            const ifr = document.createElement('iframe');
+            ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+            document.body.appendChild(ifr);
+            const d = ifr.contentWindow.document;
+            d.open();
+            d.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>${E(c.name())}</title>${fonts}<style>
+                @page { size: A4 ${o === 'l' ? 'landscape' : 'portrait'}; margin: 12mm 10mm 12mm; }
+                html, body { margin: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                body { font: 13.5px/1.45 'Sarabun', 'Prompt', sans-serif; color: #0f172a; }
+                .hd { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #0a1128; padding-bottom: 8px; margin-bottom: 10px; }
+                .hd img { width: 52px; height: 52px; object-fit: contain; }
+                .hd .ey { font: 700 10.5px 'Prompt', sans-serif; letter-spacing: .14em; color: #a3803b; }
+                .hd h1 { font: 700 19px/1.25 'Prompt', sans-serif; margin: 2px 0 0; color: #0a1128; }
+                .hd p { margin: 2px 0 0; color: #475569; font-size: 12.5px; }
+                thead { display: table-header-group; } tr { break-inside: avoid; page-break-inside: avoid; }
+                .axs-ph { break-after: avoid; page-break-after: avoid; } .axs-sign, .axs-cert, .axs-sum { break-inside: avoid; page-break-inside: avoid; }
+                section.pgb { break-before: page; page-break-before: always; }
+                .stamp { margin-top: 14px; font-size: 10.5px; color: #94a3b8; text-align: right; }
+                ${AX_CSS}
+            </style></head><body><div class="axs">
+                ${us.map((u, i) => `<section class="${i && u.page ? 'pgb' : ''}">${i === 0 || u.page ? `<div class="hd"><img src="${logo}" alt=""><div><div class="ey">${E(u.eb)}</div><h1>${E(u.title)}</h1><p>${u.sub}</p></div></div>` : ''}${u.body}</section>`).join('')}
+                <div class="stamp">HANUMAN TACTICAL COMMAND • พิมพ์เมื่อ ${E(bwFmtT(Date.now()))}${bwEditor() ? ' • ' + E(bwEditor()) : ''}</div>
+            </div></body></html>`);
+            d.close();
+            (async () => {
+                try { if (d.fonts && d.fonts.ready) await Promise.race([d.fonts.ready, new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+                await new Promise(r => setTimeout(r, 300));
+                try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch (e) {}
+                setTimeout(() => ifr.remove(), 8000);
+            })();
+        }
+        function axDownload(blob, name) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        // Word — เอกสาร HTML ที่ Word เปิด / แก้ไขได้ (.doc) • ตั้งหน้ากระดาษตามแนวที่เลือก
+        function axWordHtml() {
+            const c = axCur, o = axOrient(), E = escHtml, us = axUnits('word');
+            if (!us.length) return '';
+            const body = us.map((u, i) => `${i && u.page ? '<br clear="all" style="page-break-before:always">' : ''}${i === 0 || u.page ? `<p class="w-title">${E(u.title)}</p><p class="w-sub">${u.sub}</p>` : ''}${u.body}`).join('');
+            return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${E(c.name())}</title>
+                <!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+                <style>${AX_WORD_CSS}</style></head><body><div class="${o === 'l' ? 'AxL' : 'AxP'}">${body}
+                <p style="margin-top:12pt;font-size:10pt;color:#666666;text-align:right">HANUMAN TACTICAL COMMAND • จัดทำเมื่อ ${E(bwFmtT(Date.now()))}</p></div></body></html>`;
+        }
+        function axWord() {
+            const html = axWordHtml();
+            if (!html) { showStatusPopup('ไม่มีข้อมูลสำหรับส่งออก', axCur.empty || '', 'edit', 1800); return; }
+            axDownload(new Blob(['﻿', html], { type: 'application/msword' }), safeFileName(axCur.name()) + '.doc');
+            showStatusPopup('บันทึกไฟล์ Word แล้ว', 'เปิดด้วย Microsoft Word / WPS / Google Docs ได้', 'success', 2200);
+        }
+        // ตาราง: T = { title, sub, sheet, head: [[...]], hmerges, rows: [[...]], merges, foot: [[...]], cols: [ความกว้าง] }
+        function axTableAoa(T) { return [[T.title], [T.sub], [], ...T.head, ...T.rows, ...(T.foot && T.foot.length ? [[], ...T.foot] : [])]; }
+        async function axXlsx() {
+            await axLibs('xlsx');
+            const T = axCur.table(), N = T.cols.length;
+            if (!T.rows.length) throw new Error(axCur.empty || 'ไม่มีข้อมูลสำหรับส่งออก');
+            const ws = XLSX.utils.aoa_to_sheet(axTableAoa(T));
+            const h0 = 3, r0 = 3 + T.head.length, mg = (b, m) => ({ s: { r: b + m.r, c: m.c }, e: { r: b + m.r + (m.rs || 1) - 1, c: m.c + (m.cs || 1) - 1 } });
+            const M = [{ s: { r: 0, c: 0 }, e: { r: 0, c: N - 1 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: N - 1 } }]
+                .concat((T.hmerges || []).map(m => mg(h0, m)), (T.merges || []).map(m => mg(r0, m)));
+            ws['!merges'] = M.filter(m => m.e.r > m.s.r || m.e.c > m.s.c);
+            ws['!cols'] = T.cols.map(w => ({ wch: w }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, String(T.sheet || 'Sheet1').replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31));
+            XLSX.writeFile(wb, safeFileName(axCur.name()) + '.xlsx');
+            showStatusPopup('บันทึกไฟล์ Excel แล้ว', `${armNum(T.rows.length)} แถว`, 'success', 2000);
+        }
+        function axCsv() {
+            const T = axCur.table();
+            if (!T.rows.length) { showStatusPopup('ไม่มีข้อมูลสำหรับส่งออก', axCur.empty || '', 'edit', 1800); return; }
+            const esc = v => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+            axDownload(new Blob(['﻿' + axTableAoa(T).map(r => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), safeFileName(axCur.name()) + '.csv');
+            showStatusPopup('บันทึกไฟล์ CSV แล้ว', `${armNum(T.rows.length)} แถว`, 'success', 1800);
+        }
+        function axTablePrevHtml(T) {
+            const E = v => escHtml(v == null ? '' : String(v)), MAXR = 300;
+            if (!T.rows.length) return `<div class="ax-empty">${escHtml(axCur.empty || 'ไม่มีข้อมูล')}</div>`;
+            return `<div class="ax-tcap"><b>${E(T.title)}</b><small>${E(T.sub)}</small></div><table><thead>${T.head.map(r => `<tr>${r.map(v => `<th>${E(v)}</th>`).join('')}</tr>`).join('')}</thead>
+                <tbody>${T.rows.slice(0, MAXR).map(r => `<tr>${r.map(v => `<td>${E(v)}</td>`).join('')}</tr>`).join('')}
+                ${T.rows.length > MAXR ? `<tr class="s"><td colspan="${T.cols.length}">… และอีก ${armNum(T.rows.length - MAXR)} แถว (อยู่ในไฟล์ครบ)</td></tr>` : ''}
+                ${(T.foot || []).map(r => `<tr class="t">${r.map(v => `<td>${E(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        }
+        function axOptsHtml(defs, o, fn) {
+            return defs.map(d => `<label class="ax-opt ${o[d.k] ? 'on' : ''}"${d.hint ? ` title="${escHtml(d.hint)}"` : ''}><input type="checkbox" ${o[d.k] ? 'checked' : ''} onchange="${fn}('${d.k}', this.checked)"><i class="fa-solid ${o[d.k] ? 'fa-square-check' : 'fa-square'}"></i>${d.label}</label>`).join('');
+        }
+
+        // ---------- รายงาน (เมนูรวม) / แถบบนหน้าคลังอาวุธ ----------
+        function axReportMenu() {
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-file-export"></i></span><div><b>รายงาน / ส่งออก — คลังอาวุธ</b><small>เลือกรายงาน • ดูตัวอย่างก่อนส่งออกทุกครั้ง</small></div></div>
+                <div class="ax-rmenu">
+                    <button type="button" onclick="bwPopClose(); armSumOpen()"><i class="fa-solid fa-boxes-stacked"></i><span><b>สรุปยอดคลังอาวุธ</b><small>ยอดทั้งหมด / เบิก / คงเหลือ แยกประเภท • ภาพ PDF ข้อความ Excel</small></span><i class="fa-solid fa-chevron-right cv"></i></button>
+                    <button type="button" onclick="bwPopClose(); apsOpen()"><i class="fa-solid fa-users-viewfinder"></i><span><b>สรุปผู้เบิก — ใครเบิกอะไร</b><small>เลือกหลายคน • ละเอียด / ใบเดียว / ใบละคน / ย่อ • ภาพ PDF Word ข้อความ</small></span><i class="fa-solid fa-chevron-right cv"></i></button>
+                    <button type="button" onclick="bwPopClose(); navigate('arm_check')"><i class="fa-solid fa-clipboard-check"></i><span><b>เช็คลิสต์ตรวจอาวุธประจำตัว</b><small>ตารางตรวจรายบุคคล บันทึกผลตรวจ • ภาพ PDF Word Excel</small></span><i class="fa-solid fa-chevron-right cv"></i></button>
+                </div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>`);
+        }
+        function axStripHtml() {
+            if (!armItemsAll().length) return '';
+            let P = []; try { P = axHolders({}); } catch (e) {}
+            const n = axPeopleN(P), it = axItemsN(P.filter(H => !H.anon));
+            return `<div class="ax-rstrip" role="group" aria-label="รายงานผู้เบิก">
+                <span class="t"><i class="fa-solid fa-user-shield"></i>${n ? `ผู้เบิกอยู่ <b>${armNum(n)}</b> คน • ${armNum(it)} รายการ` : 'ขณะนี้ยังไม่มีผู้เบิก'}</span>
+                <button type="button" class="ax-mini" onclick="apsOpen()"><i class="fa-solid fa-users-viewfinder"></i>สรุปผู้เบิก</button>
+                <button type="button" class="ax-mini" onclick="navigate('arm_check')"><i class="fa-solid fa-clipboard-check"></i>เช็คลิสต์ตรวจอาวุธประจำตัว</button></div>`;
+        }
+
+        // =====================================================================
+        // สรุปผู้เบิก (ใครเบิกอะไร) — หน้าต่าง apsOpen(keys)
+        // =====================================================================
+        XP_OPT_DEFS.apsx = [
+            { k: 'info', label: 'ตำแหน่ง / ทีม', def: true },
+            { k: 'type', label: 'ประเภท', def: true },
+            { k: 'sn', label: 'เลขประจำอุปกรณ์', def: true },
+            { k: 'qty', label: 'จำนวน', def: true },
+            { k: 'date', label: 'วันที่เบิก', def: true },
+            { k: 'days', label: 'ระยะเวลาที่เบิก', def: false },
+            { k: 'note', label: 'หมายเหตุ', def: false },
+            { k: 'extra', label: 'ข้อมูลเพิ่มเติม', hint: 'ช่องจากไฟล์ที่นำเข้า เช่น สังกัด', def: false },
+            { k: 'tiles', label: 'สรุปยอดด้านบน', def: true },
+            { k: 'psign', label: 'ช่องลงชื่อผู้เบิก', hint: 'ท้ายตารางของแต่ละคน (แบบละเอียด / ใบเดียว)', def: false },
+            { k: 'sign', label: 'ช่องลงชื่อท้ายเอกสาร', hint: 'ผู้ตรวจสอบ / ผู้รับรอง • แบบใบละคน = ผู้เบิก / เจ้าหน้าที่คลัง / ผู้ตรวจสอบ', def: true },
+            { k: 'other', label: 'รวมวิทยุ / รถ / อุปกรณ์อื่น', hint: 'รวมรายการเบิก-ยืมอื่นที่ยังไม่คืน', def: false },
+            { k: 'anon', label: 'รวมยอดที่ไม่ทราบผู้เบิก', hint: 'รายการนับจำนวนที่ไม่มีประวัติการเบิก', def: false }
+        ];
+        const APS_LAYS = {
+            detail: { icon: 'fa-list-ul', t: 'ละเอียด', d: 'แยกตารางรายบุคคล — หัวชื่อ ตำแหน่ง ทีม ตามด้วยรายการที่เบิกครบทุกช่อง' },
+            sheet: { icon: 'fa-table', t: 'ใบเดียว', d: 'ตารางเดียวรวมทุกคน — ชื่อผสานเซลล์ตามจำนวนรายการ เหมาะพิมพ์แผ่นเดียว' },
+            card: { icon: 'fa-id-card', t: 'ใบละคน', d: 'แยกหน้า / ภาพรายบุคคล — ข้อมูลผู้เบิก ตาราง คำรับรอง และช่องลงชื่อรับ' },
+            brief: { icon: 'fa-align-left', t: 'ย่อ', d: 'คนละแถว — รวมรายการชื่อเดียวกัน (จำนวน + เลข) อ่านเร็ว' }
+        };
+        const APS_SORTS = { team: 'ทีม → ยศ', rank: 'ยศ', name: 'ชื่อ', count: 'เบิกมากที่สุด' };
+        const APS_KEY = 'hanuman_aps_ui';
+        let apsUi = (() => { const o = lsJSON(APS_KEY, null) || {}; return { lay: APS_LAYS[o.lay] ? o.lay : 'detail', fmt: AX_FMTS[o.fmt] ? o.fmt : 'img', sort: APS_SORTS[o.sort] ? o.sort : 'team', orient: AX_OR[o.orient] ? o.orient : 'auto', team: '' }; })();
+        let apsSel = null, apsQ = '', apsList = [];
+        function apsSave() { lsSet(APS_KEY, JSON.stringify({ lay: apsUi.lay, fmt: apsUi.fmt, sort: apsUi.sort, orient: apsUi.orient })); }
+        function apsAll() { const o = xpOpts('apsx'); return axHolders({ other: o.other, anon: o.anon, sort: apsUi.sort }); }
+        function apsData() {
+            const o = xpOpts('apsx'), all = apsAll();
+            return { o, all, P: apsSel ? all.filter(H => apsSel.has(H.key)) : all };
+        }
+        function apsScopeTxt(D) {
+            const n = axPeopleN(D.P), t = axPeopleN(D.all);
+            return apsSel ? `เลือก ${armNum(n)} จาก ${armNum(t)} คน` : `ผู้เบิกทั้งหมด ${armNum(n)} คน`;
+        }
+        function apsOpenFor(pid, name) { apsOpen([axPersonOf(pid || '', name || '').key]); }
+        function apsOpen(keys) {
+            const all = apsAll();
+            if (!all.length) { showStatusPopup('ขณะนี้ยังไม่มีผู้เบิก', 'ไม่มีอาวุธ / ยุทโธปกรณ์ที่เบิกอยู่', 'edit', 2200); return; }
+            const ks = Array.isArray(keys) ? keys.filter(k => all.some(H => H.key === k)) : [];
+            apsSel = ks.length ? new Set(ks) : null; apsQ = ''; apsUi.team = '';
+            axCur = { key: 'aps', fmts: ['img', 'pdf', 'print', 'doc', 'xlsx', 'txt'], ui: apsUi, save: apsSave, units: apsUnits, autoOrient: apsAutoOrient, name: apsName, text: apsText, table: apsTable,
+                multi: () => apsUi.lay === 'card' ? apsData().P.length : 1, empty: 'ยังไม่ได้เลือกบุคคล — เลือกอย่างน้อย 1 คนในข้อ 1' };
+            openModal('สรุปผู้เบิก — ใครเบิกอะไร (คลังอาวุธ)', `
+                <div class="axm">
+                    <section class="axm-sec">
+                        <div class="axm-h"><span class="n">1</span>เลือกบุคคล<span class="r" id="apsSelN"></span></div>
+                        <div class="ax-tools">
+                            <div class="ax-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="apsQ" placeholder="ค้นหาชื่อ / ตำแหน่ง / รายการ / เลข" autocomplete="off" oninput="apsQ = this.value; apsPeopleSync()"></div>
+                            <button type="button" class="ax-mini" onclick="apsSelAll(true)"><i class="fa-solid fa-check-double"></i>เลือกทั้งหมด</button>
+                            <button type="button" class="ax-mini" onclick="apsSelAll(false)"><i class="fa-solid fa-xmark"></i>ไม่เลือก</button>
+                        </div>
+                        <div class="ax-teams" id="apsTeams" role="group" aria-label="เลือกตามทีม"></div>
+                        <div class="ax-people" id="apsPeople" role="group" aria-label="รายชื่อผู้เบิก"></div>
+                    </section>
+                    <section class="axm-sec">
+                        <div class="axm-h"><span class="n">2</span>รูปแบบสรุป</div>
+                        <div class="ax-seg" id="apsLay" role="group" aria-label="รูปแบบสรุป"></div>
+                        <div class="ax-cap" id="apsLayCap"></div>
+                    </section>
+                    <section class="axm-sec">
+                        <div class="axm-h"><span class="n">3</span>ข้อมูลที่แสดง<span class="r"><label class="ax-sel"><i class="fa-solid fa-arrow-down-wide-short"></i>เรียง<select onchange="apsUi.sort = this.value; apsSave(); apsRefresh()" aria-label="เรียงลำดับบุคคล">${Object.entries(APS_SORTS).map(([k, t]) => `<option value="${k}" ${apsUi.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label></span></div>
+                        <div class="ax-opts" id="apsOpts" role="group" aria-label="ข้อมูลที่แสดง"></div>
+                    </section>
+                    <section class="axm-sec">
+                        <div class="axm-h"><span class="n">4</span>ตัวอย่าง / ส่งออก</div>
+                        <div class="ax-fmtbar" id="axFmtBar"></div>
+                        <div id="axPane"></div>
+                    </section>
+                </div>`, { type: 'exportPreview' });
+            setModalWide('xl');
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+            apsRefresh(true);
+        }
+        function apsRefresh(full) {
+            apsPeopleSync();
+            const lay = document.getElementById('apsLay');
+            if (lay) lay.innerHTML = Object.entries(APS_LAYS).map(([k, v]) => `<button type="button" class="${apsUi.lay === k ? 'on' : ''}" aria-pressed="${apsUi.lay === k}" title="${escHtml(v.d)}" onclick="apsLaySet('${k}')"><i class="fa-solid ${v.icon}"></i>${v.t}</button>`).join('');
+            const cap = document.getElementById('apsLayCap'); if (cap) cap.textContent = APS_LAYS[apsUi.lay].d;
+            const op = document.getElementById('apsOpts'); if (op) op.innerHTML = axOptsHtml(XP_OPT_DEFS.apsx, xpOpts('apsx'), 'apsOpt');
+            if (full) axPane(); else { const bar = document.getElementById('axFmtBar'); if (bar) bar.innerHTML = axFmtBarHtml(); axPreviewSoon(); }
+            if (!full && axCur && axCur.ui.fmt === 'img') { const b = document.querySelector('#axPane .ax-b.pri'); const n = axCur.multi(); if (b) b.innerHTML = `<i class="fa-solid fa-download"></i>${n > 1 ? `บันทึกภาพ (${n})` : 'บันทึกภาพ'}`; }
+        }
+        function apsLaySet(k) { apsUi.lay = APS_LAYS[k] ? k : 'detail'; apsSave(); apsRefresh(true); }
+        function apsOpt(k, on) {
+            const o = xpOpts('apsx'); o[k] = !!on; xpSetOpts('apsx', o);
+            if (k === 'other' || k === 'anon') { const ks = new Set(apsAll().map(H => H.key)); if (apsSel) { apsSel = new Set([...apsSel].filter(x => ks.has(x))); if (!apsSel.size) apsSel = null; } }
+            apsRefresh();
+        }
+        function apsMatchQ(H, q) {
+            if (!q) return true;
+            return whoNorm([H.name, H.pos, H.teamLbl, ...H.items.map(x => x.dev + ' ' + x.sn)].join(' ')).includes(q);
+        }
+        const APS_TEAMS = [['A', 'ทีม A'], ['B', 'ทีม B'], ['C', 'ทีม C'], ['D', 'ทีม D'], ['HQ', 'นายตำรวจ / บก.'], ['EXT', 'นอกหน่วย'], ['ZZ', 'ไม่ทราบผู้เบิก']];
+        function apsPeopleSync() {
+            const all = apsAll(), q = whoNorm(apsQ);
+            apsList = all.filter(H => apsMatchQ(H, q));
+            const on = H => !apsSel || apsSel.has(H.key);
+            const box = document.getElementById('apsPeople');
+            if (box) box.innerHTML = apsList.length ? apsList.map((H, i) => `<label class="ax-pr ${on(H) ? 'on' : ''}"><input type="checkbox" ${on(H) ? 'checked' : ''} onchange="apsToggle(${i}, this.checked)" aria-label="${escHtml(H.name)}">
+                    <span class="min-w-0"><b>${escHtml(H.name)}</b><small>${escHtml(axInfoTxt(H) || '-')}</small></span><em class="ax-cnt" title="รายการที่เบิกอยู่">${armNum(H.items.length)}</em></label>`).join('')
+                : `<div class="ax-empty">ไม่พบชื่อที่ตรงกับ “${escHtml(apsQ)}”</div>`;
+            const tm = document.getElementById('apsTeams');
+            if (tm) tm.innerHTML = '<span class="ax-teams-l">เลือกตามทีม:</span>' + APS_TEAMS.map(([k, t]) => { const g = all.filter(H => H.team === k); if (!g.length) return ''; const full = g.every(on); return `<button type="button" class="${full && apsSel ? 'on' : ''}" onclick="apsTeamPick('${k}')" aria-pressed="${full && !!apsSel}">${t}<b>${g.length}</b></button>`; }).join('');
+            const n = document.getElementById('apsSelN');
+            if (n) { const sel = all.filter(on); n.innerHTML = `เลือก <b>${armNum(sel.length)}</b> / ${armNum(all.length)} คน • ${armNum(axItemsN(sel))} รายการ`; }
+        }
+        function apsSetSel(set) { const all = apsAll(); apsSel = set.size >= all.length && all.every(H => set.has(H.key)) ? null : set; apsRefresh(); }
+        function apsToggle(i, on) {
+            const H = apsList[i]; if (!H) return;
+            const s = apsSel ? new Set(apsSel) : new Set(apsAll().map(x => x.key));
+            if (on) s.add(H.key); else s.delete(H.key);
+            apsSetSel(s);
+        }
+        // ปุ่มทีม: แตะครั้งแรก = เลือกเฉพาะทีมนั้น • แตะทีมอื่นต่อ = เพิ่ม • แตะทีมที่เลือกอยู่ = เอาออก
+        function apsTeamPick(t) {
+            const all = apsAll(), g = all.filter(H => H.team === t).map(H => H.key);
+            let s = apsSel ? new Set(apsSel) : new Set();
+            if (apsSel && g.every(k => s.has(k))) g.forEach(k => s.delete(k)); else g.forEach(k => s.add(k));
+            apsSetSel(s);
+        }
+        function apsSelAll(on) {
+            const q = whoNorm(apsQ), vis = apsAll().filter(H => apsMatchQ(H, q)).map(H => H.key);
+            if (!q) { apsSel = on ? null : new Set(); apsRefresh(); return; }
+            const s = apsSel ? new Set(apsSel) : new Set(apsAll().map(H => H.key));
+            vis.forEach(k => on ? s.add(k) : s.delete(k));
+            apsSetSel(s);
+        }
+        function apsAutoOrient() {
+            const o = xpOpts('apsx'), n = axItemCols(o).length;
+            if (apsUi.lay === 'brief') return 'p';
+            if (apsUi.lay === 'sheet') return n + (o.info ? 1 : 0) + (o.psign ? 1 : 0) + 1 >= 8 ? 'l' : 'p';
+            return n >= 8 ? 'l' : 'p';
+        }
+        function apsName() { const D = apsData(), one = D.P.length === 1 ? ' ' + D.P[0].name : ''; return `สรุปผู้เบิกคลังอาวุธ${one} ${fmtThaiDMY(todayIso())}`; }
+        function apsHead(D) { return { eb: 'ARMORY ISSUE SUMMARY', title: 'สรุปการเบิกอาวุธและยุทโธปกรณ์ (รายบุคคล)', sub: `ข้อมูล ณ วันที่ ${escHtml(armNowTxt())} • ${escHtml(apsScopeTxt(D))}${D.o.other ? ' • รวมวิทยุ / รถ / อุปกรณ์อื่น' : ''}` }; }
+        function apsTypeSumTxt(P) {
+            const m = new Map(); P.forEach(H => H.items.forEach(x => m.set(x.type || 'อื่น ๆ', (m.get(x.type || 'อื่น ๆ') || 0) + x.qty)));
+            return [...m.entries()].map(([t, n]) => `${escHtml(t)} ${armNum(n)}`).join(' • ') || '-';
+        }
+        function apsTilesHtml(D, m) {
+            const P = D.P;
+            return axSumHtml([['ผู้เบิก', `${armNum(axPeopleN(P))} คน`], ['รายการที่เบิก', armNum(axItemsN(P)), 'o'], ['จำนวนรวม', armNum(P.reduce((a, H) => a + H.qty, 0))], ['แยกตามประเภท', apsTypeSumTxt(P), 'w']], m)
+                .replace('<td class="w">', '<td class="w" style="width:44%">');
+        }
+        function apsUnits(m) {
+            const D = apsData(), o = D.o;
+            if (!D.P.length) return [];
+            if (apsUi.lay === 'card') return D.P.map(H => ({ eb: 'PERSONAL ISSUE RECORD', title: 'ใบรายการอาวุธและยุทโธปกรณ์ประจำตัว', sub: `ข้อมูล ณ วันที่ ${escHtml(armNowTxt())}`, body: apsCardBody(H, o, m), page: true, fname: H.name }));
+            const body = (o.tiles ? apsTilesHtml(D, m) : '') + (apsUi.lay === 'sheet' ? apsSheetBody(D, m) : apsUi.lay === 'brief' ? apsBriefBody(D, m) : apsDetailBody(D, m))
+                + (o.sign ? axSignHtml([['ผู้ตรวจสอบ'], ['ผู้รับรอง']]) : '');
+            return [Object.assign(apsHead(D), { body })];
+        }
+        function apsDetailBody(D, m) {
+            const o = D.o, C = axItemCols(o);
+            return D.P.map((H, pi) => `<table class="axs-ph"><tr><td class="no">${pi + 1}</td><td class="nm"><b>${escHtml(H.name)}</b>${o.info && axInfoTxt(H) ? `<small>${escHtml(axInfoTxt(H))}</small>` : ''}</td><td class="ct">เบิกอยู่ <b>${armNum(H.items.length)}</b> รายการ</td></tr></table>
+                <table class="axs-t"><thead><tr>${axThRow(C)}</tr></thead><tbody>${H.items.map((x, i) => `<tr>${C.map(c => axCellHtml(c.k, x, i, m)).join('')}</tr>`).join('')}</tbody></table>
+                ${o.psign && !H.anon ? `<div class="axs-ps">ลงชื่อ .................................................. ผู้เบิก<br>(${escHtml(H.name)})</div>` : ''}`).join('');
+        }
+        function apsSheetBody(D, m) {
+            const o = D.o, C = axItemCols(o, true), E = escHtml;
+            const PC = [{ h: 'ลำดับ', w: 44 }, { h: 'ยศ ชื่อ - สกุล', w: 180 }].concat(o.info ? [{ h: 'ตำแหน่ง / ทีม', w: 130 }] : []), SG = o.psign ? [{ h: 'ลงชื่อผู้เบิก', w: 110 }] : [];
+            let body = '';
+            D.P.forEach((H, pi) => {
+                const its = H.items.length ? H.items : [null], rs = its.length > 1 ? ` rowspan="${its.length}"` : '';
+                its.forEach((x, i) => {
+                    body += `<tr class="${pi % 2 ? 'alt' : ''}">${i === 0 ? `<td class="c"${rs}>${pi + 1}</td><td class="p"${rs}>${E(H.name)}</td>${o.info ? `<td class="s"${rs}>${E(axInfoTxt(H) || '-')}</td>` : ''}` : ''}`
+                        + (x ? C.map(c => axCellHtml(c.k, x, i, m)).join('') : `<td colspan="${C.length}" class="z">-</td>`) + (i === 0 && o.psign ? `<td${rs}></td>` : '') + '</tr>';
+                });
+            });
+            const N = PC.length + C.length + SG.length;
+            return `<table class="axs-t"><thead><tr>${axThRow(PC)}${axThRow(C)}${axThRow(SG)}</tr></thead><tbody>${body}
+                <tr class="tot"><td colspan="${N}" class="c">รวม ${armNum(axPeopleN(D.P))} คน • ${armNum(axItemsN(D.P))} รายการ</td></tr></tbody></table>`;
+        }
+        function apsBriefBody(D, m) {
+            const o = D.o, E = escHtml;
+            return `<table class="axs-t"><thead><tr><th style="width:44px">ลำดับ</th><th style="width:190px">ยศ ชื่อ - สกุล</th>${o.info ? '<th style="width:140px">ตำแหน่ง / ทีม</th>' : ''}<th>รายการที่เบิก</th><th style="width:64px">รวม</th></tr></thead><tbody>
+                ${D.P.map((H, pi) => `<tr class="${pi % 2 ? 'alt' : ''}"><td class="c">${pi + 1}</td><td class="p">${E(H.name)}</td>${o.info ? `<td class="s">${E(axInfoTxt(H) || '-')}</td>` : ''}<td>${axItemsBrief(H.items, o).map(E).join('<br>')}</td><td class="n">${armNum(H.items.length)}</td></tr>`).join('')}
+                <tr class="tot"><td colspan="${o.info ? 4 : 3}" class="c">รวม ${armNum(axPeopleN(D.P))} คน</td><td class="n">${armNum(axItemsN(D.P))}</td></tr></tbody></table>`;
+        }
+        function apsCardBody(H, o, m) {
+            const C = axItemCols(o), E = escHtml, b = axBr(m);
+            return `<table class="axs-info"><tr><td><small>ยศ ชื่อ - สกุล</small>${b}<b>${E(H.name)}</b></td><td><small>ตำแหน่ง</small>${b}<b>${E(H.pos || '-')}</b></td></tr>
+                    <tr><td><small>ทีม / สังกัด</small>${b}<b>${E(H.teamLbl || '-')}</b></td><td><small>จำนวนที่เบิกอยู่</small>${b}<b>${armNum(H.items.length)} รายการ${H.qty !== H.items.length ? ` (รวม ${armNum(H.qty)} หน่วย)` : ''}</b></td></tr></table>
+                <table class="axs-t"><thead><tr>${axThRow(C)}</tr></thead><tbody>${H.items.map((x, i) => `<tr>${C.map(c => axCellHtml(c.k, x, i, m)).join('')}</tr>`).join('')}
+                    <tr class="tot"><td colspan="${C.length}" class="c">รวม ${armNum(H.items.length)} รายการ</td></tr></tbody></table>
+                ${o.sign && !H.anon ? `<p class="axs-cert">ข้าพเจ้า ${E(H.name)} ขอรับรองว่าได้รับและครอบครองอาวุธ / ยุทโธปกรณ์ตามรายการข้างต้น จำนวน ${armNum(H.items.length)} รายการ ไว้จริง ในสภาพเรียบร้อยใช้การได้ จะเก็บรักษาให้อยู่ในสภาพพร้อมใช้งาน และหากชำรุดหรือสูญหายจะรายงานผู้บังคับบัญชาทราบทันที</p>
+                    ${axSignHtml([['ผู้เบิก', H.name], ['เจ้าหน้าที่คลังอาวุธ'], ['ผู้ตรวจสอบ']], 24)}` : ''}`;
+        }
+        function apsText() {
+            const D = apsData(), o = D.o;
+            const L = ['📋 สรุปการเบิกอาวุธและยุทโธปกรณ์ (รายบุคคล)', `ข้อมูล ณ วันที่ ${armNowTxt()}`, `${apsScopeTxt(D)} • ${armNum(axItemsN(D.P))} รายการ`, '━━━━━━━━━━━━'];
+            D.P.forEach((H, pi) => {
+                L.push('', `${pi + 1}) ${H.name}${o.info && axInfoTxt(H) ? ` (${axInfoTxt(H)})` : ''} — ${armNum(H.items.length)} รายการ`);
+                if (apsUi.lay === 'brief') { axItemsBrief(H.items, o).forEach(t => L.push(`   • ${t}`)); return; }
+                H.items.forEach((x, i) => L.push(`   ${i + 1}. ${x.dev}${o.sn && x.sn ? ` เลข ${x.sn}` : ''}${o.qty && (x.qty > 1 || !x.sn) ? ` จำนวน ${axQtyTxt(x)}` : ''}${o.date && x.iso ? ` • เบิก ${axDateTxt(x)}` : ''}${o.days && x.days != null ? ` (${axDaysTxt(x)})` : ''}${o.note && x.note ? ` • ${x.note}` : ''}${x.wait ? ' • แจ้งคืนแล้ว' : ''}`));
+            });
+            if (!D.P.length) L.push('', '(ยังไม่ได้เลือกบุคคล)');
+            return L.join('\n');
+        }
+        function apsTable() {
+            const D = apsData(), o = D.o, C = axXCols(axItemCols(o, true));
+            const PC = [{ h: 'ลำดับ', xw: 6 }, { h: 'ยศ ชื่อ - สกุล', xw: 26 }].concat(o.info ? [{ h: 'ตำแหน่ง', xw: 18 }, { h: 'ทีม / สังกัด', xw: 16 }] : []);
+            const rows = [], merges = [];
+            D.P.forEach((H, pi) => {
+                const its = H.items.length ? H.items : [null], r0 = rows.length;
+                its.forEach((x, i) => rows.push([pi + 1, H.name].concat(o.info ? [H.pos || '', H.teamLbl || ''] : [], C.map(c => x ? axCellTxt(c.k, x, i) : ''))));
+                if (its.length > 1) PC.forEach((c, ci) => merges.push({ r: r0, c: ci, rs: its.length }));
+            });
+            return { title: 'สรุปการเบิกอาวุธและยุทโธปกรณ์ (รายบุคคล)', sub: `ข้อมูล ณ วันที่ ${armNowTxt()} • ${apsScopeTxt(D)}`, sheet: 'สรุปผู้เบิก', head: [PC.concat(C).map(c => c.h)], rows, merges,
+                foot: [[`รวม ${armNum(axPeopleN(D.P))} คน • ${armNum(axItemsN(D.P))} รายการ`]], cols: PC.concat(C).map(c => c.xw || 14) };
+        }
+
+        // =====================================================================
+        // เช็คลิสต์ตรวจอาวุธประจำตัว — หน้า arm_check
+        //  ผลตรวจ db.armChecks = [{ id: akc_<วันที่>_<ลายเซ็นรายการ>, date, rk, st: ok | miss | bad | '', note, itemId, sn, who, pid, dev, qty, + เวลา/ผู้แก้ไข }]
+        //  rk = รายการ (เลขประจำอุปกรณ์ หรือ รายการนับจำนวน + ผู้เบิก) → สองเครื่องติ๊กรายการเดียวกัน = รวมตามเวลาแก้ไขล่าสุด (mergeLeaves)
+        // =====================================================================
+        const AKC_ST = { ok: { t: 'ครบ', l: 'ครบ / ถูกต้อง', icon: 'fa-check', e: '✅' }, miss: { t: 'ไม่ครบ', l: 'ไม่ครบ / ไม่พบ', icon: 'fa-xmark', e: '❌' }, bad: { t: 'ชำรุด', l: 'ชำรุด', icon: 'fa-screwdriver-wrench', e: '⚠️' } };
+        const AKC_COLS = [
+            { k: 'pos', label: 'ตำแหน่ง', def: true, p: 1 }, { k: 'team', label: 'ทีม / สังกัด', def: true, p: 1 },
+            { k: 'type', label: 'ประเภท', def: false }, { k: 'sn', label: 'เลขประจำอุปกรณ์', def: true }, { k: 'qty', label: 'จำนวน', def: true },
+            { k: 'date', label: 'วันที่เบิก', def: true }, { k: 'days', label: 'ระยะเวลาที่เบิก', def: false }, { k: 'note', label: 'หมายเหตุการเบิก', def: false },
+            { k: 'extra', label: 'ข้อมูลเพิ่มเติม', def: false, hint: 'ช่องจากไฟล์ที่นำเข้า เช่น สังกัด' },
+            { k: 'chk', label: 'ผลการตรวจ (ครบ / ไม่ครบ / ชำรุด)', def: true, x: 1 }, { k: 'cnote', label: 'หมายเหตุการตรวจ', def: true, x: 1 }, { k: 'sign', label: 'ช่องลงชื่อรายบุคคล', def: true, x: 1, p: 1 }
+        ];
+        const AKC_OPTS = [{ k: 'tiles', label: 'สรุปยอดด้านบน', def: true }, { k: 'fsign', label: 'ลงชื่อผู้ตรวจ / ผู้รับรอง', def: true }];
+        const AKC_SORTS = { team: 'ทีม → ยศ', rank: 'ยศ', name: 'ชื่อ', count: 'เบิกมากที่สุด' };
+        const AKC_LAYS = { list: { icon: 'fa-list-check', t: 'รายบุคคล', d: 'แถวละรายการ — ชื่อผสานเซลล์ ช่องติ๊กผลตรวจทุกรายการ' }, matrix: { icon: 'fa-table-cells', t: 'ตารางไขว้', d: 'แถวละคน คอลัมน์ตามรายการอาวุธ — ดูภาพรวมทั้งหน่วยในตารางเดียว' } };
+        const AKC_TEAMS = [['all', 'ทั้งหมด'], ['A', 'ทีม A'], ['B', 'ทีม B'], ['C', 'ทีม C'], ['D', 'ทีม D'], ['HQ', 'นายตำรวจ / บก.'], ['EXT', 'นอกหน่วย']];
+        const AKC_KEY = 'hanuman_akc_ui', AKC_TITLE = 'บัญชีตรวจสอบอาวุธและยุทโธปกรณ์ประจำตัว';
+        let akcUi = (() => {
+            const o = lsJSON(AKC_KEY, null) || {}, cols = {};
+            AKC_COLS.concat(AKC_OPTS).forEach(c => { cols[c.k] = o.cols && typeof o.cols[c.k] === 'boolean' ? o.cols[c.k] : c.def; });
+            return { lay: AKC_LAYS[o.lay] ? o.lay : 'list', scope: o.scope === 'all' ? 'all' : 'out', team: AKC_TEAMS.some(t => t[0] === o.team) ? o.team : 'all', sort: AKC_SORTS[o.sort] ? o.sort : 'team',
+                types: Array.isArray(o.types) ? o.types : [], cols, fill: o.fill !== false, title: bwStr(o.title), unit: bwStr(o.unit), fmt: AX_FMTS[o.fmt] ? o.fmt : 'pdf', orient: AX_OR[o.orient] ? o.orient : 'auto', q: '' };
+        })();
+        let akcDate = todayIso(), akcLast = { P: [], rows: [] };
+        function akcSave() { const { q, ...keep } = akcUi; lsSet(AKC_KEY, JSON.stringify(keep)); }
+        function akcArr() { return supArr('armChecks'); }
+        function akcRk(H, x) { return (x.itemId || x.k) + '|' + (x.sn ? 's:' + whoNorm(x.sn) : 'p:' + H.key); }
+        function akcId(date, rk) { return 'akc_' + String(date).replace(/-/g, '') + '_' + editHash(rk).replace(/[^0-9a-z]/gi, ''); }
+        function akcMap(date) { const m = new Map(); akcArr().forEach(c => { if (c && c.date === date && !c.deleted && c.rk) m.set(c.rk, c); }); return m; }
+        function akcData() {
+            const sc = akcUi.scope === 'all', all = axHolders({ sort: akcUi.sort, allPeople: sc });
+            const ts = akcUi.types.filter(id => armType(id)), tset = ts.length ? new Set(ts) : null;
+            let P = all.map(H => Object.assign({}, H, { items: tset ? H.items.filter(x => tset.has(x.typeId)) : H.items })).filter(H => H.items.length || sc);
+            const teams = {}; P.forEach(H => { teams[H.team] = (teams[H.team] || 0) + 1; }); teams.all = P.length;
+            if (akcUi.team !== 'all') P = P.filter(H => H.team === akcUi.team);
+            const q = whoNorm(akcUi.q);
+            if (q) P = P.filter(H => apsMatchQ(H, q));
+            const M = akcMap(akcDate), rows = [];
+            P.forEach((H, pi) => H.items.forEach((x, i) => { const rk = akcRk(H, x), c = M.get(rk); rows.push({ rk, H, x, pi, i, ri: rows.length, st: c ? c.st || '' : '', note: c ? bwStr(c.note) : '' }); }));
+            const S = { people: P.length, items: rows.length, qty: P.reduce((a, H) => a + H.qty, 0), ok: 0, miss: 0, bad: 0 };
+            rows.forEach(r => { if (S[r.st] !== undefined && r.st) S[r.st]++; });
+            S.done = S.ok + S.miss + S.bad;
+            return { P, rows, M, S, teams, ts };
+        }
+        function akcRowsOf(D, pi) { return D.rows.filter(r => r.pi === pi); }
+        function akcPSt(rows) { const s = rows.map(r => r.st); if (!s.length) return ''; if (s.includes('miss')) return 'miss'; if (s.includes('bad')) return 'bad'; if (s.every(x => x === 'ok')) return 'ok'; return s.some(Boolean) ? 'part' : ''; }
+        // บันทึกผลตรวจ — st / note undefined = คงค่าเดิม
+        function akcSet(rows, st, note) {
+            const date = akcDate, byId = new Map(akcArr().filter(c => c && c.id).map(c => [c.id, c]));
+            let n = 0;
+            rows.forEach(r => {
+                const id = akcId(date, r.rk); let c = byId.get(id);
+                const isNew = !c;
+                if (isNew) { c = { id, date, rk: r.rk }; akcArr().push(c); byId.set(id, c); }
+                const ns = st === undefined ? bwStr(c.st) : st || '', nn = note === undefined ? bwStr(c.note) : bwStr(note);
+                if (!isNew && !c.deleted && bwStr(c.st) === ns && bwStr(c.note) === nn) return;
+                Object.assign(c, { st: ns, note: nn, itemId: r.x.itemId || '', sn: r.x.sn || '', who: r.H.name, pid: r.H.pid || '', dev: r.x.dev, qty: r.x.qty, by: bwEditor() });
+                delete c.deleted; bwStamp(c, isNew); n++;
+            });
+            if (n) saveDB();
+            return n;
+        }
+        function akcBadge() {
+            try { const D = akcData(); return D.S.items ? `ตรวจแล้ว ${armNum(D.S.done)}/${armNum(D.S.items)}` : ''; } catch (e) { return ''; }
+        }
+        function renderArmCheck(app) {
+            if (!supAdminOnly()) return;
+            updateBreadcrumbs([{ label: 'หน้าหลัก', action: "navigate('home')" }, { label: 'ส่วนพัสดุ', action: "navigate('supply')" }, { label: 'คลังอาวุธ', action: "navigate('armory')" }, { label: 'เช็คลิสต์ตรวจอาวุธประจำตัว' }]);
+            const types = armTypes();
+            app.innerHTML = `
+                <div class="arm-top akc-top">${bwHeroHtml('fa-clipboard-check', 'เช็คลิสต์ตรวจอาวุธประจำตัว', `ตรวจอาวุธ / ยุทโธปกรณ์ที่เบิกประจำตัวรายบุคคล • ผลตรวจบันทึกและเห็นตรงกันทุกเครื่อง`,
+                    `<button type="button" onclick="akcExportOpen()" class="${RS_BTN_GOLD}"><i class="fa-solid fa-file-export mr-1.5"></i><span class="lb-l">ส่งออก / พิมพ์</span><span class="lb-s">ส่งออก</span></button>
+                     <button type="button" onclick="apsOpen(akcLast.P.map(H => H.key))" class="${RS_BTN_GHOST}"><i class="fa-solid fa-users-viewfinder mr-1.5"></i><span>สรุปผู้เบิก</span></button>
+                     <button type="button" onclick="navigate('armory')" class="${RS_BTN_GHOST}"><i class="fa-solid fa-gun mr-1.5"></i><span>คลังอาวุธ</span></button>`,
+                    '<div id="akcKpi"></div>')}</div>
+                <div class="bw-tb akc-tb">
+                    <div class="bw-tb-r">
+                        <div class="akc-date"><span>รอบตรวจ</span>${thaiDateBtnHtml('akcDateIn', akcDate, 'akcDatePicked', 'เลือกวันที่', { noClear: true })}${akcDate !== todayIso() ? `<button type="button" class="ax-mini" onclick="akcDatePicked(todayIso())">วันนี้</button>` : ''}</div>
+                        <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="akcSearch" value="${escHtml(akcUi.q)}" oninput="akcUi.q = this.value; akcRefresh()" placeholder="ค้นหาชื่อ / ตำแหน่ง / รายการ / เลข" autocomplete="off"></div>
+                        <div class="bw-sort"><label class="bw-sort-s"><i class="fa-solid fa-arrow-down-wide-short"></i><span class="bw-sort-l">เรียง</span><select onchange="akcSetUi({ sort: this.value })" aria-label="เรียงลำดับ">${Object.entries(AKC_SORTS).map(([k, t]) => `<option value="${k}" ${akcUi.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select><i class="fa-solid fa-chevron-down bw-sort-cv"></i></label></div>
+                        <button type="button" class="mnu-btn mnu-btn-ghost" onclick="akcColsMenu()" title="เลือกข้อมูลที่แสดง"><i class="fa-solid fa-table-columns"></i><span class="tb-l">ข้อมูลที่แสดง</span></button>
+                        <button type="button" class="mnu-btn mnu-btn-ghost" onclick="akcMoreMenu()" title="เพิ่มเติม"><i class="fa-solid fa-ellipsis"></i><span class="tb-l">เพิ่มเติม</span></button>
+                    </div>
+                    <div class="bw-tb-r">
+                        <div class="rs-seg bw-views" role="group" aria-label="รูปแบบตาราง">${Object.entries(AKC_LAYS).map(([k, v]) => `<button type="button" onclick="akcSetUi({ lay: '${k}' })" class="${akcUi.lay === k ? 'on' : ''}" aria-pressed="${akcUi.lay === k}" title="${escHtml(v.d)}"><i class="fa-solid ${v.icon}"></i><span>${v.t}</span></button>`).join('')}</div>
+                        <div class="rs-seg bw-views" role="group" aria-label="บุคคลที่แสดง"><button type="button" onclick="akcSetUi({ scope: 'out' })" class="${akcUi.scope === 'out' ? 'on' : ''}" aria-pressed="${akcUi.scope === 'out'}"><i class="fa-solid fa-user-shield"></i><span>เฉพาะผู้เบิก</span></button><button type="button" onclick="akcSetUi({ scope: 'all' })" class="${akcUi.scope === 'all' ? 'on' : ''}" aria-pressed="${akcUi.scope === 'all'}"><i class="fa-solid fa-users"></i><span>กำลังพลทั้งหมด</span></button></div>
+                        <div class="bw-fchips akc-teams" id="akcTeams" role="group" aria-label="ทีม"></div>
+                    </div>
+                    ${types.length > 1 ? `<div class="arm-tchips akc-types" role="group" aria-label="ประเภทที่ตรวจ"><span class="akc-tl">ประเภท:</span><button type="button" class="${!akcUi.types.length ? 'on' : ''}" onclick="akcTypePick('')" aria-pressed="${!akcUi.types.length}">ทั้งหมด</button>${types.map(t => { const on = akcUi.types.includes(t.id); return `<button type="button" class="${on ? 'on' : ''}" onclick="akcTypePick('${t.id}')" aria-pressed="${on}"><i class="fa-solid ${escHtml(t.icon || 'fa-box')}"></i>${escHtml(t.name)}</button>`; }).join('')}</div>` : ''}
+                </div>
+                <div id="akcBody"></div>`;
+            akcRefresh();
+        }
+        function akcSetUi(p) { Object.assign(akcUi, p); akcSave(); render(); }
+        function akcTypePick(id) {
+            if (!id) akcUi.types = [];
+            else { const s = new Set(akcUi.types.filter(t => armType(t))); if (s.has(id)) s.delete(id); else s.add(id); akcUi.types = s.size >= armTypes().length ? [] : [...s]; }
+            akcSave(); render();
+        }
+        function akcDatePicked(d) { if (!d) return; akcDate = d; render(); }
+        function akcRefresh() {
+            const D = akcData(); akcLast = D;
+            const k = document.getElementById('akcKpi');
+            if (k) { const S = D.S, pct = S.items ? Math.round(S.done / S.items * 100) : 0;
+                k.innerHTML = `<div class="akc-kpi"><span><small>รอบตรวจ</small><b class="d">${escHtml(fmtThaiDMY(akcDate))}</b></span><span><small>บุคคล</small><b>${armNum(S.people)}</b></span><span><small>รายการ</small><b>${armNum(S.items)}</b></span>
+                    <span class="ok"><small>ครบ</small><b>${armNum(S.ok)}</b></span><span class="miss"><small>ไม่ครบ</small><b>${armNum(S.miss)}</b></span><span class="bad"><small>ชำรุด</small><b>${armNum(S.bad)}</b></span></div>
+                    <div class="akc-prog" title="ตรวจแล้ว ${pct}%"><span><i style="width:${pct}%"></i></span><em>ตรวจแล้ว ${armNum(S.done)} / ${armNum(S.items)} รายการ (${pct}%) • ยังไม่ตรวจ ${armNum(S.items - S.done)}</em></div>`; }
+            const tm = document.getElementById('akcTeams');
+            if (tm) tm.innerHTML = AKC_TEAMS.map(([t, l]) => (t === 'all' || D.teams[t] || akcUi.team === t) ? `<button type="button" class="${akcUi.team === t ? 'on' : ''}" onclick="akcSetUi({ team: '${t}' })" aria-pressed="${akcUi.team === t}"><span>${l}</span><b>${armNum(D.teams[t] || 0)}</b></button>` : '').join('');
+            const body = document.getElementById('akcBody'); if (!body) return;
+            if (!D.P.length) {
+                body.innerHTML = `<div class="arm-none lg"><i class="fa-solid ${akcUi.q || akcUi.team !== 'all' || D.ts.length ? 'fa-magnifying-glass' : 'fa-circle-check'}"></i>${akcUi.q || akcUi.team !== 'all' || D.ts.length ? 'ไม่พบบุคคลที่ตรงกับตัวกรอง / คำค้น' : 'ขณะนี้ไม่มีผู้เบิกอาวุธ / ยุทโธปกรณ์'}</div>`;
+                return;
+            }
+            body.innerHTML = akcUi.lay === 'matrix' ? akcMxScreenHtml(D) : akcListScreenHtml(D);
+        }
+        function akcStBtns(ri, st, sz) {
+            return `<span class="akc-st ${sz || ''}" role="group" aria-label="ผลการตรวจ">${Object.entries(AKC_ST).map(([k, v]) => `<button type="button" class="${k} ${st === k ? 'on' : ''}" aria-pressed="${st === k}" onclick="akcStSet(${ri}, '${k}')"><i class="fa-solid ${v.icon}"></i>${v.t}</button>`).join('')}</span>`;
+        }
+        const AKC_PST = { ok: 'ครบทุกรายการ', miss: 'พบรายการไม่ครบ', bad: 'พบรายการชำรุด', part: 'ตรวจบางส่วน', '': 'ยังไม่ตรวจ' };
+        function akcListScreenHtml(D) {
+            const c = akcUi.cols, E = escHtml;
+            const IC = [['dev', 'รายการ', 'minmax(120px, 1.6fr)']].concat(c.type ? [['type', 'ประเภท', 'minmax(80px, .9fr)']] : [], c.sn ? [['sn', 'เลขประจำอุปกรณ์', 'minmax(88px, 1fr)']] : [], c.qty ? [['qty', 'จำนวน', '78px']] : [],
+                c.date ? [['date', 'วันที่เบิก', '92px']] : [], c.days ? [['days', 'ระยะเวลา', '70px']] : [], c.note ? [['note', 'หมายเหตุการเบิก', 'minmax(100px, 1fr)']] : [], c.extra ? [['extra', 'ข้อมูลเพิ่มเติม', 'minmax(120px, 1fr)']] : []);
+            const cols = `36px ${IC.map(x => x[2]).join(' ')} 236px`;
+            const cell = (k, x) => {
+                switch (k) {
+                    case 'dev': return `<span class="c-dev"><b>${E(x.dev)}</b>${x.wait ? '<small class="w">แจ้งคืนแล้ว • รอรับทราบ</small>' : !c.type && x.type ? `<small>${E(x.type)}</small>` : ''}</span>`;
+                    case 'type': return `<span class="c-i" data-l="ประเภท">${E(x.type || '-')}</span>`;
+                    case 'sn': return `<span class="c-i c-sn" data-l="เลข">${x.sn ? E(x.sn) : '<i class="z">-</i>'}</span>`;
+                    case 'qty': return `<span class="c-i c-qn" data-l="จำนวน">${E(axQtyTxt(x))}</span>`;
+                    case 'date': return `<span class="c-i" data-l="เบิก">${x.iso ? E(fmtThaiDMY(x.iso)) : '<i class="z">-</i>'}</span>`;
+                    case 'days': return `<span class="c-i" data-l="ระยะเวลา">${E(axDaysTxt(x))}</span>`;
+                    case 'note': return `<span class="c-i c-s" data-l="หมายเหตุ">${x.note ? E(x.note) : '<i class="z">-</i>'}</span>`;
+                    case 'extra': { const t = axXTxt(x.xx); return `<span class="c-i c-s" data-l="ข้อมูล">${t ? E(t) : '<i class="z">-</i>'}</span>`; }
+                }
+                return '<span></span>';
+            };
+            return `<div class="akc-list" style="--akc-cols:${cols}">
+                <div class="akc-hr" aria-hidden="true"><span class="c-no">#</span>${IC.map(x => `<span>${x[1]}</span>`).join('')}<span class="c-act">ผลการตรวจ</span></div>
+                ${D.P.map((H, pi) => {
+                    const R = akcRowsOf(D, pi), ps = akcPSt(R), done = R.filter(r => r.st).length;
+                    return `<section class="akc-p ps-${ps || 'none'}">
+                        <div class="akc-ph"><span class="no">${pi + 1}</span><div class="nm"><b>${E(H.name)}</b><small>${E([c.pos ? H.pos : '', c.team ? H.teamLbl : ''].filter(Boolean).join(' • ') || (H.ext ? 'บุคคลนอกหน่วย' : ''))}</small></div>
+                            ${R.length ? `<span class="akc-pst ${ps}" title="${AKC_PST[ps]}">${ps === 'ok' ? '<i class="fa-solid fa-circle-check"></i>' : ps === 'miss' ? '<i class="fa-solid fa-circle-xmark"></i>' : ps === 'bad' ? '<i class="fa-solid fa-triangle-exclamation"></i>' : ''}ตรวจ ${done}/${R.length}</span>
+                            <button type="button" class="akc-allok" onclick="akcPersonSet(${pi}, 'ok')" title="ตั้งผล “ครบ” ทุกรายการของบุคคลนี้"><i class="fa-solid fa-check-double"></i><span>ครบทุกรายการ</span></button>` : '<span class="akc-pst">ไม่มีรายการเบิก</span>'}</div>
+                        ${R.map(r => { const ri = r.ri; return `<div class="akc-r st-${r.st || 'none'}"><span class="c-no">${r.i + 1}</span>${IC.map(x => cell(x[0], r.x)).join('')}
+                            <span class="c-act">${akcStBtns(ri, r.st)}<button type="button" class="akc-nb ${r.note ? 'has' : ''}" onclick="akcNote(${ri})" title="${r.note ? E(r.note) : 'เพิ่มหมายเหตุการตรวจ'}" aria-label="หมายเหตุการตรวจ"><i class="fa-solid ${r.note ? 'fa-note-sticky' : 'fa-pen'}"></i></button></span>
+                            ${r.note ? `<span class="akc-ntxt"><i class="fa-solid fa-note-sticky"></i>${E(r.note)}</span>` : ''}</div>`; }).join('')}
+                    </section>`;
+                }).join('')}</div>`;
+        }
+        // ตารางไขว้: คอลัมน์ = รายการที่บุคคลที่แสดงเบิกอยู่ (เรียงตามประเภท / ลำดับในคลัง)
+        function akcMxCols(D) {
+            const m = new Map();
+            D.rows.forEach(r => { const x = r.x, k = (x.itemId || x.k) + '|' + x.dev; if (!m.has(k)) m.set(k, { key: k, dev: x.dev, type: x.type || '', typeId: x.typeId, unit: x.unit, o: [x.o1, x.o2, x.o3] }); });
+            return [...m.values()].sort((a, b) => a.o[0] - b.o[0] || a.o[1] - b.o[1] || a.o[2] - b.o[2] || a.dev.localeCompare(b.dev, 'th'));
+        }
+        function akcMxGroups(cols) { const g = []; cols.forEach(c => { const l = g[g.length - 1]; if (l && l.type === c.type) l.n++; else g.push({ type: c.type, n: 1 }); }); return g; }
+        function akcMxCellRows(D, pi, col) { return D.rows.filter(r => r.pi === pi && ((r.x.itemId || r.x.k) + '|' + r.x.dev) === col.key); }
+        function akcMxScreenHtml(D) {
+            const cols = akcMxCols(D), G = akcMxGroups(cols), c = akcUi.cols, E = escHtml;
+            return `<div class="akc-mxw" data-noswipe><table class="akc-mx"><thead>
+                <tr><th rowspan="2" class="sk1">#</th><th rowspan="2" class="sk2">ยศ ชื่อ - สกุล</th>${G.map(g => `<th colspan="${g.n}" class="g">${E(g.type || '-')}</th>`).join('')}<th rowspan="2">รวม</th><th rowspan="2">ผลการตรวจ</th></tr>
+                <tr>${cols.map(col => `<th class="it" title="${E(col.dev)}">${E(col.dev)}</th>`).join('')}</tr></thead><tbody>
+                ${D.P.map((H, pi) => { const R = akcRowsOf(D, pi), ps = akcPSt(R); return `<tr class="ps-${ps || 'none'}"><td class="sk1 c">${pi + 1}</td><td class="sk2"><b>${E(H.name)}</b><small>${E([c.pos ? H.pos : '', c.team ? H.teamLbl : ''].filter(Boolean).join(' • '))}</small></td>
+                    ${cols.map(col => { const rr = akcMxCellRows(D, pi, col); return rr.length ? `<td class="cell">${rr.map(r => `<span class="mx-v st-${r.st || 'none'}" title="${E(r.st ? AKC_ST[r.st].l : 'ยังไม่ตรวจ')}${r.note ? ' • ' + E(r.note) : ''}"><i></i>${E(r.x.sn || axQtyTxt(r.x))}</span>`).join('')}</td>` : '<td class="cell z">-</td>'; }).join('')}
+                    <td class="cell">${armNum(R.length)}</td>
+                    <td class="mx-act">${R.length ? `<span class="akc-st sm" role="group"><button type="button" class="ok ${ps === 'ok' ? 'on' : ''}" onclick="akcPersonSet(${pi}, 'ok')"><i class="fa-solid fa-check"></i>ครบ</button><button type="button" class="miss ${ps === 'miss' || ps === 'bad' ? 'on' : ''}" onclick="akcPersonPick(${pi})"><i class="fa-solid fa-xmark"></i>ไม่ครบ</button></span>` : '-'}</td></tr>`; }).join('')}
+                </tbody></table></div>
+                <div class="akc-mx-note"><span class="mx-v st-ok"><i></i>ครบ</span><span class="mx-v st-miss"><i></i>ไม่ครบ</span><span class="mx-v st-bad"><i></i>ชำรุด</span><span class="mx-v st-none"><i></i>ยังไม่ตรวจ</span> • “ไม่ครบ” = เลือกรายการที่ไม่ครบ / ชำรุดทีละรายการ</div>`;
+        }
+        function akcStSet(ri, st) {
+            const r = akcLast.rows[ri]; if (!r) return;
+            akcSet([r], r.st === st ? '' : st);
+            akcRefresh();
+        }
+        function akcPersonSet(pi, st) {
+            const R = akcLast.rows.filter(r => r.pi === pi); if (!R.length) return;
+            const all = R.every(r => r.st === st);
+            akcSet(R, all ? '' : st);
+            akcRefresh();
+        }
+        // ตารางไขว้ "ไม่ครบ" → เลือกผลทีละรายการของบุคคลนั้น
+        function akcPersonPick(pi) {
+            const D = akcLast, H = D.P[pi], R = D.rows.filter(r => r.pi === pi); if (!H || !R.length) return;
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-clipboard-check"></i></span><div><b>${escHtml(H.name)}</b><small>${escHtml(axInfoTxt(H) || '')} • ${R.length} รายการ</small></div></div>
+                <div class="akc-pick">${R.map(r => { const ri = r.ri; return `<div class="akc-pk"><span><b>${escHtml(r.x.dev)}</b><small>${escHtml(r.x.sn ? 'เลข ' + r.x.sn : axQtyTxt(r.x))}</small></span>${akcStBtns(ri, r.st, 'sm')}</div>`; }).join('')}</div>
+                <div class="bwp-btns"><button type="button" class="bwp-b pri" onclick="bwPopClose()">เสร็จสิ้น</button></div>`);
+            window._akcPickPi = pi;
+        }
+        function akcNote(ri) {
+            const r = akcLast.rows[ri]; if (!r) return;
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-note-sticky"></i></span><div><b>หมายเหตุการตรวจ</b><small>${escHtml(r.H.name)} • ${escHtml(r.x.dev)}${r.x.sn ? ' เลข ' + escHtml(r.x.sn) : ''}</small></div></div>
+                <textarea id="akcNoteIn" class="ax-ta" rows="3" maxlength="300" placeholder="เช่น ชำรุดที่ด้ามจับ / ไม่ได้นำมาแสดง / ฝากไว้ที่คลัง">${escHtml(r.note)}</textarea>
+                <div class="bwp-btns">${r.note ? `<button type="button" class="bwp-b ghost" onclick="akcNoteSave(${ri}, true)">ลบหมายเหตุ</button>` : ''}<button type="button" class="bwp-b ghost" onclick="bwPopClose()">ยกเลิก</button><button type="button" class="bwp-b pri" onclick="akcNoteSave(${ri})"><i class="fa-solid fa-check"></i>บันทึก</button></div>`);
+            setTimeout(() => { const t = document.getElementById('akcNoteIn'); if (t) t.focus(); }, 60);
+        }
+        function akcNoteSave(ri, clear) {
+            const r = akcLast.rows[ri]; if (!r) return;
+            const v = clear ? '' : bwStr((document.getElementById('akcNoteIn') || {}).value);
+            bwPopClose(); akcSet([r], undefined, v); akcRefresh();
+        }
+        // อัปเดตแถวในป๊อปอัพเลือกรายการ (ตารางไขว้) หลังกดผลตรวจ
+        const _akcStSetBase = akcStSet;
+        akcStSet = function (ri, st) {
+            _akcStSetBase(ri, st);
+            if (bwPopIsOpen() && document.querySelector('#bwPopBox .akc-pick') && window._akcPickPi != null) akcPersonPick(window._akcPickPi);
+        };
+        function akcColsMenu() {
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-table-columns"></i></span><div><b>ข้อมูลที่แสดง</b><small>ใช้ทั้งบนหน้าจอและเอกสารที่ส่งออก (จำไว้ในเครื่องนี้)</small></div></div>
+                <div class="ax-opts akc-cols-pop" id="akcColsPop">${axOptsHtml(AKC_COLS.filter(c => !c.x), akcUi.cols, 'akcColSet')}</div>
+                <div class="bwp-btns"><button type="button" class="bwp-b pri" onclick="bwPopClose()">เสร็จสิ้น</button></div>`);
+        }
+        function akcColSet(k, on) {
+            akcUi.cols[k] = !!on; akcSave();
+            const p = document.getElementById('akcColsPop'); if (p) p.innerHTML = axOptsHtml(AKC_COLS.filter(c => !c.x), akcUi.cols, 'akcColSet');
+            const ep = document.getElementById('akcXCols'); if (ep) ep.innerHTML = akcXColsHtml();
+            akcRefresh(); if (axCur && axCur.key === 'akc') axPreviewSoon();
+        }
+        function akcMoreMenu() {
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-clipboard-check"></i></span><div><b>เช็คลิสต์ — เพิ่มเติม</b><small>รอบตรวจวันที่ ${escHtml(formatThaiDateFullYear(akcDate))}</small></div></div>
+                <div class="bwp-menu">
+                    <div class="bwp-mg">ส่งออก</div>
+                    <button type="button" onclick="bwPopClose(); akcExportOpen()"><i class="fa-solid fa-file-export"></i>ส่งออก ภาพ • PDF • Word • Excel • CSV • ข้อความ</button>
+                    <button type="button" onclick="bwPopClose(); akcUi.fill = false; akcSave(); akcExportOpen()"><i class="fa-regular fa-square"></i>แบบฟอร์มเปล่า (ช่องติ๊ก) สำหรับพิมพ์ไปตรวจ</button>
+                    <div class="bwp-mg">ผลการตรวจ</div>
+                    <button type="button" onclick="bwPopClose(); akcAllOkAsk()"><i class="fa-solid fa-check-double"></i>ตั้งผล “ครบ” ทุกรายการที่ยังไม่ตรวจ (ตามตัวกรอง)</button>
+                    <button type="button" class="bwp-danger" onclick="bwPopClose(); akcClearAsk()"><i class="fa-solid fa-eraser"></i>ล้างผลการตรวจรอบนี้ (ตามตัวกรอง)</button>
+                </div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>`);
+        }
+        function akcAllOkAsk() {
+            const R = akcLast.rows.filter(r => !r.st);
+            if (!R.length) { showStatusPopup('ตรวจครบทุกรายการแล้ว', '', 'success', 1600); return; }
+            bwConfirm(`ตั้งผล “ครบ” ${armNum(R.length)} รายการ?`, 'เฉพาะรายการที่ยังไม่ได้ตรวจ ตามตัวกรองที่แสดงอยู่', 'ตั้งผล “ครบ”', () => { akcSet(R, 'ok'); akcRefresh(); });
+        }
+        function akcClearAsk() {
+            const R = akcLast.rows.filter(r => r.st || r.note);
+            if (!R.length) { showStatusPopup('ยังไม่มีผลการตรวจในรอบนี้', '', 'edit', 1600); return; }
+            bwConfirm(`ล้างผลการตรวจ ${armNum(R.length)} รายการ?`, `รอบตรวจวันที่ ${formatThaiDateFullYear(akcDate)} • ตามตัวกรองที่แสดงอยู่ (ทุกเครื่องเห็นเหมือนกัน)`, 'ล้างผลการตรวจ', () => { akcSet(R, '', ''); akcRefresh(); }, true);
+        }
+
+        // ---------- ส่งออกเช็คลิสต์ ----------
+        function akcXColsHtml() { return axOptsHtml(AKC_COLS, akcUi.cols, 'akcColSet') + axOptsHtml(AKC_OPTS, akcUi.cols, 'akcColSet'); }
+        function akcScopeTxt(D) {
+            return [akcUi.team !== 'all' ? (AKC_TEAMS.find(t => t[0] === akcUi.team) || [])[1] : '', D.ts.length ? 'ประเภท: ' + D.ts.map(id => (armType(id) || {}).name).filter(Boolean).join(', ') : '', akcUi.q ? `ค้นหา “${akcUi.q}”` : '', akcUi.scope === 'all' ? 'รวมกำลังพลที่ไม่ได้เบิก' : ''].filter(Boolean).join(' • ');
+        }
+        function akcExportOpen() {
+            const D = akcData();
+            if (!D.P.length) { showStatusPopup('ไม่มีข้อมูลสำหรับส่งออก', 'ไม่มีบุคคลตามตัวกรองที่เลือก', 'edit', 2000); return; }
+            axCur = { key: 'akc', fmts: ['img', 'pdf', 'print', 'doc', 'xlsx', 'csv', 'txt'], ui: akcUi, save: akcSave, units: akcUnits, autoOrient: akcAutoOrient, name: akcName, text: akcText, table: akcTable, empty: 'ไม่มีบุคคลตามตัวกรองที่เลือก' };
+            const sc = akcScopeTxt(D);
+            openModal('ส่งออกเช็คลิสต์ — ตรวจอาวุธประจำตัว', `
+                <div class="axm">
+                    <section class="axm-sec">
+                        <div class="axm-h"><span class="n">1</span>หัวเอกสาร<span class="r">${armNum(D.S.people)} คน • ${armNum(D.S.items)} รายการ${sc ? ' • ' + escHtml(sc) : ''}</span></div>
+                        <div class="ax-grid2">
+                            <label><span>ชื่อเอกสาร</span><input type="text" class="ax-inp" maxlength="120" value="${escHtml(akcUi.title)}" placeholder="${AKC_TITLE}" oninput="akcUi.title = this.value; akcSave(); axPreviewSoon()"></label>
+                            <label><span>บรรทัดรอง (หน่วย / ครั้งที่ตรวจ)</span><input type="text" class="ax-inp" maxlength="120" value="${escHtml(akcUi.unit)}" placeholder="เช่น ชุดปฏิบัติการหนุมาน • ตรวจประจำเดือน" oninput="akcUi.unit = this.value; akcSave(); axPreviewSoon()"></label>
+                        </div>
+                    </section>
+                    <section class="axm-sec">
+                        <div class="axm-h"><span class="n">2</span>รูปแบบตาราง</div>
+                        <div class="ax-row2"><div class="ax-seg" id="akcXLay" role="group" aria-label="รูปแบบตาราง"></div><div class="ax-seg" id="akcXFill" role="group" aria-label="ผลการตรวจ"></div></div>
+                        <div class="ax-cap" id="akcXCap"></div>
+                    </section>
+                    <section class="axm-sec">
+                        <div class="axm-h"><span class="n">3</span>ข้อมูลที่แสดง</div>
+                        <div class="ax-opts" id="akcXCols" role="group" aria-label="ข้อมูลที่แสดง">${akcXColsHtml()}</div>
+                    </section>
+                    <section class="axm-sec">
+                        <div class="axm-h"><span class="n">4</span>ตัวอย่าง / ส่งออก</div>
+                        <div class="ax-fmtbar" id="axFmtBar"></div>
+                        <div id="axPane"></div>
+                    </section>
+                </div>`, { type: 'exportPreview' });
+            setModalWide('xl');
+            document.getElementById('modalSaveBtn').classList.add('hidden');
+            akcXSync(); axPane();
+        }
+        function akcXSync() {
+            const l = document.getElementById('akcXLay');
+            if (l) l.innerHTML = Object.entries(AKC_LAYS).map(([k, v]) => `<button type="button" class="${akcUi.lay === k ? 'on' : ''}" aria-pressed="${akcUi.lay === k}" onclick="akcXSet({ lay: '${k}' })"><i class="fa-solid ${v.icon}"></i>${v.t}</button>`).join('');
+            const f = document.getElementById('akcXFill');
+            if (f) f.innerHTML = `<button type="button" class="${akcUi.fill ? 'on' : ''}" aria-pressed="${akcUi.fill}" onclick="akcXSet({ fill: true })"><i class="fa-solid fa-square-check"></i>ใส่ผลที่ตรวจแล้ว</button><button type="button" class="${!akcUi.fill ? 'on' : ''}" aria-pressed="${!akcUi.fill}" onclick="akcXSet({ fill: false })"><i class="fa-regular fa-square"></i>แบบฟอร์มเปล่า</button>`;
+            const c = document.getElementById('akcXCap'); if (c) c.textContent = AKC_LAYS[akcUi.lay].d + (akcUi.fill ? ' • ใส่ผลการตรวจรอบวันที่ ' + fmtThaiDMY(akcDate) : ' • ช่องติ๊กว่างสำหรับพิมพ์ไปตรวจ');
+        }
+        function akcXSet(p) {
+            const lay = p.lay && p.lay !== akcUi.lay;
+            Object.assign(akcUi, p); akcSave(); akcXSync();
+            if (lay) akcRefresh();
+            axPane();
+        }
+        function akcAutoOrient() { if (akcUi.lay === 'matrix') return 'l'; const c = akcUi.cols, n = 3 + ['pos', 'team', 'type', 'sn', 'qty', 'date', 'days', 'note', 'extra', 'cnote', 'sign'].filter(k => c[k]).length + (c.chk ? 3 : 0); return n >= 10 ? 'l' : 'p'; }
+        function akcName() { return `เช็คลิสต์ตรวจอาวุธประจำตัว ${fmtThaiDMY(akcDate)}`; }
+        function akcTitleTxt() { return bwStr(akcUi.title) || AKC_TITLE; }
+        function akcSubHtml(D) { return [akcUi.unit, `รอบตรวจวันที่ ${formatThaiDateFullYear(akcDate)}`, akcScopeTxt(D)].filter(Boolean).map(escHtml).join(' • '); }
+        function akcTilesHtml(D, m) {
+            const S = D.S;
+            return akcUi.fill ? axSumHtml([['บุคคล', armNum(S.people)], ['รายการ', armNum(S.items)], ['ตรวจแล้ว', `${armNum(S.done)}/${armNum(S.items)}`], ['ครบ', armNum(S.ok), 'ok'], ['ไม่ครบ', armNum(S.miss), 'miss'], ['ชำรุด', armNum(S.bad), 'bad']], m)
+                : axSumHtml([['บุคคล', armNum(S.people)], ['รายการ', armNum(S.items)], ['จำนวนรวม', armNum(S.qty)], ['ตรวจเมื่อ', '......../......../........']], m);
+        }
+        function akcUnits(m) {
+            const D = akcData(); if (!D.P.length) return [];
+            const c = akcUi.cols;
+            const body = (c.tiles ? akcTilesHtml(D, m) : '') + (akcUi.lay === 'matrix' ? akcMxDocHtml(D, m) : akcListDocHtml(D, m)) + (c.fsign ? axSignHtml([['ผู้ตรวจ'], ['ผู้รับรอง']]) : '');
+            return [{ eb: 'PERSONAL WEAPON INSPECTION', title: akcTitleTxt(), sub: akcSubHtml(D), body }];
+        }
+        function akcPCols(narrow) { const c = akcUi.cols; return [{ k: 'no', h: 'ลำดับ', w: 40 }, { k: 'name', h: 'ยศ ชื่อ - สกุล', w: narrow ? 150 : 170 }].concat(c.pos ? [{ k: 'pos', h: 'ตำแหน่ง', w: narrow ? 92 : 110 }] : [], c.team ? [{ k: 'team', h: 'ทีม / สังกัด', w: narrow ? 80 : 96 }] : []); }
+        // เช็คลิสต์รายบุคคลมีหลายคอลัมน์ — ลดความกว้างคอลัมน์อื่นเพื่อให้ช่อง "รายการ" ไม่ถูกบีบ
+        const AKC_IW = { type: 80, sn: 112, qty: 72, date: 92, days: 60, extra: 130, note: 110 };
+        function akcPCell(k, H, pi) { return k === 'no' ? pi + 1 : k === 'name' ? H.name : k === 'pos' ? H.pos || '-' : H.teamLbl || '-'; }
+        function akcListDocHtml(D, m) {
+            const c = akcUi.cols, E = escHtml, fill = akcUi.fill;
+            const PC = akcPCols(true), IC = axItemCols(c, true).map(x => AKC_IW[x.k] ? Object.assign({}, x, { w: AKC_IW[x.k] }) : x), hs = c.chk ? 2 : 0;
+            const head = `<tr>${axThRow(PC, hs)}${axThRow(IC, hs)}${c.chk ? '<th colspan="3">ผลการตรวจ</th>' : ''}${c.cnote ? axThRow([{ h: 'หมายเหตุการตรวจ', w: 116 }], hs) : ''}${c.sign ? axThRow([{ h: 'ลงชื่อ', w: 84 }], hs) : ''}</tr>${c.chk ? `<tr>${Object.values(AKC_ST).map(v => `<th style="width:44px;white-space:nowrap;padding-left:2px;padding-right:2px">${v.t}</th>`).join('')}</tr>` : ''}`;
+            const N = PC.length + IC.length + (c.chk ? 3 : 0) + (c.cnote ? 1 : 0) + (c.sign ? 1 : 0);
+            let body = '';
+            D.P.forEach((H, pi) => {
+                const R = akcRowsOf(D, pi), its = R.length ? R : [null], rs = its.length > 1 ? ` rowspan="${its.length}"` : '';
+                its.forEach((r, i) => {
+                    body += `<tr class="${pi % 2 ? 'alt' : ''}">${i === 0 ? PC.map(p => `<td class="${p.k === 'no' ? 'c' : p.k === 'name' ? 'p' : 's'}"${rs}>${E(String(akcPCell(p.k, H, pi)))}</td>`).join('') : ''}`
+                        + (r ? IC.map(x => axCellHtml(x.k, r.x, i, m)).join('') + (c.chk ? Object.keys(AKC_ST).map(k => `<td class="bx">${axBox(fill && r.st === k, m)}</td>`).join('') : '') + (c.cnote ? `<td class="s">${fill && r.note ? E(r.note) : ''}</td>` : '')
+                            : `<td colspan="${IC.length}" class="z">— ไม่มีรายการเบิก —</td>${c.chk ? '<td></td><td></td><td></td>' : ''}${c.cnote ? '<td></td>' : ''}`)
+                        + (i === 0 && c.sign ? `<td${rs}></td>` : '') + '</tr>';
+                });
+            });
+            return `<table class="axs-t"><thead>${head}</thead><tbody>${body}
+                <tr class="tot"><td colspan="${N}" class="c">รวม ${armNum(D.S.people)} คน • ${armNum(D.S.items)} รายการ${fill && c.chk ? ` • ตรวจแล้ว ${armNum(D.S.done)} (ครบ ${armNum(D.S.ok)} • ไม่ครบ ${armNum(D.S.miss)} • ชำรุด ${armNum(D.S.bad)})` : ''}</td></tr></tbody></table>`;
+        }
+        function akcPNotes(R) { return R.filter(r => r.st && r.st !== 'ok' || r.note).map(r => `${r.x.dev}${r.x.sn ? ' ' + r.x.sn : ''}${r.st && r.st !== 'ok' ? ' ' + AKC_ST[r.st].t : ''}${r.note ? ' — ' + r.note : ''}`); }
+        function akcMxDocHtml(D, m) {
+            const c = akcUi.cols, E = escHtml, fill = akcUi.fill, cols = akcMxCols(D), G = akcMxGroups(cols), PC = akcPCols();
+            const head = `<tr>${axThRow(PC, 2)}${G.map(g => `<th colspan="${g.n}">${E(g.type || '-')}</th>`).join('')}${axThRow([{ h: 'รวม', w: 44 }], 2)}${c.chk ? '<th colspan="2">ผลการตรวจ</th>' : ''}${c.cnote ? axThRow([{ h: 'หมายเหตุการตรวจ', w: 130 }], 2) : ''}${c.sign ? axThRow([{ h: 'ลงชื่อ', w: 90 }], 2) : ''}</tr>
+                <tr>${cols.map(col => `<th>${E(col.dev)}</th>`).join('')}${c.chk ? '<th style="width:40px">ครบ</th><th style="width:48px">ไม่ครบ / ชำรุด</th>' : ''}</tr>`;
+            const N = PC.length + cols.length + 1 + (c.chk ? 2 : 0) + (c.cnote ? 1 : 0) + (c.sign ? 1 : 0);
+            const body = D.P.map((H, pi) => {
+                const R = akcRowsOf(D, pi), ps = akcPSt(R);
+                return `<tr class="${pi % 2 ? 'alt' : ''}">${PC.map(p => `<td class="${p.k === 'no' ? 'c' : p.k === 'name' ? 'p' : 's'}">${E(String(akcPCell(p.k, H, pi)))}</td>`).join('')}
+                    ${cols.map(col => { const rr = akcMxCellRows(D, pi, col); return rr.length ? `<td class="mx">${rr.map(r => `<span style="white-space:nowrap">${fill && m !== 'word' ? `<span class="axs-dot ${r.st}"></span>` : ''}${E(r.x.sn || axQtyTxt(r.x))}</span>`).join('<br>')}</td>` : '<td class="z">-</td>'; }).join('')}
+                    <td class="n">${armNum(R.length)}</td>
+                    ${c.chk ? `<td class="bx">${R.length ? axBox(fill && ps === 'ok', m) : ''}</td><td class="bx">${R.length ? axBox(fill && (ps === 'miss' || ps === 'bad'), m) : ''}</td>` : ''}
+                    ${c.cnote ? `<td class="s">${fill ? akcPNotes(R).map(E).join('<br>') : ''}</td>` : ''}${c.sign ? '<td></td>' : ''}</tr>`;
+            }).join('');
+            const tot = cols.map(col => { const n = D.rows.filter(r => ((r.x.itemId || r.x.k) + '|' + r.x.dev) === col.key).reduce((a, r) => a + r.x.qty, 0); return `<td class="n">${armNum(n)}</td>`; }).join('');
+            return `<table class="axs-t"><thead>${head}</thead><tbody>${body}
+                <tr class="tot"><td colspan="${PC.length}" class="c">รวม ${armNum(D.S.people)} คน</td>${tot}<td class="n">${armNum(D.S.items)}</td>${N - PC.length - cols.length - 1 > 0 ? `<td colspan="${N - PC.length - cols.length - 1}"></td>` : ''}</tr></tbody></table>
+                ${fill && m !== 'word' ? '<div class="axs-scope" style="margin-top:6px"><span class="axs-dot ok"></span>ครบ &nbsp; <span class="axs-dot miss"></span>ไม่ครบ &nbsp; <span class="axs-dot bad"></span>ชำรุด &nbsp; <span class="axs-dot"></span>ยังไม่ตรวจ</div>' : ''}`;
+        }
+        function akcText() {
+            const D = akcData(), S = D.S, c = akcUi.cols, fill = akcUi.fill;
+            const L = [`📋 ${akcTitleTxt()}`];
+            if (akcUi.unit) L.push(akcUi.unit);
+            L.push(`รอบตรวจวันที่ ${formatThaiDateFullYear(akcDate)}${akcScopeTxt(D) ? ' • ' + akcScopeTxt(D) : ''}`, `${armNum(S.people)} คน • ${armNum(S.items)} รายการ`);
+            if (fill) L.push(`ตรวจแล้ว ${armNum(S.done)}/${armNum(S.items)} • ✅ ครบ ${armNum(S.ok)} • ❌ ไม่ครบ ${armNum(S.miss)} • ⚠️ ชำรุด ${armNum(S.bad)}`);
+            L.push('━━━━━━━━━━━━');
+            D.P.forEach((H, pi) => {
+                const R = akcRowsOf(D, pi), info = [c.pos ? H.pos : '', c.team ? H.teamLbl : ''].filter(Boolean).join(' • ');
+                L.push('', `${pi + 1}) ${H.name}${info ? ` (${info})` : ''}${R.length ? ` — ${R.length} รายการ` : ' — ไม่มีรายการเบิก'}`);
+                R.forEach(r => L.push(`   ${fill && r.st ? AKC_ST[r.st].e : '⬜'} ${r.x.dev}${c.sn && r.x.sn ? ` เลข ${r.x.sn}` : ''}${c.qty && (r.x.qty > 1 || !r.x.sn) ? ` ${axQtyTxt(r.x)}` : ''}${fill && r.note ? ` — ${r.note}` : ''}`));
+            });
+            return L.join('\n');
+        }
+        function akcTable() {
+            const D = akcData(), c = akcUi.cols, fill = akcUi.fill, PC = akcPCols().map(p => Object.assign({ xw: { no: 6, name: 26, pos: 18, team: 14 }[p.k] }, p));
+            const sub = [akcUi.unit, `รอบตรวจวันที่ ${formatThaiDateFullYear(akcDate)}`, akcScopeTxt(D)].filter(Boolean).join(' • ');
+            const tail = [].concat(c.cnote ? [{ h: 'หมายเหตุการตรวจ', xw: 24 }] : [], c.sign ? [{ h: 'ลงชื่อ', xw: 16 }] : []);
+            const rows = [], merges = [];
+            if (akcUi.lay === 'matrix') {
+                const cols = akcMxCols(D), G = akcMxGroups(cols), CK = c.chk ? [{ h: 'ครบ', xw: 7 }, { h: 'ไม่ครบ / ชำรุด', xw: 10 }] : [];
+                const h1 = PC.map(p => p.h).concat(G.flatMap(g => [g.type || '-'].concat(Array(g.n - 1).fill(''))), ['รวม'], c.chk ? ['ผลการตรวจ', ''] : [], tail.map(t => t.h));
+                const h2 = PC.map(() => '').concat(cols.map(col => col.dev), [''], CK.map(x => x.h), tail.map(() => ''));
+                const hm = []; let ci = 0;
+                PC.forEach(() => hm.push({ r: 0, c: ci++, rs: 2 }));
+                G.forEach(g => { if (g.n > 1) hm.push({ r: 0, c: ci, cs: g.n }); ci += g.n; });
+                hm.push({ r: 0, c: ci++, rs: 2 });
+                if (c.chk) { hm.push({ r: 0, c: ci, cs: 2 }); ci += 2; }
+                tail.forEach(() => hm.push({ r: 0, c: ci++, rs: 2 }));
+                D.P.forEach((H, pi) => {
+                    const R = akcRowsOf(D, pi), ps = akcPSt(R);
+                    rows.push(PC.map(p => akcPCell(p.k, H, pi)).concat(cols.map(col => akcMxCellRows(D, pi, col).map(r => r.x.sn || axQtyTxt(r.x)).join(', ')), [R.length],
+                        c.chk ? [fill && ps === 'ok' ? '✓' : '', fill && (ps === 'miss' || ps === 'bad') ? '✓' : ''] : [], c.cnote ? [fill ? akcPNotes(R).join(' / ') : ''] : [], c.sign ? [''] : []));
+                });
+                return { title: akcTitleTxt(), sub, sheet: 'เช็คลิสต์ตารางไขว้', head: [h1, h2], hmerges: hm, rows, merges, foot: [[`รวม ${armNum(D.S.people)} คน • ${armNum(D.S.items)} รายการ`]],
+                    cols: PC.map(p => p.xw).concat(cols.map(col => Math.max(10, Math.min(22, col.dev.length + 2))), [7], CK.map(x => x.xw), tail.map(t => t.xw)) };
+            }
+            const IC = axXCols(axItemCols(c, true)), CK = c.chk ? Object.values(AKC_ST).map(v => ({ h: v.t, xw: 7 })) : [];
+            const two = !!c.chk, h1 = PC.map(p => p.h).concat(IC.map(x => x.h), c.chk ? ['ผลการตรวจ', '', ''] : [], tail.map(t => t.h));
+            const head = two ? [h1, PC.map(() => '').concat(IC.map(() => ''), CK.map(x => x.h), tail.map(() => ''))] : [h1];
+            const hm = []; if (two) { let ci = 0; PC.concat(IC).forEach(() => hm.push({ r: 0, c: ci++, rs: 2 })); hm.push({ r: 0, c: ci, cs: 3 }); ci += 3; tail.forEach(() => hm.push({ r: 0, c: ci++, rs: 2 })); }
+            const signCol = PC.length + IC.length + CK.length + (c.cnote ? 1 : 0);
+            D.P.forEach((H, pi) => {
+                const R = akcRowsOf(D, pi), its = R.length ? R : [null], r0 = rows.length;
+                its.forEach((r, i) => rows.push(PC.map(p => akcPCell(p.k, H, pi)).concat(IC.map((x, xi) => r ? axCellTxt(x.k, r.x, i) : xi === 0 ? 'ไม่มีรายการเบิก' : ''),
+                    Object.keys(AKC_ST).slice(0, CK.length).map(k => r && fill && r.st === k ? '✓' : ''), c.cnote ? [r && fill ? r.note : ''] : [], c.sign ? [''] : [])));
+                if (its.length > 1) { PC.forEach((p, ci) => merges.push({ r: r0, c: ci, rs: its.length })); if (c.sign) merges.push({ r: r0, c: signCol, rs: its.length }); }
+            });
+            return { title: akcTitleTxt(), sub, sheet: 'เช็คลิสต์ตรวจอาวุธ', head, hmerges: hm, rows, merges,
+                foot: [[`รวม ${armNum(D.S.people)} คน • ${armNum(D.S.items)} รายการ${fill && c.chk ? ` • ตรวจแล้ว ${armNum(D.S.done)} (ครบ ${armNum(D.S.ok)} • ไม่ครบ ${armNum(D.S.miss)} • ชำรุด ${armNum(D.S.bad)})` : ''}`]],
+                cols: PC.map(p => p.xw).concat(IC.map(x => x.xw), CK.map(x => x.xw), tail.map(t => t.xw)) };
+        }
+    </script>
+    <script>
+        // =====================================================================
         // v2.33.0: จัดการเมนู — จัดเรียง / สลับตำแหน่ง / ซ่อน-แสดง เมนูในแต่ละหน้า
         //  + เลือกเมนูใดก็ได้มาเป็น "เมนูลัด" บนหน้าแรก (เพิ่ม / ลบ / เรียงลำดับ)
         //  + จัดลำดับส่วนต่างๆ ของหน้าแรก (เช็คยอด / เมนูลัด / เมนูหลัก / รปจ. / ภารกิจ 7 วัน)
@@ -38532,6 +39754,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             armory: { grp: 'supply', icon: 'fa-gun', no: 'หัวข้อ 6.2', title: 'คลังอาวุธ', desc: 'อาวุธปืน กระสุน เสื้อเกราะ ฯลฯ • จำนวนทั้งหมด / เบิก / คงเหลือ • เลขประจำอุปกรณ์ • สรุปยอดส่งออกภาพ / PDF / LINE', go: "navigate('armory')", foot: 'เปิดคลังอาวุธ', badge: () => typeof armBadge === 'function' ? armBadge() : '' },
             borrow_hist: { grp: 'supply', icon: 'fa-clock-rotate-left', no: 'หัวข้อ 6.3', title: 'ประวัติการเบิก-ยืม', desc: 'ดูย้อนหลังทุกครั้งที่เบิก-คืน • ใครเคยเบิกอะไร คืนเมื่อไร ผู้คืน / ผู้รับคืน', go: "navigate('borrow_hist')", foot: 'เปิดประวัติ' },
             sup_log: { grp: 'supply', icon: 'fa-list-check', no: 'หัวข้อ 6.4', title: 'ประวัติการดำเนินการ', desc: 'ทุกการเบิก ยืม คืน แจ้งคืน รับทราบ แก้ไข ลบ — อุปกรณ์ / รถ / วิทยุ / คลังอาวุธ เก็บไว้จนกว่าผู้ดูแลระบบจะลบ', go: "navigate('sup_log')", foot: 'เปิดประวัติการดำเนินการ', badge: () => typeof supLogAll === 'function' && supLogAll().length ? `${supLogAll().length} รายการ` : '' },
+            arm_who: { grp: 'supply', icon: 'fa-users-viewfinder', title: 'สรุปผู้เบิกคลังอาวุธ', desc: 'ใครเบิกอะไรอยู่บ้าง • เลือกหลายคนพร้อมกัน • ละเอียด / ใบเดียว / ใบละคน / ย่อ • ภาพ PDF Word ข้อความ', go: "apsOpen()", foot: 'สรุป / ส่งออก', badge: () => { try { const n = axPeopleN(axHolders({})); return n ? `ผู้เบิก ${n} คน` : ''; } catch (e) { return ''; } } }, // v2.69.0
+            arm_check: { grp: 'supply', icon: 'fa-clipboard-check', title: 'เช็คลิสต์ตรวจอาวุธประจำตัว', desc: 'ตารางตรวจอาวุธ / ยุทโธปกรณ์ประจำตัวรายบุคคล • บันทึกผลตรวจ ครบ / ไม่ครบ / ชำรุด • ภาพ PDF Word Excel', go: "navigate('arm_check')", foot: 'เปิดเช็คลิสต์', badge: () => typeof akcBadge === 'function' ? akcBadge() : '' }, // v2.69.0
             sup_backup: { grp: 'supply', icon: 'fa-file-zipper', no: 'หัวข้อ 6.5', title: 'สำรองข้อมูลส่วนพัสดุ', desc: 'ดาวน์โหลดไฟล์สำรอง (เปิดดูได้ทุกเครื่องด้วยเบราว์เซอร์) • เปิดดูไฟล์สำรอง • รวมข้อมูลกลับ', go: "supBackupOpen()", foot: 'สำรอง / เปิดดู' },
             routine: { grp: 'main', icon: 'fa-book-bookmark', no: 'หมวด 6', nos: { duty: 'หัวข้อ 5.3' }, title: 'ระเบียบปฏิบัติประจำ (รปจ.)', desc: 'กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร สรุปเป็นตาราง ส่งออกภาพ / ข้อความ', go: "navigate('routine')", foot: 'เปิด รปจ.', badge: () => (typeof rpjAll === 'function' && rpjAll().length) ? `${rpjAll().length} กิจกรรม` : '' },
             // ----- ตารางเวร / รายงาน -----
@@ -38561,7 +39785,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         // เมนูในแต่ละหน้า (ลำดับเริ่มต้น)
         const MNU_PAGES = {
             home: { title: 'หน้าแรก — เมนูหลัก', ids: ['supply', 'vehicles', 'personnel', 'missions', 'duty', 'routine'] }, // v2.63.0: เรียงตามความสำคัญ // v2.55.0: รายการเบิก-ยืม + รายละเอียดการเบิกยืม → ส่วนพัสดุ
-            supply: { title: 'ส่วนพัสดุ', ids: ['borrow', 'armory', 'borrow_hist', 'sup_log', 'sup_backup'] }, // v2.57.0: รายละเอียดการเบิกยืม รวมอยู่ในรายการเบิก-ยืม
+            supply: { title: 'ส่วนพัสดุ', ids: ['borrow', 'armory', 'arm_check', 'arm_who', 'borrow_hist', 'sup_log', 'sup_backup'] }, // v2.57.0: รายละเอียดการเบิกยืม รวมอยู่ในรายการเบิก-ยืม
             duty: { title: 'ระบบตารางเวรปฏิบัติการ', ids: ['duty_hanuman', 'duty_w5', 'routine'] },
             personnel: { title: 'ระบบฐานข้อมูลและสถานะกำลังพล', ids: ['p_officer', 'p_all', 'p_A', 'p_B', 'p_C', 'p_D', 'personnel_chart', 'roster_menu'] },
             roster: { title: 'เช็คยอดกำลังพล', ids: ['roster_status', 'roster_daily', 'roster_stats'] }
