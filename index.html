@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.62.0: คลังอาวุธ — การ์ดประเภทกระชับเป็นแถวเดียว ตัวเลข ทั้งหมด / เบิก / คงเหลือ เรียงเป็นคอลัมน์ตรงกันทุกแถว พร้อมแถบสัดส่วนการเบิกบาง ๆ และยอดรวมทั้งสิ้นแนวเดียวกัน">
-    <meta name="app-version" content="2.62.0">
+    <meta name="app-update-note" content="อัปเดต v2.63.0: เมนูหลักเรียงใหม่ (ส่วนพัสดุ → สถานะรถ → ข้อมูลกำลังพล → ตารางภารกิจ → ตารางเวร) และจำการจัดเมนูของแต่ละเครื่องได้แน่นอน • เมนูบนมือถือกระชับเป็นรายการ • ส่วนพัสดุ / คลังอาวุธ จัดหน้ากระชับบนมือถือ • สถานะรถ: แสดง “ปฏิบัติภารกิจ” เมื่อมีการเบิกรถ แตะดูภารกิจได้ • แก้ไขข้อมูลรถได้ทุกช่องรวมเลขไมล์ปัจจุบัน • เบิกรถ: เลือกว่านำ Fleet card ไปด้วยหรือไม่">
+    <meta name="app-version" content="2.63.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -3739,6 +3739,158 @@
         body.theme-dark .armc-pb { background: rgba(52,211,153,.22); } body.theme-dark .armc-pc { color: #fbbf24; }
         body.theme-dark .armc-lh { color: #94a3b8; } body.theme-dark .armc-lh .armc-k .o { color: #fbbf24; } body.theme-dark .armc-lh .armc-k .l { color: #34d399; }
     </style>
+    <style id="v63Styles">
+        /* v2.63.0: เมนูบนมือถือเป็นรายการกระชับ • ส่วนพัสดุ / คลังอาวุธ กระชับบนมือถือ • สถานะรถ (ภารกิจจากการเบิกรถ / เลขไมล์) • Fleet card */
+        /* ---------- เมนู (ทุกหน้า) บนมือถือ: รายการแถวเดียวในกล่องเดียว ---------- */
+        @media (max-width: 639px) {
+            .mnu-grid { gap: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px -14px rgba(10,17,40,.45); }
+            .mnu-grid > .mnu-card { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 11px 12px 11px 14px; border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid #eef2f7 !important; box-shadow: none !important; background: transparent !important; transform: none !important; min-height: 62px; }
+            .mnu-grid > .mnu-card:last-child { border-bottom: 0 !important; }
+            .mnu-grid > .mnu-card:active { background: #f8fafc !important; }
+            .mnu-grid .mnu-ic { width: 40px; height: 40px; font-size: 16px; border-radius: 12px; grid-row: auto; align-self: center; }
+            .mnu-grid .mnu-body { padding-right: 0; }
+            .mnu-grid .mnu-no { font-size: 10.5px; margin-bottom: 1px; }
+            .mnu-grid .mnu-title { font-size: 14.5px; line-height: 1.3; }
+            .mnu-grid .mnu-desc { display: none; }
+            .mnu-grid .mnu-foot { grid-column: 3; grid-row: 1; margin: 0; padding: 0; border: 0; }
+            .mnu-grid .mnu-foot-t { display: none; }
+            .mnu-grid .mnu-foot-r { gap: 8px; }
+            .mnu-grid .mnu-foot-r > .fa-arrow-right { font-size: 12px; }
+            .mnu-grid .mnu-badge { font-size: 10.5px; padding: 2px 8px; }
+            .mnu-grid .mnu-pin { top: 50%; right: 6px; transform: translateY(-50%); background: #fff; }
+            body.mnu-editing .mnu-grid .mnu-foot { visibility: hidden; }
+            body.mnu-editing .mnu-grid > .mnu-card { outline: 0; }
+            body.theme-dark .mnu-grid { background: #0f172a; border-color: #334155; }
+            body.theme-dark .mnu-grid > .mnu-card { border-bottom-color: #1e293b !important; }
+            body.theme-dark .mnu-grid > .mnu-card:active { background: #111c33 !important; }
+            body.theme-dark .mnu-grid .mnu-pin { background: #0f172a; }
+            body.theme-eyecare .mnu-grid { background: #fbf6ea; border-color: #e7dcc4; }
+        }
+
+        /* ---------- ส่วนพัสดุ: หัวหน้า + ค้นหา ---------- */
+        .sup-top { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 6px 18px -14px rgba(10,17,40,.45); }
+        .sup-top-h { display: flex; align-items: center; gap: 12px; }
+        .sup-top-ic { width: 44px; height: 44px; flex: none; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #e6c25b; background: linear-gradient(135deg, #0a1128, #1c335e); border: 1px solid rgba(197,160,89,.3); }
+        .sup-top-t { flex: 1; min-width: 0; }
+        .sup-top-t h2 { font: 700 19px/1.25 'Prompt', sans-serif; color: #0a1128; }
+        .sup-top-t small { display: block; font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sup-top .mnu-edit-btn { flex: none; }
+        .sup-top-q { display: flex; gap: 8px; margin-top: 12px; }
+        .sup-top-q .bw-search { flex: 1 1 auto; min-width: 0; height: 42px; background: #f8fafc; }
+        .sup-top-q .bw-search:focus-within { background: #fff; }
+        .sup-qbtn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #d1d5db; background: #fff; color: #0a1128; font: 600 13px 'Prompt', sans-serif; }
+        .sup-qbtn i { color: #a3803b; } .sup-qbtn:hover { border-color: #c5a059; background: #fffbeb; }
+        @media (max-width: 639px) {
+            .sup-top { padding: 12px; border-radius: 16px; }
+            .sup-top-ic { width: 38px; height: 38px; font-size: 16px; border-radius: 11px; }
+            .sup-top-t h2 { font-size: 17px; }
+            .sup-top .mnu-edit-btn { padding: 0 10px; height: 34px; font-size: 12.5px; }
+            .sup-top-q { margin-top: 10px; }
+            .sup-qbtn { width: 42px; padding: 0; } .sup-qbtn span { display: none; }
+            .sup-stats { gap: 8px; margin-bottom: 12px; }
+            .sup-st { padding: 9px 10px; border-radius: 14px; }
+            .sup-st-b small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        }
+        body.theme-dark .sup-top { background: #0f172a; border-color: #334155; } body.theme-dark .sup-top-t h2 { color: #f1f5f9; } body.theme-dark .sup-top-t small { color: #94a3b8; }
+        body.theme-dark .sup-top-q .bw-search { background: #0b1222; } body.theme-dark .sup-qbtn { background: #0f172a; border-color: #334155; color: #e2e8f0; } body.theme-dark .sup-qbtn i { color: #f3d98b; }
+
+        /* ---------- คลังอาวุธ: มือถือ ---------- */
+        .lb-s { display: none; }
+        @media (max-width: 639px) {
+            .arm-top .bw-hero { padding: 14px; }
+            .arm-top .bw-hero-s { font-size: 11.5px; }
+            .arm-top .bw-hero-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: none; }
+            .arm-top .bw-hero-btns > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 7px 4px !important; font-size: 11.5px !important; line-height: 1.2; border-radius: 12px !important; text-align: center; white-space: nowrap; min-width: 0; }
+            .arm-top .bw-hero-btns > button > i { margin: 0 !important; font-size: 15px; }
+            .arm-top .bw-hero-btns > button > span { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+            .arm-top .lb-l { display: none; } .arm-top .lb-s { display: inline; }
+            .arm-top .arl-kpi { margin-top: 12px; flex-wrap: wrap; }
+            .arm-top .arl-kpi > span { flex: 1 1 25%; padding: 6px 8px; border-bottom: 0 !important; border-right: 1px solid rgba(255,255,255,.12) !important; }
+            .arm-top .arl-kpi > span:nth-child(4) { border-right: 0 !important; }
+            .arm-top .arl-kpi small { font-size: 10.5px; } .arm-top .arl-kpi b { font-size: 16px; }
+            .arm-top .arl-kpi-bar { padding: 6px 10px; } .arm-top .arl-kpi-bar em { font-size: 10.5px; }
+            /* แถบเครื่องมือ: ค้นหาเต็มแถว • เรียง + ปุ่มไอคอน แถวเดียว • มุมมอง + ตัวกรอง แถวเดียวเลื่อนได้ */
+            .arl-tb { gap: 8px; }
+            .arl-tb > .bw-tb-r:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; align-items: center; flex-direction: row; }
+            .arl-tb > .bw-tb-r:first-child > .bw-search { grid-column: 1 / -1; height: 40px; }
+            .arl-tb > .bw-tb-r:first-child > .bw-sort { min-width: 0; flex: none; width: 100%; }
+            .arl-tb > .bw-tb-r:first-child > .mnu-btn { width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; flex: none; }
+            .arl-tb .tb-l { display: none; }
+            .arl-tb > .bw-tb-r:nth-child(2) { flex-wrap: nowrap; gap: 6px; }
+            .arl-tb > .bw-tb-r:nth-child(2) > .bw-views { width: auto; flex: none; }
+            .arl-tb > .bw-tb-r:nth-child(2) > .bw-views button { padding: 0 10px; }
+            .arl-tb > .bw-tb-r:nth-child(2) > .bw-views button span { display: none; }
+            .arl-tb > .bw-tb-r:nth-child(2) > .bw-fchips { flex: 1 1 auto; min-width: 0; width: auto; }
+            /* ไปที่ประเภท: แถวเดียวเลื่อนซ้าย-ขวา */
+            .armc-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+            .armc-nav::-webkit-scrollbar { display: none; }
+            .armc-nav > button { flex: none; white-space: nowrap; }
+            .armc-nav-l { display: none; }
+            .armc-nav-r { position: sticky; right: 0; padding-left: 6px; background: linear-gradient(90deg, rgba(243,244,246,0), #f3f4f6 30%); }
+            /* ตารางรายการในประเภท: 2 บรรทัดต่อรายการ (ชื่อ + ปุ่ม / ตัวเลข + สถานะ) */
+            .armt tbody tr:not(.bwx-none) { grid-template-columns: repeat(3, auto) minmax(0, 1fr) auto; gap: 4px 12px; padding: 9px 12px; align-items: center; }
+            .armt tbody tr:not(.bwx-none) > td.c-dev { grid-column: 1 / 5; grid-row: 1; }
+            .armt tbody tr:not(.bwx-none) > td.c-act { grid-column: 5; grid-row: 1; }
+            .armt tbody tr:not(.bwx-none) > td.num { grid-column: auto; grid-row: 2; display: inline-flex; gap: 4px; }
+            .armt tbody tr:not(.bwx-none) > td.num::before { width: auto; font-size: 10.5px; }
+            .armt tbody tr:not(.bwx-none) > td.num small { display: none; }
+            .armt tbody tr:not(.bwx-none) > td.c-stc { grid-column: 4 / 6; grid-row: 2; justify-content: flex-end; }
+            .armt tbody tr:not(.bwx-none) > td.c-stc::before { display: none; }
+            .armt tbody tr:not(.bwx-none) > td[data-l="ประเภท"] { grid-column: 1 / -1; grid-row: 3; }
+            .armt .bwx-ra button { height: 30px; padding: 0 10px; }
+            .armt .bwx-ra button.ic { width: 30px; padding: 0; }
+            .armt tbody tr:not(.bwx-none) > td.c-stc .arl-st { margin-left: auto; }
+            .arm-top .bw-hero-btns > button > span { line-height: 1.45; padding: 0 2px 1px; }
+            .arl-tb > .bw-tb-r:nth-child(2) > .bw-views button { min-width: 40px; height: 36px; justify-content: center; }
+        }
+        body.theme-dark .armc-nav-r { background: linear-gradient(90deg, rgba(11,18,34,0), #0b1222 30%); }
+
+        /* ---------- สถานะรถ ---------- */
+        .veh-loan { display: flex; align-items: center; gap: 9px; width: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 12px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1e3a8a; text-align: left; }
+        .veh-loan:hover { border-color: #3b82f6; background: #dbeafe; }
+        .veh-loan > i:first-child { width: 28px; height: 28px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: #2563eb; color: #fff; font-size: 12.5px; }
+        .veh-loan > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .veh-loan b { font: 600 13px/1.3 'Prompt', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .veh-loan small { font-size: 11.5px; color: #1d4ed8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .veh-loan > i:last-child { font-size: 11px; color: #60a5fa; }
+        .veh-loan.wait { border-color: #fcd34d; background: #fffbeb; color: #78350f; } .veh-loan.wait > i:first-child { background: #f59e0b; } .veh-loan.wait small { color: #92400e; }
+        .veh-loan.lg { margin-top: 10px; }
+        .veh-km { margin-top: 6px; font-size: 11.5px; color: #475569; } .veh-km i { color: #a3803b; margin-right: 5px; } .veh-km b { color: #0a1128; font-family: 'Prompt', sans-serif; }
+        .veh-st-fix { font-size: 12px; font-weight: 600; padding-right: 4px; }
+        .vef-sec { margin-top: 4px; padding: 12px; border-radius: 14px; border: 1px solid #e2e8f0; background: #f8fafc; }
+        .vef-h { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-bottom: 8px; font: 600 14px 'Prompt', sans-serif; color: #0a1128; } .vef-h i { color: #a3803b; } .vef-h small { flex: 1 1 100%; font: 400 11.5px 'Sarabun', sans-serif; color: #64748b; }
+        .vef-km { display: flex; align-items: center; gap: 8px; } .vef-km input { font: 600 18px 'Prompt', sans-serif; letter-spacing: .02em; } .vef-km span { font: 600 13px 'Prompt', sans-serif; color: #475569; }
+        .vef-hint { margin-top: 6px; font-size: 11.5px; color: #64748b; }
+        .vli { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 4px 0 10px; font-size: 13.5px; }
+        .vli > span { color: #64748b; font-size: 12.5px; white-space: nowrap; } .vli > b { color: #0a1128; font-weight: 600; overflow-wrap: anywhere; }
+        @media (max-width: 639px) {
+            .veh-card .veh-photo { aspect-ratio: 16 / 7; }
+            .veh-card > div.p-5 { padding: 12px 14px; }
+            .veh-card .text-lg { font-size: 16px; }
+            .veh-card .mt-4.pt-3 { margin-top: 10px; padding-top: 8px; }
+        }
+        body.theme-dark .veh-loan { background: rgba(37,99,235,.14); border-color: rgba(96,165,250,.4); color: #dbeafe; } body.theme-dark .veh-loan small { color: #93c5fd; }
+        body.theme-dark .veh-loan.wait { background: rgba(245,158,11,.12); border-color: rgba(252,211,77,.4); color: #fde68a; } body.theme-dark .veh-loan.wait small { color: #fcd34d; }
+        body.theme-dark .veh-km { color: #94a3b8; } body.theme-dark .veh-km b { color: #f1f5f9; }
+        body.theme-dark .vef-sec { background: #0b1222; border-color: #334155; } body.theme-dark .vef-h { color: #f1f5f9; } body.theme-dark .vli > b { color: #f1f5f9; }
+
+        /* ---------- Fleet card (เบิกรถ) ---------- */
+        .ln-fleet { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid #e2e8f0; background: #f8fafc; }
+        .ln-fleet.ln-err { border-color: #ef4444; background: #fef2f2; }
+        .ln-fleet-l { display: flex; align-items: center; gap: 10px; } .ln-fleet-l > i { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #0a1128; color: #f3d98b; font-size: 14px; }
+        .ln-fleet-l > span { display: flex; flex-direction: column; } .ln-fleet-l b { font: 600 14px 'Prompt', sans-serif; color: #0a1128; } .ln-fleet-l small { font-size: 11.5px; color: #64748b; } .ln-fleet-l .req { color: #dc2626; font-style: normal; }
+        .ln-fleet-seg { display: inline-flex; gap: 6px; flex: 1 1 220px; }
+        .ln-fleet-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 11px; border: 1.5px solid #d1d5db; background: #fff; color: #334155; font: 600 13px 'Prompt', sans-serif; white-space: nowrap; }
+        .ln-fleet-seg button i { font-size: 12px; color: #94a3b8; }
+        .ln-fleet-seg button.y.on { background: #047857; border-color: #047857; color: #fff; } .ln-fleet-seg button.n.on { background: #475569; border-color: #475569; color: #fff; }
+        .ln-fleet-seg button.on i { color: #fff; }
+        .ln-fleet-hint { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 13px; }
+        .ln-fc { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font: 600 11px/1.6 'Prompt', sans-serif; white-space: nowrap; }
+        .ln-fc.y { background: #d1fae5; color: #065f46; } .ln-fc.n { background: #f1f5f9; color: #475569; }
+        body.theme-dark .ln-fleet { background: #0b1222; border-color: #334155; } body.theme-dark .ln-fleet-l b { color: #f1f5f9; }
+        body.theme-dark .ln-fleet-seg button:not(.on) { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .ln-fleet-hint { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); color: #a7f3d0; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -6111,7 +6263,7 @@
         function renderDutyMenu(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '1. ตารางเวร' }
+                { label: 'ตารางเวร' }
             ]);
             container.innerHTML = `
                 ${mnuPageHeadHtml('fa-calendar-check', 'ระบบตารางเวรปฏิบัติการ', 'เลือกรูปแบบตารางเวรที่ต้องการตรวจสอบข้อมูล', 'duty')}
@@ -6343,7 +6495,7 @@
         function renderDutyHanuman(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '1. ตารางเวร', action: "navigate('duty_menu')" },
+                { label: 'ตารางเวร', action: "navigate('duty_menu')" },
                 { label: '1.1 ตารางเวรหนุมาน' }
             ]);
 
@@ -7692,7 +7844,7 @@
         function renderReportTM(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '1. ตารางเวร', action: "navigate('duty_menu')" },
+                { label: 'ตารางเวร', action: "navigate('duty_menu')" },
                 { label: '1.2 ตารางเวร ว.5', action: "navigate('duty_w5')" },
                 { label: 'รายงาน ทม.' }
             ]);
@@ -9504,7 +9656,7 @@
         function renderReportCommander(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '1. ตารางเวร', action: "navigate('duty_menu')" },
+                { label: 'ตารางเวร', action: "navigate('duty_menu')" },
                 { label: '1.2 ตารางเวร ว.5', action: "navigate('duty_w5')" },
                 { label: 'รายงานผู้บังคับบัญชา' }
             ]);
@@ -10168,7 +10320,7 @@ ${st.leader2Name}
         function renderPersonnelMenu(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '3. ตารางสถานะกำลังพล' }
+                { label: 'ข้อมูลกำลังพล' }
             ]);
             // v2.33.0: รายการเมนูย้ายไปอยู่ใน MNU_ITEMS (จัดเรียง / ซ่อน / ปักหมุดเป็นเมนูลัดได้)
             container.innerHTML = `
@@ -10295,7 +10447,7 @@ ${st.leader2Name}
                 { label: title }
             ] : [
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '3. ตารางสถานะกำลังพล', action: "navigate('personnel_menu')" },
+                { label: 'ข้อมูลกำลังพล', action: "navigate('personnel_menu')" },
                 { label: title }
             ]);
 
@@ -10997,7 +11149,7 @@ ${st.leader2Name}
         function renderPersonnelChart(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '3. ตารางสถานะกำลังพล', action: "navigate('personnel_menu')" },
+                { label: 'ข้อมูลกำลังพล', action: "navigate('personnel_menu')" },
                 { label: '3.7 แผนภาพสายการบังคับบัญชา' }
             ]);
 
@@ -12919,6 +13071,9 @@ ${st.leader2Name}
         };
         const VEH_STATUS_KEYS = Object.keys(VEH_STATUS);
         const vehStatusOf = (v) => VEH_STATUS[v.status] ? v.status : 'พร้อมใช้งาน';
+        // v2.63.0: สถานะที่แสดง — รถที่เบิกอยู่ (ส่วนเบิก-ยืม) = "ปฏิบัติภารกิจ" (สถานะที่ตั้งไว้ยังเก็บใน v.status ไม่ถูกเขียนทับ)
+        function vehLoanOf(v) { try { return v && typeof lnVOpen === 'function' ? lnVOpen(v.id) : null; } catch (e) { return null; } }
+        function vehShowStatus(v) { return vehLoanOf(v) ? 'ปฏิบัติภารกิจ' : vehStatusOf(v); }
 
         function getVehUi() {
             let ui = {};
@@ -12995,7 +13150,7 @@ ${st.leader2Name}
             if (!r) return `<div class="text-[10.5px] text-gray-400 mt-1 ${cls}"><i class="fa-regular fa-clipboard mr-1"></i>ยังไม่มีผลการตรวจสภาพ</div>`;
             const o = VC_OVERALL[r.overall] || VC_OVERALL.usable;
             const tone = { ready: 'text-emerald-700', usable: 'text-yellow-700', grounded: 'text-red-700' }[r.overall] || 'text-gray-600';
-            const off = vehStatusFromCheck(v, r) !== vehStatusOf(v);
+            const off = !vehLoanOf(v) && vehStatusFromCheck(v, r) !== vehStatusOf(v);
             return `<div class="text-[10.5px] text-gray-500 mt-1 leading-snug ${cls}" title="ผลการตรวจสภาพครั้งล่าสุด">
                 <i class="fa-solid fa-clipboard-check text-gold-600 mr-1"></i>ตรวจ ${escHtml(fmtThaiDMY(r.date))} • <b class="${tone}">${escHtml(o.short)}</b>
                 ${off ? `<button type="button" onclick="event.stopPropagation();syncVehStatusFromChecks('${v.id}')" class="ml-1 text-blue-700 hover:underline font-semibold" title="อัปเดตสถานะตามผลการตรวจ"><i class="fa-solid fa-rotate"></i> อัปเดต</button>` : ''}
@@ -13015,7 +13170,7 @@ ${st.leader2Name}
         function renderVehicles(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '4. ตารางสถานะรถ' }
+                { label: 'สถานะรถ' }
             ]);
 
             const ui = getVehUi();
@@ -13028,18 +13183,18 @@ ${st.leader2Name}
             const typeList = ui.type === 'all' || !db.vehicles.some(v => (v.type || '') === ui.type) ? db.vehicles : db.vehicles.filter(v => (v.type || '') === ui.type);
             if (typeList === db.vehicles) ui.type = 'all';
             const totalVehicles = typeList.length;
-            const countOf = (st) => typeList.filter(v => vehStatusOf(v) === st).length;
+            const countOf = (st) => typeList.filter(v => vehShowStatus(v) === st).length;
 
             // กรองตามสถานะ + จัดเรียง
             const sortVal = {
                 type: v => v.type || '',
                 brand: v => v.brand || '',
                 plate: v => v.plate || '',
-                status: v => String(VEH_STATUS_KEYS.indexOf(vehStatusOf(v))),
+                status: v => String(VEH_STATUS_KEYS.indexOf(vehShowStatus(v))),
                 note: v => v.note || ''
             }[ui.sort] || (v => v.type || '');
             const list = typeList
-                .filter(v => ui.status === 'all' || vehStatusOf(v) === ui.status)
+                .filter(v => ui.status === 'all' || vehShowStatus(v) === ui.status)
                 .slice()
                 .sort((x, y) => {
                     const r = String(sortVal(x)).localeCompare(String(sortVal(y)), 'th', { numeric: true })
@@ -13049,7 +13204,7 @@ ${st.leader2Name}
                 });
 
             const statusBadge = (v, extra = '') => {
-                const k = vehStatusOf(v), c = VEH_STATUS[k];
+                const k = vehShowStatus(v), c = VEH_STATUS[k];
                 return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold shadow inline-flex items-center gap-1 ${c.badge} ${extra}"><i class="fa-solid ${c.icon}"></i>${k}</span>`;
             };
 
@@ -13074,8 +13229,8 @@ ${st.leader2Name}
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6">
                         ${grouped[type].map(v => `
-                            <div id="vehicle-card-${v.id}" onclick="vehItemClick(event, '${v.id}')" title="กดเพื่อดูรายละเอียดและประวัติการซ่อม" class="veh-click glass-card rounded-2xl overflow-hidden border border-gray-200 hover:border-gold-500 hover:shadow-lg transition flex flex-col ${vehStatusOf(v) === 'ไม่พร้อมใช้งาน' ? 'ring-2 ring-red-300' : ''}">
-                                <div class="veh-photo ${vehStatusOf(v) === 'ไม่พร้อมใช้งาน' ? 'vp-dim' : ''}">
+                            <div id="vehicle-card-${v.id}" onclick="vehItemClick(event, '${v.id}')" title="กดเพื่อดูรายละเอียดและประวัติการซ่อม" class="veh-card veh-click glass-card rounded-2xl overflow-hidden border border-gray-200 hover:border-gold-500 hover:shadow-lg transition flex flex-col ${vehShowStatus(v) === 'ไม่พร้อมใช้งาน' ? 'ring-2 ring-red-300' : ''}">
+                                <div class="veh-photo ${vehShowStatus(v) === 'ไม่พร้อมใช้งาน' ? 'vp-dim' : ''}">
                                     <img class="vp-bg" src="${escHtml(v.photo || 'https://placehold.co/600x400/0a1128/c5a059?text=Vehicle')}" alt="" aria-hidden="true" loading="lazy" onerror="this.style.visibility='hidden'">
                                     <img class="vp-img" src="${escHtml(v.photo || 'https://placehold.co/600x400/0a1128/c5a059?text=Vehicle')}" alt="${escHtml(v.brand || '')}" loading="lazy" onerror="this.style.visibility='hidden'">
                                     ${isBulk('vehicles') ? `<div class="absolute bottom-3 left-3 z-10 bg-white rounded-lg p-1.5 shadow">${bulkCbHtml('vehicles', v.id)}</div>` : ''}
@@ -13093,6 +13248,8 @@ ${st.leader2Name}
                                         <div class="mt-2 inline-flex items-center px-3 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold text-sm tracking-wide">
                                             <i class="fa-solid fa-id-card mr-1.5 text-xs"></i> ทะเบียน: ${v.plate}
                                         </div>
+                                        ${vehLoanLineHtml(v)}
+                                        ${vehKmLineHtml(v)}
                                         ${vehCheckLineHtml(v, 'text-xs')}
                                         ${vehRepairLineHtml(v, 'text-xs')}
                                         <div class="text-xs text-gray-600 mt-3 font-body">${escHtml(v.note || '-')}</div>
@@ -13118,7 +13275,7 @@ ${st.leader2Name}
                     </button></th>`;
             };
             const listRows = list.map((v, i) => {
-                const k = vehStatusOf(v), c = VEH_STATUS[k];
+                const k = vehShowStatus(v), c = VEH_STATUS[k];
                 return `
                     <tr id="vehicle-row-${v.id}" onclick="vehItemClick(event, '${v.id}')" title="กดเพื่อดูรายละเอียดและประวัติการซ่อม" class="veh-click border-b hover:bg-gray-50 transition ${k === 'ไม่พร้อมใช้งาน' ? 'bg-red-50/40' : ''}">
                         ${isBulk('vehicles') ? `<td class="pl-3 py-2.5 w-8">${bulkCbHtml('vehicles', v.id)}</td>` : ''}
@@ -13130,13 +13287,13 @@ ${st.leader2Name}
                         <td class="px-3 py-2.5 text-sm font-semibold text-navy-900">${escHtml(v.brand || '-')}</td>
                         <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md bg-navy-900 text-gold-400 font-bold text-xs">${escHtml(v.plate || '-')}</span></td>
                         <td class="px-3 py-2.5 whitespace-nowrap">
-                            <label class="veh-st-pill ${c.soft}" title="แตะเพื่อเปลี่ยนสถานะ">
+                            ${vehLoanOf(v) ? `<span class="veh-st-pill ${c.soft}"><i class="fa-solid ${c.icon} veh-st-ico ${c.text}"></i><span class="veh-st-fix">${k}</span></span>${vehLoanLineHtml(v)}` : `<label class="veh-st-pill ${c.soft}" title="แตะเพื่อเปลี่ยนสถานะ">
                                 <i class="fa-solid ${c.icon} veh-st-ico ${c.text}"></i>
                                 <select class="veh-st-sel" onchange="updateVehicleStatus('${v.id}', this.value)" aria-label="สถานะการใช้งาน">
                                     ${VEH_STATUS_KEYS.map(s2 => `<option value="${s2}" ${s2 === k ? 'selected' : ''}>${s2}</option>`).join('')}
                                 </select>
                                 <i class="fa-solid fa-chevron-down veh-st-caret"></i>
-                            </label>
+                            </label>`}
                             ${vehCheckLineHtml(v)}
                             ${vehRepairLineHtml(v)}
                         </td>
@@ -13317,7 +13474,11 @@ ${st.leader2Name}
         // เลขไมล์ล่าสุด = ค่าสูงสุดจากผลการตรวจสภาพ / ประวัติการซ่อม
         function vehLatestMileage(v) {
             let best = null;
-            const take = (km, date, src) => { if (km > 0 && (!best || km > best.km)) best = { km, date: date || '', src }; };
+            // v2.63.0: เลขไมล์ที่ผู้ดูแลแก้ไขเอง (vehicleProfiles[].mileage / mileageDate) = ค่าที่ถูกต้อง ณ วันนั้น
+            //   ค่าจากแหล่งอื่นที่วันที่ไม่หลังกว่าวันที่แก้ไข ไม่นำมาเทียบ (แก้ให้ลดลงได้เมื่อเคยบันทึกผิด)
+            const p = vpOf(v.id), man = vrNum(p.mileage), manD = String(p.mileageDate || '');
+            const take = (km, date, src) => { if (man && manD && src !== 'แก้ไขโดยผู้ดูแลระบบ' && (String(date || '') < manD || (String(date || '') === manD && km <= man))) return; if (km > 0 && (!best || km > best.km)) best = { km, date: date || '', src }; };
+            if (man) take(man, manD, 'แก้ไขโดยผู้ดูแลระบบ');
             vehChecksOf(v).forEach(r => take(vrNum(r.mileage), r.date, 'ผลการตรวจสภาพ'));
             vrOf(v.id).forEach(r => take(vrNum(r.mileage), r.date, 'ประวัติการซ่อม'));
             (db.vehicleLoans || []).forEach(l => { if (l && !l.deleted && l.vehicleId === v.id) { take(vrNum(l.mileIn), l.returnedOn, 'การคืนรถ'); take(vrNum(l.mileOut), l.borrowDate, 'การเบิกรถ'); } }); // v2.50.0
@@ -13398,7 +13559,7 @@ ${st.leader2Name}
             const v = db.vehicles.find(x => x.id === vehDetail.id);
             const body = document.getElementById('vehDetailBody');
             if (!v || !body) return;
-            const k = vehStatusOf(v), c = VEH_STATUS[k];
+            const k = vehShowStatus(v), c = VEH_STATUS[k], loan = vehLoanOf(v);
             const repairs = vrOf(v.id), checks = vehChecksOf(v), missions = vehMissionsOf(v);
             const km = vehLatestMileage(v);
             const cost = repairs.reduce((s, r) => s + vrNum(r.cost), 0);
@@ -13440,17 +13601,18 @@ ${st.leader2Name}
                             <div class="text-xl font-bold text-navy-900 leading-snug">${escHtml(v.brand || '-')}</div>
                             <div class="mt-1.5 flex flex-wrap items-center gap-2">
                                 <span class="inline-flex items-center px-3 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold text-sm tracking-wide"><i class="fa-solid fa-id-card mr-1.5 text-xs"></i>${escHtml(v.plate || '-')}</span>
-                                <label class="veh-st-pill ${c.soft}" title="แตะเพื่อเปลี่ยนสถานะ">
+                                ${loan ? `<span class="veh-st-pill ${c.soft}"><i class="fa-solid ${c.icon} veh-st-ico ${c.text}"></i><span class="veh-st-fix">${k}</span></span>` : `<label class="veh-st-pill ${c.soft}" title="แตะเพื่อเปลี่ยนสถานะ">
                                     <i class="fa-solid ${c.icon} veh-st-ico ${c.text}"></i>
                                     <select class="veh-st-sel" onchange="vehDetailStatusChange('${v.id}', this.value)" aria-label="สถานะการใช้งาน">
                                         ${VEH_STATUS_KEYS.map(s2 => `<option value="${s2}" ${s2 === k ? 'selected' : ''}>${s2}</option>`).join('')}
                                     </select>
                                     <i class="fa-solid fa-chevron-down veh-st-caret"></i>
-                                </label>
+                                </label>`}
                             </div>
+                            ${vehLoanLineHtml(v, true)}
                             ${v.note ? `<div class="text-xs text-gray-600 mt-2 font-body"><i class="fa-solid fa-note-sticky text-gold-600 mr-1"></i>${escHtml(v.note)}</div>` : ''}
                             <div class="grid grid-cols-2 gap-2 mt-3">
-                                ${stat('fa-gauge-high', 'เลขไมล์ล่าสุด', km ? `${vrKm(km.km)} กม.` : '-', km ? `${escHtml(km.src)} ${escHtml(fmtThaiDMY(km.date))}` : 'ยังไม่มีข้อมูล')}
+                                ${stat('fa-gauge-high', 'เลขไมล์ปัจจุบัน', km ? `${vrKm(km.km)} กม.` : '-', km ? `${escHtml(km.src)} ${escHtml(fmtThaiDMY(km.date))}` : 'ยังไม่มีข้อมูล')}
                                 ${stat('fa-screwdriver-wrench', 'ซ่อม / บำรุงรักษา', `${repairs.length} ครั้ง`, repairs.length ? `ล่าสุด ${escHtml(fmtThaiDMY(repairs[0].date))}` : 'ยังไม่มีประวัติ')}
                                 ${stat('fa-coins', 'ค่าซ่อมรวม', cost ? `${fmtMoney(cost)} บาท` : '-', repairs.filter(vrIsOpen).length ? `กำลังซ่อม ${repairs.filter(vrIsOpen).length} รายการ` : '')}
                                 ${stat('fa-clipboard-check', 'ตรวจสภาพล่าสุด', last ? escHtml((VC_OVERALL[last.overall] || VC_OVERALL.usable).short) : 'ยังไม่ได้ตรวจ', last ? `${escHtml(fmtThaiDMY(last.date))}${last.inspectorName ? ' • ' + escHtml(last.inspectorName) : ''}` : '')}
@@ -13501,7 +13663,7 @@ ${st.leader2Name}
                 { label: 'ประเภทรถ', icon: getVehicleTypeIcon(v.type), val: escHtml(v.type || '-') },
                 { label: 'ยี่ห้อ / รุ่น', icon: 'fa-car', val: escHtml(v.brand || '-') },
                 { label: 'หมายเลขทะเบียน', icon: 'fa-id-card', val: escHtml(v.plate || '-') },
-                { label: 'สถานะปัจจุบัน', icon: VEH_STATUS[vehStatusOf(v)].icon, val: escHtml(vehStatusOf(v)) + (v.statusAt ? `<span class="text-[11px] font-normal text-gray-500 ml-1.5">(เปลี่ยนเมื่อ ${escHtml(fmtThaiDMY(String(v.statusAt).slice(0, 10)))})</span>` : '') }
+                { label: 'สถานะปัจจุบัน', icon: VEH_STATUS[vehShowStatus(v)].icon, val: escHtml(vehShowStatus(v)) + (v.statusAt ? `<span class="text-[11px] font-normal text-gray-500 ml-1.5">(เปลี่ยนเมื่อ ${escHtml(fmtThaiDMY(String(v.statusAt).slice(0, 10)))})</span>` : '') }
             ];
             const filled = VP_FIELDS.filter(f => p[f.k] !== undefined && p[f.k] !== null && String(p[f.k]).trim() !== '').length;
             return `
@@ -13829,14 +13991,7 @@ ${st.leader2Name}
             const v = db.vehicles.find(x => x.id === vehicleId);
             if (!v) return;
             const p = vpOf(v.id);
-            const field = f => {
-                const id = 'vp_' + f.k, val = p[f.k] || '';
-                let ctl;
-                if (f.date) ctl = thaiDateBtnHtml(id, val, '', 'ไม่ระบุ');
-                else if (f.area) ctl = `<textarea id="${id}" rows="3" class="w-full border rounded-xl px-3 py-2" placeholder="${escHtml(f.ph || '')}">${escHtml(val)}</textarea>`;
-                else ctl = `<input type="text" id="${id}" value="${escHtml(val)}" placeholder="${escHtml(f.ph || '')}" class="w-full border rounded-xl px-3 py-2" ${f.list ? `list="${id}_list"` : ''} ${f.num ? 'inputmode="numeric"' : ''}>${f.list ? `<datalist id="${id}_list">${f.list.map(o => `<option value="${escHtml(o)}"></option>`).join('')}</datalist>` : ''}`;
-                return `<div class="${f.area ? 'sm:col-span-2' : ''}"><label class="block text-sm font-medium mb-1"><i class="fa-solid ${f.icon} text-gold-600 mr-1"></i>${f.label}</label>${ctl}</div>`;
-            };
+            const field = f => vpFieldHtml(f, p);
             openModal('รายละเอียดเพิ่มเติมของรถ', `
                 <div class="rounded-xl bg-navy-900 text-gold-400 px-3.5 py-2.5 text-sm font-semibold flex items-center gap-2">
                     <i class="fa-solid ${getVehicleTypeIcon(v.type)}"></i><span class="truncate">${escHtml(v.brand || '-')} • ทะเบียน ${escHtml(v.plate || '-')}</span>
@@ -13845,15 +14000,35 @@ ${st.leader2Name}
                 <p class="text-[11px] text-gray-500">วันที่ครบกำหนด (ภาษี / พ.ร.บ. / ประกัน / เช็คระยะ) จะแจ้งเตือนในหน้ารายละเอียดรถเมื่อเหลือไม่เกิน 30 วัน</p>
             `, { type: 'vehProfile', vehicleId: v.id });
         }
+        function vpFieldHtml(f, p) {
+            {
+                const id = 'vp_' + f.k, val = p[f.k] || '';
+                let ctl;
+                if (f.date) ctl = thaiDateBtnHtml(id, val, '', 'ไม่ระบุ');
+                else if (f.area) ctl = `<textarea id="${id}" rows="3" class="w-full border rounded-xl px-3 py-2" placeholder="${escHtml(f.ph || '')}">${escHtml(val)}</textarea>`;
+                else ctl = `<input type="text" id="${id}" value="${escHtml(val)}" placeholder="${escHtml(f.ph || '')}" class="w-full border rounded-xl px-3 py-2" ${f.list ? `list="${id}_list"` : ''} ${f.num ? 'inputmode="numeric"' : ''}>${f.list ? `<datalist id="${id}_list">${f.list.map(o => `<option value="${escHtml(o)}"></option>`).join('')}</datalist>` : ''}`;
+                return `<div class="${f.area ? 'sm:col-span-2' : ''}"><label class="block text-sm font-medium mb-1"><i class="fa-solid ${f.icon} text-gold-600 mr-1"></i>${f.label}</label>${ctl}</div>`;
+            }
+        }
+        // v2.63.0: บันทึกรายละเอียดเพิ่มเติม (VP_FIELDS) + เลขไมล์ปัจจุบัน จากฟอร์ม — คงช่องอื่นที่ไม่ได้อยู่ในฟอร์ม
+        function vpSaveFromForm(v) {
+            const old = vpOf(v.id);
+            const rec = Object.assign({}, old, { id: v.id, createdAt: old.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() });
+            delete rec.deleted;
+            VP_FIELDS.forEach(f => { if (!document.getElementById('vp_' + f.k)) return; const x = fv('vp_' + f.k).trim(); if (x) rec[f.k] = x; else delete rec[f.k]; });
+            const kmEl = document.getElementById('vp_km_now');
+            if (kmEl) {
+                const km = Math.round(vrNum(kmEl.value)), cur = vehLatestMileage(v);
+                if (km > 0 && (!cur || Math.round(cur.km) !== km)) { rec.mileage = km; rec.mileageDate = todayIso(); rec.mileageAt = new Date().toISOString(); }
+            }
+            db.vehicleProfiles = (db.vehicleProfiles || []).filter(p => !(p && p.id === v.id));
+            db.vehicleProfiles.push(rec);
+        }
         function submitVehProfile() {
             const ctx = currentModalContext;
             const v = ctx && db.vehicles.find(x => x.id === ctx.vehicleId);
             if (!v) { closeModal(); return; }
-            const old = vpOf(v.id);
-            const rec = { id: v.id, createdAt: old.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString() };
-            VP_FIELDS.forEach(f => { const x = fv('vp_' + f.k).trim(); if (x) rec[f.k] = x; });
-            db.vehicleProfiles = (db.vehicleProfiles || []).filter(p => !(p && p.id === v.id));
-            db.vehicleProfiles.push(rec);
+            vpSaveFromForm(v);
             saveDB();
             closeModal();
             render();
@@ -14569,8 +14744,9 @@ ${st.leader2Name}
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1">หมายเหตุ</label>
-                    <input type="text" id="f_note" value="${v.note || ''}" class="w-full border rounded-xl px-3 py-2">
+                    <input type="text" id="f_note" value="${escHtml(v.note || '')}" class="w-full border rounded-xl px-3 py-2">
                 </div>
+                ${vehEditExtraHtml(v)}
             `, { type: 'vehicles', id });
         }
 
@@ -14787,6 +14963,7 @@ ${st.leader2Name}
                 });
             } else if (type === 'vehicles') {
                 const obj = {
+                    ...(id ? (db.vehicles.find(x => x.id === id) || {}) : {}), // v2.63.0: คงช่องอื่นของรถไว้
                     id: id || 'v_' + Date.now(),
                     photo: document.getElementById('f_photo').value,
                     type: document.getElementById('f_type').value,
@@ -14803,6 +14980,7 @@ ${st.leader2Name}
                     const idx = db.vehicles.findIndex(x => x.id === id);
                     db.vehicles[idx] = obj;
                 } else db.vehicles.push(obj);
+                if (document.getElementById('vp_km_now')) vpSaveFromForm(obj); // v2.63.0: เลขไมล์ปัจจุบัน + รายละเอียดทั้งหมด
             }
 
             saveDB();
@@ -15331,7 +15509,7 @@ ${st.leader2Name}
         function renderDutyW5(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '1. ตารางเวร', action: "navigate('duty_menu')" },
+                { label: 'ตารางเวร', action: "navigate('duty_menu')" },
                 { label: '1.2 ตารางเวร ว.5' }
             ]);
 
@@ -15885,7 +16063,7 @@ ${st.leader2Name}
         function renderMissionsList(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '2. ตารางภารกิจ' }
+                { label: 'ตารางภารกิจ' }
             ]);
             const pf = missionPrefs();
             // มาจากการค้นหา: แสดงทุกเดือน/ทุกปี และเปิดรายละเอียดภารกิจนั้นไว้
@@ -16079,7 +16257,7 @@ ${st.leader2Name}
             if (!m) return navigate('missions_list');
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '2. ตารางภารกิจ', action: "navigate('missions_list')" },
+                { label: 'ตารางภารกิจ', action: "navigate('missions_list')" },
                 { label: escHtml(m.name) }
             ]);
 
@@ -16618,7 +16796,7 @@ ${st.leader2Name}
             if (expForm.mid !== id) expForm = { mid: id, editId: null, kind: 'expense' };
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '2. ตารางภารกิจ', action: "navigate('missions_list')" },
+                { label: 'ตารางภารกิจ', action: "navigate('missions_list')" },
                 { label: escHtml(m.name), action: `navigate('mission_detail', { id: '${m.id}' })` },
                 { label: 'ค่าใช้จ่าย' }
             ]);
@@ -17385,7 +17563,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.62.0';
+        const APP_VERSION = '2.63.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -19932,7 +20110,7 @@ ${st.leader2Name}
         // ---------- 5) หน้าตรวจเช็คสภาพรถ ----------
         function vcBreadcrumbs(extra) {
             const items = [{ label: authRole() === 'staff' ? 'หน้าหลักเจ้าหน้าที่' : 'หน้าหลัก', action: "navigate('home')" }];
-            if (authRole() === 'admin') items.push({ label: '4. ตารางสถานะรถ', action: "navigate('vehicles')" });
+            if (authRole() === 'admin') items.push({ label: 'สถานะรถ', action: "navigate('vehicles')" });
             items.push(extra ? { label: 'ตรวจเช็คสภาพรถ', action: "vcGoSetup()" } : { label: 'ตรวจเช็คสภาพรถ' });
             if (extra) items.push({ label: extra });
             updateBreadcrumbs(items);
@@ -20709,7 +20887,7 @@ ${st.leader2Name}
         function renderVehicleCheckResults(ui) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '4. ตารางสถานะรถ', action: "setVehUi({ tab: 'status' })" },
+                { label: 'สถานะรถ', action: "setVehUi({ tab: 'status' })" },
                 { label: 'ผลการตรวจสภาพยานพาหนะ' }
             ]);
             const dates = vcCheckDates();
@@ -23436,7 +23614,7 @@ ${st.leader2Name}
         function renderRoutine(container) {
             updateBreadcrumbs([
                 { label: 'หน้าหลัก', action: "navigate('home')" },
-                { label: '5. ระเบียบปฏิบัติประจำ (รปจ.)' }
+                { label: 'ระเบียบปฏิบัติประจำ (รปจ.)' }
             ]);
             const all = rpjAll();
             const tab = rpjTab();
@@ -32517,13 +32695,15 @@ ${st.leader2Name}
                         <div id="ln_dt_h" class="ln-hint"></div>
                     </section>
                     <section class="ln-sec">
-                        <div class="ln-sec-h"><i class="fa-solid fa-file-pen"></i>${veh ? (F.out ? 'เลขไมล์ / ภารกิจ' : 'เลขไมล์ / สภาพรถ') : 'หมายเหตุ'} <small>${veh && !F.out ? 'เลขไมล์หลังกลับมาถึง' : 'ไม่บังคับ'}</small></div>
+                        <div class="ln-sec-h"><i class="fa-solid fa-file-pen"></i>${veh ? (F.out ? 'เลขไมล์ / ภารกิจ / Fleet card' : 'เลขไมล์ / สภาพรถ') : 'หมายเหตุ'} <small>${veh && !F.out ? 'เลขไมล์หลังกลับมาถึง' : veh ? 'ต้องเลือก Fleet card' : 'ไม่บังคับ'}</small></div>
                         ${veh ? `<div class="bwf-2">
                             <div>${lab(F.out ? 'เลขไมล์ก่อนออก' : 'เลขไมล์หลังกลับมาถึง')}
                                 <div class="ln-km"><i class="fa-solid fa-gauge-high"></i><input type="text" id="ln_km" value="${escHtml(D.km || '')}" inputmode="numeric" autocomplete="off" class="bw-inp lg" placeholder="${F.out ? 'เช่น 45210' : 'ตัวเลขบนหน้าปัด เช่น 45380'}" oninput="lnKmInput(this)"><span>กม.</span></div>
                                 <div id="ln_km_h" class="ln-hint"></div></div>
                             <div>${lab(F.out ? 'ภารกิจ / ไปที่ไหน' : 'สภาพรถ / หมายเหตุ')}<input type="text" id="ln_note" value="${escHtml(D.note || '')}" class="bw-inp" placeholder="${F.out ? 'เช่น ลาดตระเวน / รับ-ส่งเอกสาร' : 'เช่น ปกติ / น้ำมันเหลือครึ่งถัง'}"></div>
                         </div>` : `<input type="text" id="ln_note" value="${escHtml(D.note || '')}" class="bw-inp" placeholder="${F.out ? 'เช่น ภารกิจ / พร้อมแบตเตอรี่สำรอง' : 'เช่น สภาพปกติ / แบตเตอรี่ครบ'}">`}
+                        ${veh && F.out ? lnFleetHtml('ln_fleet', D.fleet || '') : ''}
+                        ${veh && !F.out ? lnFleetRetHint() : ''}
                         ${F.out ? '' : `<label class="ln-issue-ck"><input type="checkbox" id="ln_iss" onchange="document.getElementById('ln_iss_t').classList.toggle('bw-hide', !this.checked); if (this.checked) document.getElementById('ln_iss_t').focus()">
                             <span><i class="fa-solid fa-flag"></i>พบปัญหา / ชำรุด — แจ้งเตือนผู้เบิกคนถัดไป</span></label>
                             <input type="text" id="ln_iss_t" class="bw-inp bw-hide" placeholder="ระบุปัญหา เช่น ไฟเบรกซ้ายไม่ติด / แบตเตอรี่เสื่อม">`}
@@ -32546,7 +32726,7 @@ ${st.leader2Name}
         function lnDraftKeep() {
             if (!document.getElementById('lnp_name')) return;
             const ext = document.getElementById('lnp_ext');
-            lnF.draft = { name: fv('lnp_name'), pid: fv('lnp_pid'), ext: !!(ext && ext.checked), unit: fv('lnp_unit'), d: fv('ln_d'), t: (document.getElementById('ln_t_w') || {}).dataset && document.getElementById('ln_t_w').dataset.auto === '1' ? '' : lnTimeVal('ln_t'), km: fv('ln_km'), note: fv('ln_note') };
+            lnF.draft = { name: fv('lnp_name'), pid: fv('lnp_pid'), ext: !!(ext && ext.checked), unit: fv('lnp_unit'), d: fv('ln_d'), t: (document.getElementById('ln_t_w') || {}).dataset && document.getElementById('ln_t_w').dataset.auto === '1' ? '' : lnTimeVal('ln_t'), km: fv('ln_km'), note: fv('ln_note'), fleet: fv('ln_fleet') };
         }
         function lnBackPick() {
             lnDraftKeep();
@@ -32670,6 +32850,8 @@ ${st.leader2Name}
             const note = bwStr(fv('ln_note')), km = lnNum(fv('ln_km'));
             const iss = document.getElementById('ln_iss'), issT = iss && iss.checked ? bwStr(fv('ln_iss_t')) : '';
             if (iss && iss.checked && !issT) return lnFieldErr('ln_iss_t', 'กรุณาระบุปัญหาที่พบ');
+            const fleet = fv('ln_fleet'); // v2.63.0: Fleet card ('1' นำไปด้วย / '0' ไม่ได้นำไป)
+            if (F.kind === 'veh' && F.out && document.getElementById('ln_fleet') && !fleet) return lnFieldErr('ln_fleet_w', 'กรุณาเลือกว่าได้นำ Fleet card ไปด้วยหรือไม่');
             if (!F.out) {
                 const src0 = F.kind === 'veh' ? lnVOpen(lnF.sel[0]) : bwRec(lnF.sel[0]);
                 if (src0 && src0.borrowDate && lnMin(d, t || '23:59') < lnMin(src0.borrowDate, src0.borrowTime || '00:00')) return lnFieldErr('ln_dt_h', 'วันที่ / เวลาคืน อยู่ก่อนเวลาเบิก');
@@ -32688,6 +32870,7 @@ ${st.leader2Name}
                             if (lnVOpen(vid)) return;
                             const o = { id: bwNewId('vln'), vehicleId: vid, vlabel: lnVehName(v), plate: bwStr(v.plate), pid, name: who.name, ext: !pid && who.ext, unit: !pid && who.ext ? who.unit : '', borrowDate: d, borrowTime: t, returned: false };
                             if (km) o.mileOut = km; if (note) o.purpose = note;
+                            if (fleet) o.fleetCard = fleet === '1';
                             bwStamp(o, true); lnArr('vehicleLoans').push(o); n++;
                         } else {
                             const L = lnVOpen(vid); if (!L || lnPend(L)) return;
@@ -32733,6 +32916,25 @@ ${st.leader2Name}
         function lnPillHtml(x) {
             if (!x.returned && lnPend(x)) return '<span class="ln-pill wait"><i class="fa-solid fa-hourglass-half"></i>รอรับทราบการคืน</span>';
             return x.returned ? '<span class="ln-pill back"><i class="fa-solid fa-circle-check"></i>คืนแล้ว</span>' : `<span class="ln-pill out"><i class="fa-solid fa-hand-holding"></i>${x.kind === 'veh' ? 'เบิกอยู่' : 'ยืมอยู่'}</span>`;
+        }
+        // v2.63.0: Fleet card (บัตรเติมน้ำมัน) — เลือกตอนเบิกรถว่านำไปด้วยหรือไม่ • เก็บใน vehicleLoans[].fleetCard (true / false / ไม่ระบุ)
+        function lnFleetHtml(id, val, o = {}) {
+            const b = (v, ic, t) => `<button type="button" class="${val === v ? 'on' : ''} ${v === '1' ? 'y' : 'n'}" aria-pressed="${val === v}" onclick="lnFleetSet('${id}', '${v}', ${o.opt ? 1 : 0})"><i class="fa-solid ${ic}"></i>${t}</button>`;
+            return `<div class="ln-fleet" id="${id}_w"><input type="hidden" id="${id}" value="${val}">
+                <span class="ln-fleet-l"><i class="fa-solid fa-credit-card"></i><span><b>Fleet card</b><small>บัตรเติมน้ำมัน${o.opt ? '' : ' <em class="req">*</em>'}</small></span></span>
+                <span class="ln-fleet-seg" role="radiogroup" aria-label="นำ Fleet card ไปด้วยหรือไม่">${b('1', 'fa-check', 'นำไปด้วย')}${b('0', 'fa-xmark', 'ไม่ได้นำไป')}</span></div>`;
+        }
+        function lnFleetSet(id, v, opt) {
+            const inp = document.getElementById(id); if (!inp) return;
+            if (opt && inp.value === v) v = '';
+            inp.value = v;
+            document.querySelectorAll(`#${id}_w .ln-fleet-seg button`).forEach(b => { const on = b.classList.contains(v === '1' ? 'y' : 'n') && !!v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        }
+        function lnFleetTxt(x) { return x && typeof x.fleetCard === 'boolean' ? (x.fleetCard ? '<span class="ln-fc y"><i class="fa-solid fa-credit-card"></i>นำไปด้วย</span>' : '<span class="ln-fc n">ไม่ได้นำไป</span>') : ''; }
+        // หน้าคืนรถ: เตือนให้คืน Fleet card ด้วย (ถ้าตอนเบิกนำไป)
+        function lnFleetRetHint() {
+            const L = lnF.sel.length === 1 ? lnVOpen(lnF.sel[0]) : null;
+            return L && L.fleetCard === true ? `<div class="ln-fleet-hint"><i class="fa-solid fa-credit-card"></i>ตอนเบิกได้นำ <b>Fleet card</b> ไปด้วย — อย่าลืมคืนบัตรพร้อมรถ</div>` : '';
         }
         function lnKmHtml(x) {
             if (x.kind !== 'veh') return '<span class="mut">-</span>';
@@ -32809,7 +33011,7 @@ ${st.leader2Name}
                         <td class="nw">${x.returned ? lnDTTxt(x.returnedOn, x.returnedTime) + (x.borrowDate && x.returnedOn ? `<small>${escHtml(lnDurTxt(lnMin(x.returnedOn, x.returnedTime || '00:00') - lnMin(x.borrowDate, x.borrowTime || '00:00')))}</small>` : '') : x.rq ? `<span class="ln-wait-t">แจ้งคืน ${lnDTTxt(x.rq.date, x.rq.time)}</span>` : '<span class="mut">—</span>'}</td>
                         <td>${x.returned ? escHtml(x.returnedBy || '-') + (x.ackAt ? `<small class="ln-ack-t"><i class="fa-solid fa-check-double"></i>รับทราบ ${escHtml(x.ackBy || '')}</small>` : '') : x.rq ? `<span class="ln-wait-t">${escHtml(x.rq.by || '-')}</span>` : '<span class="mut">—</span>'}</td>
                         <td class="nw">${lnKmHtml(x)}</td>
-                        <td class="c-note">${escHtml(x.note || '')}${x.returnNote ? `<small>คืน: ${escHtml(x.returnNote)}</small>` : ''}</td>
+                        <td class="c-note">${escHtml(x.note || '')}${x.kind === 'veh' && x.fleetCard ? ' ' + lnFleetTxt(x) : ''}${x.returnNote ? `<small>คืน: ${escHtml(x.returnNote)}</small>` : ''}</td>
                         <td>${lnPillHtml(x)}</td><td class="c-rb">${lnActHtml(x)}</td></tr>`).join('')}</tbody></table></div>${foot}</div>`;
                 return;
             }
@@ -32887,7 +33089,7 @@ ${st.leader2Name}
                 <div class="bw-rinfo">
                     ${row('ผู้เบิก', escHtml(bwName(x) || '-') + (x.ext && x.unit ? ` <small>(${escHtml(x.unit)})</small>` : ''))}
                     ${row('วัน / เวลาเบิก', lnDTTxt(x.borrowDate, x.borrowTime))}
-                    ${x.kind === 'veh' ? row('ภารกิจ', escHtml(x.purpose || '')) : row('หมายเหตุ', escHtml(x.note || ''))}
+                    ${x.kind === 'veh' ? row('ภารกิจ', escHtml(x.purpose || '')) + row('Fleet card', lnFleetTxt(x)) : row('หมายเหตุ', escHtml(x.note || ''))}
                     ${x.returned ? row('ผู้คืน', escHtml(x.returnedBy || '-')) + row('วัน / เวลาคืน', lnDTTxt(x.returnedOn, x.returnedTime)) + row('ผู้รับคืน', escHtml(x.receivedBy || ''))
                         + row('รับทราบการคืน', x.ackAt ? `${escHtml(x.ackBy || 'ผู้ดูแลระบบ')} <small>(${escHtml(bwFmtT(x.ackAt))}${x.retReqAt ? ' • แจ้งคืน ' + escHtml(bwFmtT(x.retReqAt)) : ''})</small>` : '') : ''}
                     ${x.rq ? row('แจ้งคืนโดย', escHtml(x.rq.by || '-')) + row('วัน / เวลาคืน (แจ้ง)', lnDTTxt(x.rq.date, x.rq.time)) + (x.kind === 'veh' && x.rq.km ? row('เลขไมล์ (แจ้ง)', lnKm(x.rq.km) + ' กม.') : '') + row('หมายเหตุ (แจ้ง)', escHtml(x.rq.note || '')) + row('แจ้งเมื่อ', escHtml(bwFmtT(x.rq.at)) + (x.rq.dev ? ` <small>(${escHtml(x.rq.dev)})</small>` : '')) : ''}
@@ -32928,7 +33130,7 @@ ${st.leader2Name}
                     ${veh ? `<div class="bwf-2">
                         <div><label class="bwf-l">เลขไมล์ก่อนออก</label><input type="text" id="lne_mo" inputmode="numeric" class="bw-inp" value="${x && x.mileOut ? lnNum(x.mileOut) : ''}" placeholder="(ไม่บังคับ)"></div>
                         <div><label class="bwf-l">ภารกิจ / ไปที่ไหน</label><input type="text" id="lne_note" class="bw-inp" value="${escHtml(x ? x.purpose || '' : '')}" placeholder="(ไม่บังคับ)"></div>
-                    </div>` : `<div><label class="bwf-l">หมายเหตุ</label><input type="text" id="lne_note" class="bw-inp" value="${escHtml(x ? x.loanNote || '' : '')}" placeholder="(ไม่บังคับ)"></div>`}
+                    </div>${lnFleetHtml('lne_fleet', x && typeof x.fleetCard === 'boolean' ? (x.fleetCard ? '1' : '0') : '', { opt: true })}` : `<div><label class="bwf-l">หมายเหตุ</label><input type="text" id="lne_note" class="bw-inp" value="${escHtml(x ? x.loanNote || '' : '')}" placeholder="(ไม่บังคับ)"></div>`}
                     <div class="bwf-ret ${ret ? 'on' : ''}" id="lne_retbox">
                         <div class="bwf-seg" role="radiogroup" aria-label="สถานะการคืน"><input type="checkbox" id="lne_ret" class="bw-hide" ${ret ? 'checked' : ''}>
                             <span class="bwf-seg-l">สถานะ</span>
@@ -32995,6 +33197,7 @@ ${st.leader2Name}
                 Object.assign(o, W, { vehicleId: devId, vlabel: lnVehName(v), plate: bwStr(v && v.plate), borrowDate: bd, borrowTime: bt || '', returned: ret });
                 if (mo) o.mileOut = mo; else delete o.mileOut;
                 if (note) o.purpose = note; else delete o.purpose;
+                const fl = fv('lne_fleet'); if (fl) o.fleetCard = fl === '1'; else delete o.fleetCard; // v2.63.0
                 if (ret) {
                     Object.assign(o, R); if (mi) o.mileIn = mi; else delete o.mileIn;
                     if (!wasRet && !o.ackAt) { if (o.retReq && o.retReq.at) o.retReqAt = o.retReq.at; Object.assign(o, lnAckStamp()); if (!o.receivedBy) o.receivedBy = o.ackBy; } // v2.52.0: ผู้ดูแลระบบบันทึกการคืน = รับทราบ
@@ -33686,10 +33889,14 @@ ${st.leader2Name}
             const bwOut = bwRecsLive.filter(r => !r.returned && !lnRBlank(r)).length, bwOver = bwRecsLive.filter(r => bwStatus(r) === 'over').length;
             const A = armSum(armItemsAll());
             app.innerHTML = `
-                ${mnuPageHeadHtml('fa-warehouse', 'ส่วนพัสดุ', '', 'supply')}
-                <div class="who-bar">
-                    <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="supWhoQ" value="${escHtml(supWhoQ)}" oninput="supWhoQ = this.value; whoInlineSync('supWho', this.value)" placeholder="ค้นหาผู้เบิก / เลขประจำอุปกรณ์ / ทะเบียนรถ — ทุกประเภท" autocomplete="off" enterkeyhint="search"></div>
-                    <button type="button" onclick="whoOpen(supWhoQ)" class="${RS_BTN_GHOST}"><i class="fa-solid fa-users mr-1.5"></i>ผู้ที่เบิกอยู่ทั้งหมด</button>
+                <div class="sup-top">
+                    <div class="sup-top-h"><span class="sup-top-ic"><i class="fa-solid fa-warehouse"></i></span>
+                        <div class="sup-top-t"><h2>ส่วนพัสดุ</h2><small>เบิก-ยืม • คลังอาวุธ • ประวัติ • สำรองข้อมูล</small></div>
+                        ${mnuEditBtnHtml('supply')}</div>
+                    <div class="sup-top-q">
+                        <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="supWhoQ" value="${escHtml(supWhoQ)}" oninput="supWhoQ = this.value; whoInlineSync('supWho', this.value)" placeholder="ค้นหาผู้เบิก / เลขอุปกรณ์ / ทะเบียนรถ" autocomplete="off"></div>
+                        <button type="button" onclick="whoOpen(supWhoQ)" class="sup-qbtn" title="ผู้ที่เบิกอยู่ทั้งหมด"><i class="fa-solid fa-users"></i><span>ผู้ที่เบิกอยู่</span></button>
+                    </div>
                 </div>
                 <div id="supWho"></div>
                 <div class="sup-stats">
@@ -33715,25 +33922,25 @@ ${st.leader2Name}
             if (armUi.view === 'type' && !armUi.types.some(id => armType(id)) && types[0]) armUi.types = [types[0].id];
             const fcount = f => armVisItemsCount(f);
             app.innerHTML = `
-                ${bwHeroHtml('fa-gun', 'คลังอาวุธ', `บัญชีคุมยอดอาวุธปืน กระสุน และยุทโธปกรณ์ • ข้อมูล ณ ${escHtml(formatThaiDateFullYear(todayIso()))}`,
-                    `<button type="button" onclick="armEditItem()" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i>เพิ่มรายการ</button>
-                     <button type="button" onclick="armImpOpen()" class="${RS_BTN_GHOST}" title="อัปโหลด Excel (หลายแผ่นงาน) / CSV / ข้อความ — แยกประเภท นับ คำนวณยอดอัตโนมัติ"><i class="fa-solid fa-file-import mr-1.5"></i>นำเข้าไฟล์ / ข้อความ</button>
-                     <button type="button" onclick="armEditType()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-folder-plus mr-1.5"></i>เพิ่มประเภท</button>
-                     ${whoBtnHtml()}
-                     <button type="button" onclick="armSumOpen()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i>สรุปยอด / ส่งออก</button>
-                     <button type="button" onclick="armMoreMenu()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-ellipsis mr-1.5"></i>เพิ่มเติม</button>`,
+                <div class="arm-top">${bwHeroHtml('fa-gun', 'คลังอาวุธ', `บัญชีคุมยอดอาวุธปืน กระสุน และยุทโธปกรณ์ • ข้อมูล ณ ${escHtml(formatThaiDateFullYear(todayIso()))}`,
+                    `<button type="button" onclick="armEditItem()" class="${RS_BTN_GOLD}"><i class="fa-solid fa-plus mr-1.5"></i><span>เพิ่มรายการ</span></button>
+                     <button type="button" onclick="armImpOpen()" class="${RS_BTN_GHOST}" title="อัปโหลด Excel (หลายแผ่นงาน) / CSV / ข้อความ — แยกประเภท นับ คำนวณยอดอัตโนมัติ"><i class="fa-solid fa-file-import mr-1.5"></i><span class="lb-l">นำเข้าไฟล์ / ข้อความ</span><span class="lb-s">นำเข้า</span></button>
+                     <button type="button" onclick="armEditType()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-folder-plus mr-1.5"></i><span>เพิ่มประเภท</span></button>
+                     ${whoBtnHtml(RS_BTN_GHOST + ' arm-who-btn')}
+                     <button type="button" onclick="armSumOpen()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-file-export mr-1.5"></i><span class="lb-l">สรุปยอด / ส่งออก</span><span class="lb-s">ส่งออก</span></button>
+                     <button type="button" onclick="armMoreMenu()" class="${RS_BTN_GHOST}"><i class="fa-solid fa-ellipsis mr-1.5"></i><span>เพิ่มเติม</span></button>`,
                     S.n ? `<div class="arl-kpi">
                         <span><small>จำนวนรายการ</small><b>${armNum(S.n)}</b></span>
                         <span><small>ยอดทั้งหมด</small><b>${armNum(S.total)}</b></span>
                         <span class="o"><small>เบิกอยู่</small><b>${armNum(S.out)}</b></span>
                         <span class="l"><small>คงเหลือในคลัง</small><b>${armNum(S.left)}</b></span>
-                        <div class="arl-kpi-bar" title="เบิกอยู่ ${pct}%"><span><i style="width:${pct}%"></i></span><em>เบิกอยู่ ${pct}% ของยอดทั้งหมด</em></div></div>` : '')}
+                        <div class="arl-kpi-bar" title="เบิกอยู่ ${pct}%"><span><i style="width:${pct}%"></i></span><em>เบิกอยู่ ${pct}% ของยอดทั้งหมด</em></div></div>` : '')}</div>
                 ${types.length ? `<div class="bw-tb arm-tb arl-tb">
                     <div class="bw-tb-r">
                         <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i>
                             <input type="search" id="armSearch" value="${escHtml(armUi.q)}" oninput="armUi.q = this.value; armRefresh()" placeholder="ค้นหา ชื่อรายการ / เลขประจำอุปกรณ์ / ผู้เบิก / หมายเหตุ" autocomplete="off"></div>
                         <div class="bw-sort"><label class="bw-sort-s"><i class="fa-solid fa-arrow-down-wide-short"></i><span class="bw-sort-l">เรียง</span><select onchange="armSet({ sort: this.value })" aria-label="เรียงลำดับ">${Object.entries(ARM_SORTS).map(([k, t]) => `<option value="${k}" ${armUi.sort === k ? 'selected' : ''}>${t}</option>`).join('')}</select><i class="fa-solid fa-chevron-down bw-sort-cv"></i></label></div>
-                        <button type="button" onclick="armManage = !armManage; if (armManage) armSel = { on: false, ids: new Set() }; render()" class="mnu-btn ${armManage ? 'mnu-btn-primary' : 'mnu-btn-ghost'}"><i class="fa-solid ${armManage ? 'fa-check' : 'fa-sliders'}"></i>${armManage ? 'เสร็จสิ้น' : 'จัดลำดับ'}</button>
+                        <button type="button" onclick="armManage = !armManage; if (armManage) armSel = { on: false, ids: new Set() }; render()" class="mnu-btn ${armManage ? 'mnu-btn-primary' : 'mnu-btn-ghost'}"><i class="fa-solid ${armManage ? 'fa-check' : 'fa-sliders'}"></i><span class="tb-l">${armManage ? 'เสร็จสิ้น' : 'จัดลำดับ'}</span></button>
                         ${armSelToolsHtml()}
                     </div>
                     <div class="bw-tb-r">
@@ -35137,7 +35344,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 const body = rows.map((x, i) => `<tr class="st-${x.st}" onclick="lnInfo('${x.k}')" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)lnInfo('${x.k}')">
                     <td class="c-no" data-l="ลำดับ">${i + 1}</td>
                     <td class="c-dev" data-l="${V ? 'รถ' : 'เครื่อง'}"><b>${escHtml(x.dev)}</b>${V && x.devSub ? `<small>${escHtml(x.devSub)}</small>` : ''}</td>
-                    <td data-l="ผู้เบิก">${escHtml(bwName(x) || '-')}${x.ext && x.unit ? `<small>${escHtml(x.unit)}</small>` : ''}${x.note ? `<small class="nt">${escHtml(x.note)}</small>` : ''}</td>
+                    <td data-l="ผู้เบิก">${escHtml(bwName(x) || '-')}${x.ext && x.unit ? `<small>${escHtml(x.unit)}</small>` : ''}${x.note ? `<small class="nt">${escHtml(x.note)}</small>` : ''}${x.kind === 'veh' && x.fleetCard ? `<small>${lnFleetTxt(x)}</small>` : ''}</td>
                     <td class="nw" data-l="เบิกเมื่อ">${lnDTTxt(x.borrowDate, x.borrowTime)}</td>
                     <td class="nw" data-l="${x.returned ? 'คืนเมื่อ' : 'ระยะเวลา'}">${x.returned ? `${lnDTTxt(x.returnedOn, x.returnedTime)}${x.returnedBy ? `<small>ผู้คืน ${escHtml(x.returnedBy)}</small>` : ''}` : x.rq ? `<span class="ln-wait-t">แจ้งคืน ${lnDTTxt(x.rq.date, x.rq.time)}</span><small>โดย ${escHtml(x.rq.by || '-')}</small>` : escHtml(lnDurTxt(now - lnMin(x.borrowDate, x.borrowTime || '00:00')) || '-')}${V && (x.mileOut || x.mileIn) ? `<small>ไมล์ ${lnKmHtml(x).replace(/<[^>]+>/g, ' ').trim()}</small>` : ''}</td>
                     <td data-l="สถานะ">${lnPillHtml(x)}</td>
@@ -36260,8 +36467,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         let armSel = { on: false, ids: new Set() };
         function armSelToolsHtml() {
             if (!armItemsAll().length && !armTypes().length) return '';
-            return `${armItemsAll().length ? `<button type="button" onclick="armSelMode(${!armSel.on})" class="mnu-btn ${armSel.on ? 'mnu-btn-primary' : 'mnu-btn-ghost'}" title="เลือกรายการหลายรายการเพื่อลบ"><i class="fa-solid ${armSel.on ? 'fa-check' : 'fa-list-check'}"></i>${armSel.on ? 'เสร็จสิ้น' : 'เลือกลบ'}</button>` : ''}
-                <button type="button" onclick="armClearAllAsk()" class="mnu-btn mnu-btn-ghost arm-clr" title="ล้างข้อมูลคลังอาวุธทั้งหมด"><i class="fa-solid fa-broom"></i><span class="hidden sm:inline">ล้างทั้งหมด</span></button>`;
+            return `${armItemsAll().length ? `<button type="button" onclick="armSelMode(${!armSel.on})" class="mnu-btn ${armSel.on ? 'mnu-btn-primary' : 'mnu-btn-ghost'}" title="เลือกรายการหลายรายการเพื่อลบ"><i class="fa-solid ${armSel.on ? 'fa-check' : 'fa-list-check'}"></i><span class="tb-l">${armSel.on ? 'เสร็จสิ้น' : 'เลือกลบ'}</span></button>` : ''}
+                <button type="button" onclick="armClearAllAsk()" class="mnu-btn mnu-btn-ghost arm-clr" title="ล้างข้อมูลคลังอาวุธทั้งหมด"><i class="fa-solid fa-broom"></i><span class="tb-l">ล้างทั้งหมด</span></button>`;
         }
         function armSelMode(on) {
             armSel = { on: !!on, ids: new Set() };
@@ -36546,7 +36753,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             box.innerHTML = `<div class="who-inl"><div class="who-inl-h"><i class="fa-solid fa-magnifying-glass"></i><b>สรุปผู้เบิก / เลขประจำอุปกรณ์ — “${escHtml(R.q)}”</b>
                 <button type="button" onclick="whoOpen(${escHtml(JSON.stringify(R.q))})">ดูทั้งหมด<i class="fa-solid fa-chevron-right"></i></button></div>${html}</div>`;
         }
-        function whoBtnHtml(cls) { return `<button type="button" onclick="whoOpen()" class="${cls || RS_BTN_GHOST}" title="ค้นหาชื่อ → เบิกอะไรไปบ้าง • ค้นหาเลข → ใครเป็นผู้เบิก"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>ค้นหาผู้เบิก / เลข</button>`; }
+        function whoBtnHtml(cls) { return `<button type="button" onclick="whoOpen()" class="${cls || RS_BTN_GHOST}" title="ค้นหาชื่อ → เบิกอะไรไปบ้าง • ค้นหาเลข → ใครเป็นผู้เบิก"><i class="fa-solid fa-magnifying-glass mr-1.5"></i><span class="lb-l">ค้นหาผู้เบิก / เลข</span><span class="lb-s">ผู้เบิก</span></button>`; }
         // ---------- คัดลอก ----------
         function whoLineTxt(x, person) {
             const st = x.st === 'wait' ? ' [รอรับทราบการคืน]' : '';
@@ -36575,6 +36782,61 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
     </script>
     <script>
         // =====================================================================
+        // v2.63.0: สถานะรถ — รถที่เบิกอยู่ (ส่วนเบิก-ยืม) แสดงเป็น "ปฏิบัติภารกิจ" + ดูภารกิจคร่าว ๆ • เลขไมล์ปัจจุบัน • ฟอร์มแก้ไขข้อมูลรถทั้งหมด
+        // =====================================================================
+        // แถบ "ปฏิบัติภารกิจ" บนการ์ด / แถว / หน้ารายละเอียดรถ — แตะเพื่อดูภารกิจ
+        function vehLoanLineHtml(v, big) {
+            const L = vehLoanOf(v); if (!L) return '';
+            const wait = typeof lnPend === 'function' && lnPend(L);
+            const who = (typeof bwName === 'function' ? bwName(L) : L.name) || 'ไม่ระบุผู้เบิก';
+            return `<button type="button" class="veh-loan ${wait ? 'wait' : ''} ${big ? 'lg' : ''}" onclick="event.stopPropagation(); vehLoanInfo('${v.id}')" title="ดูรายละเอียดภารกิจ">
+                <i class="fa-solid ${wait ? 'fa-hourglass-half' : 'fa-route'}"></i>
+                <span><b>${wait ? 'แจ้งคืนแล้ว — รอรับทราบ' : 'ปฏิบัติภารกิจ'}${L.purpose ? ' : ' + escHtml(L.purpose) : ''}</b>
+                <small>${escHtml(who)} • ออก ${escHtml(lnDTTxt(L.borrowDate, L.borrowTime))}${L.fleetCard ? ' • Fleet card' : ''}</small></span>
+                <i class="fa-solid fa-chevron-right"></i></button>`;
+        }
+        function vehKmLineHtml(v) {
+            let km = null; try { km = vehLatestMileage(v); } catch (e) {}
+            return km ? `<div class="veh-km"><i class="fa-solid fa-gauge-high"></i>เลขไมล์ล่าสุด <b>${vrKm(km.km)}</b> กม.</div>` : '';
+        }
+        function vehLoanInfo(vid) {
+            const v = (db.vehicles || []).find(x => x && x.id === vid), L = vehLoanOf(v);
+            if (!v || !L) return;
+            const wait = typeof lnPend === 'function' ? lnPend(L) : null;
+            const dur = L.borrowDate ? lnDurTxt(Date.now() / 60000 - lnMin(L.borrowDate, L.borrowTime || '00:00')) : '';
+            const row = (a, b) => b ? `<span>${a}</span><b>${b}</b>` : '';
+            const admin = typeof authRole !== 'function' || authRole() === 'admin';
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-route"></i></span><div><b>${wait ? 'แจ้งคืนแล้ว — รอรับทราบ' : 'ปฏิบัติภารกิจ'}</b><small>${escHtml(lnVehName(v))}</small></div></div>
+                <div class="vli">
+                    ${row('ภารกิจ / ไปที่', escHtml(L.purpose || 'ไม่ได้ระบุ'))}
+                    ${row('ผู้เบิก', escHtml(bwName(L) || '-') + (L.ext && L.unit ? ` <small>(${escHtml(L.unit)})</small>` : ''))}
+                    ${row('ออกเมื่อ', escHtml(lnDTTxt(L.borrowDate, L.borrowTime)))}
+                    ${row('ระยะเวลา', escHtml(dur))}
+                    ${row('เลขไมล์ตอนออก', lnNum(L.mileOut) ? lnKm(lnNum(L.mileOut)) + ' กม.' : '')}
+                    ${row('Fleet card', lnFleetTxt(L))}
+                    ${wait ? row('แจ้งคืนโดย', escHtml(wait.by || '-') + ' • ' + escHtml(lnDTTxt(wait.date, wait.time))) : ''}
+                </div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button>
+                    ${admin ? `<button type="button" class="bwp-b ghost" onclick="bwPopClose(); closeVehDetail(); lnInfo('v:${L.id}')"><i class="fa-solid fa-circle-info"></i>รายละเอียดการเบิก</button>
+                    ${wait ? `<button type="button" class="bwp-b pri" onclick="bwPopClose(); closeVehDetail(); lnAckOpen('v:${L.id}')"><i class="fa-solid fa-check-double"></i>ตรวจสอบการคืน</button>` : ''}` : ''}</div>`);
+        }
+        // ส่วนเพิ่มของฟอร์มแก้ไขรถ: เลขไมล์ปัจจุบัน + รายละเอียดทั้งหมด (เดิมแยกเป็นอีกหน้าต่าง)
+        function vehEditExtraHtml(v) {
+            const p = v && v.id ? vpOf(v.id) : {};
+            let km = null; try { km = v && v.id ? vehLatestMileage(v) : null; } catch (e) {}
+            return `<div class="vef-sec">
+                    <div class="vef-h"><i class="fa-solid fa-gauge-high"></i>เลขไมล์ปัจจุบัน <small>แก้ไขได้หากไม่ตรงกับหน้าปัด</small></div>
+                    <div class="vef-km"><input type="text" id="vp_km_now" inputmode="numeric" autocomplete="off" value="${km ? Math.round(km.km).toLocaleString('en-US') : ''}" placeholder="เช่น 45,210" class="w-full border rounded-xl px-3 py-2" oninput="const d = this.value.replace(/[^\\d]/g, ''); this.value = d ? Number(d).toLocaleString('en-US') : ''"><span>กม.</span></div>
+                    <div class="vef-hint">${km ? `ล่าสุด ${vrKm(km.km)} กม. — ${escHtml(km.src)}${km.date ? ' ' + escHtml(fmtThaiDMY(km.date)) : ''}` : 'ยังไม่มีข้อมูลเลขไมล์ของรถคันนี้'}</div>
+                </div>
+                <div class="vef-sec">
+                    <div class="vef-h"><i class="fa-solid fa-list-ul"></i>รายละเอียดรถ <small>ปี สี เลขตัวถัง ภาษี พ.ร.บ. ประกัน เช็คระยะ ฯลฯ</small></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${VP_FIELDS.map(f => vpFieldHtml(f, p)).join('')}</div>
+                </div>`;
+        }
+    </script>
+    <script>
+        // =====================================================================
         // v2.33.0: จัดการเมนู — จัดเรียง / สลับตำแหน่ง / ซ่อน-แสดง เมนูในแต่ละหน้า
         //  + เลือกเมนูใดก็ได้มาเป็น "เมนูลัด" บนหน้าแรก (เพิ่ม / ลบ / เรียงลำดับ)
         //  + จัดลำดับส่วนต่างๆ ของหน้าแรก (เช็คยอด / เมนูลัด / เมนูหลัก / รปจ. / ภารกิจ 7 วัน)
@@ -36585,18 +36847,18 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         // รายการเมนูทั้งหมดในระบบ (ใช้ทั้งหน้าเมนู และเป็นตัวเลือกเมนูลัด)
         const MNU_ITEMS = {
             // ----- หน้าแรก: เมนูหลัก -----
-            duty: { grp: 'main', icon: 'fa-calendar-check', no: 'หมวด 1', title: 'ตารางเวร', desc: 'ตารางเวรหนุมาน ตารางเวร ว.5 ระบบรายงาน ทม. และรายงานผู้บังคับบัญชา', go: "navigate('duty_menu')", foot: 'เข้าสู่ระบบตารางเวร' },
-            missions: { grp: 'main', icon: 'fa-crosshairs', no: 'หมวด 2', title: 'ตารางภารกิจ', desc: 'รายการภารกิจปฏิบัติการ กำหนดการนัดหมาย การประชุม กำลังพล และยานพาหนะที่ใช้', go: "navigate('missions_list')", foot: 'ดูตารางภารกิจ', badge: () => `${db.missions.length} ภารกิจ` },
-            personnel: { grp: 'main', icon: 'fa-users-viewfinder', no: 'หมวด 3', title: 'ตารางสถานะกำลังพล', desc: 'ทำเนียบนายตำรวจ กำลังพล ทีม A, B, C, D เบอร์โทรศัพท์ และแผนภาพสายการบังคับบัญชา', go: "navigate('personnel_menu')", foot: 'ตรวจสอบกำลังพล', badge: () => `${db.personnel.length} นาย` },
-            vehicles: { grp: 'main', icon: 'fa-truck-field', no: 'หมวด 4', title: 'ตารางสถานะรถ', desc: 'แผนภาพยานพาหนะประจำหน่วย แบ่งตามประเภทรถ ยี่ห้อ หมายเลขทะเบียน และสถานะความพร้อม', go: "navigate('vehicles')", foot: 'ดูสถานะยานพาหนะ', badge: () => `${db.vehicles.length} คัน` },
-            supply: { grp: 'main', icon: 'fa-warehouse', no: 'หมวด 6', title: 'ส่วนพัสดุ', desc: 'รายการเบิก-ยืม (วิทยุ / รถ / อาวุธ / อุปกรณ์อื่น) • คลังอาวุธ • ประวัติการดำเนินการ • สำรองข้อมูล', go: "navigate('supply')", foot: 'เปิดส่วนพัสดุ', badge: () => typeof supBadge === 'function' ? supBadge() : '' }, // v2.55.0: รวมรายการเบิก-ยืม + รายละเอียดการเบิกยืม
+            duty: { grp: 'main', icon: 'fa-calendar-check', no: 'หมวด 5', title: 'ตารางเวร', desc: 'ตารางเวรหนุมาน ตารางเวร ว.5 ระบบรายงาน ทม. และรายงานผู้บังคับบัญชา', go: "navigate('duty_menu')", foot: 'เข้าสู่ระบบตารางเวร' },
+            missions: { grp: 'main', icon: 'fa-crosshairs', no: 'หมวด 4', title: 'ตารางภารกิจ', desc: 'รายการภารกิจปฏิบัติการ กำหนดการนัดหมาย การประชุม กำลังพล และยานพาหนะที่ใช้', go: "navigate('missions_list')", foot: 'ดูตารางภารกิจ', badge: () => `${db.missions.length} ภารกิจ` },
+            personnel: { grp: 'main', icon: 'fa-users-viewfinder', no: 'หมวด 3', title: 'ข้อมูลกำลังพล', desc: 'ทำเนียบนายตำรวจ กำลังพล ทีม A, B, C, D เบอร์โทรศัพท์ และแผนภาพสายการบังคับบัญชา', go: "navigate('personnel_menu')", foot: 'ตรวจสอบกำลังพล', badge: () => `${db.personnel.length} นาย` },
+            vehicles: { grp: 'main', icon: 'fa-truck-field', no: 'หมวด 2', title: 'สถานะรถ', desc: 'แผนภาพยานพาหนะประจำหน่วย แบ่งตามประเภทรถ ยี่ห้อ หมายเลขทะเบียน และสถานะความพร้อม', go: "navigate('vehicles')", foot: 'ดูสถานะยานพาหนะ', badge: () => `${db.vehicles.length} คัน` },
+            supply: { grp: 'main', icon: 'fa-warehouse', no: 'หมวด 1', title: 'ส่วนพัสดุ', desc: 'รายการเบิก-ยืม (วิทยุ / รถ / อาวุธ / อุปกรณ์อื่น) • คลังอาวุธ • ประวัติการดำเนินการ • สำรองข้อมูล', go: "navigate('supply')", foot: 'เปิดส่วนพัสดุ', badge: () => typeof supBadge === 'function' ? supBadge() : '' }, // v2.55.0: รวมรายการเบิก-ยืม + รายละเอียดการเบิกยืม
             borrow: { grp: 'supply', icon: 'fa-hand-holding-hand', no: 'หัวข้อ 6.1', title: 'รายการเบิก-ยืม', desc: 'แยกหัวข้อตามประเภท วิทยุ / รถยนต์ / อาวุธ / อุปกรณ์อื่น • ใครเบิกอะไร คืนแล้วหรือยัง • รับทราบการคืน / รับคืน / แก้ไข', go: "navigate('borrow')", foot: 'เปิดรายการเบิก-ยืม', badge: () => typeof supBadge === 'function' ? supBadge() : '' }, // v2.57.0: รวมรายละเอียดการเบิกยืม
             loan_admin: { grp: 'supply', icon: 'fa-clipboard-list', title: 'รายละเอียดรถ / วิทยุ (แบบเต็ม)', desc: 'อยู่ในรายการเบิก-ยืม • ตัวกรองเดือน / มุมมองตาราง การ์ด ตามวัน • พิมพ์ / คัดลอก', go: "navigate('loan_admin')", foot: 'เปิดรายละเอียด', badge: () => { if (typeof lnCounts !== 'function') return ''; const c = lnCounts(), n = c.vOut + c.rOut; return c.wait ? `รอรับทราบการคืน ${c.wait}` : n ? `เบิกอยู่ ${n}` : ''; } },
             armory: { grp: 'supply', icon: 'fa-gun', no: 'หัวข้อ 6.2', title: 'คลังอาวุธ', desc: 'อาวุธปืน กระสุน เสื้อเกราะ ฯลฯ • จำนวนทั้งหมด / เบิก / คงเหลือ • เลขประจำอุปกรณ์ • สรุปยอดส่งออกภาพ / PDF / LINE', go: "navigate('armory')", foot: 'เปิดคลังอาวุธ', badge: () => typeof armBadge === 'function' ? armBadge() : '' },
             borrow_hist: { grp: 'supply', icon: 'fa-clock-rotate-left', no: 'หัวข้อ 6.3', title: 'ประวัติการเบิก-ยืม', desc: 'ดูย้อนหลังทุกครั้งที่เบิก-คืน • ใครเคยเบิกอะไร คืนเมื่อไร ผู้คืน / ผู้รับคืน', go: "navigate('borrow_hist')", foot: 'เปิดประวัติ' },
             sup_log: { grp: 'supply', icon: 'fa-list-check', no: 'หัวข้อ 6.4', title: 'ประวัติการดำเนินการ', desc: 'ทุกการเบิก ยืม คืน แจ้งคืน รับทราบ แก้ไข ลบ — อุปกรณ์ / รถ / วิทยุ / คลังอาวุธ เก็บไว้จนกว่าผู้ดูแลระบบจะลบ', go: "navigate('sup_log')", foot: 'เปิดประวัติการดำเนินการ', badge: () => typeof supLogAll === 'function' && supLogAll().length ? `${supLogAll().length} รายการ` : '' },
             sup_backup: { grp: 'supply', icon: 'fa-file-zipper', no: 'หัวข้อ 6.5', title: 'สำรองข้อมูลส่วนพัสดุ', desc: 'ดาวน์โหลดไฟล์สำรอง (เปิดดูได้ทุกเครื่องด้วยเบราว์เซอร์) • เปิดดูไฟล์สำรอง • รวมข้อมูลกลับ', go: "supBackupOpen()", foot: 'สำรอง / เปิดดู' },
-            routine: { grp: 'main', icon: 'fa-book-bookmark', no: 'หมวด 5', nos: { duty: 'หัวข้อ 1.3' }, title: 'ระเบียบปฏิบัติประจำ (รปจ.)', desc: 'กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร สรุปเป็นตาราง ส่งออกภาพ / ข้อความ', go: "navigate('routine')", foot: 'เปิด รปจ.', badge: () => (typeof rpjAll === 'function' && rpjAll().length) ? `${rpjAll().length} กิจกรรม` : '' },
+            routine: { grp: 'main', icon: 'fa-book-bookmark', no: 'หมวด 6', nos: { duty: 'หัวข้อ 5.3' }, title: 'ระเบียบปฏิบัติประจำ (รปจ.)', desc: 'กิจกรรมประจำวันของทีม High / Low / Rest วันพุธ – อังคาร สรุปเป็นตาราง ส่งออกภาพ / ข้อความ', go: "navigate('routine')", foot: 'เปิด รปจ.', badge: () => (typeof rpjAll === 'function' && rpjAll().length) ? `${rpjAll().length} กิจกรรม` : '' },
             // ----- ตารางเวร / รายงาน -----
             duty_hanuman: { grp: 'duty', icon: 'fa-calendar-days', no: 'หัวข้อ 1.1', title: 'ตารางเวรหนุมาน (High / Low / Rest)', short: 'ตารางเวรหนุมาน', desc: 'ปฏิทินแสดงวงรอบการเข้าเวรของทีม A, B, C และ D แยกตามระดับความพร้อม', go: "navigate('duty_hanuman')", foot: 'เปิดปฏิทินเวร' },
             duty_w5: { grp: 'duty', icon: 'fa-user-clock', no: 'หัวข้อ 1.2', title: 'ตารางเวร ว.5 / รายงาน ทม. / รายงานผู้บังคับบัญชา', short: 'ตารางเวร ว.5', desc: 'ตารางเวรประจำวัน พร้อมระบบจัดทำรายงาน ทม. และรายงานผลการปฏิบัติส่ง LINE', go: "navigate('duty_w5')", foot: 'เปิดตารางเวร ว.5' },
@@ -36623,7 +36885,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         const MNU_GROUPS = { main: 'เมนูหลัก', duty: 'ตารางเวร / รายงาน / นำเสนอ', personnel: 'กำลังพล', roster: 'เช็คยอดกำลังพล', vehicle: 'ยานพาหนะ', supply: 'ส่วนพัสดุ' };
         // เมนูในแต่ละหน้า (ลำดับเริ่มต้น)
         const MNU_PAGES = {
-            home: { title: 'หน้าแรก — เมนูหลัก', ids: ['duty', 'missions', 'personnel', 'vehicles', 'routine', 'supply'] }, // v2.55.0: รายการเบิก-ยืม + รายละเอียดการเบิกยืม → ส่วนพัสดุ
+            home: { title: 'หน้าแรก — เมนูหลัก', ids: ['supply', 'vehicles', 'personnel', 'missions', 'duty', 'routine'] }, // v2.63.0: เรียงตามความสำคัญ // v2.55.0: รายการเบิก-ยืม + รายละเอียดการเบิกยืม → ส่วนพัสดุ
             supply: { title: 'ส่วนพัสดุ', ids: ['borrow', 'armory', 'borrow_hist', 'sup_log', 'sup_backup'] }, // v2.57.0: รายละเอียดการเบิกยืม รวมอยู่ในรายการเบิก-ยืม
             duty: { title: 'ระบบตารางเวรปฏิบัติการ', ids: ['duty_hanuman', 'duty_w5', 'routine'] },
             personnel: { title: 'ระบบฐานข้อมูลและสถานะกำลังพล', ids: ['p_officer', 'p_all', 'p_A', 'p_B', 'p_C', 'p_D', 'personnel_chart', 'roster_menu'] },
@@ -36633,7 +36895,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         const MNU_HOME_SECS = {
             roster: { icon: 'fa-users-between-lines', title: 'เช็คยอดกำลังพล', desc: 'ยอดกำลังพลวันนี้แยกทีม + เมนูย่อย' },
             shortcuts: { icon: 'fa-bolt', title: 'เมนูลัด', desc: 'เมนูที่เลือกไว้ใช้บ่อย' },
-            main: { icon: 'fa-grip', title: 'เมนูหลัก', desc: 'ตารางเวร ภารกิจ กำลังพล รถ รปจ. ส่วนพัสดุ' },
+            main: { icon: 'fa-grip', title: 'เมนูหลัก', desc: 'ส่วนพัสดุ สถานะรถ กำลังพล ภารกิจ ตารางเวร รปจ.' },
             routine_today: { icon: 'fa-book-bookmark', title: 'รปจ. วันนี้', desc: 'กิจกรรมที่กำลังทำ / ถัดไป ของแต่ละทีม' },
             upcoming: { icon: 'fa-calendar-days', title: 'ปฏิทินภารกิจและนัดหมาย', desc: 'ปฏิทินรายเดือน แตะวันเพื่อดูรายละเอียด' }
         };
@@ -36641,15 +36903,58 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         const MNU_DEFAULT_SHORTCUTS = ['report_commander', 'report_tm', 'present'];
 
         let mnuPrefs = mnuLoad();
-        function mnuLoad() {
-            const blank = { order: {}, hidden: {}, shortcuts: null };
-            try {
-                const o = JSON.parse(localStorage.getItem(MNU_KEY) || 'null');
-                if (o && typeof o === 'object') return { order: o.order || {}, hidden: o.hidden || {}, shortcuts: Array.isArray(o.shortcuts) ? o.shortcuts : null };
-            } catch (e) {}
-            return blank;
+        // v2.63.0: การจัดเมนูเป็นของแต่ละเครื่อง (ไม่ซิงค์ขึ้น Sheet) — เก็บ 2 ที่: localStorage + IndexedDB (สำรอง)
+        //   เดิมเก็บเฉพาะ localStorage แล้วเงียบเมื่อเขียนไม่สำเร็จ (พื้นที่เต็มเพราะข้อมูลหลัก) → เปิดใหม่แล้วกลับเป็นลำดับเดิม
+        function mnuNorm(o) {
+            if (!o || typeof o !== 'object') return null;
+            const p = { order: o.order || {}, hidden: o.hidden || {}, shortcuts: Array.isArray(o.shortcuts) ? o.shortcuts : null, at: +o.at || 0, v: +o.v || 0 };
+            // v2.63.0: ลำดับเมนูหลักใหม่ (ส่วนพัสดุ → สถานะรถ → ข้อมูลกำลังพล → ภารกิจ → ตารางเวร) — ล้างลำดับหน้าแรกที่จัดไว้ก่อนเวอร์ชันนี้ครั้งเดียว
+            if (p.v < 63) { delete p.order.home; p.v = 63; }
+            return p;
         }
-        function mnuSave() { try { localStorage.setItem(MNU_KEY, JSON.stringify(mnuPrefs)); } catch (e) {} }
+        function mnuLoad() {
+            let o = null;
+            try { o = JSON.parse(localStorage.getItem(MNU_KEY) || 'null'); } catch (e) {}
+            return mnuNorm(o) || { order: {}, hidden: {}, shortcuts: null, at: 0, v: 63 };
+        }
+        let mnuSaveFail = false;
+        function mnuSave() {
+            mnuPrefs.at = Date.now(); mnuPrefs.v = 63;
+            const txt = JSON.stringify(mnuPrefs);
+            try { localStorage.setItem(MNU_KEY, txt); mnuSaveFail = false; }
+            catch (e) {
+                mnuSaveFail = true;
+                // พื้นที่เต็ม: ลบฉบับเก่าแล้วลองใหม่ (ไฟล์เล็กมาก)
+                try { localStorage.removeItem(MNU_KEY); localStorage.setItem(MNU_KEY, txt); mnuSaveFail = false; } catch (x) {}
+            }
+            mnuIdb('put', txt);
+        }
+        // IndexedDB สำรอง (คีย์เดียว) — op: 'put' (txt) / 'get' (คืน Promise ข้อความ)
+        function mnuIdb(op, txt) {
+            return new Promise(res => {
+                try {
+                    if (!window.indexedDB) return res(null);
+                    const rq = indexedDB.open('hanuman_prefs', 1);
+                    rq.onupgradeneeded = () => { try { rq.result.createObjectStore('kv'); } catch (e) {} };
+                    rq.onerror = () => res(null);
+                    rq.onsuccess = () => {
+                        try {
+                            const d = rq.result, tx = d.transaction('kv', op === 'put' ? 'readwrite' : 'readonly'), st = tx.objectStore('kv');
+                            if (op === 'put') { st.put(txt, MNU_KEY); tx.oncomplete = () => { d.close(); res(true); }; tx.onerror = () => { d.close(); res(null); }; }
+                            else { const g = st.get(MNU_KEY); g.onsuccess = () => { d.close(); res(g.result || null); }; g.onerror = () => { d.close(); res(null); }; }
+                        } catch (e) { res(null); }
+                    };
+                } catch (e) { res(null); }
+            });
+        }
+        // เปิดแอป: ฉบับใน IndexedDB ใหม่กว่า (localStorage เขียนไม่สำเร็จ / ถูกล้าง) → ใช้ฉบับนั้นแล้ววาดใหม่
+        mnuIdb('get').then(txt => {
+            let o = null; try { o = mnuNorm(JSON.parse(txt || 'null')); } catch (e) {}
+            if (!o || o.at <= (+mnuPrefs.at || 0)) { if (!o && mnuPrefs.at) mnuIdb('put', JSON.stringify(mnuPrefs)); return; }
+            mnuPrefs = o;
+            try { localStorage.setItem(MNU_KEY, JSON.stringify(o)); } catch (e) {}
+            try { if (typeof render === 'function' && typeof currentRoute !== 'undefined' && MNU_ROUTE_LIST[currentRoute.page]) render(); } catch (e) {}
+        });
 
         // ---------- ลำดับ / ซ่อน ----------
         // list: 'home' | 'duty' | 'personnel' | 'roster' (เมนูในหน้า) หรือ 'home_secs' (ส่วนของหน้าแรก)
@@ -36734,7 +37039,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function mnuCardHtml(id, list, badgeHtml) {
             const it = MNU_ITEMS[id];
             if (!it) return '';
-            const no = (it.nos && it.nos[list]) || it.no || '';
+            const no = mnuNoOf(id, list);
             const pinned = mnuIsPinned(id);
             const editing = mnuEditOn(list);
             const badge = badgeHtml != null ? badgeHtml : mnuBadgeHtml(it.badge ? mnuSafe(it.badge) : '');
@@ -36747,6 +37052,21 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 <div class="mnu-foot"><span class="mnu-foot-t">${it.foot || 'เปิดเมนู'}</span><span class="mnu-foot-r">${badge}<i class="fa-solid fa-arrow-right"></i></span></div>
                 ${editing ? `<button type="button" class="mnu-pin ${pinned ? 'on' : ''}" onclick="mnuTogglePin('${id}', event)" title="${pinned ? 'นำออกจากเมนูลัดหน้าแรก' : 'เพิ่มเป็นเมนูลัดบนหน้าแรก'}" aria-label="${pinned ? 'นำออกจากเมนูลัด' : 'เพิ่มเป็นเมนูลัด'}"><i class="fa-${pinned ? 'solid' : 'regular'} fa-star"></i></button>` : ''}
             </div>`;
+        }
+        // v2.63.0: เลขหมวด / หัวข้อ ตามลำดับที่แสดงจริง (จัดเรียงใหม่แล้วเลขเรียงตาม)
+        const MNU_PARENT = { duty: 'duty', personnel: 'personnel', supply: 'supply' };
+        function mnuNoOf(id, list) {
+            const it = MNU_ITEMS[id]; if (!it) return '';
+            const base = (it.nos && it.nos[list]) || it.no || '';
+            if (!base) return '';
+            if (list === 'home') { const i = mnuVisible('home').indexOf(id); return i >= 0 ? 'หมวด ' + (i + 1) : base; }
+            const par = MNU_PARENT[list];
+            if (par && /^หัวข้อ/.test(base)) {
+                const pi = mnuVisible('home').indexOf(par), i = mnuVisible(list).indexOf(id);
+                if (pi >= 0 && i >= 0) return `หัวข้อ ${pi + 1}.${i + 1}`;
+                if (i >= 0) return `หัวข้อ ${i + 1}`;
+            }
+            return base;
         }
         function mnuGridHtml(list, badges) {
             const ids = mnuVisible(list);
