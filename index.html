@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.66.1: คลังอาวุธ นำเข้าไฟล์ — ปุ่ม “นำเข้าข้ามข้อมูลซ้ำ” (แนะนำ ค่าเริ่มต้น) / “นำเข้าทั้งหมด” (รวมข้อมูลที่ซ้ำกับคลัง) • อัปโหลดได้ทุกไฟล์ เลือกหลายไฟล์พร้อมกันได้ • Excel อ่านทุกแผ่นงาน รวมแผ่นที่ซ่อนไว้ และแผ่นที่ไม่มีหัวตารางอ่านแบบข้อความ">
-    <meta name="app-version" content="2.66.1">
+    <meta name="app-update-note" content="อัปเดต v2.66.2: นำเข้าคลังอาวุธ — แสดงบัญชีแถวของทุกรายการ (ในแผ่นงาน N แถว → นำเข้า M) พร้อมเหตุผลของแถวที่ไม่ได้นำเข้า: ตัดยอด / เลขซ้ำ / ซ้ำกับแผ่นงานอื่น / มีในคลังแล้ว / ไม่มีเลข • แถวที่ไม่มีเลขประจำอุปกรณ์ใช้รหัสครุภัณฑ์แทน • ปุ่มใช้เลขที่ซ้ำกับแผ่นงานอื่นในรายการนี้ • หน้ารายการแสดงผลการนำเข้าครั้งล่าสุด">
+    <meta name="app-version" content="2.66.2">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4052,6 +4052,12 @@
         .aim-dupd { display: grid; gap: 4px; } .aim-dupd > small { color: #475569; } .aim-dh.dup { color: #92400e; }
         .aim-dupk { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 600; }
         .aim-dupb { margin-bottom: 8px; }
+        .aim-acct { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-weight: 700; } .aim-acct.ok { background: #dcfce7; color: #166534; } .aim-acct.bad { background: #fee2e2; color: #991b1b; }
+        .aim-acctd { display: grid; gap: 4px; margin-bottom: 8px; } .aim-acctd > small { color: #475569; } .aim-acctd > small b { color: #334155; } .aim-acctd .aim-dh { color: #991b1b; }
+        .arm-srcacct { display: grid; gap: 6px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; } .arm-srcacct > span i { margin-right: 6px; }
+        .arm-srcacct.ok { background: #f0fdf4; color: #166534; } .arm-srcacct.bad { background: #fef2f2; color: #991b1b; }
+        body.theme-dark .aim-acct.ok, body.theme-dark .arm-srcacct.ok { background: rgba(16,185,129,.12); color: #a7f3d0; } body.theme-dark .aim-acct.bad, body.theme-dark .arm-srcacct.bad { background: rgba(239,68,68,.14); color: #fecaca; }
+        body.theme-dark .aim-acctd > small, body.theme-dark .aim-acctd > small b { color: #cbd5e1; }
         body.theme-dark .cmd-ck { background: #0f172a; border-color: #334155; color: #cbd5e1; } body.theme-dark .cmd-ck.ok { background: rgba(16,185,129,.08); border-color: rgba(16,185,129,.4); }
         body.theme-dark .cmd-ck.bad { background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.45); } body.theme-dark .cmd-ck-h, body.theme-dark .cmd-ck li b, body.theme-dark .cmd-ck li em { color: #f1f5f9; }
         body.theme-dark .cmd-ck li { background: rgba(255,255,255,.04); } body.theme-dark .cmd-ck li.bad { background: rgba(239,68,68,.12); }
@@ -17924,7 +17930,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.66.1';
+        const APP_VERSION = '2.66.2';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -36022,8 +36028,11 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function armItemInfoHtml(it) {
             const inf = armInfoOf(it), src = it.src && it.src.file ? `นำเข้าจาก “${escHtml(it.src.file)}”${it.src.at ? ' • ' + escHtml(bwFmtT(it.src.at)) : ''}` : '';
             if (!inf.length && !src) return '';
-            return `<details class="arm-infobox" ${inf.length <= 4 ? 'open' : ''}><summary><i class="fa-solid fa-circle-info"></i>ข้อมูลเพิ่มเติมของรายการ${inf.length ? ` (${inf.length})` : ''}${src ? `<span>${src}</span>` : ''}</summary>
-                ${inf.length ? `<dl class="aim-dl">${inf.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl>` : ''}</details>`;
+            const S = it.src || {}, miss = S.rows ? S.rows - (S.n || 0) : 0;
+            const acct = S.rows ? `<div class="arm-srcacct ${miss > 0 ? 'bad' : 'ok'}"><span><i class="fa-solid ${miss > 0 ? 'fa-scale-unbalanced' : 'fa-circle-check'}"></i>นำเข้าครั้งล่าสุด: แผ่นงาน “${escHtml(S.sheet || '')}” ${armNum(S.rows)} แถว → นำเข้า ${armNum(S.n || 0)}${miss > 0 ? ` • ไม่ได้นำเข้า ${armNum(S.skipN || miss)}` : ' • ครบทุกแถว'}</span>
+                ${(S.skip || []).length ? `<div class="aim-gone">${S.skip.map(d => `<span><b>${escHtml(d.sn)}</b><small>${escHtml(d.why || '')}</small></span>`).join('')}</div>` : ''}</div>` : '';
+            return `<details class="arm-infobox" ${inf.length <= 4 || miss > 0 ? 'open' : ''}><summary><i class="fa-solid fa-circle-info"></i>ข้อมูลเพิ่มเติมของรายการ${inf.length ? ` (${inf.length})` : ''}${src ? `<span>${src}</span>` : ''}</summary>
+                ${inf.length ? `<dl class="aim-dl">${inf.map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl>` : ''}${acct}</details>`;
         }
         function armSnRefresh() {
             const box = document.getElementById('armSnRes'); if (!box) return;
@@ -36245,11 +36254,20 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 if (!ro) nNote++;
             });
             // แถว → หน่วย
+            // v2.66.2: แถวที่ไม่มีเลขหลัก → ใช้ช่องเลขอื่น (เช่น รหัสครุภัณฑ์) แทน • ไม่มีเลขเลย = บันทึกไว้แสดงในผลตรวจ (ไม่หายเงียบ)
+            const altSn = roles.map((ro, c) => c !== snCol && (ro === 'sn' || ((!ro || ro === 'x') && /รหัส|หมายเลข|เลขที่|เลขทะเบียน|serial|s\/?n|code/i.test(head[c] || ''))) ? c : -1).filter(c => c >= 0)
+                .filter(c => { const vs = colVals(c); return vs.length && new Set(vs).size >= vs.length * 0.9; });
+            const noC = idx('no'), noSn = [];
             const units = data.map(r => {
-                const sn = T(r, snCol);
-                if (!sn || sn === '-' || /^(หมายเลข|ลำดับ|รวม)/.test(sn)) return null;
+                let sn = T(r, snCol), alt = '';
                 const nm = nameCols.map(c => T(r, c)).filter(Boolean).join(' ');
                 if (/^รวม/.test(nm)) return null;
+                if (/^(หมายเลข|ลำดับ|รวม)/.test(sn)) return null;
+                if (!sn || sn === '-') {
+                    const ac = altSn.find(c => { const v = T(r, c); return v && v !== '-'; });
+                    if (ac == null) { if (nm || (noC >= 0 && /^\d+$/.test(T(r, noC)))) noSn.push({ row: r + 1, no: noC >= 0 ? T(r, noC) : '', nm }); return null; }
+                    sn = T(r, ac); alt = head[ac] || 'ช่องเลขอื่น';
+                }
                 const who0 = whoC >= 0 ? T(r, whoC) : [[rkC, fnC].filter(c => c >= 0).map(c => T(r, c)).join(''), lnC >= 0 ? T(r, lnC) : ''].filter(Boolean).join(' ');
                 const who = /คลัง|ว่าง|^[-–—✓/.]+$/.test(who0) ? '' : who0; // v2.65.0: "คงคลัง" ในช่องชื่อ = อยู่ในคลัง ไม่ใช่ผู้เบิก
                 const st = stC >= 0 ? T(r, stC) : '';
@@ -36262,7 +36280,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 });
                 let at = '', atRaw = '';
                 if (doC >= 0) { atRaw = T(r, doC); at = armImpDate(cell(r, doC)); }
-                return { sn, nm, who, st, x, notes, at, atRaw };
+                return { sn, nm, who, st, x, notes, at, atRaw, alt, row: r + 1 };
             }).filter(Boolean);
             // ตัดยอด (เบิกขาด / จำหน่าย / คืน ฝอ.) — เลือกกฎที่ทำให้ยอดตรงกับยอดตรวจท้ายแผ่นงาน
             const GONE_ST = /คืน\s*ฝ|ส่งคืน|จำหน่าย|ตัดจ่าย|ตัดยอด|สูญหาย|โอน/;
@@ -36291,11 +36309,11 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 if (title && armImpNorm(title).includes(armImpNorm(sheetNm))) return sheetNm;
                 return title || armImpCleanName(topName) || sheetNm;
             };
-            const mk = (nm, us) => {
-                const seen = new Set(), serials = [], gone = [];
+            const mk = (nm, us, key) => {
+                const seen = new Set(), serials = [], gone = [], dupS = [];
                 let dup = 0;
                 us.forEach(u => {
-                    const k = u.sn.toLowerCase(); if (seen.has(k)) { dup++; return; } seen.add(k);
+                    const k = u.sn.toLowerCase(); if (seen.has(k)) { dup++; dupS.push({ sn: u.sn, of: 'แถว ' + u.row }); return; } seen.add(k);
                     const x = Object.assign({}, u.x);
                     if (rule(u)) { gone.push(Object.assign({ sn: u.sn }, u.st ? { st: u.st } : {}, u.who ? { who: u.who } : {}, u.notes.length ? { why: u.notes.join(' • ') } : {})); return; }
                     const s = { sn: u.sn };
@@ -36317,11 +36335,14 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 // v2.61.0: มีช่อง "รายการครุภัณฑ์" ที่ค่าเหมือนกันทุกแถว = ชื่อจริงของรายการ (หัวเอกสารมักเป็น "รายการพัสดุครุภัณฑ์" / ชื่อหน่วย)
                 { const e = Object.entries(info).find(([k, v]) => ARM_NM_KEY.test(k) && !/^\d+$/.test(v)); if (e) nm = armImpCleanName(e[1]) || nm; }
                 const it = { name: nm, sheet: out.name, names: [nm, out.title, out.name, ...new Set(us.map(u => u.nm).filter(Boolean))].filter(Boolean), useSerial: true, serials, gone, cols, info, dup };
+                const ns = noSn.filter(n => key === undefined || (n.nm || '') === key);
+                it.acct = { rows: us.length + ns.length, dupS, noSn: ns, alt: us.filter(u => u.alt).map(u => ({ sn: u.sn, of: u.alt })) }; // v2.66.2: ที่มาของทุกแถว
                 it.total = serials.length; it.out = serials.filter(s => s.out).length;
                 it.cat = armCatOf([nm, out.title, out.name, ...new Set(us.map(u => u.nm))].join(' '));
                 return it;
             };
-            out.items = split ? gl.map(([k, us]) => mk(armImpCleanName(k), us)) : [mk(pickName(), units)];
+            out.items = split ? gl.map(([k, us]) => mk(armImpCleanName(k), us, k)) : [mk(pickName(), units)];
+            if (split) { const left = noSn.filter(n => !groups.has(n.nm || '')); if (left.length && out.items[0]) { out.items[0].acct.noSn = out.items[0].acct.noSn.concat(left); out.items[0].acct.rows += left.length; } }
             if (!split && (check.total != null || check.out != null)) out.items[0].checks = [{ src: 'ยอดท้ายแผ่นงาน', total: check.total, out: check.out, left: check.left }];
             out.check = check;
             return out;
@@ -36659,7 +36680,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             return `<tr class="aim-r ${it.act === 'skip' ? 'skip' : ''} ${open ? 'open' : ''}" onclick="armImpToggle('${it.key}')" title="แตะเพื่อดูรายละเอียด">
                 <td class="c-no" data-l="ลำดับ">${n + 1}</td>
                 <td class="c-dev" data-l="รายการ"><input type="text" class="bw-inp aim-nm" value="${escHtml(it.name)}" onclick="event.stopPropagation()" oninput="armImp.items[${i}].name = this.value" aria-label="ชื่อรายการ" maxlength="90">
-                    <small class="arm-mt"><span><i class="fa-solid fa-table"></i>${escHtml(it.sheet || '')}</span>${it.useSerial ? `<span class="arm-sntag"><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ ${armNum(it.serials.length)}</span>` : '<span>นับจำนวน</span>'}${extra.length ? `<span class="aim-cols"><i class="fa-solid fa-table-columns"></i>${extra.map(escHtml).join(' • ')}</span>` : ''}${it.loose ? '<span class="aim-loose">อยู่ในแผ่นงานสรุปเท่านั้น</span>' : ''}${armImpDupTagsHtml(it)}</small></td>
+                    <small class="arm-mt"><span><i class="fa-solid fa-table"></i>${escHtml(it.sheet || '')}</span>${it.useSerial ? `<span class="arm-sntag"><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ ${armNum(it.serials.length)}</span>` : '<span>นับจำนวน</span>'}${extra.length ? `<span class="aim-cols"><i class="fa-solid fa-table-columns"></i>${extra.map(escHtml).join(' • ')}</span>` : ''}${it.loose ? '<span class="aim-loose">อยู่ในแผ่นงานสรุปเท่านั้น</span>' : ''}${armImpAcctTagHtml(it)}${armImpDupTagsHtml(it)}</small></td>
                 <td data-l="ประเภท" onclick="event.stopPropagation()">${it.act === 'merge' && ex ? `<span class="arm-tag"><i class="fa-solid ${escHtml((armType(ex.typeId) || {}).icon || 'fa-box')}"></i>${escHtml((armType(ex.typeId) || {}).name || '')}</span>` : `<select class="bw-inp aim-sel" onchange="armImpSetType(${i}, this.value)" aria-label="ประเภท">${typeOpts(it.tsel)}</select>`}</td>
                 <td class="num" data-l="ทั้งหมด">${armNum(C.total)} <small>${escHtml(it.unit || '')}</small></td>
                 <td class="num o ${C.out ? '' : 'z'}" data-l="เบิก">${armNum(C.out)}</td>
@@ -36676,7 +36697,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const E = escHtml, info = Object.entries(it.info || {}), cols = it.cols || [], MAX = 300;
             const checks = (it.checks || []).map(c => `<li class="${armImpCheckOne(it, c) ? 'ok' : 'bad'}"><i class="fa-solid ${armImpCheckOne(it, c) ? 'fa-check' : 'fa-xmark'}"></i>${E(c.src)}${c.name ? ` <em>(${E(c.name)})</em>` : ''}: ทั้งหมด ${c.total ?? '-'} • เบิก ${c.out ?? '-'}${c.left != null ? ` • คงเหลือ ${c.left}` : ''}</li>`).join('');
             return `<div class="aim-det">
-                ${armImpDupDetHtml(it)}
+                ${armImpAcctHtml(it)}${armImpDupDetHtml(it)}
                 ${checks ? `<div><b class="aim-dh"><i class="fa-solid fa-scale-balanced"></i>เทียบยอดในไฟล์ (นับได้ ทั้งหมด ${armNum(it.total)} • เบิก ${armNum(it.out)} • คงเหลือ ${armNum(it.total - it.out)})</b><ul class="aim-cl">${checks}</ul></div>` : ''}
                 ${info.length ? `<div><b class="aim-dh"><i class="fa-solid fa-circle-info"></i>ข้อมูลเพิ่มเติมของรายการ</b><dl class="aim-dl">${info.map(([k, v]) => `<dt>${E(k)}</dt><dd>${E(v)}</dd>`).join('')}</dl></div>` : ''}
                 ${it.useSerial ? `<div><b class="aim-dh"><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ ${armNum(it.serials.length)} รายการ${it.dup ? ` • ซ้ำ ${it.dup} (ข้าม)` : ''}</b>
@@ -36753,7 +36774,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     if (x.cols && x.cols.length) it.cols = x.cols.slice();
                     const inf = clean(x.info); if (Object.keys(inf).length) it.info = inf;
                     if (x.gone && x.gone.length) it.gone = x.gone.map(s => Object.assign({}, s));
-                    it.src = src;
+                    it.src = Object.assign({}, src, armImpAcctSave(x));
                     bwStamp(it, true); supArr('armItems').push(it); nNew++;
                     return;
                 }
@@ -36779,7 +36800,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 } else if (!it.useSerial) { it.total = x.total; it.out = x.out; }
                 const inf = clean(x.info); if (Object.keys(inf).length) it.info = Object.assign({}, it.info || {}, inf);
                 if (!bwStr(it.unit) && x.unit) it.unit = x.unit;
-                it.src = src;
+                it.src = Object.assign({}, src, armImpAcctSave(x));
                 bwStamp(it); nMerge++;
             });
             const S = armImpSumOf(inc);
@@ -37735,25 +37756,34 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function armImpDedup() {
             if (!armImp) return;
             const seen = new Map(), names = new Map();
-            armImp.items.forEach(it => {
+            // v2.66.2: รายการที่กด "ใช้เลขที่ซ้ำในรายการนี้" (dupFTake) ได้เลขก่อน • เรียกซ้ำได้ (ใช้เลขต้นฉบับ serOrig)
+            const order = armImp.items.map((it, i) => [it, i]).sort((a, b) => (b[0].dupFTake ? 1 : 0) - (a[0].dupFTake ? 1 : 0) || a[1] - b[1]).map(x => x[0]);
+            order.forEach(it => {
                 if (it.useSerial && Array.isArray(it.serials)) {
+                    if (!it.serOrig) it.serOrig = it.serials.slice();
+                    const wasAuto = it.dupAll; it.dupAll = false;
+                    const userSkip = armImp.dedupDone && it.act === 'skip' && !wasAuto; // ผู้ใช้ตั้ง "ข้าม" เอง — ไม่จองเลข
+                    if (wasAuto && it.act === 'skip') it.act = it.mid && armItem(it.mid) ? 'merge' : 'new';
                     const keep = [], dupF = [];
-                    it.serials.forEach(s => {
+                    it.serOrig.forEach(s => {
                         const k = armSnKey(s.sn);
                         if (!k) { keep.push(s); return; }
                         if (seen.has(k)) { dupF.push({ sn: s.sn, of: seen.get(k) }); return; }
-                        seen.set(k, `${it.name || 'รายการ'}${it.sheet ? ' • ' + it.sheet : ''}`); keep.push(s);
+                        if (!userSkip) seen.set(k, `${it.name || 'รายการ'}${it.sheet ? ' • ' + it.sheet : ''}`); keep.push(s);
                     });
                     it.serAll = keep; it.dupF = dupF;
                     armImpApplyDup(it);
+                    if (userSkip) return;
                     if (!it.serials.length && it.serAll.length && it.act === 'new') { it.act = 'skip'; it.dupAll = true; }
                     if (!it.serAll.length && dupF.length && it.act !== 'skip') { it.act = 'skip'; it.dupAll = true; }
-                } else if (!it.loose) {
+                } else if (!it.loose && !armImp.dedupDone) {
                     const k = armImpNorm(it.name) + '|' + bwStr(it.unit);
                     if (names.has(k)) { it.dupName = names.get(k); it.act = 'skip'; } else names.set(k, it.name);
                 }
             });
+            armImp.dedupDone = true;
         }
+        function armImpDupTake(i) { const it = armImp && armImp.items[i]; if (!it) return; it.dupFTake = !it.dupFTake; armImp.mode = ''; armImpDedup(); render(); }
         function armImpApplyDup(it) {
             if (!it || !it.useSerial || !Array.isArray(it.serAll)) return;
             const ex = armImpExistingSnMap(it.act === 'merge' ? it.mid : null);
@@ -37774,15 +37804,50 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         function armImpDupDetHtml(it) {
             const i = armImp ? armImp.items.indexOf(it) : -1, F = it.dupF || [], X = it.dupE || [];
-            if (!F.length && !X.length && !it.dupName && !it.dup) return '';
+            if (!F.length && !X.length && !it.dupName && !it.dup && !it.dupFTake) return '';
             const list = (a) => `<div class="aim-gone">${a.slice(0, 200).map(d => `<span><b>${escHtml(d.sn)}</b><small>${escHtml(d.of || '')}</small></span>`).join('')}${a.length > 200 ? `<small class="arm-info-mut">และอีก ${armNum(a.length - 200)}</small>` : ''}</div>`;
             return `<div class="aim-dupd"><b class="aim-dh dup"><i class="fa-solid fa-clone"></i>คัดกรองข้อมูลซ้ำ</b>
                 ${it.dup ? `<small>เลขซ้ำกันในแผ่นงานเดียวกัน ${armNum(it.dup)} แถว — ใช้แถวแรก</small>` : ''}
                 ${it.dupName ? `<small>ชื่อรายการซ้ำกับ “${escHtml(it.dupName)}” ที่อยู่ก่อนหน้าในไฟล์ — ข้ามรายการนี้ (เปลี่ยนเป็น “เพิ่มเป็นรายการใหม่” ได้ถ้าเป็นคนละรายการ)</small>` : ''}
-                ${F.length ? `<small>ซ้ำกับรายการก่อนหน้าในไฟล์ ${armNum(F.length)} เลข — ไม่นำเข้าซ้ำ</small>${list(F)}` : ''}
+                ${F.length ? `<small>ซ้ำกับรายการก่อนหน้าในไฟล์ ${armNum(F.length)} เลข — ไม่นำเข้าซ้ำ (เลขอยู่ในรายการที่ระบุใต้เลข)</small>${list(F)}` : ''}
+                ${F.length || it.dupFTake ? `<button type="button" class="aim-dupk" onclick="event.stopPropagation(); armImpDupTake(${i})"><i class="fa-solid ${it.dupFTake ? 'fa-rotate-left' : 'fa-hand-holding'}"></i>${it.dupFTake ? 'คืนเลขที่ซ้ำให้แผ่นงานก่อนหน้า' : 'ใช้เลขที่ซ้ำในรายการนี้ (ย้ายออกจากรายการอื่นในไฟล์)'}</button>` : ''}
                 ${X.length ? `<small>มีอยู่แล้วในคลังอาวุธ (รายการอื่น) ${armNum(X.length)} เลข — ${it.dupKeep ? 'จะนำเข้าซ้ำด้วย' : 'ข้าม ไม่สร้างเลขซ้ำ'}</small>${list(X)}
                     <button type="button" class="aim-dupk" onclick="event.stopPropagation(); armImpDupKeep(${i})"><i class="fa-solid ${it.dupKeep ? 'fa-ban' : 'fa-plus'}"></i>${it.dupKeep ? 'ไม่นำเข้าเลขที่ซ้ำ' : 'นำเข้าเลขที่ซ้ำด้วย'}</button>` : ''}
             </div>`;
+        }
+        // v2.66.2: บัญชีแถว — แถวในแผ่นงาน = นำเข้า + ตัดยอด + ซ้ำในแผ่นงาน + ซ้ำกับแผ่นงานก่อนหน้า + มีในคลังแล้ว + ไม่มีเลข
+        function armImpAcct(it) {
+            if (!it || !it.useSerial || !it.acct) return null;
+            const A = it.acct, P = [];
+            const add = (k, t, list) => { if (list && list.length) P.push({ k, t, n: list.length, list }); };
+            add('gone', 'ตัดยอด (เบิกขาด / จำหน่าย / คืน ฝอ. ตามไฟล์)', (it.gone || []).map(g => ({ sn: g.sn, of: g.why || g.st || '' })));
+            add('dupS', 'เลขซ้ำในแผ่นงานเดียวกัน (ใช้แถวแรก)', A.dupS);
+            add('dupF', 'ซ้ำกับแผ่นงานก่อนหน้าในไฟล์', it.dupF);
+            if (!it.dupKeep) add('dupE', 'มีอยู่แล้วในคลัง (รายการอื่น)', it.dupE);
+            add('noSn', 'ไม่มีเลขประจำอุปกรณ์', (A.noSn || []).map(n => ({ sn: 'แถว ' + n.row + (n.no ? ` (ลำดับ ${n.no})` : ''), of: n.nm })));
+            const n = it.act === 'skip' ? 0 : (it.serials || []).length;
+            return { rows: A.rows, n, parts: P, skip: it.act === 'skip' };
+        }
+        function armImpAcctTagHtml(it) {
+            const C = armImpAcct(it); if (!C || !C.rows) return '';
+            if (C.n === C.rows) return `<span class="aim-acct ok" title="ทุกแถวในแผ่นงานถูกนำเข้า"><i class="fa-solid fa-circle-check"></i>ครบ ${armNum(C.rows)} แถว</span>`;
+            return `<span class="aim-acct bad" title="${escHtml(C.parts.map(p => p.t + ' ' + p.n).join(' • '))}"><i class="fa-solid fa-scale-unbalanced"></i>ในแผ่นงาน ${armNum(C.rows)} แถว → นำเข้า ${armNum(C.n)}${C.skip ? ' (ข้ามรายการนี้)' : ''}</span>`;
+        }
+        function armImpAcctHtml(it) {
+            const C = armImpAcct(it); if (!C || !C.rows) return '';
+            const alt = (it.acct.alt || []);
+            if (C.n === C.rows && !alt.length) return '';
+            const list = a => `<div class="aim-gone">${a.slice(0, 200).map(d => `<span><b>${escHtml(d.sn)}</b><small>${escHtml(d.of || '')}</small></span>`).join('')}${a.length > 200 ? `<small class="arm-info-mut">และอีก ${armNum(a.length - 200)}</small>` : ''}</div>`;
+            return `<div class="aim-acctd"><b class="aim-dh"><i class="fa-solid fa-scale-balanced"></i>บัญชีแถว — ในแผ่นงาน “${escHtml(it.sheet || '')}” ${armNum(C.rows)} แถว → นำเข้า ${armNum(C.n)}${C.skip ? ' (รายการนี้ตั้งเป็น “ข้าม”)' : ''}</b>
+                ${C.parts.map(p => `<small><b>${escHtml(p.t)} ${armNum(p.n)}</b>${p.k === 'dupE' ? ' — ถ้าเป็นเลขของรายการนี้จริง กด “นำเข้าเลขที่ซ้ำด้วย” ด้านล่าง หรือปุ่ม “นำเข้าทั้งหมด”' : p.k === 'gone' ? ' — ดูได้ในส่วน “ตัดยอด” ของรายการหลังนำเข้า' : ''}</small>${p.k === 'dupF' || p.k === 'dupE' ? '' : list(p.list)}`).join('')}
+                ${alt.length ? `<small><b>ไม่มีเลขประจำอุปกรณ์ ใช้${escHtml(alt[0].of)}แทน ${armNum(alt.length)}</b> — แก้เลขได้ภายหลัง</small>${list(alt)}` : ''}
+            </div>`;
+        }
+        function armImpAcctSave(x) {
+            const C = armImpAcct(x); if (!C) return {};
+            const skip = [];
+            C.parts.forEach(p => p.list.forEach(d => skip.push({ sn: d.sn, why: p.t + (d.of ? ' — ' + d.of : '') })));
+            return { sheet: x.sheet || '', rows: C.rows, n: C.n, skip: skip.slice(0, 400), skipN: skip.length };
         }
         function armImpDupBannerHtml() {
             if (!armImp) return '';
