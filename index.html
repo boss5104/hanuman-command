@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.66.0: รายงานผู้บังคับบัญชา — ยอดข้อ 4–6 = ยอดวันก่อน + ข้อ 3 เสมอ (แก้ยอดสะสมค้างเก่าที่ทำให้ยอดไม่ตรง) พร้อมแถบตรวจยอด และหน้าต่างตรวจสอบยอดสะสมทุกวัน • คลังอาวุธ — คืนแล้วช่องสังกัดเป็น “คงคลัง/หนุมาน” อัตโนมัติ (แก้ได้) • บุคคลนอกหน่วยกรอกหน่วย = ช่องสังกัด • ประวัติการเบิก / ยืม / คืน แยกเป็นส่วนของแต่ละรายการ • นำเข้าไฟล์คัดกรองข้อมูลซ้ำ • มีโค้ดใหม่ระหว่างกรอกข้อมูล ระบบรอให้บันทึกก่อนรีเฟรช ข้อมูลไม่หาย">
-    <meta name="app-version" content="2.66.0">
+    <meta name="app-update-note" content="อัปเดต v2.66.1: คลังอาวุธ นำเข้าไฟล์ — ปุ่ม “นำเข้าข้ามข้อมูลซ้ำ” (แนะนำ ค่าเริ่มต้น) / “นำเข้าทั้งหมด” (รวมข้อมูลที่ซ้ำกับคลัง) • อัปโหลดได้ทุกไฟล์ เลือกหลายไฟล์พร้อมกันได้ • Excel อ่านทุกแผ่นงาน รวมแผ่นที่ซ่อนไว้ และแผ่นที่ไม่มีหัวตารางอ่านแบบข้อความ">
+    <meta name="app-version" content="2.66.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -3529,6 +3529,10 @@
         .aim-tb > span > i { margin-right: 6px; color: #b08a3e; }
         .aim-tb-r { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
         .aim-tb-r button { padding: 5px 11px; border-radius: 9px; border: 1px solid #d5dde8; background: #fff; font: 500 12.5px 'Prompt', sans-serif; color: #334155; } .aim-tb-r button:hover { border-color: #c5a059; }
+        .aim-tb-r button i { margin-right: 6px; color: #94a3b8; }
+        .aim-tb-r button.on { background: #ecfdf5; border-color: #10b981; color: #047857; font-weight: 600; } .aim-tb-r button.on i { color: #10b981; }
+        .aim-tb-r button.on.warn { background: #fff7ed; border-color: #f59e0b; color: #b45309; } .aim-tb-r button.on.warn i { color: #f59e0b; }
+        body.theme-dark .aim-tb-r button.on { background: #064e3b; border-color: #10b981; color: #a7f3d0; } body.theme-dark .aim-tb-r button.on.warn { background: #451a03; border-color: #f59e0b; color: #fde68a; }
         #armImpRes { display: flex; flex-direction: column; gap: 12px; padding-bottom: 86px; }
         .aim-gh { cursor: default; } .aim-new { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #dcfce7; color: #166534; font: 600 10.5px 'Prompt', sans-serif; vertical-align: 2px; font-style: normal; }
         .aim-t .aim-nm { width: 100%; min-width: 200px; font: 600 14px 'Prompt', sans-serif; padding: 5px 8px; }
@@ -17920,7 +17924,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.66.0';
+        const APP_VERSION = '2.66.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -36349,7 +36353,11 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         // ---------- รวมทุกแผ่นงาน ----------
         function armImpParseBook(sheets) {
-            const S = (sheets || []).map(sh => { try { return sh.items ? sh : armImpParseSheet(sh); } catch (e) { return { name: sh.name, kind: 'skip', items: [], note: 'อ่านไม่ได้: ' + (e.message || e) }; } });
+            const S = (sheets || []).map(sh => {
+                let r; try { r = sh.items ? sh : armImpParseSheet(sh); } catch (e) { r = { name: sh.name, kind: 'skip', items: [], note: 'อ่านไม่ได้: ' + (e.message || e) }; }
+                if (r.kind === 'skip' && !sh.items) { const t = armImpSheetAsText(sh); if (t) return t; } // v2.66.1: ทุกแผ่นงาน — ไม่พบหัวตาราง ลองอ่านแบบข้อความ
+                return r;
+            });
             const det = S.filter(s => s.kind === 'detail' || s.kind === 'text').flatMap(s => s.items);
             const sums = S.filter(s => s.kind === 'summary');
             const items = det.slice();
@@ -36382,6 +36390,12 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             });
             const grand = S.map(s => s.check && s.kind === 'summary' && s.check.total != null ? { src: s.name, total: s.check.total, out: s.check.out, left: s.check.left } : null).filter(Boolean);
             return { sheets: S.map(s => ({ name: s.name, kind: s.kind, title: s.title || '', n: (s.items || []).length, rows: s.rows || 0, matched: s.matched || 0, note: s.note || '' })), items: all, grand };
+        }
+        function armImpSheetAsText(sh) {
+            const lines = (sh.rows || []).map(r => (Array.isArray(r) ? r : [r]).map(c => armImpTxt(c).replace(/[\t\r\n]+/g, ' ').trim()).filter(Boolean).join('   ')).filter(Boolean);
+            if (!lines.length) return null;
+            const t = armImpFromText(lines.join('\n'), armImpTxt(sh.name) || 'แผ่นงาน')[0];
+            return t && t.kind === 'text' && t.items.length ? Object.assign(t, { note: 'ไม่พบหัวตาราง — อ่านแบบข้อความ' }) : null;
         }
         // ผลตรวจยอด: true = ตรงทุกแหล่ง • false = มีแหล่งที่ไม่ตรง • null = ไม่มีข้อมูลให้ตรวจ (ยอดท้ายแผ่นงานมาก่อน)
         function armImpCheckOne(it, c) { return (c.total == null || c.total === it.total) && (c.out == null || c.out === it.out); }
@@ -36455,7 +36469,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             return all.find(x => armImpNorm(x.name) === n) || null;
         }
         function armImpLoad(parsed, file) {
-            armImp = Object.assign({ file: file || 'ข้อความที่วาง', at: new Date().toISOString(), open: new Set() }, parsed);
+            armImp = Object.assign({ file: file || 'ข้อความที่วาง', at: new Date().toISOString(), open: new Set(), mode: 'nodup' }, parsed);
             armImp.items.forEach(it => {
                 it.tsel = armImpTypeFor(it);
                 const ex = armImpFindExisting(it);
@@ -36466,31 +36480,77 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if (!armImp.items.length) showStatusPopup('ไม่พบรายการที่นำเข้าได้', 'ตรวจสอบว่ามีหัวตาราง เช่น ลำดับ / รายการ / หมายเลข / จำนวน / สถานะ', 'edit', 3200);
             if (currentRoute && currentRoute.page === 'arm_import') render(); else navigate('arm_import');
         }
-        async function armImpReadFile(file) {
-            if (!file) return;
-            const name = String(file.name || ''), low = name.toLowerCase();
-            const msg = document.getElementById('armImpMsg');
-            if (msg) msg.innerHTML = `<div class="arm-snmsg"><i class="fa-solid fa-spinner fa-spin"></i>กำลังอ่าน ${escHtml(name)} ...</div>`;
-            try {
-                let sheets;
-                if (/\.(xlsx|xlsm|xls|ods|xlsb)$/.test(low) || /spreadsheet|excel/.test(file.type || '')) {
-                    await loadScriptOnce(PZ_CDN.xlsx);
-                    const wb = XLSX.read(new Uint8Array(await readAsArrayBuffer(file)), { type: 'array' });
-                    sheets = wb.SheetNames.filter(sn => !(wb.Workbook && wb.Workbook.Sheets && (wb.Workbook.Sheets.find(s => s.name === sn) || {}).Hidden))
-                        .map(sn => ({ name: sn, rows: XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' }) }));
-                } else {
-                    const buf = await readAsArrayBuffer(file);
-                    let text = new TextDecoder('utf-8').decode(buf);
-                    if (text.includes('�')) { try { text = new TextDecoder('windows-874').decode(buf); } catch (e) {} }
-                    sheets = armImpFromText(text, name.replace(/\.[^.]+$/, ''));
-                }
-                armImpLoad(armImpParseBook(sheets), name);
-            } catch (e) {
-                console.warn('arm import', e);
-                if (msg) msg.innerHTML = `<div class="arm-snmsg warn"><i class="fa-solid fa-triangle-exclamation"></i>อ่านไฟล์ไม่ได้ (${escHtml(e.message || String(e))}) — ลองบันทึกเป็น .xlsx / .csv หรือคัดลอกตารางมาวาง</div>`;
-                else showStatusPopup('อ่านไฟล์ไม่ได้', e.message || String(e), 'error', 3000);
-            }
+        // v2.66.1: อัปโหลดได้ทุกไฟล์ (หลายไฟล์พร้อมกันได้) • Excel = อ่านทุกแผ่นงาน รวมแผ่นงานที่ซ่อนไว้
+        //   ตาราง (xls / xlsx / ods / numbers / html / xml / dbf ฯลฯ) ผ่าน SheetJS • JSON • ข้อความ • PDF / Word / รูปภาพ → ข้อความ (extractFileText)
+        const ARM_IMP_BOOK_RE = /\.(xlsx|xlsm|xlsb|xls|xltx|xltm|xlt|ods|fods|numbers|xml|html?|dbf|slk|sylk|dif|prn|wk[1-4]|wks|wq1|qpw|123)$/;
+        function armImpBookSheets(data, opt) {
+            const wb = XLSX.read(data, Object.assign({ type: 'array' }, opt || {}));
+            return wb.SheetNames.map(sn => {
+                const hid = wb.Workbook && wb.Workbook.Sheets && (wb.Workbook.Sheets.find(s => s.name === sn) || {}).Hidden;
+                return { name: sn, hidden: !!hid, rows: wb.Sheets[sn] ? XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' }) : [] };
+            });
         }
+        function armImpJsonSheets(v, name) {
+            const toRows = a => {
+                if (!Array.isArray(a) || !a.length) return null;
+                if (a.every(r => Array.isArray(r))) return a;
+                if (a.every(r => r && typeof r === 'object')) { const keys = [...new Set(a.flatMap(r => Object.keys(r)))]; return [keys].concat(a.map(r => keys.map(k => r[k] == null ? '' : typeof r[k] === 'object' ? JSON.stringify(r[k]) : r[k]))); }
+                return a.map(x => [x]);
+            };
+            if (Array.isArray(v)) { const r = toRows(v); return r ? [{ name, rows: r }] : []; }
+            if (v && typeof v === 'object') return Object.entries(v).map(([k, a]) => { const r = toRows(a); return r ? { name: k, rows: r } : null; }).filter(Boolean);
+            return [];
+        }
+        async function armImpFileSheets(file) {
+            const name = String(file.name || ''), low = name.toLowerCase(), base = name.replace(/\.[^.]+$/, '') || 'ไฟล์';
+            if (ARM_IMP_BOOK_RE.test(low) || /spreadsheet|excel|opendocument\.spreadsheet|numbers/.test(file.type || '')) {
+                await loadScriptOnce(PZ_CDN.xlsx);
+                return armImpBookSheets(new Uint8Array(await readAsArrayBuffer(file)));
+            }
+            if (/\.(pdf|docx|png|jpe?g|webp|gif|bmp)$/.test(low) || /^image\/|pdf|wordprocessingml/.test(file.type || '')) {
+                const msg = document.getElementById('armImpMsg');
+                const t = await extractFileText(file, m => { if (msg) msg.innerHTML = `<div class="arm-snmsg"><i class="fa-solid fa-spinner fa-spin"></i>${escHtml(name)} — ${escHtml(m)}</div>`; });
+                return armImpFromText(t, base);
+            }
+            const buf = await readAsArrayBuffer(file), u8 = new Uint8Array(buf);
+            const head = u8.subarray(0, 4096);
+            const binary = head.some(b => b === 0) || (head[0] === 0x50 && head[1] === 0x4B) || (head[0] === 0xD0 && head[1] === 0xCF);
+            if (binary) { // ไม่รู้นามสกุล แต่เป็นไฟล์ไบนารี → ลองอ่านเป็นตาราง
+                await loadScriptOnce(PZ_CDN.xlsx);
+                const S = armImpBookSheets(u8);
+                if (S.some(sh => sh.rows.some(r => r.some(c => String(c).trim())))) return S;
+                throw new Error('ไม่รู้จักรูปแบบไฟล์');
+            }
+            let text = new TextDecoder('utf-8').decode(buf);
+            if (text.includes('�')) { try { text = new TextDecoder('windows-874').decode(buf); } catch (e) {} }
+            if (/\.json$/.test(low) || /^\s*[\[{]/.test(text)) { try { const S = armImpJsonSheets(JSON.parse(text), base); if (S.length) return S; } catch (e) {} }
+            if (/<table[\s>]/i.test(text)) { try { await loadScriptOnce(PZ_CDN.xlsx); const S = armImpBookSheets(text, { type: 'string' }); if (S.length) return S; } catch (e) {} }
+            return armImpFromText(text, base);
+        }
+        async function armImpReadFiles(list) {
+            const files = Array.from(list || []).filter(Boolean);
+            if (!files.length) return;
+            const msg = document.getElementById('armImpMsg');
+            const label = files.length === 1 ? String(files[0].name || '') : `${files.length} ไฟล์ (${files.map(f => f.name).join(', ')})`;
+            if (msg) msg.innerHTML = `<div class="arm-snmsg"><i class="fa-solid fa-spinner fa-spin"></i>กำลังอ่าน ${escHtml(label)} ...</div>`;
+            const sheets = [], bad = [];
+            for (const f of files) {
+                try {
+                    const S = await armImpFileSheets(f);
+                    const pre = files.length > 1 ? String(f.name || '').replace(/\.[^.]+$/, '') + ' • ' : '';
+                    S.forEach(sh => sheets.push(Object.assign(sh, { name: pre + (sh.name || 'แผ่นงาน') + (sh.hidden ? ' (ซ่อน)' : '') })));
+                } catch (e) { console.warn('arm import', f.name, e); bad.push(`${f.name}: ${e.message || e}`); }
+            }
+            if (!sheets.length) {
+                const t = bad.join(' • ') || 'ไม่พบข้อมูล';
+                if (msg) msg.innerHTML = `<div class="arm-snmsg warn"><i class="fa-solid fa-triangle-exclamation"></i>อ่านไฟล์ไม่ได้ (${escHtml(t)}) — ลองบันทึกเป็น .xlsx / .csv หรือคัดลอกตารางมาวางในช่องข้อความ</div>`;
+                else showStatusPopup('อ่านไฟล์ไม่ได้', t, 'error', 3000);
+                return;
+            }
+            armImpLoad(armImpParseBook(sheets), label);
+            if (bad.length) showStatusPopup('บางไฟล์อ่านไม่ได้', bad.join('\n'), 'error', 4000);
+        }
+        function armImpReadFile(file) { return armImpReadFiles(file ? [file] : []); }
         function armImpText() {
             const t = fv('armImpTxt');
             if (!bwStr(t)) { showStatusPopup('ยังไม่มีข้อความ', 'วางตารางจาก Excel หรือพิมพ์ เช่น “ปืน M4 82 กระบอก เบิก 16”', 'edit', 2400); return; }
@@ -36499,8 +36559,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function armImpDrop(e) {
             e.preventDefault();
             const z = e.currentTarget; if (z) z.classList.remove('on');
-            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-            if (f) { armImpReadFile(f); return; }
+            const fs = e.dataTransfer && e.dataTransfer.files;
+            if (fs && fs.length) { armImpReadFiles(fs); return; }
             const t = e.dataTransfer && e.dataTransfer.getData('text');
             if (t) armImpLoad(armImpParseBook(armImpFromText(t)), 'ข้อความที่วาง');
         }
@@ -36517,7 +36577,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function renderArmImport(app) {
             if (!supAdminOnly()) return;
             updateBreadcrumbs([{ label: 'หน้าหลัก', action: "navigate('home')" }, { label: 'ส่วนพัสดุ', action: "navigate('supply')" }, { label: 'คลังอาวุธ', action: "navigate('armory')" }, { label: 'นำเข้าข้อมูล' }]);
-            const fileInput = `<input type="file" id="armImpFile" accept=".xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,text/plain,text/csv" class="bw-hide" onchange="armImpReadFile(this.files[0]); this.value=''">`;
+            const fileInput = `<input type="file" id="armImpFile" multiple class="bw-hide" onchange="armImpReadFiles(this.files); this.value=''">`;
             if (!armImp) {
                 app.innerHTML = `
                     ${bwHeroHtml('fa-file-import', 'นำเข้าข้อมูลคลังอาวุธ', 'อัปโหลด Excel (หลายแผ่นงาน) / CSV / ข้อความ → แยกประเภท นับจำนวน และคำนวณยอดให้อัตโนมัติ ตรวจทานก่อนบันทึก',
@@ -36525,7 +36585,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     <div class="aim-in">
                         <div class="bw-drop aim-drop" role="button" tabindex="0" onclick="document.getElementById('armImpFile').click()" onkeydown="if(event.key==='Enter'){event.preventDefault();this.click()}"
                             ondragover="event.preventDefault(); this.classList.add('on')" ondragleave="this.classList.remove('on')" ondrop="armImpDrop(event)">
-                            <i class="fa-solid fa-file-excel"></i><span><b>อัปโหลดไฟล์บัญชีคุมอาวุธ</b><small>Excel (.xls / .xlsx หลายแผ่นงานได้) • CSV • TXT — แตะเพื่อเลือก หรือลากไฟล์มาวาง</small></span>${fileInput}
+                            <i class="fa-solid fa-file-excel"></i><span><b>อัปโหลดไฟล์บัญชีคุมอาวุธ</b><small>ได้ทุกไฟล์ — Excel อ่านทุกแผ่นงาน (รวมแผ่นที่ซ่อน) • CSV • TXT • JSON • PDF • Word • รูปภาพ • เลือกหลายไฟล์พร้อมกันได้ — แตะเพื่อเลือก หรือลากไฟล์มาวาง</small></span>${fileInput}
                         </div>
                         <div id="armImpMsg"></div>
                         <div class="aim-or"><span>หรือ วาง / พิมพ์ข้อความ</span></div>
@@ -36554,11 +36614,11 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     `<div class="arl-kpi"><span><small>รายการที่นำเข้า</small><b>${armNum(S.n)}</b></span><span><small>ยอดทั้งหมด</small><b>${armNum(S.total)}</b></span><span class="o"><small>เบิกอยู่</small><b>${armNum(S.out)}</b></span><span class="l"><small>คงเหลือในคลัง</small><b>${armNum(S.total - S.out)}</b></span>${S.gone ? `<span><small>ตัดยอด</small><b>${armNum(S.gone)}</b></span>` : ''}</div>`)}
                 ${g ? `<div class="aim-grand ${gOk ? 'ok' : 'bad'}"><i class="fa-solid ${gOk ? 'fa-circle-check' : 'fa-triangle-exclamation'}"></i><span>ยอดรวมจากแผ่นงาน “${escHtml(g.src)}” = ทั้งหมด <b>${armNum(g.total)}</b>${g.out != null ? ` • เบิก <b>${armNum(g.out)}</b>` : ''}${g.left != null ? ` • คงเหลือ <b>${armNum(g.left)}</b>` : ''} — ${gOk ? 'ตรงกับยอดที่นับได้' : `นับได้ ทั้งหมด ${armNum(allS.total)} • เบิก ${armNum(allS.out)}`}</span></div>` : ''}
                 <details class="aim-sheets"><summary><i class="fa-solid fa-table-cells"></i>แผ่นงานในไฟล์ (${I.sheets.length})<span>แตะเพื่อดูว่าแต่ละแผ่นงานใช้ทำอะไร</span></summary>
-                    <div class="aim-sh">${I.sheets.map(s => `<span class="k-${s.kind}"><b>${escHtml(s.name)}</b><small>${s.kind === 'detail' ? `รายละเอียด • ${armNum(s.rows)} แถว` : s.kind === 'summary' ? `สรุปยอด • ${s.n} แถว${det ? ` • ใช้ตรวจยอด ${s.matched}` : ''}` : s.kind === 'text' ? `ข้อความ • ${s.n} รายการ` : 'ข้าม' + (s.note ? ' — ' + escHtml(s.note) : '')}</small></span>`).join('')}</div></details>
+                    <div class="aim-sh">${I.sheets.map(s => `<span class="k-${s.kind}"><b>${escHtml(s.name)}</b><small>${s.kind === 'detail' ? `รายละเอียด • ${armNum(s.rows)} แถว` : s.kind === 'summary' ? `สรุปยอด • ${s.n} แถว${det ? ` • ใช้ตรวจยอด ${s.matched}` : ''}` : s.kind === 'text' ? `ข้อความ • ${s.n} รายการ${s.note ? ' — ' + escHtml(s.note) : ''}` : 'ข้าม' + (s.note ? ' — ' + escHtml(s.note) : '')}</small></span>`).join('')}</div></details>
                 ${armImpDupBannerHtml()}
                 <div class="aim-tb">
                     <span><i class="fa-solid fa-circle-info"></i>ตรวจ / แก้ชื่อรายการ ประเภท และวิธีนำเข้า — แตะแถวเพื่อดูเลขประจำอุปกรณ์และช่องเพิ่มเติม</span>
-                    <span class="aim-tb-r"><button type="button" onclick="armImpAll('new')">นำเข้าทั้งหมด</button><button type="button" onclick="armImpAll('skip')">ข้ามทั้งหมด</button><button type="button" onclick="armImpExpand()">${I.open.size ? 'ย่อทั้งหมด' : 'ขยายทั้งหมด'}</button></span>
+                    <span class="aim-tb-r"><button type="button" class="${I.mode === 'nodup' ? 'on' : ''}" onclick="armImpAll('nodup')" title="แนะนำ — นำเข้าทุกรายการ แต่ข้ามเลขประจำอุปกรณ์ / รายการที่ซ้ำ (ซ้ำในไฟล์ หรือมีอยู่แล้วในคลัง)"><i class="fa-solid fa-shield-halved"></i>นำเข้าข้ามข้อมูลซ้ำ</button><button type="button" class="${I.mode === 'all' ? 'on warn' : ''}" onclick="armImpAll('all')" title="นำเข้าทุกรายการ รวมเลขที่มีอยู่แล้วในคลัง และรายการชื่อซ้ำ (เลขที่ซ้ำกันเองในไฟล์ยังใช้แถวแรก)"><i class="fa-solid fa-layer-group"></i>นำเข้าทั้งหมด</button><button type="button" onclick="armImpExpand()" title="เปิด / ปิดรายละเอียดของทุกแถว (เลขประจำอุปกรณ์ ช่องเพิ่มเติม และเลขที่ซ้ำ) — ใช้ดูอย่างเดียว ไม่เปลี่ยนสิ่งที่นำเข้า"><i class="fa-solid ${I.open.size ? 'fa-angles-up' : 'fa-angles-down'}"></i>${I.open.size ? 'ซ่อนรายละเอียดทุกแถว' : 'ดูรายละเอียดทุกแถว'}</button></span>
                 </div>
                 <div id="armImpRes"></div>
                 <div class="aim-bar" id="armImpBar">
@@ -36629,8 +36689,22 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         function armImpToggle(key) { if (!armImp) return; if (armImp.open.has(key)) armImp.open.delete(key); else armImp.open.add(key); armImpRefresh(); }
         function armImpExpand() { if (!armImp) return; if (armImp.open.size) armImp.open.clear(); else armImp.items.forEach(x => armImp.open.add(x.key)); render(); }
-        function armImpAll(act) { if (!armImp) return; armImp.items.forEach(x => { x.act = act === 'skip' ? 'skip' : x.mid && armItem(x.mid) ? 'merge' : 'new'; }); render(); }
-        function armImpSetAct(i, v) { const it = armImp && armImp.items[i]; if (!it) return; it.act = v; armImpApplyDup(it); render(); }
+        // v2.66.1: 'nodup' = นำเข้าข้ามข้อมูลซ้ำ (ค่าเริ่มต้นหลังคัดกรอง) • 'all' = นำเข้าทั้งหมด รวมเลขที่มีในคลังแล้ว / รายการชื่อซ้ำ / แถวสรุปที่ไม่ตรงกับรายละเอียด
+        //   เลขที่ซ้ำกันเองในไฟล์ (dupF) ไม่นำเข้าซ้ำทั้งสองแบบ • รายการที่ไม่เหลือเลขให้นำเข้า = ข้าม
+        function armImpAll(mode) {
+            if (!armImp) return;
+            const all = mode === 'all';
+            armImp.items.forEach(x => {
+                x.act = x.mid && armItem(x.mid) ? 'merge' : 'new';
+                if (x.useSerial && Array.isArray(x.serAll)) { x.dupKeep = all; armImpApplyDup(x); }
+                if (!all && (x.loose || x.dupName)) x.act = 'skip';
+                if (x.useSerial && Array.isArray(x.serAll) && !x.serials.length && (x.serAll.length || (x.dupF && x.dupF.length))) x.act = 'skip';
+                else if (!all && x.dupAll) x.act = 'skip';
+            });
+            armImp.mode = all ? 'all' : 'nodup';
+            render();
+        }
+        function armImpSetAct(i, v) { const it = armImp && armImp.items[i]; if (!it) return; it.act = v; armImp.mode = ''; armImpApplyDup(it); render(); }
         function armImpSetType(i, v) {
             const it = armImp && armImp.items[i]; if (!it) return;
             if (v !== '__new') { it.tsel = v; render(); return; }
@@ -37688,7 +37762,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             it.serials = it.serAll.filter(s => !drop.has(armSnKey(s.sn)));
             it.total = it.serials.length; it.out = it.serials.filter(s => s.out).length;
         }
-        function armImpDupKeep(i) { const it = armImp && armImp.items[i]; if (!it) return; it.dupKeep = !it.dupKeep; if (it.dupKeep && it.act === 'skip' && it.dupAll) it.act = it.mid && armItem(it.mid) ? 'merge' : 'new'; armImpApplyDup(it); render(); }
+        function armImpDupKeep(i) { const it = armImp && armImp.items[i]; if (!it) return; it.dupKeep = !it.dupKeep; armImp.mode = ''; if (it.dupKeep && it.act === 'skip' && it.dupAll) it.act = it.mid && armItem(it.mid) ? 'merge' : 'new'; armImpApplyDup(it); render(); }
         function armImpDupTagsHtml(it) {
             const t = [];
             if (it.dup) t.push(`ซ้ำในแผ่นงาน ${armNum(it.dup)}`);
@@ -37715,7 +37789,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             let inS = 0, f = 0, e = 0, n = 0, all = 0;
             armImp.items.forEach(it => { inS += it.dup || 0; f += (it.dupF || []).length; if (!it.dupKeep) e += (it.dupE || []).length; if (it.dupName) n++; if (it.dupAll) all++; });
             if (!inS && !f && !e && !n) return `<div class="aim-grand ok aim-dupb"><i class="fa-solid fa-shield-halved"></i><span>คัดกรองข้อมูลซ้ำแล้ว — ไม่พบเลขประจำอุปกรณ์ / รายการซ้ำ ทั้งในไฟล์และกับข้อมูลในคลัง</span></div>`;
-            return `<div class="aim-grand bad aim-dupb"><i class="fa-solid fa-clone"></i><span><b>คัดกรองข้อมูลซ้ำแล้ว</b> — ${[inS ? `ซ้ำในแผ่นงาน ${armNum(inS)} แถว` : '', f ? `ซ้ำกันในไฟล์ ${armNum(f)} เลข` : '', e ? `มีอยู่แล้วในคลัง ${armNum(e)} เลข` : '', n ? `รายการชื่อซ้ำ ${armNum(n)}` : '', all ? `ข้ามทั้งรายการ ${armNum(all)}` : ''].filter(Boolean).join(' • ')} — ไม่นำเข้าซ้ำ (แตะแถวที่มีป้าย <i class="fa-solid fa-clone"></i> เพื่อดูเลขที่ซ้ำ)</span></div>`;
+            return `<div class="aim-grand bad aim-dupb"><i class="fa-solid fa-clone"></i><span><b>คัดกรองข้อมูลซ้ำแล้ว</b> — ${[inS ? `ซ้ำในแผ่นงาน ${armNum(inS)} แถว` : '', f ? `ซ้ำกันในไฟล์ ${armNum(f)} เลข` : '', e ? `มีอยู่แล้วในคลัง ${armNum(e)} เลข` : '', n ? `รายการชื่อซ้ำ ${armNum(n)}` : '', all ? `ข้ามทั้งรายการ ${armNum(all)}` : ''].filter(Boolean).join(' • ')} — ${armImp.mode === 'all' ? 'เลือก “นำเข้าทั้งหมด” อยู่: นำเข้าข้อมูลที่ซ้ำกับคลังด้วย (กด “นำเข้าข้ามข้อมูลซ้ำ” เพื่อไม่นำเข้าซ้ำ)' : 'ไม่นำเข้าซ้ำ'} (แตะแถวที่มีป้าย <i class="fa-solid fa-clone"></i> เพื่อดูเลขที่ซ้ำ)</span></div>`;
         }
 
         // ---------- อัปเดตโค้ดใหม่: ไม่บังคับรีเฟรชระหว่างกรอกข้อมูล (ข้อมูลที่กรอกค้างไม่หาย) ----------
