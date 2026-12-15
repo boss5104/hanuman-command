@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.66.4: นำเข้าคลังอาวุธ — เลขซ้ำตัดออก ไม่นำเข้า • ของที่สูญหาย / ตัดยอด / ไม่มีเลขในไฟล์ นำเข้าด้วย พร้อมช่อง “หมายเหตุการนำเข้า” แตะแถวเพื่อแก้ไขได้ (รู้ว่าเคยมีอะไรบ้าง)">
-    <meta name="app-version" content="2.66.4">
+    <meta name="app-update-note" content="อัปเดต v2.67.0: รายละเอียดรถ → การใช้งานภารกิจ แสดงประวัติการเบิกรถทุกครั้ง (ย้อนหลังทั้งหมด) แถวเดียว ค้นหาได้ แตะดูรายละเอียด • รายงานผู้บังคับบัญชา แจ้งเตือนยอดที่น่าสงสัยเทียบกับวันก่อน (ยอดสะสมลดลง / ไม่ต่อเนื่อง / วันขาด / ยอดผิดปกติ) ก่อนส่ง LINE และที่กระดิ่ง">
+    <meta name="app-version" content="2.67.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4065,6 +4065,60 @@
         body.theme-dark .armh-all, body.theme-dark .armh-f button, body.theme-dark .aim-dupk, body.theme-dark .cmd-au-b.g { background: #1e293b; border-color: #334155; color: #e2e8f0; }
         body.theme-dark .armh-f button.on { background: #e6c25b; color: #0f172a; }
         body.theme-dark .armh-lnk { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); color: #6ee7b7; }
+    </style>
+    <style id="v67Styles">
+        /* v2.67.0: รายละเอียดรถ — ประวัติการใช้งานภารกิจ (เบิกรถ) แถวเดียว • รายงานผู้บังคับบัญชา — ข้อควรตรวจสอบ */
+        .vtr-sum { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .vtr-sum span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 12px; }
+        .vtr-sum span i { color: #b8860b; } .vtr-sum span b { color: #0a1128; } .vtr-sum span.o { background: #e0f2fe; color: #075985; } .vtr-sum span.o i { color: #0284c7; } .vtr-sum span.l { color: #64748b; }
+        .vtr-tb { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .vtr-s { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0 10px; background: #fff; }
+        .vtr-s i { color: #94a3b8; font-size: 13px; } .vtr-s input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; padding: 8px 0; font-size: 13.5px; background: transparent; }
+        .vtr-f { display: flex; gap: 4px; flex-wrap: wrap; }
+        .vtr-f button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 12px; font-weight: 600; color: #334155; }
+        .vtr-f button em { font-style: normal; font-size: 11px; color: #64748b; } .vtr-f button.on { background: #0a1128; color: #e6c25b; border-color: #0a1128; } .vtr-f button.on em { color: #e2e8f0; }
+        .vtr-list { border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden auto; max-height: 460px; background: #fff; }
+        .vtr-sec { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: #0a1128; color: #e6c25b; font-size: 12.5px; font-weight: 700; }
+        .vtr-sec small { color: #cbd5e1; font-weight: 500; font-size: 11px; }
+        .vtr-m { display: flex; justify-content: space-between; padding: 4px 12px; background: #f8fafc; color: #475569; font-size: 11.5px; font-weight: 700; border-bottom: 1px solid #eef2f7; }
+        .vtr-m small { font-weight: 500; color: #94a3b8; }
+        .vtr-r { width: 100%; display: grid; grid-template-columns: 88px minmax(0, 1fr) auto auto 12px; align-items: center; gap: 10px; padding: 8px 12px; text-align: left; border-bottom: 1px solid #f1f5f9; background: #fff; }
+        .vtr-r:hover { background: #fffbeb; } .vtr-r[hidden], .vtr-m[hidden], .vtr-sec[hidden], .vtr-none[hidden] { display: none; }
+        .vtr-d { font-size: 12px; font-weight: 700; color: #0a1128; white-space: nowrap; } .vtr-d small { margin-left: 4px; font-weight: 500; color: #64748b; }
+        .vtr-t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: #0f172a; }
+        .vtr-t b { font-weight: 600; } .vtr-t em { font-style: normal; color: #64748b; font-size: 12px; } .vtr-t em:not(:empty)::before { content: ' • '; color: #cbd5e1; }
+        .vtr-k { font-size: 11.5px; color: #64748b; white-space: nowrap; } .vtr-c { color: #cbd5e1; font-size: 11px; }
+        .vtr-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .vtr-pill.back { background: #dcfce7; color: #166534; } .vtr-pill.out { background: #e0f2fe; color: #075985; } .vtr-pill.wait { background: #fef3c7; color: #92400e; } .vtr-pill.plan { background: #f1f5f9; color: #475569; }
+        .vtr-r.s-out { box-shadow: inset 3px 0 0 #0284c7; } .vtr-r.s-wait { box-shadow: inset 3px 0 0 #d97706; }
+        .vtr-none { padding: 18px; text-align: center; color: #94a3b8; font-size: 13px; } .vtr-none i { margin-right: 6px; }
+        @media (max-width: 640px) {
+            .vtr-r { grid-template-columns: 70px minmax(0, 1fr) auto 10px; gap: 8px; padding: 8px 10px; } .vtr-k { display: none; }
+            .vtr-d small { display: none; } .vtr-pill i { display: none; }
+        }
+        .cmd-iss { margin-top: 8px; border-radius: 12px; padding: 8px 10px; font-size: 12px; border: 1px solid #fcd34d; background: #fffbeb; color: #78350f; }
+        .cmd-iss.ok { display: flex; gap: 8px; align-items: center; border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+        .cmd-iss.lv2 { border-color: #fca5a5; background: #fef2f2; color: #7f1d1d; } .cmd-iss.acked { opacity: .85; border-style: dashed; }
+        .cmd-iss-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; } .cmd-iss-h > i { color: #d97706; } .cmd-iss.lv2 .cmd-iss-h > i { color: #dc2626; }
+        .cmd-iss-h b { color: #0f172a; font-size: 13px; } .cmd-iss-h small { color: #64748b; font-size: 11px; } .cmd-iss-h small i { color: #059669; margin-right: 3px; }
+        .cmd-iss ul, .cmd-iss-ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+        .cmd-iss li, .cmd-iss-ul li { display: grid; grid-template-columns: 16px 1fr; gap: 6px; padding: 5px 8px; border-radius: 8px; background: rgba(255,255,255,.75); }
+        .cmd-iss li > i, .cmd-iss-ul li > i { margin-top: 3px; color: #d97706; } .cmd-iss li.lv2 > i, .cmd-iss-ul li.lv2 > i { color: #dc2626; }
+        .cmd-iss li b, .cmd-iss-ul li b { color: #0f172a; font-weight: 700; display: block; } .cmd-iss li small, .cmd-iss-ul li small { color: #475569; font-size: 11.5px; }
+        .cmd-iss-ul { margin: 8px 0; } .cmd-iss-ul li { background: #fffbeb; border: 1px solid #fde68a; } .cmd-iss-ul li.lv2 { background: #fef2f2; border-color: #fecaca; }
+        .cmd-iss-ul.sm li { padding: 3px 7px; } .cmd-iss-ul.sm { margin: 6px 0 4px; }
+        .cmd-iss-a { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; } .cmd-iss-a small { color: #64748b; font-size: 11px; }
+        .cmd-iss-a button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: #0f1b3d; color: #f3d98b; font-weight: 700; font-size: 12px; border: 0; }
+        .cmd-iss-a button.g { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+        .ntf-g.cmd .ntf-g-h i { color: #dc2626; }
+        body.theme-dark .vtr-list, body.theme-dark .vtr-r, body.theme-dark .vtr-s { background: #0f172a; border-color: #334155; } body.theme-dark .vtr-r { border-bottom-color: #1e293b; }
+        body.theme-dark .vtr-r:hover { background: #1e293b; } body.theme-dark .vtr-m { background: #111c33; color: #cbd5e1; border-color: #1e293b; }
+        body.theme-dark .vtr-d, body.theme-dark .vtr-t, body.theme-dark .vtr-sum span b { color: #f1f5f9; } body.theme-dark .vtr-s input { color: #f1f5f9; }
+        body.theme-dark .vtr-sum span, body.theme-dark .vtr-f button { background: #1e293b; border-color: #334155; color: #e2e8f0; } body.theme-dark .vtr-f button.on { background: #e6c25b; color: #0f172a; }
+        body.theme-dark .cmd-iss { background: rgba(245,158,11,.08); border-color: rgba(245,158,11,.45); color: #fde68a; } body.theme-dark .cmd-iss.lv2 { background: rgba(239,68,68,.1); border-color: rgba(239,68,68,.45); color: #fecaca; }
+        body.theme-dark .cmd-iss.ok { background: rgba(16,185,129,.08); border-color: rgba(16,185,129,.4); color: #a7f3d0; }
+        body.theme-dark .cmd-iss li, body.theme-dark .cmd-iss-ul li { background: rgba(255,255,255,.04); border-color: #334155; } body.theme-dark .cmd-iss li b, body.theme-dark .cmd-iss-ul li b, body.theme-dark .cmd-iss-h b { color: #f1f5f9; }
+        body.theme-dark .cmd-iss li small, body.theme-dark .cmd-iss-ul li small { color: #cbd5e1; } body.theme-dark .cmd-iss-a button.g { background: #1e293b; color: #e2e8f0; border-color: #334155; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -9795,11 +9849,14 @@
                         <span>${!i ? '<i class="fa-solid fa-flag"></i>วันตั้งต้น' : ok ? '<i class="fa-solid fa-circle-check"></i>ต่อเนื่อง' : '<i class="fa-solid fa-triangle-exclamation"></i>ปรับยอดเอง'}</span></div>
                     <small>ข้อ 3: ${f(t.s3Dead)}/${f(t.s3Inj)} • ข้อ 4: <b>${f(t.s4Dead)}/${f(t.s4Inj)}</b> • ข้อ 5: ${f(t.s5Dead)}/${f(t.s5Inj)} • ข้อ 6: ${f(t.s6Dead)}/${f(t.s6Inj)}${r.restoredFrom === 'line' ? ' • กู้คืนจาก LINE' : ''}</small>
                     ${lines.length ? `<div class="cmd-ck-d">${lines.map(x => `<span>${escHtml(x)}</span>`).join('')}</div><button type="button" class="cmd-au-b" onclick="cmdAuditFix('${r.date}')"><i class="fa-solid fa-link"></i>ใช้ยอดต่อเนื่อง</button>` : ''}
+                    ${typeof cmdAuditIssHtml === 'function' ? cmdAuditIssHtml(r) : ''}
                     ${ok && prevLines.length ? `<div class="cmd-au-p"><i class="fa-solid fa-wrench"></i>ปรับให้ต่อเนื่องแล้ว${r.corrFixAt ? ' (' + escHtml(bwFmtT(new Date(r.corrFixAt).toISOString())) + ')' : ''} — ค่าเดิม: ${escHtml(prevLines.join(' • '))}<button type="button" class="cmd-au-b g" onclick="cmdAuditUndo('${r.date}')"><i class="fa-solid fa-rotate-left"></i>คืนค่าเดิม</button></div>` : ''}
                 </div>`;
             }).reverse().join('');
             const bad = recs.filter((r, i) => i && !cmdBaseIsZero(r.corr)).length;
+            const issN = typeof cmdNtfList === 'function' ? cmdDailyList().filter(r => { try { const x = cmdIssuesFor(r, { noChain: true }); return x.length && !cmdIssueAcked(r, cmdIssuesFor(r)); } catch (e) { return false; } }).length : 0; // v2.67.0
             openModal('ตรวจสอบยอดสะสม (ข้อ 4–6)', `
+                ${issN ? `<div class="cmd-au-top bad" style="margin-bottom:6px"><i class="fa-solid fa-scale-unbalanced"></i><span>มี <b>${issN} วัน</b> ที่ยอดน่าสงสัย (ยอดสะสมลดลง / วันที่ขาด / ยอดข้อ 3 ผิดปกติ ฯลฯ) และยังไม่รับทราบ — ดูรายละเอียดในแต่ละวันด้านล่าง</span></div>` : ''}
                 <div class="cmd-au-top ${bad ? 'bad' : 'ok'}"><i class="fa-solid ${bad ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i><span>${bad ? `พบ ${bad} วันที่ยอดสะสมไม่เท่ากับ <b>ยอดวันก่อน + ข้อ 3 ของวันนั้น</b> (ปรับยอดเอง / กู้คืนจาก LINE)` : `ยอดสะสมทั้ง ${recs.length} วัน ต่อเนื่องกันทุกวัน`}</span></div>
                 <p class="text-[11px] text-gray-500 my-2">กฎ: ยอดข้อ 4–6 ของแต่ละวัน = ยอดข้อ 4–6 ของวันที่บันทึกก่อนหน้า + ยอดข้อ 3 ของวันนั้น • แก้ยอดวันใด วันถัดไปคำนวณใหม่ให้อัตโนมัติ</p>
                 ${bad > 1 ? `<button type="button" class="cmd-au-b w" onclick="cmdAuditFixAll()"><i class="fa-solid fa-link"></i>ใช้ยอดต่อเนื่องทุกวัน (${bad} วัน)</button>` : ''}
@@ -13933,7 +13990,7 @@ ${st.leader2Name}
                 ['overview', 'fa-circle-info', 'ข้อมูลรถ', ''],
                 ['repairs', 'fa-screwdriver-wrench', 'ประวัติการซ่อม', repairs.length],
                 ['checks', 'fa-clipboard-check', 'ผลการตรวจสภาพ', checks.length],
-                ['missions', 'fa-route', 'การใช้งานภารกิจ', missions.length]
+                ['missions', 'fa-route', 'การใช้งานภารกิจ', missions.length + (typeof vehTripsOf === 'function' ? vehTripsOf(v).length : 0)] // v2.67.0: + ประวัติการเบิกรถ
             ];
             const tab = tabs.some(t => t[0] === vehDetail.tab) ? vehDetail.tab : 'overview';
             const content = tab === 'repairs' ? vehDetailRepairsHtml(v, repairs)
@@ -14420,6 +14477,7 @@ ${st.leader2Name}
                 L.push(`${i + 1}) ${fmtThaiDMY(r.date)} [${vrKind(r.kind).short}] ${r.title}${extra ? ` — ${extra}` : ''}${vrIsOpen(r) ? ' (กำลังซ่อม)' : ''}`);
                 if (r.parts) L.push(`   อะไหล่: ${r.parts}`);
             });
+            if (typeof vehTripsCopyLines === 'function') L.push(...vehTripsCopyLines(v)); // v2.67.0
             copyTextToClipboard(L.join('\n'));
         }
 
@@ -17930,7 +17988,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.66.4';
+        const APP_VERSION = '2.67.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -33819,7 +33877,8 @@ ${st.leader2Name}
         const NTF_SRC = {
             ret: { label: 'แจ้งคืนรถ / วิทยุ รอรับทราบ', short: 'แจ้งคืน', icon: 'fa-hourglass-half', cls: 'ret' },
             iss: { label: 'แจ้งปัญหาอุปกรณ์', short: 'แจ้งปัญหา', icon: 'fa-flag', cls: 'iss' },
-            vc: { label: 'ผลตรวจสภาพรถที่ต้องติดตาม', short: 'ผลตรวจรถ', icon: 'fa-clipboard-check', cls: 'vc' }
+            vc: { label: 'ผลตรวจสภาพรถที่ต้องติดตาม', short: 'ผลตรวจรถ', icon: 'fa-clipboard-check', cls: 'vc' },
+            cmd: { label: 'ยอดรายงานผู้บังคับบัญชาที่น่าสงสัย', short: 'ตรวจยอด', icon: 'fa-scale-unbalanced', cls: 'cmd' } // v2.67.0
         };
         let ntfOpenState = false, ntfToastT = 0, ntfPanelSig = '';
         function ntfAdmin() { return typeof authRole === 'function' && authRole() === 'admin'; }
@@ -33869,6 +33928,11 @@ ${st.leader2Name}
                         icon: r.overall === 'grounded' ? 'fa-ban' : 'fa-triangle-exclamation', title: `ผลตรวจรถ: ${o.short} — ${[r.vehicle && (r.vehicle.brand || r.vehicle.type), r.vehicle && r.vehicle.plate].filter(Boolean).join(' ') || 'รถ'}`,
                         sub: `${r.inspectorName || '-'}${r.team ? ` (ชุด ${r.team})` : ''} • ตรวจ ${lnDTTxt(r.date, r.time)}`, note }); });
             } catch (e) {}
+            try { // v2.67.0: ยอดรายงานผู้บังคับบัญชาที่น่าสงสัย (เทียบกับวันที่บันทึกก่อนหน้า)
+                if (typeof cmdNtfList === 'function') cmdNtfList().forEach(C => out.push({ t: 'cmd', key: 'cmd:' + C.rec.date + '@' + C.sig, id: C.rec.date, at: C.rec.savedAt ? new Date(C.rec.savedAt).toISOString() : '', lv: C.lv,
+                    icon: 'fa-scale-unbalanced', title: `ตรวจยอดรายงาน ${formatThaiDate(C.rec.date)} — ${C.iss[0].t}`,
+                    sub: C.iss.length > 1 ? `ข้อควรตรวจสอบ ${C.iss.length} รายการ: ${C.iss.slice(1).map(x => x.t).join(' • ')}` : 'รายงานผู้บังคับบัญชา', note: (C.iss[0].d || []).slice(0, 3).join(' • ') }));
+            } catch (e) {}
             return out;
         }
         // ---------- การรับทราบ ----------
@@ -33887,14 +33951,15 @@ ${st.leader2Name}
         function ntfAckAllAsk(t) {
             const L = ntfItems().filter(x => x.t === t); if (!L.length) return;
             bwConfirm('รับทราบทั้งหมด', `รับทราบ “${NTF_SRC[t].label}” ทั้งหมด ${L.length} รายการ ใช่หรือไม่?`, 'รับทราบทั้งหมด', () => {
-                let n = 0; L.forEach(x => { if (t === 'iss' ? ntfIssAck(x.id, true) : ntfVcAck(x.id, true)) n++; });
+                let n = 0; L.forEach(x => { if (t === 'iss' ? ntfIssAck(x.id, true) : t === 'cmd' ? cmdIssueAck(x.id, true) : ntfVcAck(x.id, true)) n++; });
                 saveDB(); bwPopClose(); render(); ntfRefresh();
                 showStatusPopup('รับทราบแล้ว', `${n} รายการ`, 'success', 1500);
             });
         }
         function ntfDo(t, id, act) {
-            if (act === 'ack') { if (t === 'ret') { ntfClose(); lnAckDo(id); ntfRefresh(); } else if (t === 'iss') ntfIssAck(id); else ntfVcAck(id); return; }
+            if (act === 'ack') { if (t === 'ret') { ntfClose(); lnAckDo(id); ntfRefresh(); } else if (t === 'iss') ntfIssAck(id); else if (t === 'cmd') { cmdIssueAck(id); render(); } else ntfVcAck(id); return; }
             ntfClose();
+            if (t === 'cmd') { cmdIssueOpen(id); return; }
             if (t === 'ret') lnAckOpen(id);
             else if (t === 'iss') { const x = lnArr('loanIssues').find(o => o && o.id === id); if (x) lnIssueEdit(x.dev); }
             else openVcDetail(id);
@@ -33935,7 +34000,7 @@ ${st.leader2Name}
         }
         function ntfRefresh() { const b = document.getElementById('hdrBell'); if (b) b.dataset.n = ''; ntfPanelSig = ''; ntfSync(); }
         function ntfItemHtml(x) {
-            const ack = x.t === 'ret' ? 'รับทราบการคืน' : 'รับทราบ', view = x.t === 'ret' ? 'ตรวจสอบ' : x.t === 'iss' ? 'ดู / แก้ไข' : 'ดูผลตรวจ';
+            const ack = x.t === 'ret' ? 'รับทราบการคืน' : x.t === 'cmd' ? 'ยอดถูกต้อง' : 'รับทราบ', view = x.t === 'ret' ? 'ตรวจสอบ' : x.t === 'iss' ? 'ดู / แก้ไข' : x.t === 'cmd' ? 'ตรวจยอด' : 'ดูผลตรวจ';
             return `<div class="ntf-it lv${x.lv} t-${x.t}">
                 <span class="ntf-it-ic"><i class="fa-solid ${x.icon}"></i></span>
                 <div class="ntf-it-m" onclick="ntfDo('${x.t}', '${escHtml(x.id)}', 'view')"><b>${escHtml(x.title)}</b>
@@ -33957,7 +34022,7 @@ ${st.leader2Name}
                 return `<section class="ntf-g ${S.cls}"><div class="ntf-g-h"><i class="fa-solid ${S.icon}"></i><b>${S.label}</b><span class="ntf-g-n">${xs.length}</span>${more}</div>${xs.map(ntfItemHtml).join('')}</section>`;
             }).join('');
             el.innerHTML = `<div class="ntf-h"><span class="ntf-h-ic"><i class="fa-solid fa-bell"></i></span><div class="min-w-0"><b>การแจ้งเตือน</b><small>${L.length ? `ต้องดำเนินการ ${L.length} รายการ` : 'จากการกรอกข้อมูลของเจ้าหน้าที่'}</small></div><button type="button" class="ntf-x" onclick="ntfClose()" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button></div>
-                <div class="ntf-body">${grp || `<div class="ntf-empty"><i class="fa-solid fa-circle-check"></i><b>ไม่มีรายการที่ต้องดำเนินการ</b><small>แจ้งคืนรถ / วิทยุ • แจ้งปัญหาอุปกรณ์ • ผลตรวจสภาพรถที่ไม่พร้อมใช้งาน จะแสดงที่นี่</small></div>`}</div>`;
+                <div class="ntf-body">${grp || `<div class="ntf-empty"><i class="fa-solid fa-circle-check"></i><b>ไม่มีรายการที่ต้องดำเนินการ</b><small>แจ้งคืนรถ / วิทยุ • แจ้งปัญหาอุปกรณ์ • ผลตรวจสภาพรถที่ไม่พร้อมใช้งาน • ยอดรายงานที่น่าสงสัย จะแสดงที่นี่</small></div>`}</div>`;
         }
         function ntfToggle() { if (ntfOpenState) ntfClose(); else ntfOpen(); }
         function ntfOpen() {
@@ -37942,6 +38007,321 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 if (++calm >= 2) { clearInterval(appUpdateWaitTimer); showAppUpdateNotice(tag, true, note); }
             }, 1500);
         }
+    </script>
+    <script>
+        // =====================================================================
+        // v2.67.0: (1) รายละเอียดยานพาหนะ → แท็บ "การใช้งานภารกิจ" = ประวัติการเบิกรถทุกครั้ง (db.vehicleLoans — รวมที่คืนแล้วย้อนหลังทั้งหมด)
+        //              แถวละบรรทัดเดียว แตะเพื่อดูรายละเอียด vehTripInfo(id) • ค้นหา / กรองสถานะ ไม่วาดใหม่ (vtrApply) • ภารกิจในแผนการปฏิบัติ (db.missions) อยู่ส่วนล่าง
+        //          (2) รายงานผู้บังคับบัญชา: ตรวจยอดที่น่าสงสัยเทียบกับวันที่บันทึกก่อนหน้า cmdIssuesFor(rec)
+        //              → กล่องตรวจยอดใต้ข้อ 4 • หน้าต่างตรวจสอบยอดสะสม • ศูนย์แจ้งเตือน (NTF_SRC.cmd) • ยืนยันก่อนส่ง LINE / คัดลอก
+        //              รับทราบเก็บบนยอดของวันนั้น db.cmdDaily[date].ckAck = { sig, at, by, dev } (ซิงค์ทุกเครื่อง — ยอดเปลี่ยน = ลายเซ็นเปลี่ยน แจ้งใหม่)
+        // =====================================================================
+
+        // ---------- (1) ประวัติการเบิกรถ ----------
+        let vtrUi = { q: '', st: 'all' };
+        function vehTripsOf(v) {
+            if (!v || typeof lnVLoans !== 'function') return [];
+            const plate = bwStr(v.plate);
+            return lnVLoans().filter(x => x.vehicleId === v.id
+                || (plate.length >= 3 && !lnVeh(x.vehicleId) && (bwStr(x.plate) === plate || String(x.vlabel || '').includes(plate))))
+                .sort((a, b) => (lnMin(b.borrowDate, b.borrowTime) || 0) - (lnMin(a.borrowDate, a.borrowTime) || 0) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        }
+        function vtrSt(x) { return x.returned ? 'back' : lnPend(x) ? 'wait' : 'out'; }
+        function vtrMinutes(x) {
+            if (!x.borrowDate) return NaN;
+            const a = lnMin(x.borrowDate, x.borrowTime || '00:00');
+            const b = x.returned ? (x.returnedOn ? lnMin(x.returnedOn, x.returnedTime || '00:00') : NaN) : Date.now() / 60000;
+            return b - a;
+        }
+        function vtrKmUsed(x) { const a = lnNum(x.mileOut), b = lnNum(x.mileIn); return a && b && b >= a ? b - a : 0; }
+        function vtrQ(x, v) {
+            const d = x.borrowDate || '';
+            const mo = d ? (THAI_MONTHS_FULL_SAFE()[+d.slice(5, 7) - 1] || '') + ' ' + (+d.slice(0, 4) + 543) : '';
+            return [x.purpose, bwName(x), x.name, x.unit, x.returnedBy, x.receivedBy, x.ackBy, x.returnNote, x.loanNote,
+                d ? fmtThaiDMY(d) : '', x.returnedOn ? fmtThaiDMY(x.returnedOn) : '', mo, x.borrowTime, v && v.plate,
+                { back: 'คืนแล้ว', wait: 'รอรับทราบ แจ้งคืน', out: 'กำลังใช้งาน เบิกอยู่ ยังไม่คืน' }[vtrSt(x)], x.fleetCard === true ? 'fleet card' : ''].filter(Boolean).join(' ').toLowerCase();
+        }
+        function THAI_MONTHS_FULL_SAFE() { return ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม']; }
+        function vtrMatch(q, st, rowSt) {
+            if (st !== 'all' && st !== rowSt && !(st === 'out' && rowSt === 'wait')) return false;
+            return true;
+        }
+        function vehDetailMissionsHtml(v, missions) {
+            const trips = vehTripsOf(v);
+            const pill = st => st === 'back' ? '<span class="vtr-pill back"><i class="fa-solid fa-circle-check"></i>คืนแล้ว</span>'
+                : st === 'wait' ? '<span class="vtr-pill wait"><i class="fa-solid fa-hourglass-half"></i>รอรับทราบ</span>'
+                : '<span class="vtr-pill out"><i class="fa-solid fa-route"></i>กำลังใช้งาน</span>';
+            const back = trips.filter(x => x.returned);
+            const kmSum = back.reduce((s, x) => s + vtrKmUsed(x), 0);
+            const minSum = back.reduce((s, x) => { const m = vtrMinutes(x); return s + (isFinite(m) && m > 0 ? m : 0); }, 0);
+            const nOut = trips.length - back.length;
+            const q = vtrUi.q.trim().toLowerCase();
+            let lastM = '';
+            const rows = trips.map(x => {
+                const st = vtrSt(x), m = (x.borrowDate || '').slice(0, 7);
+                const head = m !== lastM ? (lastM = m, `<div class="vtr-m" data-m="${escHtml(m)}">${m ? escHtml(THAI_MONTHS_FULL_SAFE()[+m.slice(5, 7) - 1] + ' ' + (+m.slice(0, 4) + 543)) : 'ไม่ระบุวันที่'}<small></small></div>`) : '';
+                const hay = vtrQ(x, v), km = vtrKmUsed(x), dur = vtrMinutes(x);
+                const show = vtrMatch(q, vtrUi.st, st) && (!q || hay.includes(q));
+                return head + `<button type="button" class="vtr-r s-${st}" data-m="${escHtml(m)}" data-st="${st}" data-q="${escHtml(hay)}" ${show ? '' : 'hidden'} onclick="vehTripInfo('${escHtml(x.id)}')" title="ดูรายละเอียด">
+                    <span class="vtr-d">${escHtml(x.borrowDate ? fmtThaiDMY(x.borrowDate) : '-')}${x.borrowTime ? `<small>${escHtml(x.borrowTime)}</small>` : ''}</span>
+                    <span class="vtr-t"><b>${escHtml(bwStr(x.purpose) || 'ไม่ได้ระบุภารกิจ')}</b><em>${escHtml(bwName(x) || 'ไม่ระบุผู้เบิก')}</em></span>
+                    <span class="vtr-k">${km ? lnKm(km) + ' กม.' : isFinite(dur) && dur > 0 ? escHtml(lnDurTxt(dur)) : ''}</span>
+                    ${pill(st)}<i class="fa-solid fa-chevron-right vtr-c"></i></button>`;
+            }).join('');
+            const mrows = missions.map(mi => {
+                const hay = [mi.name, mi.supportUnit, mi.date ? fmtThaiDMY(mi.date) : '', 'ภารกิจ แผน'].filter(Boolean).join(' ').toLowerCase();
+                const show = vtrUi.st === 'all' && (!q || hay.includes(q));
+                return `<button type="button" class="vtr-r s-plan" data-st="plan" data-q="${escHtml(hay)}" ${show ? '' : 'hidden'} onclick="closeVehDetail(); navigate('mission_detail', { id: '${escHtml(mi.id)}' })">
+                    <span class="vtr-d">${escHtml(mi.date ? fmtThaiDMY(mi.date) : '-')}</span>
+                    <span class="vtr-t"><b class="${mi.status === 'cancelled' ? 'line-through' : ''}">${escHtml(mi.name || '-')}</b><em>${escHtml(mi.supportUnit || (mi.status === 'cancelled' ? 'ยกเลิก' : ''))}</em></span>
+                    <span class="vtr-k"></span><span class="vtr-pill plan"><i class="fa-solid fa-clipboard-list"></i>แผนภารกิจ</span><i class="fa-solid fa-chevron-right vtr-c"></i></button>`;
+            }).join('');
+            if (!trips.length && !missions.length) return `<div class="text-center py-10 text-gray-400"><i class="fa-solid fa-route text-3xl mb-2"></i><div class="text-sm">ยังไม่มีประวัติการเบิกรถคันนี้ไปใช้งานภารกิจ</div><div class="text-xs mt-1">เมื่อเบิกรถ (ส่วนพัสดุ → เบิก / ยืม) ข้อมูลจะแสดงที่นี่อัตโนมัติ</div></div>`;
+            const chip = (k, t, n) => `<button type="button" class="${vtrUi.st === k ? 'on' : ''}" data-st="${k}" onclick="vtrSetSt('${k}')">${t}${n !== '' ? `<em>${n}</em>` : ''}</button>`;
+            return `<div class="vtr" id="vtrBox" data-noswipe>
+                <div class="vtr-sum">
+                    <span><i class="fa-solid fa-route"></i>เบิกใช้งาน <b>${trips.length}</b> ครั้ง</span>
+                    ${kmSum ? `<span><i class="fa-solid fa-road"></i>ระยะทางรวม <b>${lnKm(kmSum)}</b> กม.</span>` : ''}
+                    ${minSum ? `<span><i class="fa-regular fa-clock"></i>เวลาใช้งานรวม <b>${escHtml(lnDurTxt(minSum))}</b></span>` : ''}
+                    ${nOut ? `<span class="o"><i class="fa-solid fa-circle-dot"></i>กำลังใช้งาน <b>${nOut}</b></span>` : ''}
+                    ${trips.length ? `<span class="l"><i class="fa-solid fa-clock-rotate-left"></i>ล่าสุด ${escHtml(lnDTTxt(trips[0].borrowDate, trips[0].borrowTime))}</span>` : ''}
+                </div>
+                <div class="vtr-tb">
+                    <label class="vtr-s"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="vtrQ" value="${escHtml(vtrUi.q)}" placeholder="ค้นหา ภารกิจ / ผู้เบิก / วันที่ / เดือน…" oninput="vtrUi.q = this.value; vtrApply()" autocomplete="off"></label>
+                    <div class="vtr-f">${chip('all', 'ทั้งหมด', trips.length + missions.length)}${chip('out', 'กำลังใช้งาน', nOut)}${chip('back', 'คืนแล้ว', back.length)}</div>
+                </div>
+                <div class="vtr-list" id="vtrList">
+                    ${trips.length ? `<div class="vtr-sec"><i class="fa-solid fa-car-side"></i>ประวัติการเบิกรถ <small>(ส่วนพัสดุ → เบิก / ยืม)</small></div>${rows}` : ''}
+                    ${missions.length ? `<div class="vtr-sec" data-sec="plan"><i class="fa-solid fa-clipboard-list"></i>ภารกิจในแผนการปฏิบัติ <small>(ตารางภารกิจ — หัวข้อ 3.2 ยานพาหนะ)</small></div>${mrows}` : ''}
+                    <div class="vtr-none" id="vtrNone" hidden><i class="fa-solid fa-magnifying-glass"></i>ไม่พบรายการที่ตรงกับการค้นหา</div>
+                </div>
+            </div>`;
+        }
+        function vtrSetSt(st) {
+            vtrUi.st = st;
+            document.querySelectorAll('#vtrBox .vtr-f button').forEach(b => b.classList.toggle('on', b.dataset.st === st));
+            vtrApply();
+        }
+        // กรองแถวในหน้าจอ (ไม่วาดใหม่ — ช่องค้นหาไม่หลุดโฟกัส)
+        function vtrApply() {
+            const list = document.getElementById('vtrList'); if (!list) return;
+            const q = vtrUi.q.trim().toLowerCase();
+            let n = 0;
+            const cnt = {};
+            list.querySelectorAll('.vtr-r').forEach(r => {
+                const st = r.dataset.st;
+                const ok = (st === 'plan' ? vtrUi.st === 'all' : vtrMatch(q, vtrUi.st, st)) && (!q || (r.dataset.q || '').includes(q));
+                r.hidden = !ok;
+                if (ok) { n++; if (r.dataset.m !== undefined) cnt[r.dataset.m] = (cnt[r.dataset.m] || 0) + 1; }
+            });
+            list.querySelectorAll('.vtr-m').forEach(h => { const c = cnt[h.dataset.m] || 0; h.hidden = !c; const s = h.querySelector('small'); if (s) s.textContent = c ? c + ' ครั้ง' : ''; });
+            list.querySelectorAll('.vtr-sec').forEach(h => { let el = h.nextElementSibling, any = false; while (el && !el.classList.contains('vtr-sec') && !el.classList.contains('vtr-none')) { if (el.classList.contains('vtr-r') && !el.hidden) any = true; el = el.nextElementSibling; } h.hidden = !any; });
+            const none = document.getElementById('vtrNone'); if (none) none.hidden = n > 0;
+        }
+        function vehTripInfo(id) {
+            const x = typeof lnVLoan === 'function' ? lnVLoan(id) : null; if (!x) return;
+            const v = lnVeh(x.vehicleId), st = vtrSt(x), wait = st === 'wait' ? lnPend(x) : null;
+            const row = (a, b) => b ? `<span>${a}</span><b>${b}</b>` : '';
+            const dur = vtrMinutes(x), km = vtrKmUsed(x), a = lnNum(x.mileOut), b = lnNum(x.mileIn);
+            const admin = typeof authRole !== 'function' || authRole() === 'admin';
+            const k = 'v:' + x.id;
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic ${st === 'back' ? 'green' : ''}"><i class="fa-solid ${st === 'back' ? 'fa-circle-check' : st === 'wait' ? 'fa-hourglass-half' : 'fa-route'}"></i></span><div><b>${escHtml(bwStr(x.purpose) || 'การใช้งานภารกิจ')}</b><small>${escHtml(v ? lnVehName(v) : x.vlabel || 'รถ')} • ${st === 'back' ? 'คืนแล้ว' : st === 'wait' ? 'แจ้งคืนแล้ว — รอรับทราบ' : 'กำลังใช้งาน'}</small></div></div>
+                <div class="vli">
+                    ${row('ภารกิจ / ไปที่', escHtml(bwStr(x.purpose) || 'ไม่ได้ระบุ'))}
+                    ${row('ผู้เบิก', escHtml(bwName(x) || '-') + (x.ext && x.unit ? ` <small>(${escHtml(x.unit)})</small>` : ''))}
+                    ${row('ออกเมื่อ', escHtml(lnDTTxt(x.borrowDate, x.borrowTime)))}
+                    ${x.returned ? row('คืนเมื่อ', escHtml(lnDTTxt(x.returnedOn, x.returnedTime))) : ''}
+                    ${row(x.returned ? 'ระยะเวลาใช้งาน' : 'ใช้งานมาแล้ว', isFinite(dur) && dur >= 0 ? escHtml(lnDurTxt(dur)) : '')}
+                    ${row('เลขไมล์', a || b ? `${a ? lnKm(a) : '?'} → ${b ? lnKm(b) : '…'}${km ? ` <small>(${lnKm(km)} กม.)</small>` : ''}` : '')}
+                    ${row('Fleet card', lnFleetTxt(x))}
+                    ${x.returned ? row('ผู้คืน', escHtml(x.returnedBy || '')) + row('ผู้รับคืน', escHtml(x.receivedBy || '')) : ''}
+                    ${x.ackAt ? row('รับทราบการคืน', `${escHtml(x.ackBy || 'ผู้ดูแลระบบ')} <small>(${escHtml(bwFmtT(x.ackAt))})</small>`) : ''}
+                    ${wait ? row('แจ้งคืนโดย', escHtml(wait.by || '-') + ' • ' + escHtml(lnDTTxt(wait.date, wait.time))) + row('เลขไมล์ (แจ้ง)', wait.km ? lnKm(lnNum(wait.km)) + ' กม.' : '') + row('ปัญหาที่แจ้ง', escHtml(wait.issue || '')) : ''}
+                    ${row('หมายเหตุการคืน', escHtml(x.returnNote || (wait ? wait.note || '' : '')))}
+                    ${row('บันทึกการเบิก', x.createdAt ? escHtml(bwFmtT(x.createdAt)) + (x.createdBy ? ` <small>โดย ${escHtml(x.createdBy)}</small>` : '') : '')}
+                </div>
+                ${x.updatedAt ? `<div class="bwp-note">${bwEditedHtml(x)}</div>` : ''}
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button>
+                    ${admin ? `<button type="button" class="bwp-b ghost" onclick="bwPopClose(); closeVehDetail(); lnEdit('${k}')"><i class="fa-solid fa-pen"></i>แก้ไข</button>
+                    ${st === 'wait' ? `<button type="button" class="bwp-b pri" onclick="bwPopClose(); closeVehDetail(); lnAckOpen('${k}')"><i class="fa-solid fa-check-double"></i>ตรวจสอบการคืน</button>`
+                        : st === 'out' ? `<button type="button" class="bwp-b pri" onclick="bwPopClose(); closeVehDetail(); lnEdit('${k}', { ret: 1 })"><i class="fa-solid fa-arrow-right-to-bracket"></i>รับคืน</button>` : ''}` : ''}</div>`, true);
+        }
+        // ข้อความคัดลอกของรายละเอียดรถ: เพิ่มประวัติการใช้งานภารกิจ (10 ครั้งล่าสุด)
+        function vehTripsCopyLines(v) {
+            const T = vehTripsOf(v), L = ['', `🚓 การใช้งานภารกิจ (เบิกรถ) ${T.length} ครั้ง`];
+            if (!T.length) L.push('- ยังไม่มีประวัติการเบิกรถ');
+            T.slice(0, 10).forEach((x, i) => {
+                const km = vtrKmUsed(x);
+                L.push(`${i + 1}) ${lnDTTxt(x.borrowDate, x.borrowTime)} • ${bwStr(x.purpose) || 'ไม่ได้ระบุภารกิจ'} • ${bwName(x) || '-'}${x.returned ? ` • คืน ${lnDTTxt(x.returnedOn, x.returnedTime)}` : ' • กำลังใช้งาน'}${km ? ` • ${lnKm(km)} กม.` : ''}`);
+            });
+            if (T.length > 10) L.push(`… และอีก ${T.length - 10} ครั้ง`);
+            return L;
+        }
+
+        // ---------- (2) รายงานผู้บังคับบัญชา: ตรวจยอดที่น่าสงสัย ----------
+        const CMD_CK_DAYS = 14;      // ศูนย์แจ้งเตือน: ตรวจยอดที่บันทึกภายใน 14 วัน
+        const CMD_CK_HIST = 14;      // ค่ากลางของยอดข้อ 3 จาก 14 วันที่บันทึกก่อนหน้า
+        function cmdIsoGap(a, b) { return Math.round((Date.parse(b + 'T00:00:00') - Date.parse(a + 'T00:00:00')) / 86400000); }
+        function cmdMedian(a) { const s = a.slice().sort((x, y) => x - y); if (!s.length) return 0; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+        function cmdAreaName(i) { const st = cmdReportState; return (st.sec4BaseData[i] || st.sec3Data[i] || {}).area || 'พื้นที่ ' + (i + 1); }
+        // ยอดของวันหนึ่ง (บันทึกแล้ว หรือยอดในหน้าจอ) → รายการข้อสงสัย [{ lv: 2 ผิดพลาด / 1 ควรตรวจ, c, t, d: [รายละเอียด] }]
+        //  o.noChain = ไม่ตรวจความต่อเนื่อง (กล่องตรวจยอดแสดงสูตรอยู่แล้ว)
+        function cmdIssuesFor(rec, o = {}) {
+            const out = []; if (!rec || !rec.date || !rec.base) return out;
+            const f = v => Number(v || 0).toLocaleString();
+            const rows = rec.sec3Data || [];
+            const T = cmdRecordTotals(rec);
+            // 1) ค่าติดลบ
+            const neg = rows.map((r, i) => cmdN(r && r.dead) < 0 || cmdN(r && r.injured) < 0 ? cmdAreaName(i) : '').filter(Boolean);
+            if (neg.length) out.push({ lv: 2, c: 'neg', t: 'ยอดข้อ 3 มีค่าติดลบ', d: neg });
+            const rowD = rows.reduce((a, r) => a + cmdN(r && r.dead), 0), rowI = rows.reduce((a, r) => a + cmdN(r && r.injured), 0);
+            if (rowD + cmdN(rec.sec3TotalAdjDead) < 0 || rowI + cmdN(rec.sec3TotalAdjInjured) < 0) out.push({ lv: 2, c: 'adj', t: 'ปรับยอดรวมข้อ 3 จนติดลบ', d: [`ยอดรายพื้นที่ ตาย ${f(rowD)} / บาดเจ็บ ${f(rowI)} • ปรับยอดรวม ${cmdDiffTxt(cmdN(rec.sec3TotalAdjDead), cmdN(rec.sec3TotalAdjInjured))}`] });
+            // 2) ช่วงเวลา "ถึงวันที่" ของข้อ 4 / 5 ต้องตรงกับข้อ 3
+            const m = rec.meta || {};
+            if (m.sec3EndDate && m.sec3EndDate < rec.date) out.push({ lv: 2, c: 'end3', t: 'ข้อ 3 "ถึงวันที่" อยู่ก่อน "ในวันที่"', d: [`${formatThaiDate(rec.date)} → ${formatThaiDate(m.sec3EndDate)}`] });
+            const endTxt = (d, t) => `${d ? formatThaiDate(d) : '-'} ${t || ''}`.trim();
+            const endBad = [['4', m.sec4EndDate, m.sec4EndTime], ['5', m.sec5EndDate, m.sec5EndTime]].filter(([, d, t]) => m.sec3EndDate && d && (d !== m.sec3EndDate || (t && m.sec3EndTime && t !== m.sec3EndTime)));
+            if (endBad.length) out.push({ lv: 1, c: 'end', t: 'เวลาสิ้นสุดของยอดสะสมไม่ตรงกับข้อ 3', d: endBad.map(([no, d, t]) => `ข้อ ${no} ถึง ${endTxt(d, t)} • ข้อ 3 ถึง ${endTxt(m.sec3EndDate, m.sec3EndTime)}`) });
+            const recs = cmdDailyList().filter(r => r.date < rec.date);
+            const prev = recs[recs.length - 1];
+            if (!prev) return out;
+            const P = cmdRecordTotals(prev);
+            const chain = cmdBaseAdd(prev.base, cmdDailyDelta(prev));
+            // 3) ยอดสะสมต่อเนื่อง = ยอดวันก่อน + ข้อ 3 วันนี้
+            if (!o.noChain) {
+                const c = cmdBaseSub(rec.base, chain);
+                if (!cmdBaseIsZero(c)) out.push({ lv: rec.restoredFrom === 'line' ? 1 : 2, c: 'chain', t: `ยอดสะสมไม่เท่ากับยอดวันก่อน (${formatThaiDate(prev.date)}) + ข้อ 3${rec.restoredFrom === 'line' ? ' — กู้คืนจาก LINE' : ''}`, d: cmdCorrLines(c) });
+            }
+            // 4) ยอดสะสมลดลงจากวันก่อน (ยอดสะสมไม่ควรลด — เว้นแต่เริ่มนับรอบใหม่)
+            const drops = [];
+            [['4', T.s4Dead, P.s4Dead, T.s4Inj, P.s4Inj], ['5', T.s5Dead, P.s5Dead, T.s5Inj, P.s5Inj], ['6', T.s6Dead, P.s6Dead, T.s6Inj, P.s6Inj]].forEach(([no, td, pd, ti, pi]) => {
+                if (td < pd) drops.push(`ข้อ ${no} ตาย ${f(pd)} → ${f(td)}`);
+                if (ti < pi) drops.push(`ข้อ ${no} บาดเจ็บ ${f(pi)} → ${f(ti)}`);
+            });
+            const cur = cmdBaseAdd(rec.base, cmdDailyDelta(rec)), prevEnd = chain;
+            (cur.sec4 || []).forEach((r, i) => {
+                const p = (prevEnd.sec4 || [])[i] || {};
+                if (cmdN(r.dead) < cmdN(p.dead)) drops.push(`ข้อ 4 ${cmdAreaName(i)} ตาย ${f(p.dead)} → ${f(r.dead)}`);
+                if (cmdN(r.injured) < cmdN(p.injured)) drops.push(`ข้อ 4 ${cmdAreaName(i)} บาดเจ็บ ${f(p.injured)} → ${f(r.injured)}`);
+            });
+            if (drops.length) out.push({ lv: 2, c: 'drop', t: `ยอดสะสมน้อยกว่าวันก่อน (${formatThaiDate(prev.date)})`, d: drops.slice(0, 8).concat(drops.length > 8 ? [`… อีก ${drops.length - 8} รายการ`] : []) });
+            // 5) วันที่ขาด / ช่วงเวลาไม่ต่อกัน (ยอดข้อ 3 ของช่วงที่ขาดจะไม่ถูกรวมในยอดสะสม)
+            const gap = cmdIsoGap(prev.date, rec.date) - 1;
+            if (gap > 0) {
+                const miss = []; for (let i = 1; i <= Math.min(gap, 5); i++) miss.push(formatThaiDate(cmdIsoAddDays(prev.date, i)));
+                out.push({ lv: 1, c: 'gap', t: `ไม่มียอดของ ${gap} วันก่อนหน้า — ยอดสะสมต่อจากวันที่ ${formatThaiDate(prev.date)}`, d: miss.concat(gap > 5 ? [`… อีก ${gap - 5} วัน`] : []) });
+            } else {
+                const pm = prev.meta || {};
+                const start = `${rec.date}|${m.sec3StartTime || '07.00 น.'}`, pEnd = pm.sec3EndDate ? `${pm.sec3EndDate}|${pm.sec3EndTime || ''}` : '';
+                if (pEnd && pm.sec3EndTime && pEnd !== start) out.push({ lv: 1, c: 'cont', t: 'ช่วงเวลาข้อ 3 ไม่ต่อจากวันก่อน', d: [`วันก่อนถึง ${endTxt(pm.sec3EndDate, pm.sec3EndTime)}`, `วันนี้เริ่ม ${endTxt(rec.date, m.sec3StartTime || '07.00 น.')}`] });
+            }
+            // 6) ยอดข้อ 3 เหมือนวันก่อนทุกช่อง (อาจลืมแก้เป็นยอดของวันนี้)
+            const pr = prev.sec3Data || [];
+            if (rowD + rowI > 0 && rows.length && rows.every((r, i) => cmdN(r && r.dead) === cmdN(pr[i] && pr[i].dead) && cmdN(r && r.injured) === cmdN(pr[i] && pr[i].injured))
+                && cmdN(rec.sec3TotalAdjDead) === cmdN(prev.sec3TotalAdjDead) && cmdN(rec.sec3TotalAdjInjured) === cmdN(prev.sec3TotalAdjInjured))
+                out.push({ lv: 1, c: 'same', t: `ยอดข้อ 3 เหมือนวันก่อน (${formatThaiDate(prev.date)}) ทุกพื้นที่`, d: ['ตรวจว่าแก้เป็นยอดของวันนี้แล้ว'] });
+            // 7) ยอดข้อ 3 สูงผิดปกติ เทียบค่ากลางของวันก่อนหน้า
+            const hist = recs.slice(-CMD_CK_HIST).map(r => cmdRecordTotals(r));
+            if (hist.length >= 5) {
+                const sp = [];
+                [['ตาย', T.s3Dead, cmdMedian(hist.map(h => h.s3Dead))], ['บาดเจ็บ', T.s3Inj, cmdMedian(hist.map(h => h.s3Inj))]].forEach(([lb, v, md]) => {
+                    if (v >= 10 && v >= Math.max(md * 3, md + 10)) sp.push(`${lb} ${f(v)} (ปกติประมาณ ${f(Math.round(md))})`);
+                });
+                if (sp.length) out.push({ lv: 1, c: 'spike', t: `ยอดข้อ 3 สูงกว่าปกติ (เทียบ ${hist.length} วันก่อนหน้า)`, d: sp });
+            }
+            return out;
+        }
+        function cmdHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+        function cmdIssueSig(rec, iss) { return cmdHash(rec.date + '|' + iss.map(x => x.c + ':' + x.t + ':' + (x.d || []).join(',')).join(';')); }
+        function cmdIssueAcked(rec, iss) { return !!(rec && rec.ckAck && iss.length && rec.ckAck.sig === cmdIssueSig(rec, iss)); }
+        // ยอดในหน้าจอ (ยังไม่บันทึกก็ตรวจได้)
+        function cmdLiveRec() {
+            const st = cmdReportState, saved = getCmdDaily()[st.sec3StartDate];
+            const meta = {}; CMD_DAY_META_FIELDS.forEach(k => { meta[k] = st[k]; });
+            return { date: st.sec3StartDate, sec3Data: st.sec3Data, sec3TotalAdjDead: st.sec3TotalAdjDead, sec3TotalAdjInjured: st.sec3TotalAdjInjured, base: cmdBaseFromState(st), meta, restoredFrom: saved && saved.restoredFrom, ckAck: saved && saved.ckAck };
+        }
+        function cmdIssueListHtml(iss) {
+            return iss.map(x => `<li class="lv${x.lv}"><i class="fa-solid ${x.lv > 1 ? 'fa-circle-exclamation' : 'fa-triangle-exclamation'}"></i><div><b>${escHtml(x.t)}</b>${(x.d || []).length ? `<small>${x.d.map(escHtml).join(' • ')}</small>` : ''}</div></li>`).join('');
+        }
+        // กล่องข้อสงสัยใต้กล่องตรวจยอด (หน้ารายงาน)
+        function cmdIssuesBoxHtml() {
+            const st = cmdReportState; if (!st.sec3StartDate) return '';
+            const live = cmdLiveRec(), iss = cmdIssuesFor(live, { noChain: true });
+            if (!iss.length) return `<div class="cmd-iss ok"><i class="fa-solid fa-shield-halved"></i><span>ไม่พบยอดที่น่าสงสัยเมื่อเทียบกับวันก่อนหน้า</span></div>`;
+            const saved = getCmdDaily()[st.sec3StartDate], acked = !st.dayDirty && saved && cmdIssueAcked(saved, cmdIssuesFor(saved));
+            const lv = Math.max(...iss.map(x => x.lv));
+            return `<div class="cmd-iss lv${lv} ${acked ? 'acked' : ''}">
+                <div class="cmd-iss-h"><i class="fa-solid ${lv > 1 ? 'fa-circle-exclamation' : 'fa-triangle-exclamation'}"></i><b>ข้อควรตรวจสอบ ${iss.length} รายการ</b>${acked ? `<small><i class="fa-solid fa-check"></i>รับทราบแล้ว — ${escHtml(saved.ckAck.by || '')} ${escHtml(bwFmtT(saved.ckAck.at))}</small>` : '<small>เทียบกับยอดของวันที่บันทึกก่อนหน้า</small>'}</div>
+                <ul>${cmdIssueListHtml(iss)}</ul>
+                <div class="cmd-iss-a"><button type="button" class="g" onclick="cmdAuditOpen()"><i class="fa-solid fa-list-check"></i>ตรวจสอบยอดสะสมทุกวัน</button>
+                    ${!acked && saved && !st.dayDirty ? `<button type="button" onclick="cmdIssueAck('${saved.date}')"><i class="fa-solid fa-check"></i>ตรวจแล้ว ยอดถูกต้อง</button>` : !saved || st.dayDirty ? '<small>บันทึกยอดแล้วจึงกดรับทราบได้</small>' : ''}</div>
+            </div>`;
+        }
+        // แทรกในกล่องตรวจยอดเดิม (#cmdCheckBox — ถูกวาดใหม่ทุกครั้งที่ยอดเปลี่ยน)
+        const _cmdCheckHtmlV66 = cmdCheckHtml;
+        cmdCheckHtml = function () {
+            const h = _cmdCheckHtmlV66();
+            let extra = ''; try { extra = cmdIssuesBoxHtml(); } catch (e) { console.warn('cmd issues', e); }
+            return extra ? h.replace(/<\/div>\s*$/, extra + '</div>') : h;
+        };
+        function cmdIssueAck(date, quiet) {
+            const rec = getCmdDaily()[date]; if (!rec || !rec.base) return false;
+            const iss = cmdIssuesFor(rec); if (!iss.length) return false;
+            rec.ckAck = Object.assign({ sig: cmdIssueSig(rec, iss) }, typeof ntfAckStamp === 'function' ? ntfAckStamp() : { at: new Date().toISOString(), by: bwEditor() || 'ผู้ดูแลระบบ' });
+            rec.savedAt = Date.now(); // ซิงค์การรับทราบไปทุกเครื่อง
+            if (quiet) return true;
+            saveDB();
+            if (currentRoute && currentRoute.page === 'report_commander') { const ck = document.getElementById('cmdCheckBox'); if (ck) ck.outerHTML = cmdCheckHtml(); }
+            if (typeof ntfRefresh === 'function') ntfRefresh();
+            if (isModalOpen('formModal') && currentModalContext && currentModalContext.type === 'cmdAudit') cmdAuditOpen();
+            showStatusPopup('รับทราบแล้ว', `ยอดวันที่ ${formatThaiDate(date)} — ถ้ายอดเปลี่ยนอีกจะแจ้งเตือนใหม่`, 'success', 1800);
+            return true;
+        }
+        // หน้าต่างตรวจสอบยอดสะสม: ข้อสงสัยอื่นของแต่ละวัน (ความต่อเนื่องแสดงในแถวอยู่แล้ว)
+        function cmdAuditIssHtml(rec) {
+            let iss = []; try { iss = cmdIssuesFor(rec, { noChain: true }); } catch (e) {}
+            if (!iss.length) return '';
+            const acked = cmdIssueAcked(rec, cmdIssuesFor(rec));
+            return `<ul class="cmd-iss-ul sm">${cmdIssueListHtml(iss)}</ul>${acked ? `<div class="cmd-au-p"><i class="fa-solid fa-check"></i>รับทราบแล้ว — ${escHtml(rec.ckAck.by || '')} ${escHtml(bwFmtT(rec.ckAck.at))}</div>` : `<button type="button" class="cmd-au-b g" style="margin-left:0" onclick="cmdIssueAck('${rec.date}')"><i class="fa-solid fa-check"></i>ตรวจแล้ว ยอดถูกต้อง</button>`}`;
+        }
+        // ศูนย์แจ้งเตือน: ยอดที่บันทึกภายใน CMD_CK_DAYS วันที่มีข้อสงสัย และยังไม่รับทราบ
+        function cmdNtfList() {
+            const lim = cmdIsoAddDays(todayIso(), -CMD_CK_DAYS), out = [];
+            cmdDailyList().filter(r => r.date >= lim).forEach(rec => {
+                let iss = []; try { iss = cmdIssuesFor(rec); } catch (e) { return; }
+                if (!iss.length || cmdIssueAcked(rec, iss)) return;
+                out.push({ rec, iss, sig: cmdIssueSig(rec, iss), lv: Math.max(...iss.map(x => x.lv)) });
+            });
+            return out;
+        }
+        function cmdIssueOpen(date) {
+            const rec = getCmdDaily()[date]; if (!rec) return;
+            const iss = cmdIssuesFor(rec), T = cmdRecordTotals(rec), f = v => Number(v || 0).toLocaleString();
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-scale-unbalanced"></i></span><div><b>ตรวจสอบยอด — ${escHtml(formatThaiDate(date))}</b><small>รายงานผู้บังคับบัญชา • ข้อ 3: ${f(T.s3Dead)}/${f(T.s3Inj)} • ข้อ 4: ${f(T.s4Dead)}/${f(T.s4Inj)} • ข้อ 5: ${f(T.s5Dead)}/${f(T.s5Inj)} • ข้อ 6: ${f(T.s6Dead)}/${f(T.s6Inj)} (ตาย/บาดเจ็บ)</small></div></div>
+                ${iss.length ? `<ul class="cmd-iss-ul">${cmdIssueListHtml(iss)}</ul>` : '<div class="cmd-iss ok"><i class="fa-solid fa-shield-halved"></i><span>ไม่พบยอดที่น่าสงสัยแล้ว</span></div>'}
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button>
+                    <button type="button" class="bwp-b ghost" onclick="bwPopClose(); cmdOpenDay('${date}')"><i class="fa-solid fa-file-pen"></i>เปิดรายงานวันนั้น</button>
+                    ${iss.length && !cmdIssueAcked(rec, iss) ? `<button type="button" class="bwp-b pri" onclick="bwPopClose(); cmdIssueAck('${date}')"><i class="fa-solid fa-check"></i>ตรวจแล้ว ยอดถูกต้อง</button>` : ''}</div>`, true);
+        }
+        function cmdOpenDay(date) {
+            if (typeof ntfClose === 'function') ntfClose();
+            if (!(currentRoute && currentRoute.page === 'report_commander')) navigate('report_commander');
+            if (cmdReportState.sec3StartDate !== date) openCmdDayRecord(date);
+            setTimeout(() => { const el = document.getElementById('cmdCheckBox'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 250);
+        }
+        // ก่อนส่ง LINE / คัดลอก: ยอดมีข้อสงสัยที่ยังไม่รับทราบ → ถามก่อน (ส่งต่อ = รับทราบว่าตรวจแล้ว)
+        const _shareCmdReportV66 = shareCmdReport;
+        shareCmdReport = function (kind) {
+            let iss = [];
+            try { const live = cmdLiveRec(); iss = cmdIssuesFor(live); if (cmdIssueAcked(live, iss)) iss = []; } catch (e) { iss = []; }
+            if (!iss.length) return _shareCmdReportV66(kind);
+            const lv = Math.max(...iss.map(x => x.lv));
+            window._cmdShareGo = () => { _shareCmdReportV66(kind); cmdIssueAck(cmdReportState.sec3StartDate, true); saveDB(); if (typeof ntfRefresh === 'function') ntfRefresh(); };
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic ${lv > 1 ? 'red' : ''}"><i class="fa-solid fa-scale-unbalanced"></i></span><div><b>ตรวจยอดก่อน${kind === 'line' ? 'ส่ง LINE' : 'คัดลอก'}</b><small>พบยอดที่น่าสงสัย ${iss.length} รายการ เมื่อเทียบกับยอดของวันที่บันทึกก่อนหน้า</small></div></div>
+                <ul class="cmd-iss-ul">${cmdIssueListHtml(iss)}</ul>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose(); setTimeout(() => { const el = document.getElementById('cmdCheckBox'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50)"><i class="fa-solid fa-magnifying-glass"></i>กลับไปตรวจ</button>
+                    <button type="button" class="bwp-b pri" onclick="const f = window._cmdShareGo; window._cmdShareGo = null; bwPopClose(); if (f) f();"><i class="fa-solid ${kind === 'line' ? 'fa-paper-plane' : 'fa-copy'}"></i>ยอดถูกต้อง ${kind === 'line' ? 'ส่งต่อ' : 'คัดลอก'}</button></div>`, true);
+        };
     </script>
     <script>
         // =====================================================================
