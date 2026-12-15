@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.63.0: เมนูหลักเรียงใหม่ (ส่วนพัสดุ → สถานะรถ → ข้อมูลกำลังพล → ตารางภารกิจ → ตารางเวร) และจำการจัดเมนูของแต่ละเครื่องได้แน่นอน • เมนูบนมือถือกระชับเป็นรายการ • ส่วนพัสดุ / คลังอาวุธ จัดหน้ากระชับบนมือถือ • สถานะรถ: แสดง “ปฏิบัติภารกิจ” เมื่อมีการเบิกรถ แตะดูภารกิจได้ • แก้ไขข้อมูลรถได้ทุกช่องรวมเลขไมล์ปัจจุบัน • เบิกรถ: เลือกว่านำ Fleet card ไปด้วยหรือไม่">
-    <meta name="app-version" content="2.63.0">
+    <meta name="app-update-note" content="อัปเดต v2.64.0: ปุ่ม “คืน” ทุกจุดที่มีการเบิก — ผลค้นหาผู้เบิก / เลขประจำอุปกรณ์ ค้นหาทั่วระบบ ประวัติการดำเนินการ ส่วนพัสดุ และเบิก / ยืม • ค้นหาเลขแล้วกดเข้าไปมีการ์ดเลขนั้นพร้อมปุ่มคืน • คลังอาวุธกรอกรายละเอียดการคืน (ผู้คืน ผู้รับคืน วันที่ เวลา สภาพ หมายเหตุ) และบันทึกข้อมูลการคืน • สถานะ “เบิกอยู่” แสดงทุกที่ที่เกี่ยวข้อง">
+    <meta name="app-version" content="2.64.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -3891,6 +3891,62 @@
         body.theme-dark .ln-fleet-seg button:not(.on) { background: #0f172a; border-color: #334155; color: #e2e8f0; }
         body.theme-dark .ln-fleet-hint { background: rgba(16,185,129,.12); border-color: rgba(16,185,129,.4); color: #a7f3d0; }
     </style>
+    <style id="v64Styles">
+        /* v2.64.0: ปุ่มคืนกลาง • รายละเอียดการคืนคลังอาวุธ • การ์ดเลขที่ค้นหา • สถานะเบิกอยู่ */
+        .rtn-b { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 10px; border: 1.5px solid #047857; background: #ecfdf5; color: #065f46; font: 600 12.5px 'Prompt', sans-serif; white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+        .rtn-b i { font-size: 12px; }
+        .rtn-b.ret:hover { background: #047857; color: #fff; }
+        .rtn-b.wait { border-color: #7c3aed; background: #f5f3ff; color: #5b21b6; } .rtn-b.wait:hover { background: #7c3aed; color: #fff; }
+        .rtn-b.pri { border-color: #0a1128; background: #0a1128; color: #e6c25b; } .rtn-b.pri:hover { background: #1e293b; }
+        .rtn-b.sm { height: 28px; padding: 0 10px; font-size: 11.5px; border-radius: 9px; }
+        .rtn-b.lg { height: 44px; padding: 0 20px; font-size: 14.5px; border-radius: 12px; }
+        .gs-ret { align-self: center; }
+        .sup-r-ret { align-self: center; margin-left: 4px; }
+        .ln-open-ret { height: 30px; padding: 0 11px; font-size: 12px; pointer-events: none; }
+        .who-it.has-ret { padding-right: 10px; }
+        .who-it .rtn-b { margin-left: 2px; }
+        .who-it:focus-visible { outline: 2px solid #c5a059; outline-offset: -2px; }
+        .arm-info-outs .rtn-b { margin-left: 6px; }
+        .bwx-ra button.rtn-arm { display: inline-flex; align-items: center; gap: 5px; }
+        .armr-h { display: flex; align-items: center; gap: 8px; font: 700 14px 'Prompt', sans-serif; color: #065f46; padding-top: 4px; border-top: 1px dashed #cbd5e1; }
+        .armr-sum { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 12.5px; }
+        .armr-sum > div { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; } .armr-sum b { font-family: ui-monospace, monospace; color: #0a1128; } .armr-sum span { color: #475569; }
+        .armr-sum .mut { color: #64748b; } .armr-sum .mut i { margin-right: 6px; }
+        .armr-cond { display: flex; flex-wrap: wrap; gap: 6px; }
+        .armr-cond button { flex: 1 1 110px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 11px; border: 1.5px solid #d1d5db; background: #fff; color: #334155; font: 600 13px 'Prompt', sans-serif; }
+        .armr-cond button i { color: #94a3b8; }
+        .armr-cond button.c-ok.on { background: #047857; border-color: #047857; color: #fff; }
+        .armr-cond button.c-warn.on { background: #b45309; border-color: #b45309; color: #fff; }
+        .armr-cond button.c-bad.on { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+        .armr-cond button.on i { color: #fff; }
+        .armsn-ret { display: inline-flex; align-items: flex-start; gap: 5px; font-size: 11.5px; line-height: 1.45; color: #047857; } .armsn-ret i { margin-top: 3px; font-size: 10px; }
+        .armsn-ret.bad { color: #b45309; }
+        .armw-src { margin-left: 4px; font-size: 10.5px; color: #94a3b8; }
+        tr.armsn-hit > td { background: #fef9c3 !important; }
+        .armsn-focus { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 14px 16px; border-radius: 18px; border: 2px solid #f59e0b; background: linear-gradient(135deg, #fffbeb, #fff); box-shadow: 0 6px 18px -10px rgba(180,83,9,.45); }
+        .armsn-focus.in { border-color: #10b981; background: linear-gradient(135deg, #ecfdf5, #fff); box-shadow: 0 6px 18px -10px rgba(4,120,87,.4); }
+        .armsn-focus .af-ic { flex: none; width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: #0a1128; color: #e6c25b; font-size: 18px; }
+        .armsn-focus .af-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .armsn-focus .af-m > small { font-size: 11.5px; color: #64748b; } .armsn-focus .af-m > b { font: 700 18px ui-monospace, monospace; color: #0a1128; overflow-wrap: anywhere; }
+        .armsn-focus .af-m > span { font-size: 13px; color: #334155; line-height: 1.6; } .armsn-focus .af-m > span b { color: #0a1128; }
+        .armsn-focus .af-a { flex: none; display: flex; align-items: center; gap: 8px; }
+        .armsn-focus .af-x { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; }
+        @media (max-width: 640px) { .armsn-focus { flex-wrap: wrap; } .armsn-focus .af-a { width: 100%; } .armsn-focus .af-a .rtn-b { flex: 1; } }
+        .arm-busy-h { flex-basis: 100%; width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e2e8f0; font-size: 12px; font-weight: 700; color: #b45309; }
+        .arm-sn.busy { opacity: .62; cursor: not-allowed; background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+        .arm-sn.busy i { color: #c2410c; }
+        body.theme-dark .rtn-b.ret { background: rgba(16,185,129,.12); border-color: #10b981; color: #a7f3d0; } body.theme-dark .rtn-b.ret:hover { background: #047857; color: #fff; }
+        body.theme-dark .rtn-b.wait { background: rgba(139,92,246,.15); border-color: #8b5cf6; color: #ddd6fe; }
+        body.theme-dark .armr-h { color: #6ee7b7; border-color: #334155; }
+        body.theme-dark .armr-sum { background: #0b1222; border-color: #334155; } body.theme-dark .armr-sum b { color: #f1f5f9; } body.theme-dark .armr-sum span { color: #cbd5e1; }
+        body.theme-dark .armr-cond button:not(.on) { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .armsn-ret { color: #6ee7b7; } body.theme-dark .armsn-ret.bad { color: #fcd34d; }
+        body.theme-dark tr.armsn-hit > td { background: rgba(250,204,21,.12) !important; }
+        body.theme-dark .armsn-focus { background: rgba(245,158,11,.08); } body.theme-dark .armsn-focus.in { background: rgba(16,185,129,.08); }
+        body.theme-dark .armsn-focus .af-m > b, body.theme-dark .armsn-focus .af-m > span b { color: #f1f5f9; } body.theme-dark .armsn-focus .af-m > span { color: #cbd5e1; }
+        body.theme-dark .armsn-focus .af-x { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+        body.theme-dark .arm-sn.busy { background: rgba(234,88,12,.12); border-color: rgba(234,88,12,.4); color: #fdba74; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -6133,8 +6189,9 @@
                     category: 'ตารางสถานะรถ',
                     badgeColor: 'bg-sky-100 text-sky-800',
                     title: `${v.brand} — ทะเบียน ${v.plate}`,
-                    subtitle: `ประเภท: ${v.type} • สถานะ: ${v.status || 'พร้อมใช้งาน'} ${v.note ? '• ' + v.note : ''}`,
+                    subtitle: (() => { const L = typeof lnVOpen === 'function' ? lnVOpen(v.id) : null; return `ประเภท: ${v.type} • สถานะ: ${L ? `เบิกอยู่ (${bwName(L) || 'ไม่ระบุผู้เบิก'})` : v.status || 'พร้อมใช้งาน'} ${v.note ? '• ' + v.note : ''}`; })(),
                     keywords: `รถ ยานพาหนะ ${v.type} ${v.brand} ${v.plate} ${v.status || ''} ${v.note || ''}`,
+                    ret: (() => { try { const L = lnVOpen(v.id); return L ? rtnOf('veh', L) : null; } catch (e) { return null; } })(),
                     action: () => navigate('vehicles', { highlightId: `vehicle-card-${v.id}` })
                 });
             });
@@ -6186,8 +6243,8 @@
                     </div>
                     <div class="divide-y divide-gray-100 max-h-80 overflow-y-auto">
                         ${currentGlobalSearchResults.map((res, idx) => `
-                            <button type="button" onclick="selectGlobalSearchResult(${idx})"
-                                class="w-full text-left px-4 py-3 hover:bg-amber-50/70 transition flex items-start justify-between gap-3 group">
+                            <div role="button" tabindex="0" onclick="selectGlobalSearchResult(${idx})" onkeydown="if(event.key==='Enter'&&event.target===this)selectGlobalSearchResult(${idx})"
+                                class="w-full text-left px-4 py-3 hover:bg-amber-50/70 transition flex items-start justify-between gap-3 group cursor-pointer">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 mb-0.5">
                                         <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${res.badgeColor}">${res.category}</span>
@@ -6195,10 +6252,10 @@
                                     </div>
                                     <div class="text-xs text-gray-500 truncate">${res.subtitle}</div>
                                 </div>
-                                <span class="text-xs text-gold-600 font-semibold shrink-0 self-center opacity-80 group-hover:opacity-100">
+                                ${res.ret ? rtnBtnHtml(res.ret, `gsRet(${idx})`, 'gs-ret') : `<span class="text-xs text-gold-600 font-semibold shrink-0 self-center opacity-80 group-hover:opacity-100">
                                     ไปยังข้อมูล <i class="fa-solid fa-arrow-right ml-1"></i>
-                                </span>
-                            </button>
+                                </span>`}
+                            </div>
                         `).join('')}
                     </div>
                 `;
@@ -6214,6 +6271,11 @@
             item.action();
         }
 
+        function gsRet(idx) { // v2.64.0: ปุ่มคืนในผลค้นหา
+            const item = currentGlobalSearchResults[idx]; if (!item || !item.ret) return;
+            const dropdown = document.getElementById('globalSearchResults'); if (dropdown) dropdown.classList.add('hidden');
+            try { item.ret.fn(); } catch (e) { console.warn(e); }
+        }
         function clearGlobalSearch() {
             const input = document.getElementById('globalSearchInput');
             if (input) {
@@ -16428,7 +16490,7 @@ ${st.leader2Name}
                     <input type="checkbox" ${on ? 'checked' : ''} onchange="opsToggleVehicle('${v.id}', this)" class="w-4 h-4 accent-navy-900 shrink-0">
                     <img src="${escHtml(v.photo || '')}" onerror="this.style.visibility='hidden'" class="w-12 h-9 rounded-md object-cover border shrink-0">
                     <div class="min-w-0 flex-1"><div class="text-xs font-semibold text-navy-900 truncate">${escHtml(v.brand)}</div><div class="text-[11px] text-gray-500 truncate">${escHtml(v.plate)} • ${escHtml(v.type)}</div></div>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${stCls(v.status || 'พร้อมใช้งาน')}">${escHtml(v.status || 'พร้อมใช้งาน')}</span>
+                    ${(() => { const L = typeof vehLoanOf === 'function' ? vehLoanOf(v) : null, vs = L ? 'ปฏิบัติภารกิจ' : (v.status || 'พร้อมใช้งาน'); return `<span class="text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${stCls(vs)}" title="${L ? escHtml('เบิกโดย ' + (bwName(L) || 'ไม่ระบุ') + ' ตั้งแต่ ' + lnDTTxt(L.borrowDate, L.borrowTime)) : ''}">${L ? 'เบิกอยู่' : escHtml(vs)}</span>`; })()}
                 </label>`;
             }).join('');
             return `<div class="rounded-xl border p-3 bg-gray-50">
@@ -17563,7 +17625,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.63.0';
+        const APP_VERSION = '2.64.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -32220,6 +32282,7 @@ ${st.leader2Name}
                 items.push({ category: 'รายการเบิก-ยืม', badgeColor: 'bg-teal-100 text-teal-800', title: `${r.serial || '-'} — ${L ? L.name : ''}`,
                     subtitle: r.returned ? `คืนแล้ว ${fmtThaiDMY(r.returnedOn)}${r.returnedBy ? ' • ผู้คืน ' + r.returnedBy : ''}` : `${bwName(r) || '-'} • เบิก ${fmtThaiDMY(r.borrowDate)} • ${BW_ST[st].label}`,
                     keywords: `เบิก ยืม ${r.serial || ''} ${L ? L.name : ''} ${r.returned ? r.returnedBy || '' : `${bwName(r)} ${p ? p.nickname || '' : ''} ${r.unit || ''}`} ${r.location || ''} ${r.note || ''} ${BW_ST[st].label}`,
+                    ret: r.returned ? null : rtnOf(lnRadioList() && r.listId === lnRadioList().id ? 'radio' : 'bw', r),
                     action: () => navigate('borrow_list', { id: r.listId, highlightId: 'bw-row-' + r.id }) });
             });
             return items;
@@ -32551,7 +32614,7 @@ ${st.leader2Name}
                     <span class="ln-open-m"><b>${escHtml(dev)}</b><small>${escHtml(who || 'ไม่ระบุผู้เบิก')} • ตั้งแต่ ${lnDTTxt(d, t)}</small>
                         ${rq ? `<em class="ln-open-st wait"><i class="fa-solid fa-hourglass-half"></i>แจ้งคืนแล้ว ${lnDTTxt(rq.date, rq.time)} — รอผู้ดูแลระบบรับทราบ</em>`
                             : rj ? `<em class="ln-open-st rej"><i class="fa-solid fa-circle-xmark"></i>ผู้ดูแลระบบไม่รับการคืน${rj.why ? ' — ' + escHtml(rj.why) : ''} • แตะเพื่อแจ้งคืนใหม่</em>` : ''}</span>
-                    <span class="ln-open-d">${rq ? '<span class="ln-pill wait sm">รอรับทราบ</span>' : escHtml(lnDurTxt(now - lnMin(d, t))) || '-'}</span><i class="fa-solid fa-chevron-right ln-open-go"></i></button>`;
+                    <span class="ln-open-d">${rq ? '<span class="ln-pill wait sm">รอรับทราบ</span>' : escHtml(lnDurTxt(now - lnMin(d, t))) || '-'}</span>${rq ? '<i class="fa-solid fa-chevron-right ln-open-go"></i>' : '<span class="rtn-b ret ln-open-ret"><i class="fa-solid fa-arrow-right-to-bracket"></i>คืน</span>'}</button>`;
             };
             container.innerHTML = `
                 ${bwHeroHtml('fa-hand-holding-hand', 'เบิก / ยืม', `รถยนต์ • วิทยุสื่อสาร • ${escHtml(formatThaiDateFullYear(todayIso()))}`,
@@ -32582,7 +32645,7 @@ ${st.leader2Name}
             return `<button type="button" class="ln-tile ${off ? 'off' : ''} ${on ? 'on' : ''} ${probs.length && !off ? (bad ? 'warn bad' : 'warn') : ''}" data-ln-id="${v.id}" ${off ? 'disabled aria-disabled="true"' : `onclick="lnPick('${v.id}')"`}>
                 <span class="ln-tile-img">${v.photo ? `<img src="${escHtml(v.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i class="fa-solid ${getVehicleTypeIcon(v.type)}"></i></span>
                 <span class="ln-tile-m"><b>${escHtml(bwStr(v.brand) || bwStr(v.type) || 'รถ')}</b><span class="ln-plate">${escHtml(v.plate || '-')}</span>
-                    <small>${off ? (wait ? `<i class="fa-solid fa-hourglass-half"></i>แจ้งคืนแล้ว — รอผู้ดูแลระบบรับทราบ` : mode === 'out' ? `<i class="fa-solid fa-lock"></i>เบิกแล้ว — ${escHtml(bwName(open) || 'ไม่ระบุ')}` : 'ว่าง (ไม่ได้เบิก)')
+                    <small>${off ? (wait ? `<i class="fa-solid fa-hourglass-half"></i>แจ้งคืนแล้ว — รอผู้ดูแลระบบรับทราบ` : mode === 'out' ? `<i class="fa-solid fa-lock"></i>เบิกอยู่ — ${escHtml(bwName(open) || 'ไม่ระบุ')}` : 'ว่าง (ไม่ได้เบิก)')
                         : mode === 'out' ? `<i class="fa-solid ${(VEH_STATUS[st] || {}).icon || 'fa-circle-check'}"></i>${escHtml(st)}` : `${escHtml(bwName(open) || 'ไม่ระบุ')} • ${lnDTTxt(open.borrowDate, open.borrowTime)}${lnRej(open) ? '<br><span class="ln-rej-t"><i class="fa-solid fa-circle-xmark"></i>ผู้ดูแลไม่รับการคืน — แจ้งคืนใหม่</span>' : ''}`}</small></span>
                 ${probs.length && !off ? `<span class="ln-tile-w" title="มีปัญหา ${probs.length} รายการ"><i class="fa-solid fa-triangle-exclamation"></i>${probs.length}</span>` : ''}
                 <span class="ln-tile-ck"><i class="fa-solid fa-check"></i></span>
@@ -32594,7 +32657,7 @@ ${st.leader2Name}
             return `<button type="button" class="ln-tile sm ${off ? 'off' : ''} ${on ? 'on' : ''} ${probs.length && !off ? 'warn bad' : ''}" data-ln-id="${r.id}" ${off ? 'disabled aria-disabled="true"' : `onclick="lnPick('${r.id}')"`}>
                 <span class="ln-tile-img r"><i class="fa-solid fa-walkie-talkie"></i></span>
                 <span class="ln-tile-m"><b>${escHtml(bwStr(r.serial) || 'ไม่ระบุหมายเลข')}</b>
-                    <small>${off ? (wait ? `<i class="fa-solid fa-hourglass-half"></i>แจ้งคืนแล้ว — รอรับทราบ` : mode === 'out' ? `<i class="fa-solid fa-lock"></i>เบิกแล้ว — ${escHtml(bwName(r) || 'ไม่ระบุ')}` : 'ว่าง (ไม่ได้เบิก)')
+                    <small>${off ? (wait ? `<i class="fa-solid fa-hourglass-half"></i>แจ้งคืนแล้ว — รอรับทราบ` : mode === 'out' ? `<i class="fa-solid fa-lock"></i>เบิกอยู่ — ${escHtml(bwName(r) || 'ไม่ระบุ')}` : 'ว่าง (ไม่ได้เบิก)')
                         : mode === 'out' ? (r.location ? escHtml(r.location) : '<i class="fa-solid fa-circle-check"></i>ว่าง พร้อมเบิก') : `${escHtml(bwName(r) || 'ไม่ระบุ')} • ${lnDTTxt(r.borrowDate, r.borrowTime)}${lnRej(r) ? '<br><span class="ln-rej-t"><i class="fa-solid fa-circle-xmark"></i>ไม่รับการคืน — แจ้งใหม่</span>' : ''}`}</small></span>
                 ${probs.length && !off ? `<span class="ln-tile-w" title="มีปัญหา"><i class="fa-solid fa-triangle-exclamation"></i></span>` : ''}
                 <span class="ln-tile-ck"><i class="fa-solid fa-check"></i></span>
@@ -33998,7 +34061,7 @@ ${st.leader2Name}
                 <div class="c-nm" role="button" tabindex="0" onclick="armInfo('${it.id}')" onkeydown="if(event.key==='Enter'){event.preventDefault();this.click()}" title="ดูรายละเอียด / ประวัติ">
                     <b>${escHtml(armName(it) || '-')}</b>
                     ${meta ? `<small class="arl-meta">${meta}</small>` : ''}
-                    ${outSn.length ? `<small class="arl-outs"><i class="fa-solid fa-arrow-right-from-bracket"></i>${outSn.slice(0, 3).map(s => escHtml(s.sn) + (s.who ? ` (${escHtml(s.who)})` : '')).join(', ')}${outSn.length > 3 ? ` และอีก ${outSn.length - 3}` : ''}</small>` : ''}
+                    ${outSn.length ? `<small class="arl-outs"><i class="fa-solid fa-arrow-right-from-bracket"></i>${outSn.slice(0, 3).map(s => escHtml(s.sn) + (armSnWho(s) ? ` (${escHtml(armSnWho(s))})` : '')).join(', ')}${outSn.length > 3 ? ` และอีก ${outSn.length - 3}` : ''}</small>` : ''}
                 </div>
                 ${armNumsHtml(tot, out, left, armUnit(it))}
                 <span class="c-st"><span class="arl-st s-${st.k}">${st.t}</span></span>
@@ -34387,12 +34450,22 @@ ${st.leader2Name}
 
         // ---------- เบิก / คืน ----------
         let armM = null; // { id, dir, sel: Set }
-        function armMoveOpen(id, dir, pre) {
+        // v2.64.0: pre = เลขที่เลือกไว้ (ข้อความ / อาร์เรย์) • o = { who, pid, qty } ผู้คืน / จำนวนที่ตั้งไว้ให้ (คืนจากผลค้นหา / ประวัติ)
+        function armMoveOpen(id, dir, pre, o = {}) {
             const it = armItem(id); if (!it) return;
             bwPopClose();
-            armM = { id, dir, sel: new Set(pre ? [pre] : []) };
+            const preA = (Array.isArray(pre) ? pre : pre ? [pre] : []).filter(sn => !it.useSerial || armSer(it).some(s => s.sn === sn && !!s.out === (dir !== 'out')));
+            armM = { id, dir, sel: new Set(preA) };
             const out = dir === 'out', max = out ? armLeft(it) : armOut(it);
             if (!max) { showStatusPopup(out ? 'ไม่มีคงเหลือให้เบิก' : 'ไม่มีรายการที่เบิกอยู่', armName(it), 'edit', 1800); return; }
+            // ผู้คืนเริ่มต้น = ผู้เบิกของเลขที่เลือก (ถ้าเป็นคนเดียวกัน) • ผู้รับคืนเริ่มต้น = ผู้แก้ไขของเครื่อง
+            let defP = {};
+            if (!out) {
+                if (o.who || o.pid) defP = { pid: o.pid || '', name: o.who || '' };
+                else if (preA.length) { const ws = [...new Set(armSer(it).filter(s => preA.includes(s.sn)).map(s => s.whoPid || armSnWho(s)))]; const s0 = armSer(it).find(s => s.sn === preA[0]); if (ws.length === 1 && s0 && ws[0]) defP = { pid: s0.whoPid || '', name: armSnWho(s0) }; }
+            }
+            const ed = bwEditor(), edP = ed ? (db.personnel || []).find(p => personFullName(p) === ed) : null;
+            const q0 = Math.max(1, Math.min(max, parseInt(o.qty, 10) || 1));
             openModal(`${out ? 'เบิก' : 'คืน'} — ${armName(it)}`, `
                 <div class="bwf armm">
                     <div class="arm-live sm"><span><small>ทั้งหมด</small><b>${armNum(armTotal(it))}</b></span><span class="o"><small>เบิกอยู่</small><b>${armNum(armOut(it))}</b></span><span class="l"><small>คงเหลือ</small><b>${armNum(armLeft(it))}</b></span></div>
@@ -34400,33 +34473,49 @@ ${st.leader2Name}
                         <div id="armMList" class="arm-snlist pick"></div></div>`
                         : `<div class="arm-step"><label class="bwf-l" for="armm_qty">จำนวนที่${out ? 'เบิก' : 'คืน'} (${escHtml(armUnit(it))}) — สูงสุด ${armNum(max)}</label>
                         <div class="arm-step-in"><button type="button" onclick="armStep('armm_qty', -1)" aria-label="ลด"><i class="fa-solid fa-minus"></i></button>
-                        <input type="number" inputmode="numeric" min="1" max="${max}" id="armm_qty" value="1" class="bw-inp lg">
+                        <input type="number" inputmode="numeric" min="1" max="${max}" id="armm_qty" value="${q0}" class="bw-inp lg">
                         <button type="button" onclick="armStep('armm_qty', 1)" aria-label="เพิ่ม"><i class="fa-solid fa-plus"></i></button></div>
                         <div class="arm-qq">${[1, 5, 10, 20, 50].filter(n => n < max).map(n => `<button type="button" onclick="document.getElementById('armm_qty').value=${n}">${n}</button>`).join('')}<button type="button" onclick="document.getElementById('armm_qty').value=${max}">${out ? 'ทั้งหมดที่เหลือ' : 'คืนทั้งหมด'} (${armNum(max)})</button></div></div>`}
-                    <div><label class="bwf-l">${out ? 'ผู้เบิก' : 'ผู้คืน'} (ไม่บังคับ)</label>${bwPfHtml('armp', {}, { ext: true })}</div>
+                    ${out ? `<div><label class="bwf-l">ผู้เบิก (ไม่บังคับ)</label>${bwPfHtml('armp', {}, { ext: true })}</div>`
+                        : `<div class="armr-h"><i class="fa-solid fa-clipboard-check"></i>รายละเอียดการคืน</div>
+                        ${it.useSerial ? '<div id="armRSum" class="armr-sum"></div>' : ''}
+                        <div class="bwf-2">
+                            <div><label class="bwf-l">ผู้คืน</label>${bwPfHtml('armp', defP, { ext: true, hint: 'เว้นว่าง = ผู้เบิกของแต่ละเลข' })}</div>
+                            <div><label class="bwf-l">ผู้รับคืน</label>${bwPfHtml('armr', { pid: edP ? edP.id : '', name: ed }, { ph: 'เช่น เจ้าหน้าที่คลัง (ไม่บังคับ)' })}</div>
+                        </div>`}
                     <div class="bwf-2">
                         <div><label class="bwf-l">วันที่${out ? 'เบิก' : 'คืน'}</label>${thaiDateBtnHtml('armm_date', todayIso(), '', 'เลือกวันที่', { noClear: true })}</div>
-                        <div><label class="bwf-l" for="armm_time">เวลา</label><input type="time" id="armm_time" value="${lnNowHM()}" class="bw-inp"></div>
+                        <div><label class="bwf-l" for="armm_time">เวลา${out ? '' : 'คืน'}</label><input type="time" id="armm_time" value="${lnNowHM()}" class="bw-inp"></div>
                     </div>
-                    <div><label class="bwf-l" for="armm_note">${out ? 'ภารกิจ / หมายเหตุ' : 'หมายเหตุการคืน'} (ไม่บังคับ)</label><input type="text" id="armm_note" class="bw-inp" placeholder="${out ? 'เช่น ฝึกยิงปืน / ภารกิจ ชป.นก' : 'เช่น สภาพปกติ'}"></div>
+                    ${out ? '' : `<div><label class="bwf-l">สภาพเมื่อคืน</label><input type="hidden" id="armm_cond" value="ปกติ">
+                        <div class="armr-cond" role="group" aria-label="สภาพเมื่อคืน">${ARM_RET_COND.map(([k, ic, c]) => `<button type="button" class="c-${c} ${k === 'ปกติ' ? 'on' : ''}" data-v="${k}" onclick="armRCond(this)" aria-pressed="${k === 'ปกติ'}"><i class="fa-solid ${ic}"></i>${k}</button>`).join('')}</div></div>`}
+                    <div><label class="bwf-l" for="armm_note">${out ? 'ภารกิจ / หมายเหตุ' : 'หมายเหตุการคืน'} (ไม่บังคับ)</label><input type="text" id="armm_note" class="bw-inp" placeholder="${out ? 'เช่น ฝึกยิงปืน / ภารกิจ ชป.นก' : 'เช่น ทำความสะอาดแล้ว / อุปกรณ์ครบ'}"></div>
                 </div>`, { type: 'armMove', id, dir });
             if (it.useSerial) armMRender('');
+            if (!out && it.useSerial && armM.sel.size) setTimeout(() => { const b = document.querySelector('#armMList .arm-sn.on'); if (b) b.scrollIntoView({ block: 'nearest' }); }, 60);
             const sb = document.getElementById('modalSaveBtn'); if (sb) sb.innerHTML = `<i class="fa-solid ${out ? 'fa-arrow-right-from-bracket' : 'fa-arrow-right-to-bracket'} mr-1.5"></i> บันทึกการ${out ? 'เบิก' : 'คืน'}`;
         }
         function armMRender(q) {
             const box = document.getElementById('armMList'); if (!box || !armM) return;
             const it = armItem(armM.id); if (!it) return;
             const out = armM.dir === 'out', qq = String(q || '').toLowerCase().trim();
-            const pool = armSer(it).filter(s => out ? !s.out : s.out).filter(s => !qq || (s.sn + ' ' + (s.who || '')).toLowerCase().includes(qq));
+            const pool = armSer(it).filter(s => out ? !s.out : s.out).filter(s => !qq || (s.sn + ' ' + (out ? '' : armSnWho(s))).toLowerCase().includes(qq));
+            // v2.64.0: เลขที่เลือกไว้ขึ้นก่อน
+            if (!out && armM.sel.size) pool.sort((a, b) => armM.sel.has(b.sn) - armM.sel.has(a.sn));
             armM.vis = pool.map(s => s.sn);
-            box.innerHTML = pool.length ? pool.slice(0, 500).map(s => `<button type="button" class="arm-sn ${armM.sel.has(s.sn) ? 'on' : ''}" data-sn="${escHtml(s.sn)}" onclick="armMToggle(this)"><i class="fa-regular ${armM.sel.has(s.sn) ? 'fa-square-check' : 'fa-square'}"></i>${escHtml(s.sn)}${!out && s.who ? `<small>${escHtml(s.who)}</small>` : ''}</button>`).join('') : '<div class="arm-none">ไม่พบเลขประจำอุปกรณ์</div>';
+            // v2.64.0: หน้าต่างเบิก — เลขที่เบิกอยู่แสดงเป็น "เบิกอยู่" (เลือกไม่ได้)
+            const busy = out ? armSer(it).filter(s => s.out && (!qq || (s.sn + ' ' + armSnWho(s)).toLowerCase().includes(qq))) : [];
+            box.innerHTML = (pool.length ? pool.slice(0, 500).map(s => `<button type="button" class="arm-sn ${armM.sel.has(s.sn) ? 'on' : ''}" data-sn="${escHtml(s.sn)}" onclick="armMToggle(this)"><i class="fa-regular ${armM.sel.has(s.sn) ? 'fa-square-check' : 'fa-square'}"></i>${escHtml(s.sn)}${!out && armSnWho(s) ? `<small>${escHtml(armSnWho(s))}</small>` : ''}</button>`).join('') : '<div class="arm-none">ไม่พบเลขประจำอุปกรณ์' + (out && busy.length ? 'ที่ว่าง' : '') + '</div>')
+                + (busy.length ? `<div class="arm-busy-h"><i class="fa-solid fa-lock"></i>เบิกอยู่ ${armNum(busy.length)} เลข</div>` + busy.slice(0, 200).map(s => `<span class="arm-sn busy" title="เบิกอยู่"><i class="fa-solid fa-lock"></i>${escHtml(s.sn)}<small>${escHtml(armSnWho(s) || 'เบิกอยู่')}</small></span>`).join('') : '');
             const c = document.getElementById('armMCount'); if (c) c.textContent = armNum(armM.sel.size);
+            armRSumSync();
         }
         function armMToggle(btn) {
             const sn = btn.dataset.sn; if (armM.sel.has(sn)) armM.sel.delete(sn); else armM.sel.add(sn);
             btn.classList.toggle('on', armM.sel.has(sn));
             btn.querySelector('i').className = `fa-regular ${armM.sel.has(sn) ? 'fa-square-check' : 'fa-square'}`;
             const c = document.getElementById('armMCount'); if (c) c.textContent = armNum(armM.sel.size);
+            armRSumSync();
         }
         function armMAll() {
             if (!armM || !armM.vis) return;
@@ -34439,18 +34528,30 @@ ${st.leader2Name}
             const out = ctx.dir === 'out';
             const P = bwPfVal('armp');
             if (P.add && P.name) { try { const np = bwAddPersonnel(P.name); if (np) P.pid = np.id; } catch (e) {} }
-            const who = P.name + (P.ext && P.unit ? ` (${P.unit})` : '');
+            let who = P.name + (P.ext && P.unit ? ` (${P.unit})` : '');
             const date = fv('armm_date') || todayIso(), time = bwStr(fv('armm_time')), note = bwStr(fv('armm_note'));
+            // v2.64.0: รายละเอียดการคืน — ผู้รับคืน / สภาพ
+            const R = out ? { pid: '', name: '' } : bwPfVal('armr'), cond = out ? '' : bwStr(fv('armm_cond')) || 'ปกติ';
+            const from = [];
             let qty, sns = [];
             if (it.useSerial) {
                 sns = [...armM.sel];
                 if (!sns.length) { showStatusPopup('กรุณาเลือกเลขประจำอุปกรณ์', `แตะเลขที่${out ? 'เบิก' : 'คืน'} (เลือกได้หลายเลข)`, 'edit', 2200); return; }
-                const set = new Set(sns);
+                const set = new Set(sns), nowT = bwNow();
                 (it.serials || []).forEach(s => {
                     if (!s || !set.has(s.sn)) return;
                     if (out) { s.out = true; s.at = date + (time ? ' ' + time : ''); if (who) s.who = who; else delete s.who; if (P.pid) s.whoPid = P.pid; else delete s.whoPid; if (note) s.note = note; else delete s.note; }
-                    else { delete s.out; delete s.who; delete s.whoPid; delete s.at; delete s.note; }
+                    else {
+                        // บันทึกข้อมูลการคืนครั้งล่าสุดไว้กับเลข (ผู้คืนเว้นว่าง = ผู้เบิก)
+                        const bw = armSnWho(s);
+                        if (bw && !from.includes(bw)) from.push(bw);
+                        const rt = { at: nowT, date, time, by: who || bw, byPid: who ? P.pid : s.whoPid || '', recv: R.name, recvPid: R.pid, cond, note, from: bw, fromPid: s.whoPid || '', fromAt: s.at || '', fromNote: s.note || '' };
+                        Object.keys(rt).forEach(k => { if (!rt[k]) delete rt[k]; });
+                        s.ret = rt;
+                        delete s.out; delete s.who; delete s.whoPid; delete s.at; delete s.note;
+                    }
                 });
+                if (!out && !who && from.length) who = from.join(', ');
                 qty = sns.length; it.total = armTotal(it); it.out = armOut(it);
             } else {
                 const max = out ? armLeft(it) : armOut(it);
@@ -34459,9 +34560,12 @@ ${st.leader2Name}
                 it.out = armOut(it) + (out ? qty : -qty);
             }
             bwStamp(it);
-            supLogAdd({ kind: 'arm', act: out ? 'borrow' : 'return', ref: 'armItems:' + it.id, item: armName(it), who, pid: P.pid, qty, sns, date, time, note: [note, `คงเหลือ ${armNum(armLeft(it))} / ${armNum(armTotal(it))}`].filter(Boolean).join(' • ') });
+            if (!out) it.lastRet = Object.fromEntries(Object.entries({ at: bwNow(), date, time, by: who, recv: R.name, cond, note, qty, sns: sns.length ? sns : '' }).filter(([, v]) => v !== '' && v != null));
+            supLogAdd({ kind: 'arm', act: out ? 'borrow' : 'return', ref: 'armItems:' + it.id, item: armName(it), who, pid: P.pid, qty, sns, date, time,
+                recv: R.name, recvPid: R.pid, cond: out ? '' : cond, from: from.length && from.join(', ') !== who ? from.join(', ') : '',
+                note: [out ? '' : from.length && from.join(', ') !== who ? 'ผู้เบิก ' + from.join(', ') : '', R.name ? 'ผู้รับคืน ' + R.name : '', out || cond === 'ปกติ' ? '' : 'สภาพ: ' + cond, note, `คงเหลือ ${armNum(armLeft(it))} / ${armNum(armTotal(it))}`].filter(Boolean).join(' • ') });
             saveDB(); closeModal(); armM = null; render();
-            showStatusPopup(`บันทึกการ${out ? 'เบิก' : 'คืน'}แล้ว`, `${armName(it)} ${armNum(qty)} ${armUnit(it)}${who ? ' • ' + who : ''} • คงเหลือ ${armNum(armLeft(it))}`, 'success', 2200);
+            showStatusPopup(`บันทึกการ${out ? 'เบิก' : 'คืน'}แล้ว`, `${armName(it)} ${armNum(qty)} ${armUnit(it)}${who ? ' • ' + (out ? '' : 'ผู้คืน ') + who : ''}${R.name ? ' • ผู้รับคืน ' + R.name : ''} • คงเหลือ ${armNum(armLeft(it))}`, 'success', 2400);
             setTimeout(() => { if (typeof highlightTargetElement === 'function') highlightTargetElement('arm-row-' + it.id); }, 120);
         }
 
@@ -34473,7 +34577,7 @@ ${st.leader2Name}
             bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid ${escHtml((T && T.icon) || 'fa-box')}"></i></span><div><b>${escHtml(armName(it))}</b><small>${escHtml(T ? T.name : '')}${it.note ? ' • ' + escHtml(it.note) : ''}</small></div></div>
                 <div class="arm-live"><span><small>ทั้งหมด</small><b>${armNum(armTotal(it))}</b><em>${escHtml(armUnit(it))}</em></span><span class="o"><small>เบิกอยู่</small><b>${armNum(armOut(it))}</b></span><span class="l"><small>คงเหลือ</small><b>${armNum(armLeft(it))}</b></span></div>
                 ${it.useSerial ? `<div class="arm-info-sec"><b><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ ${armNum(sn.length)} รายการ</b>
-                    ${outs.length ? `<div class="arm-info-outs">${outs.map(s => `<div><span class="arm-sn out">${escHtml(s.sn)}</span><small>${escHtml(s.who || 'ไม่ระบุผู้เบิก')}${s.at ? ' • ' + escHtml(s.at.length > 10 ? fmtThaiDMY(s.at.slice(0, 10)) + s.at.slice(10) + ' น.' : fmtThaiDMY(s.at)) : ''}${s.note ? ' • ' + escHtml(s.note) : ''}</small><button type="button" class="armw-ed" onclick="armWhoEdit('${id}', ${sn.indexOf(s)})" title="แก้ไขชื่อผู้เบิก" aria-label="แก้ไขผู้เบิก ${escHtml(s.sn)}"><i class="fa-solid fa-pen"></i></button></div>`).join('')}</div>` : '<small class="arm-info-mut">ไม่มีเลขที่เบิกอยู่</small>'}
+                    ${outs.length ? `<div class="arm-info-outs">${outs.map(s => `<div><span class="arm-sn out">${escHtml(s.sn)}</span><small>${escHtml(armSnWho(s) || 'ไม่ระบุผู้เบิก')}${s.at ? ' • ' + escHtml(s.at.length > 10 ? fmtThaiDMY(s.at.slice(0, 10)) + s.at.slice(10) + ' น.' : fmtThaiDMY(s.at)) : ''}${s.note ? ' • ' + escHtml(s.note) : ''}</small><button type="button" class="armw-ed" onclick="armWhoEdit('${id}', ${sn.indexOf(s)})" title="แก้ไขชื่อผู้เบิก" aria-label="แก้ไขผู้เบิก ${escHtml(s.sn)}"><i class="fa-solid fa-pen"></i></button><button type="button" class="rtn-b ret sm" onclick="armMoveOpen('${id}', 'in', ${escHtml(JSON.stringify(s.sn))})"><i class="fa-solid fa-arrow-right-to-bracket"></i>คืน</button></div>`).join('')}</div>` : '<small class="arm-info-mut">ไม่มีเลขที่เบิกอยู่</small>'}
                     <details><summary>ดูเลขทั้งหมด</summary><div class="arm-snlist ro">${sn.map(s => `<span class="arm-sn ${s.out ? 'out' : ''}">${escHtml(s.sn)}</span>`).join('')}</div></details></div>` : ''}
                 ${armInfoOf(it).length ? `<div class="arm-info-sec"><b><i class="fa-solid fa-circle-info"></i>ข้อมูลเพิ่มเติม</b><dl class="aim-dl">${armInfoOf(it).map(([k, v]) => `<dt>${escHtml(k)}</dt><dd>${escHtml(v)}</dd>`).join('')}</dl></div>` : ''}
                 ${armGone(it).length ? `<div class="arm-info-sec"><b><i class="fa-solid fa-ban"></i>ตัดยอดออกจากคลัง ${armNum(armGone(it).length)} รายการ</b><small class="arm-info-mut">${armGone(it).slice(0, 12).map(g => escHtml(g.sn + (g.why ? ' (' + g.why + ')' : ''))).join(', ')}${armGone(it).length > 12 ? ` และอีก ${armGone(it).length - 12}` : ''}</small></div>` : ''}
@@ -34796,6 +34900,7 @@ ${st.leader2Name}
                     <small>${[x.who ? `<span class="w"><i class="fa-solid fa-user"></i>${escHtml(x.who)}</span>` : '', x.edited && x.edited.from != null && bwStr(x.edited.from) !== bwStr(x.who) ? `<span class="sup-edited" title="แก้ไขเมื่อ ${escHtml(bwFmtT(x.edited.at))}${x.edited.by ? ' โดย ' + escHtml(x.edited.by) : ''}"><i class="fa-solid fa-pen"></i>แก้ไขชื่อจาก “${escHtml(x.edited.from || 'ไม่ระบุ')}”</span>` : '', when && x.date !== supLocalDay(x.at) ? `<span><i class="fa-regular fa-calendar"></i>${escHtml(when)}</span>` : (x.time && x.time !== supHM(x.at) ? `<span><i class="fa-regular fa-clock"></i>${escHtml(x.time)} น.</span>` : ''), x.sns && x.sns.length ? `<span><i class="fa-solid fa-barcode"></i>${escHtml(x.sns.slice(0, 6).join(', '))}${x.sns.length > 6 ? ` +${x.sns.length - 6}` : ''}</span>` : '', x.note ? `<span>${escHtml(x.note)}</span>` : ''].filter(Boolean).join('')}</small>
                     ${o.compact ? '' : `<small class="sup-r-by">${[x.seed ? 'นำเข้าจากข้อมูลเดิม' : '', x.by ? 'โดย ' + escHtml(x.by) : '', x.dvc ? 'จาก ' + escHtml(x.dvc) : '', x.role && AUTH_LABEL[x.role] ? '(' + AUTH_LABEL[x.role] + ')' : ''].filter(Boolean).join(' ')}</small>`}
                 </div>
+                ${!o.pick && typeof supLogRetOf === 'function' && supLogRetOf(x) ? rtnBtnHtml(supLogRetOf(x), `supLogRet('${x.id}')`, 'sm sup-r-ret') : ''}
                 ${!o.pick && (o.edit || !o.compact || o.del) && typeof armLogEditable === 'function' && armLogEditable(x) ? `<button type="button" class="sup-r-del sup-r-ed" onclick="event.stopPropagation(); armLogEdit('${x.id}')" title="แก้ไขชื่อ${x.act === 'borrow' ? 'ผู้เบิก' : 'ผู้คืน'} / วันที่ / หมายเหตุ" aria-label="แก้ไข"><i class="fa-solid fa-pen"></i></button>` : ''}
                 ${(o.compact && !o.del) || o.pick ? '' : `<button type="button" class="sup-r-del" onclick="event.stopPropagation(); supLogDelAsk('${x.id}')" title="ลบประวัติรายการนี้" aria-label="ลบ"><i class="fa-solid fa-trash-can"></i></button>`}
             </div>`;
@@ -35113,8 +35218,17 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             ];
             armItemsAll().forEach(it => {
                 const T = armType(it.typeId);
-                items.push({ category: 'คลังอาวุธ', badgeColor: 'bg-amber-100 text-amber-800', title: armName(it), subtitle: `${T ? T.name + ' • ' : ''}ทั้งหมด ${armNum(armTotal(it))} • เบิก ${armNum(armOut(it))} • คงเหลือ ${armNum(armLeft(it))}`,
-                    keywords: `คลังอาวุธ ${armName(it)} ${it.name} ${T ? T.name : ''} ${it.note || ''} ${armSer(it).map(s => s.sn).join(' ')}`, action: () => navigate('armory', { highlightId: 'arm-row-' + it.id }) });
+                items.push({ category: 'คลังอาวุธ', badgeColor: 'bg-amber-100 text-amber-800', title: armName(it), subtitle: `${T ? T.name + ' • ' : ''}ทั้งหมด ${armNum(armTotal(it))} • เบิก ${armNum(armOut(it))} • คงเหลือ ${armNum(armLeft(it))}${armTotal(it) && !armLeft(it) ? ' • เบิกอยู่ทั้งหมด' : ''}`,
+                    keywords: `คลังอาวุธ ${armName(it)} ${it.name} ${T ? T.name : ''} ${it.note || ''}`, ret: it.useSerial ? null : rtnArm(it),
+                    action: () => it.useSerial && armSer(it).length ? navigate('arm_item', { id: it.id }) : navigate('armory', { highlightId: 'arm-row-' + it.id }) });
+                // v2.64.0: เลขประจำอุปกรณ์แต่ละเลข — แตะ = เปิดหน้าเลขนั้น • เบิกอยู่ = ปุ่มคืน
+                if (it.useSerial) armSer(it).forEach(sv => {
+                    const w = armSnWho(sv);
+                    items.push({ category: 'เลขประจำอุปกรณ์', badgeColor: sv.out ? 'bg-orange-100 text-orange-800' : 'bg-emerald-100 text-emerald-800', title: `${sv.sn} — ${armName(it)}`,
+                        subtitle: sv.out ? `เบิกอยู่ • ผู้เบิก ${w || 'ไม่ระบุ'}${sv.at ? ' • ตั้งแต่ ' + armSnAtTxt(sv.at) : ''}` : `อยู่ในคลัง${sv.ret && sv.ret.date ? ' • คืนล่าสุด ' + lnDTTxt(sv.ret.date, sv.ret.time) + (sv.ret.by ? ' โดย ' + sv.ret.by : '') : ''}`,
+                        keywords: `${sv.sn} ${armName(it)} ${T ? T.name : ''} ${sv.out ? w + ' เบิกอยู่' : 'อยู่ในคลัง ว่าง'} ${Object.values(sv.x || {}).join(' ')}`,
+                        ret: sv.out ? rtnArm(it, [sv.sn]) : null, action: () => navigate('arm_item', { id: it.id, sn: sv.sn }) });
+                });
             });
             return items;
         }
@@ -35357,7 +35471,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     const outSn = it.useSerial ? armSer(it).filter(s => s.out) : [];
                     return `<tr class="arm-s-${st.k}" onclick="armOpenItem('${it.id}')" tabindex="0" onkeydown="if(event.key==='Enter'&&event.target===this)armOpenItem('${it.id}')">
                         <td class="c-no" data-l="ลำดับ">${i + 1}</td>
-                        <td class="c-dev" data-l="รายการ"><b>${escHtml(armName(it) || '-')}</b>${outSn.length ? `<small class="ow">${outSn.slice(0, 3).map(s => escHtml(s.sn) + (s.who ? ` (${escHtml(s.who)})` : '')).join(', ')}${outSn.length > 3 ? ` และอีก ${outSn.length - 3}` : ''}</small>` : ''}</td>
+                        <td class="c-dev" data-l="รายการ"><b>${escHtml(armName(it) || '-')}</b>${outSn.length ? `<small class="ow">${outSn.slice(0, 3).map(s => escHtml(s.sn) + (armSnWho(s) ? ` (${escHtml(armSnWho(s))})` : '')).join(', ')}${outSn.length > 3 ? ` และอีก ${outSn.length - 3}` : ''}</small>` : ''}</td>
                         <td data-l="ประเภท">${T ? `<span class="arm-tag"><i class="fa-solid ${escHtml(T.icon || 'fa-box')}"></i>${escHtml(T.name)}</span>` : '-'}</td>
                         <td class="num" data-l="ทั้งหมด">${armNum(tot)} <small>${escHtml(armUnit(it))}</small></td>
                         <td class="num o" data-l="เบิก">${armNum(out)}</td>
@@ -35427,7 +35541,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 <td class="c-no" data-l="ลำดับ">${sm ? `<span class="arm-pick"><i class="fa-regular ${pk ? 'fa-square-check' : 'fa-square'}"></i></span>` : i + 1}</td>
                 <td class="c-dev" data-l="รายการ"><b>${escHtml(armName(it) || '-')}</b>
                     ${it.useSerial || it.note || armGone(it).length || armColsOf(it).length ? `<small class="arm-mt">${it.useSerial ? `<span class="arm-sntag"><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ ${armNum(sn.length)}<i class="fa-solid fa-chevron-right"></i></span>` : ''}${armColsOf(it).length ? `<span class="arm-xtag" title="${escHtml(armColsOf(it).join(' • '))}"><i class="fa-solid fa-table-columns"></i>+${armColsOf(it).length} ช่อง</span>` : ''}${armGone(it).length ? `<span class="arm-gtag" title="เบิกขาด / จำหน่าย / คืน ฝอ. — ไม่นับในยอด"><i class="fa-solid fa-ban"></i>ตัดยอด ${armNum(armGone(it).length)}</span>` : ''}${it.note ? `<span>${escHtml(it.note)}</span>` : ''}</small>` : ''}
-                    ${outSn.length ? `<small class="ow"><i class="fa-solid fa-arrow-right-from-bracket"></i>${outSn.slice(0, 3).map(s => escHtml(s.sn) + (s.who ? ` (${escHtml(s.who)})` : '')).join(', ')}${outSn.length > 3 ? ` และอีก ${outSn.length - 3}` : ''}</small>` : ''}</td>
+                    ${outSn.length ? `<small class="ow"><i class="fa-solid fa-arrow-right-from-bracket"></i>${outSn.slice(0, 3).map(s => escHtml(s.sn) + (armSnWho(s) ? ` (${escHtml(armSnWho(s))})` : '')).join(', ')}${outSn.length > 3 ? ` และอีก ${outSn.length - 3}` : ''}</small>` : ''}</td>
                 ${o.showType ? `<td data-l="ประเภท">${T ? `<span class="arm-tag"><i class="fa-solid ${escHtml(T.icon || 'fa-box')}"></i>${escHtml(T.name)}</span>` : '-'}</td>` : ''}
                 <td class="num" data-l="ทั้งหมด">${armNum(tot)} <small>${escHtml(armUnit(it))}</small></td>
                 <td class="num o ${out ? '' : 'z'}" data-l="เบิก">${armNum(out)}</td>
@@ -35545,6 +35659,9 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const it = armItem((params || {}).id);
             if (!it) { navigate('armory', {}, false); return; }
             if (armSnUi.id !== it.id) armSnUi = { id: it.id, f: 'all', q: '' };
+            // v2.64.0: เปิดจากผลค้นหา (params.sn) = แสดงการ์ดของเลขนั้น + ปุ่มคืน / เบิก ด้านบน (แสดงครั้งเดียวต่อการเปิด)
+            if (params && params.sn && params._snShown !== params.sn) { armSnUi.focus = params.sn; armSnUi.scroll = true; params._snShown = params.sn; }
+            else if (!params || !params.sn) armSnUi.focus = '';
             const T = armType(it.typeId), tot = armTotal(it), out = armOut(it), left = tot - out;
             updateBreadcrumbs([{ label: 'หน้าหลัก', action: "navigate('home')" }, { label: 'ส่วนพัสดุ', action: "navigate('supply')" }, { label: 'คลังอาวุธ', action: "armBack()" }, { label: armName(it) || 'รายการ' }]);
             const pct = tot ? Math.round(out / tot * 100) : 0;
@@ -35557,6 +35674,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                      <button type="button" onclick="navigate('sup_log', { ref: 'armItems:${it.id}' })" class="${RS_BTN_GHOST}"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i>ประวัติ</button>`,
                     `<div class="arl-kpi"><span><small>เลขประจำอุปกรณ์</small><b>${armNum(tot)}</b></span><span class="o"><small>เบิกอยู่</small><b>${armNum(out)}</b></span><span class="l"><small>อยู่ในคลัง</small><b>${armNum(left)}</b></span>
                         <div class="arl-kpi-bar"><span><i style="width:${pct}%"></i></span><em>เบิกอยู่ ${pct}%</em></div></div>`)}
+                <div id="armSnFocus">${armSnFocusHtml(it)}</div>
                 ${armItemInfoHtml(it)}
                 <div class="bw-tb armsn-tb">
                     <div class="bw-tb-r">
@@ -35570,6 +35688,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     <div class="bwx-tw ${armGone(it).length > 12 ? 'scroll-10' : ''}"><table class="bwx-tbl"><thead><tr><th class="c-no">ลำดับ</th><th>เลขประจำอุปกรณ์</th><th>สถานะในไฟล์</th><th>ผู้เบิก / ผู้รับ</th><th>เหตุผล / หมายเหตุ</th></tr></thead>
                     <tbody>${armGone(it).map((g, i) => `<tr><td class="c-no">${i + 1}</td><td class="c-dev" data-l="เลข"><b class="armsn-no">${escHtml(g.sn)}</b></td><td data-l="สถานะในไฟล์">${escHtml(g.st || '—')}</td><td data-l="ผู้เบิก / ผู้รับ">${escHtml(g.who || '—')}</td><td data-l="เหตุผล">${escHtml(g.why || '—')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}`;
             armSnRefresh();
+            if (armSnUi.focus && armSnUi.scroll) { armSnUi.scroll = false; setTimeout(() => { const el = document.getElementById('armSnFocus'); if (el && el.firstElementChild) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80); }
         }
         function armSnMove(dir, idx) { const it = armItem(armSnUi.id); if (!it) return; const s = armSer(it)[idx]; if (s) armMoveOpen(it.id, dir, s.sn); }
         function armSnAtTxt(at) { at = bwStr(at); return !at ? '' : at.length > 10 ? fmtThaiDMY(at.slice(0, 10)) + at.slice(10) + ' น.' : fmtThaiDMY(at); }
@@ -35599,19 +35718,19 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const it = armItem(armSnUi.id); if (!it) return;
             const q = String(armSnUi.q || '').toLowerCase().trim();
             const all = armSer(it);
-            const rows = all.filter(s => (armSnUi.f === 'all' || (armSnUi.f === 'out') === !!s.out) && (!q || (s.sn + ' ' + (s.out ? bwStr(s.who) + ' ' + bwStr(s.note) : '') + ' ' + Object.values(s.x || {}).join(' ')).toLowerCase().includes(q)));
+            const rows = all.filter(s => (armSnUi.f === 'all' || (armSnUi.f === 'out') === !!s.out) && (!q || (s.sn + ' ' + (s.out ? armSnWho(s) + ' ' + bwStr(s.note) : '') + ' ' + Object.values(s.x || {}).join(' ')).toLowerCase().includes(q)));
             const E = escHtml, hid = armColHidden(it), cols = armColsOf(it).filter(c => !hid.includes(c));
             box.innerHTML = `<div class="bwx-tw ${rows.length > 12 ? 'scroll-10' : ''} armsn ${cols.length > 2 ? 'wide' : ''}"><table class="bwx-tbl">
                 <thead><tr><th class="c-no">ลำดับ</th><th>เลขประจำอุปกรณ์</th>${cols.map(c => `<th class="armsn-x">${E(c)}</th>`).join('')}<th>สถานะ</th><th>ผู้เบิก</th><th>เบิกเมื่อ</th><th>หมายเหตุ</th><th class="c-act">ดำเนินการ</th></tr></thead>
-                <tbody>${rows.map((s, i) => `<tr class="${s.out ? 'st-out' : 'st-free'}">
+                <tbody>${rows.map((s, i) => `<tr class="${s.out ? 'st-out' : 'st-free'} ${armSnUi.focus && armSnUi.focus === s.sn ? 'armsn-hit' : ''}" data-sn="${E(s.sn)}">
                     <td class="c-no" data-l="ลำดับ">${i + 1}</td>
                     <td class="c-dev" data-l="เลขประจำอุปกรณ์"><b class="armsn-no">${E(s.sn)}</b></td>
                     ${cols.map(c => `<td class="armsn-x" data-l="${E(c)}">${s.x && bwStr(s.x[c]) ? E(s.x[c]) : '<span class="mut">—</span>'}</td>`).join('')}
                     <td data-l="สถานะ">${s.out ? '<span class="ln-pill out"><i class="fa-solid fa-hand-holding"></i>เบิกอยู่</span>' : '<span class="ln-pill free"><i class="fa-solid fa-circle-check"></i>อยู่ในคลัง</span>'}</td>
-                    <td data-l="ผู้เบิก">${s.out ? `<span class="armw-cell">${E(s.who || 'ไม่ระบุ')}<button type="button" class="armw-ed" onclick="armWhoEdit('${it.id}', ${all.indexOf(s)})" title="แก้ไขชื่อผู้เบิก / วันที่ / หมายเหตุ" aria-label="แก้ไขผู้เบิก ${E(s.sn)}"><i class="fa-solid fa-pen"></i></button></span>` : '<span class="mut">—</span>'}</td>
+                    <td data-l="ผู้เบิก">${s.out ? `<span class="armw-cell">${s.who ? E(s.who) : armSnWho(s) ? `${E(armSnWho(s))}<small class="armw-src" title="ชื่อจากไฟล์ที่นำเข้า — แตะดินสอเพื่อยืนยัน / แก้ไข">(จากไฟล์)</small>` : E('ไม่ระบุ')}<button type="button" class="armw-ed" onclick="armWhoEdit('${it.id}', ${all.indexOf(s)})" title="แก้ไขชื่อผู้เบิก / วันที่ / หมายเหตุ" aria-label="แก้ไขผู้เบิก ${E(s.sn)}"><i class="fa-solid fa-pen"></i></button></span>` : '<span class="mut">—</span>'}</td>
                     <td class="nw" data-l="เบิกเมื่อ">${s.out && s.at ? E(armSnAtTxt(s.at)) : '<span class="mut">—</span>'}</td>
-                    <td data-l="หมายเหตุ">${s.out && s.note ? E(s.note) : '<span class="mut">—</span>'}</td>
-                    <td class="c-act"><div class="bwx-ra">${s.out ? `<button type="button" class="ret" onclick="armSnMove('in', ${all.indexOf(s)})">คืน</button>` : `<button type="button" class="pri" onclick="armSnMove('out', ${all.indexOf(s)})">เบิก</button>`}</div></td>
+                    <td data-l="หมายเหตุ">${s.out && s.note ? E(s.note) : !s.out && s.ret ? armSnRetHtml(s.ret) : '<span class="mut">—</span>'}</td>
+                    <td class="c-act"><div class="bwx-ra">${s.out ? `<button type="button" class="ret rtn-arm" onclick="armSnMove('in', ${all.indexOf(s)})"><i class="fa-solid fa-arrow-right-to-bracket"></i>คืน</button>` : `<button type="button" class="pri" onclick="armSnMove('out', ${all.indexOf(s)})">เบิก</button>`}</div></td>
                 </tr>`).join('') || `<tr class="bwx-none"><td colspan="${7 + cols.length}"><i class="fa-solid fa-magnifying-glass"></i>${all.length ? 'ไม่พบเลขที่ตรงกับตัวกรอง / คำค้น' : 'ยังไม่มีเลขประจำอุปกรณ์ — กด “แก้ไข / เพิ่มเลข”'}</td></tr>`}</tbody></table></div>
                 <div class="bwx-foot">แสดง ${armNum(rows.length)} จาก ${armNum(all.length)} เลข • เบิกอยู่ ${armNum(all.filter(s => s.out).length)} • อยู่ในคลัง ${armNum(all.filter(s => !s.out).length)}</div>`;
         }
@@ -35651,7 +35770,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             ['rank', /^ยศ$/],
             ['first', /^ชื่อ$/],
             ['last', /^(ชื่อ\s*)?สกุล$|^นามสกุล$/],
-            ['who', /ยศ.*ชื่อ|ชื่อ\s*-?\s*สกุล|ผู้เบิก|ผู้ยืม|ประจำบุคคล|ประจำปืน|ผู้รับผิดชอบ|ผู้ครอบครอง|ผู้ถือ|^ผู้รับ$/],
+            ['who', /ยศ.*ชื่อ|ชื่อ\s*-?\s*(นาม)?\s*สกุล|ชื่อ\s*และ\s*(นาม)?สกุล|ผู้เบิก|ผู้ยืม|ประจำบุคคล|ประจำปืน|ผู้รับผิดชอบ|ผู้ครอบครอง|ผู้ถือ|^ผู้รับ$/],
             ['note', /^(หมายเหตุ|note|remark)/i],
             ['sn', /หมายเลข|เลข\s*(ทะเบียน|โครง|ลำกล้อง|ประจำ|เครื่อง|ปืน)|serial|s\/n|^sn$/i],
             ['name', /^(รายการ|อุปกรณ์|ชื่อ\s*(รายการ|อุปกรณ์|อาวุธ)|ยี่ห้อ(\s*\/?\s*รุ่น)?|รุ่น|ประเภท|ชนิด|item|description)$/i],
@@ -36368,7 +36487,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             openModal(`แก้ไขผู้เบิก — ${armName(it)}`, `
                 <div class="bwf armm">
                     <div class="armw-sum"><i class="fa-solid fa-barcode"></i><span><b>${escHtml(s.sn)}</b><small>เบิกอยู่${s.who ? ' • ผู้เบิกเดิม ' + escHtml(s.who) : ' • ไม่ระบุผู้เบิก'}</small></span></div>
-                    <div><label class="bwf-l">ผู้เบิก</label>${bwPfHtml('armw', { pid: s.whoPid, name: s.who }, { ext: true })}</div>
+                    <div><label class="bwf-l">ผู้เบิก</label>${bwPfHtml('armw', { pid: s.whoPid, name: s.who || armSnWho(s) }, { ext: true })}</div>
                     ${same.length ? `<label class="armw-chk"><input type="checkbox" id="armw_all" checked><span>เปลี่ยนชื่อผู้เบิกของเลขอื่นในรายการนี้ที่เบิกโดย “${escHtml(s.who || 'ไม่ระบุ')}” ด้วย <b>(${armNum(same.length)} เลข)</b></span></label>` : ''}
                     <div class="bwf-2">
                         <div><label class="bwf-l">วันที่เบิก</label>${thaiDateBtnHtml('armw_date', d, '', 'เลือกวันที่', { noClear: true })}</div>
@@ -36621,7 +36740,9 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 armItemsAll().forEach(it => {
                     const T = armType(it.typeId), cat = T ? T.name : 'คลังอาวุธ', icon = (T && T.icon) || 'fa-gun', dev = armName(it) || '-', unit = armUnit(it), go = () => armOpenItem(it.id);
                     if (it.useSerial) {
-                        armSer(it).forEach(s => out.push({ k: 'arm', icon, cat, dev, sn: bwStr(s.sn), who: s.out ? whoPersonName(s.whoPid, s.who) : '', pid: s.out ? s.whoPid || '' : '', at: s.out ? s.at || '' : '', st: s.out ? 'out' : 'in', qty: 1, unit, note: s.out ? bwStr(s.note) : '', go }));
+                        // v2.64.0: แตะ = เปิดหน้าเลขประจำอุปกรณ์ที่เลขนั้น • เบิกอยู่ = มีปุ่มคืน (ผู้เบิกจากช่อง "ชื่อ นามสกุล" ของไฟล์ ถ้าไม่ได้ระบุ)
+                        armSer(it).forEach(s => out.push({ k: 'arm', icon, cat, dev, sn: bwStr(s.sn), who: s.out ? whoPersonName(s.whoPid, armSnWho(s)) : '', pid: s.out ? s.whoPid || '' : '', at: s.out ? s.at || '' : '', st: s.out ? 'out' : 'in', qty: 1, unit, note: s.out ? bwStr(s.note) : '',
+                            back: !s.out && s.ret ? s.ret.date || '' : '', go: () => navigate('arm_item', { id: it.id, sn: s.sn }), ret: s.out ? rtnArm(it, [s.sn]) : null }));
                         return;
                     }
                     // นับจำนวน (ไม่มีเลข) — ผู้เบิกจากประวัติการเบิก-คืน (เบิก − คืน ต่อบุคคล)
@@ -36635,8 +36756,8 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                             if (x.act === 'borrow') { c.n += Math.max(1, +x.qty || 1); c.at = x.date ? x.date + (x.time ? ' ' + x.time : '') : x.at; } else c.n = Math.max(0, c.n - Math.max(1, +x.qty || 1));
                             per.set(key, c);
                         });
-                    [...per.values()].filter(c => c.n > 0).forEach(c => { const n = Math.min(c.n, left); if (n <= 0) return; left -= n; out.push({ k: 'arm', icon, cat, dev, sn: '', who: c.who, pid: c.pid, at: c.at, st: 'out', qty: n, unit, go }); });
-                    if (left > 0) out.push({ k: 'arm', icon, cat, dev, sn: '', who: '', pid: '', at: '', st: 'out', qty: left, unit, go, anon: true });
+                    [...per.values()].filter(c => c.n > 0).forEach(c => { const n = Math.min(c.n, left); if (n <= 0) return; left -= n; out.push({ k: 'arm', icon, cat, dev, sn: '', who: c.who, pid: c.pid, at: c.at, st: 'out', qty: n, unit, go, ret: rtnArm(it, null, { who: c.who, pid: c.pid, qty: n }) }); });
+                    if (left > 0) out.push({ k: 'arm', icon, cat, dev, sn: '', who: '', pid: '', at: '', st: 'out', qty: left, unit, go, anon: true, ret: rtnArm(it, null, { qty: left }) });
                 });
             } catch (e) { console.warn('who arm', e); }
             try {
@@ -36647,14 +36768,14 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     out.push({ k: radio ? 'radio' : 'bw', icon: radio ? 'fa-walkie-talkie' : (L && L.icon) || 'fa-box', cat: (L && L.name) || (radio ? 'วิทยุสื่อสาร' : 'รายการเบิก-ยืม'),
                         dev: radio ? lnRName(r) : (L && L.name) || 'อุปกรณ์', sn: bwStr(r.serial), who: free ? '' : bwName(r) + (r.ext && r.unit ? ` (${r.unit})` : ''), pid: free ? '' : r.pid || '',
                         at: free ? '' : r.borrowDate || '', time: free ? '' : r.borrowTime || '', due: free ? '' : r.returnDate || '', st: free ? 'in' : pend ? 'wait' : 'out', qty: 1, unit: radio ? 'เครื่อง' : 'รายการ',
-                        back: r.returned ? r.returnedOn || '' : '', go: () => (radio && !free) ? lnInfo('r:' + r.id) : bwxGo(radio ? 'radio' : 'L_' + r.listId) });
+                        back: r.returned ? r.returnedOn || '' : '', go: () => (radio && !free) ? lnInfo('r:' + r.id) : bwxGo(radio ? 'radio' : 'L_' + r.listId), ret: free ? null : rtnOf(radio ? 'radio' : 'bw', r) });
                 });
             } catch (e) { console.warn('who bw', e); }
             try {
                 lnVehicles().forEach(v => {
                     const L = lnVOpen(v.id), pend = L && lnPend(L);
                     out.push({ k: 'veh', icon: 'fa-car-side', cat: 'รถยนต์', dev: lnVehName(v), sn: bwStr(v.plate), who: L ? bwName(L) : '', pid: L ? L.pid || '' : '', at: L ? L.borrowDate || '' : '', time: L ? L.borrowTime || '' : '',
-                        st: L ? (pend ? 'wait' : 'out') : 'in', qty: 1, unit: 'คัน', note: L ? bwStr(L.purpose) : '', go: () => L ? lnInfo('v:' + L.id) : bwxGo('veh') });
+                        st: L ? (pend ? 'wait' : 'out') : 'in', qty: 1, unit: 'คัน', note: L ? bwStr(L.purpose) : '', go: () => L ? lnInfo('v:' + L.id) : bwxGo('veh'), ret: L ? rtnOf('veh', L) : null });
                 });
             } catch (e) { console.warn('who veh', e); }
             return out;
@@ -36680,19 +36801,22 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         const WHO_ST = { out: ['เบิกอยู่', 'out'], wait: ['รอรับทราบการคืน', 'wait'], in: ['อยู่ในคลัง / ว่าง', 'in'] };
         function whoGo(i) { const x = whoLast[i]; if (!x || !x.go) return; bwPopClose(); try { x.go(); } catch (e) { console.warn(e); } }
+        function whoRet(i) { const x = whoLast[i]; if (!x || !x.ret) return; bwPopClose(); try { x.ret.fn(); } catch (e) { console.warn(e); } } // v2.64.0
         function whoReg(x) { whoLast.push(x); return whoLast.length - 1; }
         function whoItemHtml(x, o = {}) {
             const i = whoReg(x), st = WHO_ST[x.st] || WHO_ST.out;
             const sub = [x.sn && x.k !== 'veh' && x.k !== 'radio' ? `เลข ${escHtml(x.sn)}` : '', x.qty > 1 || (!x.sn && x.k === 'arm') ? `${armNum(x.qty)} ${escHtml(x.unit || '')}` : '', o.person ? '' : escHtml(x.cat)].filter(Boolean).join(' • ');
             const when = x.st !== 'in' && x.at ? `ตั้งแต่ ${escHtml(whoDT(x.at, x.time))}` : '';
             const whoTxt = x.st === 'in' ? (x.back ? `คืนแล้ว ${escHtml(fmtThaiDMY(x.back))}` : 'ไม่มีผู้เบิก') : x.anon ? 'ไม่ทราบผู้เบิก (ไม่มีประวัติการเบิก)' : `ผู้เบิก: <b>${escHtml(x.who || 'ไม่ระบุ')}</b>`;
-            return `<button type="button" class="who-it st-${st[1]}" onclick="whoGo(${i})">
+            const R = x.st !== 'in' ? x.ret : null;
+            return `<div class="who-it st-${st[1]} ${R ? 'has-ret' : ''}" role="button" tabindex="0" onclick="whoGo(${i})" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();whoGo(${i})}">
                 <span class="who-ic"><i class="fa-solid ${escHtml(x.icon || 'fa-box')}"></i></span>
                 <span class="who-m"><b>${escHtml(x.dev)}${o.person && x.sn && (x.k === 'veh' || x.k === 'radio') ? '' : ''}</b>${sub ? `<small>${sub}</small>` : ''}
                     ${o.person ? (when ? `<small class="t"><i class="fa-regular fa-clock"></i>${when}</small>` : '') : `<small class="w">${whoTxt}${when ? ` • ${when}` : ''}</small>`}
                     ${x.st !== 'in' && x.due ? `<small class="t">กำหนดคืน ${escHtml(fmtThaiDMY(x.due))}</small>` : ''}</span>
                 <span class="who-st ${st[1]}">${st[0]}</span>
-            </button>`;
+                ${R ? rtnBtnHtml(R, `whoRet(${i})`) : ''}
+            </div>`;
         }
         function whoPersonHtml(P, o = {}) {
             const cats = {}; P.items.forEach(x => { cats[x.cat] = (cats[x.cat] || 0) + (x.qty || 1); });
@@ -36834,6 +36958,121 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${VP_FIELDS.map(f => vpFieldHtml(f, p)).join('')}</div>
                 </div>`;
         }
+    </script>
+    <script>
+        // =====================================================================
+        // v2.64.0: ปุ่มคืนทุกจุดที่มีการเบิก (ผลค้นหาผู้เบิก / เลข • ค้นหาทั่วระบบ • ประวัติการดำเนินการ • หน้าเลขประจำอุปกรณ์ • เบิก / ยืม เจ้าหน้าที่)
+        //  + คลังอาวุธ: รายละเอียดการคืน (ผู้คืน / ผู้รับคืน / วันที่ เวลา / สภาพ / หมายเหตุ) เก็บไว้ที่เลข s.ret และ it.lastRet + ประวัติ
+        //  + สถานะ "เบิกอยู่" แสดงทุกที่ที่เกี่ยวข้อง (หน้าต่างเบิก / ค้นหา / เลือกรถในภารกิจ)
+        // =====================================================================
+        const ARM_RET_COND = [['ปกติ', 'fa-circle-check', 'ok'], ['ชำรุด', 'fa-screwdriver-wrench', 'warn'], ['ไม่ครบ / สูญหาย', 'fa-triangle-exclamation', 'bad']];
+        function armRCond(b) {
+            const h = document.getElementById('armm_cond'); if (h) h.value = b.dataset.v;
+            b.parentElement.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        }
+        // ผู้เบิกของเลข — ไม่ได้ระบุ = ใช้ชื่อจากช่อง "ชื่อ นามสกุล / ผู้เบิก / ผู้ครอบครอง" ของไฟล์ที่นำเข้า
+        const ARM_WHO_COL_RE = /ยศ.*ชื่อ|ชื่อ\s*-?\s*(นาม)?\s*สกุล|ชื่อ\s*และ\s*(นาม)?สกุล|ผู้เบิก|ผู้ยืม|ประจำบุคคล|ผู้รับผิดชอบ|ผู้ครอบครอง|ผู้ถือ|^ผู้รับ$/;
+        function armSnWho(s) {
+            if (!s || !s.out) return '';
+            if (bwStr(s.who)) return bwStr(s.who);
+            const x = s.x || {};
+            const k = Object.keys(x).find(k => ARM_WHO_COL_RE.test(k) && bwStr(x[k]) && !/คลัง|ว่าง|^[-–—✓/]+$/.test(bwStr(x[k])));
+            return k ? bwStr(x[k]) : '';
+        }
+        function armRetLineTxt(r) {
+            if (!r) return '';
+            return [r.date ? 'คืน ' + lnDTTxt(r.date, r.time) : 'คืนแล้ว', r.by ? 'ผู้คืน ' + r.by : '', r.recv ? 'ผู้รับคืน ' + r.recv : '', r.cond && r.cond !== 'ปกติ' ? 'สภาพ ' + r.cond : '', r.note || ''].filter(Boolean).join(' • ');
+        }
+        function armSnRetHtml(r) {
+            if (!r) return '';
+            return `<span class="armsn-ret ${r.cond && r.cond !== 'ปกติ' ? 'bad' : ''}" title="ข้อมูลการคืนครั้งล่าสุด${r.from ? ' — ผู้เบิก ' + escHtml(r.from) : ''}"><i class="fa-solid fa-arrow-right-to-bracket"></i>${escHtml(armRetLineTxt(r))}</span>`;
+        }
+        // สรุปเลขที่เลือกคืน (ผู้เบิก / เบิกเมื่อ) ในหน้าต่างคืน
+        function armRSumSync() {
+            const box = document.getElementById('armRSum'); if (!box || !armM || armM.dir === 'out') return;
+            const it = armItem(armM.id); if (!it) return;
+            const S = armSer(it).filter(s => s.out && armM.sel.has(s.sn));
+            if (!S.length) { box.innerHTML = '<span class="mut"><i class="fa-solid fa-hand-pointer"></i>แตะเลือกเลขที่คืนจากรายการด้านบน</span>'; return; }
+            box.innerHTML = S.slice(0, 6).map(s => `<div><b>${escHtml(s.sn)}</b><span>ผู้เบิก ${escHtml(armSnWho(s) || 'ไม่ระบุ')}${s.at ? ' • เบิก ' + escHtml(armSnAtTxt(s.at)) : ''}${s.note ? ' • ' + escHtml(s.note) : ''}</span></div>`).join('')
+                + (S.length > 6 ? `<small class="mut">และอีก ${armNum(S.length - 6)} เลข</small>` : '');
+        }
+        // การ์ดเลขที่ค้นหา (หน้า arm_item เปิดจากผลค้นหา)
+        function armSnFocusHtml(it) {
+            const sn = armSnUi.focus; if (!sn || !it) return '';
+            const all = armSer(it), sv = all.find(x => x.sn === sn); if (!sv) return '';
+            const i = all.indexOf(sv), who = armSnWho(sv), E = escHtml;
+            return `<div class="armsn-focus ${sv.out ? 'out' : 'in'}">
+                <span class="af-ic"><i class="fa-solid fa-barcode"></i></span>
+                <div class="af-m"><small>เลขประจำอุปกรณ์</small><b>${E(sn)}</b>
+                    <span>${sv.out ? `<span class="ln-pill out"><i class="fa-solid fa-hand-holding"></i>เบิกอยู่</span> ผู้เบิก <b>${E(who || 'ไม่ระบุ')}</b>${sv.at ? ' • ตั้งแต่ ' + E(armSnAtTxt(sv.at)) : ''}${sv.note ? ' • ' + E(sv.note) : ''}`
+                        : `<span class="ln-pill free"><i class="fa-solid fa-circle-check"></i>อยู่ในคลัง</span>${sv.ret ? ' ' + armSnRetHtml(sv.ret) : ''}`}</span></div>
+                <div class="af-a">${sv.out ? `<button type="button" class="rtn-b ret lg" onclick="armSnMove('in', ${i})"><i class="fa-solid fa-arrow-right-to-bracket"></i>คืน</button>`
+                    : `<button type="button" class="rtn-b pri lg" onclick="armSnMove('out', ${i})"><i class="fa-solid fa-arrow-right-from-bracket"></i>เบิก</button>`}
+                    <button type="button" class="af-x" onclick="armSnUi.focus = ''; const f = document.getElementById('armSnFocus'); if (f) f.innerHTML = ''; armSnRefresh()" title="ปิด" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button></div>
+            </div>`;
+        }
+
+        // ---------- ปุ่มคืนกลาง: { lbl, icon, cls, fn } | null ----------
+        const RTN_IC = 'fa-arrow-right-to-bracket';
+        function rtnOf(kind, x) {
+            if (!x || x.deleted) return null;
+            const admin = authRole() === 'admin';
+            if (kind === 'veh' || kind === 'radio') {
+                if (kind === 'veh' ? x.returned : lnRAvail(x)) return null;
+                const k = (kind === 'veh' ? 'v:' : 'r:') + x.id, pend = lnPend(x);
+                if (admin) return pend ? { lbl: 'รับทราบการคืน', icon: 'fa-check-double', cls: 'wait', fn: () => lnAckOpen(k) } : { lbl: 'คืน', icon: RTN_IC, cls: 'ret', fn: () => lnEdit(k, { ret: 1 }) };
+                return pend ? { lbl: 'รอรับทราบ', icon: 'fa-hourglass-half', cls: 'wait', fn: () => lnReqInfo(k) } : { lbl: 'คืน', icon: RTN_IC, cls: 'ret', fn: () => lnGo(kind === 'veh' ? 'vin' : 'rin', kind === 'veh' ? x.vehicleId : x.id) };
+            }
+            if (kind === 'bw') return !x.returned && admin ? { lbl: 'คืน', icon: RTN_IC, cls: 'ret', fn: () => bwOpenReturn(x.id) } : null;
+            return null;
+        }
+        function rtnArm(it, sns, o) {
+            if (!it || authRole() !== 'admin' || !armOut(it)) return null;
+            let live = null;
+            if (sns) { const set = new Set(sns); live = armSer(it).filter(s => s.out && set.has(s.sn)).map(s => s.sn); if (!live.length) return null; }
+            return { lbl: 'คืน', icon: RTN_IC, cls: 'ret', fn: () => armMoveOpen(it.id, 'in', live, o || {}) };
+        }
+        function rtnBtnHtml(R, call, cls) {
+            return `<button type="button" class="rtn-b ${R.cls || 'ret'} ${cls || ''}" onclick="event.stopPropagation(); ${call}" onkeydown="event.stopPropagation()" title="${escHtml(R.lbl)}"><i class="fa-solid ${R.icon || RTN_IC}"></i>${escHtml(R.lbl)}</button>`;
+        }
+        // ประวัติการดำเนินการ: แถว "เบิก" ที่ยังไม่คืน = ปุ่มคืน
+        function armPersonLeft(it, pid, who) {
+            const nm = whoNorm(who); let n = 0;
+            supLogAll().filter(x => x.kind === 'arm' && x.ref === 'armItems:' + it.id && (x.act === 'borrow' || x.act === 'return') && !(x.sns && x.sns.length) && ((pid && x.pid === pid) || (!pid && nm && whoNorm(x.who) === nm)))
+                .forEach(x => { n += (x.act === 'borrow' ? 1 : -1) * Math.max(1, +x.qty || 1); if (n < 0) n = 0; });
+            return Math.min(n, armOut(it));
+        }
+        let _supRetMemo = { seq: null, m: new Map() };
+        function supLogRetOf(x) {
+            if (!x || x.act !== 'borrow' || !x.ref || x.deleted) return null;
+            // จำผลต่อรอบการแก้ไข (ข้อมูลจาก Sheet แทนที่อาร์เรย์ = คำนวณใหม่)
+            const seq = [dbEditSeq, db.supplyLog, db.armItems, db.borrows, db.vehicleLoans];
+            if (!_supRetMemo.seq || seq.some((v, i) => v !== _supRetMemo.seq[i])) _supRetMemo = { seq, m: new Map() };
+            if (_supRetMemo.m.has(x.id)) return _supRetMemo.m.get(x.id);
+            let R = null;
+            try {
+                const i = x.ref.indexOf(':'), sec = x.ref.slice(0, i), id = x.ref.slice(i + 1);
+                if (x.kind === 'arm') {
+                    const it = armItem(id);
+                    if (it && armOut(it)) {
+                        if (x.sns && x.sns.length) {
+                            const set = new Set(x.sns), nm = whoNorm(x.who);
+                            const live = armSer(it).filter(s => s.out && set.has(s.sn) && (!nm || whoNorm(armSnWho(s)) === nm || (x.pid && s.whoPid === x.pid))).map(s => s.sn);
+                            if (live.length) R = rtnArm(it, live, x.who || x.pid ? { who: x.who, pid: x.pid } : {});
+                        } else if (x.who || x.pid) {
+                            const left = armPersonLeft(it, x.pid, x.who);
+                            if (left > 0) R = rtnArm(it, null, { who: x.who, pid: x.pid, qty: left });
+                        }
+                    }
+                } else if (sec === 'borrows' || sec === 'vehicleLoans') {
+                    const r = (db[sec] || []).find(y => y && y.id === id && !y.deleted);
+                    if (r && (r.borrowDate || '') === (x.date || '')) R = rtnOf(sec === 'vehicleLoans' ? 'veh' : x.kind === 'radio' ? 'radio' : 'bw', r);
+                }
+            } catch (e) { console.warn('supLogRetOf', e); }
+            _supRetMemo.m.set(x.id, R);
+            return R;
+        }
+        function supLogRet(id) { const x = supLogAll().find(y => y.id === id), R = supLogRetOf(x); if (!R) { showStatusPopup('รายการนี้คืนแล้ว', '', 'edit', 1400); render(); return; } bwPopClose(); R.fn(); }
     </script>
     <script>
         // =====================================================================
