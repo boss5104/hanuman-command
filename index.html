@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.71.0: คลังอาวุธ — เช็คลิสต์ตรวจอาวุธส่งออกแบบ “ใบรายบุคคล” (ชื่อ ตำแหน่ง ทีม อยู่เหนือตารางรายการ เหมือนใบรายการอาวุธประจำตัว) • ตารางทุกแบบจัดความกว้างคอลัมน์อัตโนมัติ เป็นระเบียบทุกหน้า • ปรับขนาดตัวอักษร / ระยะห่าง และ “แก้ไขในตัวอย่าง” (แก้ข้อความ ย้าย / แทรก / ลบแถว จัดตำแหน่ง) ก่อนส่งออก • รายการเบิกประจำบุคคลเปิดเร็วขึ้นหลายเท่า • รายการในคลังอาวุธแสดงเฉพาะชื่อ • ตัวกรองเช็คลิสต์กระชับ • ประวัติการดำเนินการซ่อนรายละเอียด (ปุ่ม “รายละเอียด”)">
-    <meta name="app-version" content="2.71.0">
+    <meta name="app-update-note" content="อัปเดต v2.72.0: คลังอาวุธ — ปุ่ม “ย้าย” ในหน้ารายการ: เลือกเลขหลายเลข (หรือเลือกทั้งกลุ่มตามช่อง เช่น รายการครุภัณฑ์) แล้วย้ายพร้อมข้อมูลเพิ่มเติมไปรายการอื่น / สร้างรายการใหม่ในประเภทใดก็ได้ • ย้ายรายการไปประเภทอื่น (ทีละรายการ หรือเลือกหลายรายการ) • ประวัติการเบิก-คืนย้ายตามเลข">
+    <meta name="app-version" content="2.72.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4510,6 +4510,68 @@
         .sup-brief .sup-r-b { cursor: pointer; }
         .sup-brief .sup-row.open { background: #fbfaf6; }
     </style>
+    <style id="v72Styles">
+        /* v2.72.0: คลังอาวุธ — ย้ายเลขไปรายการอื่น / ย้ายรายการไปประเภทอื่น */
+        .armmv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; border: 1px dashed #d6c49a; background: #fffdf7; }
+        .armmv-bar.on { border-style: solid; border-color: #c5a059; background: #fbf5e6; box-shadow: 0 6px 18px -12px rgba(163,128,59,.6); }
+        .armmv-l { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .armmv-l b { display: block; font: 700 14px/1.3 'Prompt', sans-serif; color: #0a1128; } .armmv-l small { display: block; font-size: 12px; line-height: 1.4; color: #64748b; }
+        .armmv-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #0a1128; color: #f3d98b; font-size: 14px; }
+        .armmv-bs { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+        .armmv-bs button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px; border-radius: 10px; border: 1px solid #d5dbe5; background: #fff; color: #0a1128; font: 600 12.5px/1 'Prompt', sans-serif; }
+        .armmv-bs button i { color: #a3803b; } .armmv-bs button:hover { border-color: #c5a059; background: #fbf5e6; }
+        .armmv-bs button.pri { background: #0a1128; border-color: #0a1128; color: #f3d98b; } .armmv-bs button.pri i { color: #f3d98b; }
+        .armmv-grp { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid #ead9ad; }
+        .armmv-gl { font-size: 12px; font-weight: 600; color: #6b4f12; margin-right: 2px; } .armmv-gl i { margin-right: 5px; color: #a3803b; }
+        .armmv-grp button { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 10px; border-radius: 999px; border: 1px solid #d5dbe5; background: #fff; color: #334155; font: 500 12.5px/1.25 'Prompt', sans-serif; text-align: left; }
+        .armmv-grp button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 340px; }
+        .armmv-grp button em { font-style: normal; font: 700 11px/1 'Prompt', sans-serif; padding: 3px 6px; border-radius: 6px; background: #f1f5f9; color: #475569; }
+        .armmv-grp button.part { border-color: #c5a059; } .armmv-grp button.on { background: #0a1128; border-color: #0a1128; color: #f3d98b; } .armmv-grp button.on em { background: #c5a059; color: #0a1128; }
+        .armmv-on tbody tr { cursor: pointer; }
+        .armmv-on th.armmv-pk, .armmv-on td.armmv-pk { width: 40px; text-align: center; font-size: 17px; color: #94a3b8; cursor: pointer; }
+        .armmv-on tr.armmv-sel > td { background: #fbf5e6 !important; } .armmv-on tr.armmv-sel td.armmv-pk { color: #a3803b; }
+        @media (max-width: 760px) { .armmv-on td.armmv-pk { width: auto; text-align: left; } .armmv-on td.armmv-pk::before { content: none !important; } }
+        .arm-selbar button.mv { background: #c5a059; border-color: #c5a059; color: #0a1128; font-weight: 700; } .arm-selbar button.mv:disabled { opacity: .45; }
+        .armmv-menu, .armmv-types { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 2px; }
+        .armmv-types { max-height: min(46vh, 420px); overflow: auto; }
+        .armmv-menu > button, .armmv-types > button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; text-align: left; color: #0a1128; }
+        .armmv-menu > button > i:first-child, .armmv-types > button > i:first-child { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #fbf5e6; color: #a3803b; font-size: 14px; }
+        .armmv-menu > button span, .armmv-types > button span { flex: 1; min-width: 0; } .armmv-menu b, .armmv-types b { display: block; font: 600 13.5px/1.3 'Prompt', sans-serif; } .armmv-menu small, .armmv-types small { display: block; font-size: 11.5px; line-height: 1.4; color: #64748b; }
+        .armmv-menu > button .cv, .armmv-types > button .cv { color: #94a3b8; font-size: 11px; }
+        .armmv-menu > button:hover, .armmv-types > button:not(:disabled):hover { border-color: #c5a059; background: #fffdf7; }
+        .armmv-types > button.cur { opacity: .6; cursor: default; background: #f8fafc; } .armmv-types > button em { font-style: normal; font-size: 11px; font-weight: 700; color: #a3803b; }
+        .armmv-tnew { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding: 9px 10px; border-radius: 12px; border: 1px dashed #d5dbe5; }
+        .armmv-tnew > span { flex: 1 1 100%; font-size: 12px; font-weight: 600; color: #475569; } .armmv-tnew > span i { color: #a3803b; margin-right: 5px; }
+        .armmv-tnew .bw-inp { flex: 1 1 180px; min-width: 0; }
+        .armmv-sns { display: flex; flex-wrap: wrap; gap: 4px; max-height: 96px; overflow: auto; margin: -2px 0 2px; }
+        .armmv-more { font-size: 12px; color: #64748b; align-self: center; }
+        .armmv-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+        .armmv-seg button { height: 40px; border-radius: 10px; border: 1.5px solid #d5dde8; background: #fff; color: #334155; font: 600 13px 'Prompt', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .armmv-seg button.on { border-color: #0a1128; background: #0a1128; color: #f3d98b; }
+        .armmv-q { margin-bottom: 6px; }
+        .armmv-list { max-height: min(40vh, 340px); overflow: auto; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6px; margin-bottom: 8px; background: #f8fafc; }
+        .armmv-th { position: sticky; top: -6px; z-index: 1; padding: 6px 6px 4px; font: 700 11.5px/1.2 'Prompt', sans-serif; color: #6b4f12; background: #f8fafc; } .armmv-th i { margin-right: 6px; color: #a3803b; }
+        .armmv-it { display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px; margin-bottom: 4px; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; text-align: left; }
+        .armmv-it .rd { color: #94a3b8; font-size: 15px; flex: none; } .armmv-it span { flex: 1; min-width: 0; }
+        .armmv-it b { display: block; font: 600 13px/1.3 'Prompt', sans-serif; color: #0a1128; } .armmv-it small { display: block; font-size: 11.5px; color: #64748b; }
+        .armmv-it.on { border-color: #c5a059; background: #fbf5e6; box-shadow: 0 0 0 1px #c5a059; } .armmv-it.on .rd { color: #0a1128; }
+        .armmv-it:disabled { opacity: .5; cursor: not-allowed; }
+        .armmv-none { padding: 16px; text-align: center; font-size: 13px; color: #64748b; } .armmv-none i { margin-right: 6px; }
+        .armmv-tsel { display: flex; gap: 6px; } .armmv-tsel select { flex: 1; min-width: 0; }
+        .armmv-tadd { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border-radius: 10px; border: 1px solid #d5dbe5; background: #fff; color: #0a1128; font: 600 12px/1 'Prompt', sans-serif; } .armmv-tadd i { color: #a3803b; }
+        .armmv-to { display: flex; align-items: center; gap: 7px; padding: 9px 11px; border-radius: 11px; background: #0a1128; color: #e2e8f0; font-size: 13px; line-height: 1.4; } .armmv-to i { color: #f3d98b; } .armmv-to b { color: #f3d98b; }
+        .armmv-res { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; font-size: 13px; color: #334155; }
+        .armmv-res span { display: flex; gap: 8px; align-items: flex-start; } .armmv-res i { color: #a3803b; margin-top: 3px; } .armmv-res .w { color: #92400e; } .armmv-res .w i { color: #d97706; }
+        @media (max-width: 640px) { .armmv-bs { width: 100%; } .armmv-bs button { flex: 1 1 auto; justify-content: center; } .armmv-grp button span { max-width: 220px; } .armmv-tsel .armmv-tadd span { display: none; } }
+        body.theme-dark .armmv-bar { background: #0f172a; border-color: #5b4a22; } body.theme-dark .armmv-bar.on { background: #2a2312; border-color: #c5a059; }
+        body.theme-dark .armmv-l b { color: #f8fafc; } body.theme-dark .armmv-l small { color: #94a3b8; }
+        body.theme-dark .armmv-bs button, body.theme-dark .armmv-grp button, body.theme-dark .armmv-menu > button, body.theme-dark .armmv-types > button, body.theme-dark .armmv-it, body.theme-dark .armmv-seg button, body.theme-dark .armmv-tadd { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .armmv-menu b, body.theme-dark .armmv-types b, body.theme-dark .armmv-it b { color: #f1f5f9; }
+        body.theme-dark .armmv-list, body.theme-dark .armmv-th { background: #111827; border-color: #334155; } body.theme-dark .armmv-th { color: #f3d98b; }
+        body.theme-dark .armmv-it.on, body.theme-dark .armmv-on tr.armmv-sel > td { background: #2a2312 !important; }
+        body.theme-dark .armmv-seg button.on, body.theme-dark .armmv-bs button.pri, body.theme-dark .armmv-grp button.on { background: #c5a059; border-color: #c5a059; color: #0a1128; } body.theme-dark .armmv-bs button.pri i { color: #0a1128; }
+        body.theme-dark .armmv-res { color: #cbd5e1; } body.theme-dark .armmv-tnew > span { color: #cbd5e1; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -6711,6 +6773,7 @@
             queueMicrotask(() => { try { if (typeof bwSelSync === 'function') bwSelSync(); } catch (e) {} }); // v2.45.0: แถบรายการที่เลือก (เบิก-ยืม)
             try { if (typeof supSel !== 'undefined' && supSel.page && supSel.page !== ((currentRoute || {}).page || '')) supSel = { page: '', on: false, ids: new Set() }; } catch (e) {} // v2.59.0: ออกจากหน้า = ออกจากโหมดเลือกประวัติ
             try { if (typeof armSel !== 'undefined' && armSel.on && ((currentRoute || {}).page || '') !== 'armory') armSel = { on: false, ids: new Set() }; } catch (e) {} // v2.60.0: ออกจากคลังอาวุธ = ออกจากโหมดเลือกลบ
+            try { if (typeof armMv !== 'undefined' && armMv.on && ((currentRoute || {}).page || '') !== 'arm_item') armMv = { id: '', on: false, sns: new Set() }; } catch (e) {} // v2.72.0: ออกจากหน้าเลขประจำอุปกรณ์ = ออกจากโหมดย้ายเลข
             queueMicrotask(() => { try { if (typeof lnAckSync === 'function') lnAckSync(); } catch (e) {} });
             setTimeout(() => { try { if (typeof tmHoldBindSync === 'function') tmHoldBindSync(); } catch (e) {} }, 0); // v2.61.0: เลื่อนจอลื่นขึ้น // v2.52.0: แจ้งเตือนการคืนรอรับทราบ (ผู้ดูแลระบบ)
             // v2.4: ต้องเข้าสู่ระบบก่อน / เจ้าหน้าที่เห็นเฉพาะเมนูของเจ้าหน้าที่
@@ -18507,7 +18570,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.71.0';
+        const APP_VERSION = '2.72.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -35476,6 +35539,7 @@ ${st.leader2Name}
                 <div class="bwp-btns">
                     <button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button>
                     <button type="button" class="bwp-b ghost" onclick="bwPopClose(); armEditItem('${id}')"><i class="fa-solid fa-pen"></i>แก้ไข</button>
+                    <button type="button" class="bwp-b ghost" onclick="armMvTypeOpen('${id}')" title="ย้ายรายการนี้ไปประเภทอื่น"><i class="fa-solid fa-folder-tree"></i>ย้ายประเภท</button>
                     ${armOut(it) ? `<button type="button" class="bwp-b ghost" onclick="armMoveOpen('${id}', 'in')"><i class="fa-solid fa-arrow-right-to-bracket"></i>คืน</button>` : ''}
                     ${armLeft(it) ? `<button type="button" class="bwp-b pri" onclick="armMoveOpen('${id}', 'out')"><i class="fa-solid fa-arrow-right-from-bracket"></i>เบิก</button>` : ''}
                 </div>`, true);
@@ -36106,6 +36170,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if (ctx.type === 'armWho') return armWhoSubmit(ctx); // v2.60.0
             if (ctx.type === 'armLog') return armLogSubmit(ctx); // v2.60.0
             if (ctx.type === 'armSn') return armSnSubmit(ctx); // v2.65.0
+            if (ctx.type === 'armXfer') return armXferSubmit(ctx); // v2.72.0
         }
         function armSearchItems() {
             if (authRole() !== 'admin') return [];
@@ -36561,6 +36626,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const it = armItem((params || {}).id);
             if (!it) { navigate('armory', {}, false); return; }
             if (armSnUi.id !== it.id) armSnUi = { id: it.id, f: 'all', q: '' };
+            if (typeof armMv !== 'undefined' && armMv.on && armMv.id !== it.id) armMv = { id: '', on: false, sns: new Set() }; // v2.72.0
             // v2.64.0: เปิดจากผลค้นหา (params.sn) = แสดงการ์ดของเลขนั้น + ปุ่มคืน / เบิก ด้านบน (แสดงครั้งเดียวต่อการเปิด)
             if (params && params.sn && params._snShown !== params.sn) { armSnUi.focus = params.sn; armSnUi.scroll = true; params._snShown = params.sn; }
             else if (!params || !params.sn) armSnUi.focus = '';
@@ -36573,11 +36639,13 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                      <button type="button" onclick="armMoveOpen('${it.id}', 'out')" class="${RS_BTN_GOLD}" ${left ? '' : 'disabled'}><i class="fa-solid fa-arrow-right-from-bracket mr-1.5"></i>เบิก</button>
                      <button type="button" onclick="armMoveOpen('${it.id}', 'in')" class="${RS_BTN_GHOST}" ${out ? '' : 'disabled'}><i class="fa-solid fa-arrow-right-to-bracket mr-1.5"></i>คืน</button>
                      <button type="button" onclick="armEditItem('${it.id}')" class="${RS_BTN_GHOST}"><i class="fa-solid fa-pen mr-1.5"></i>แก้ไข / เพิ่มเลข</button>
-                     <button type="button" onclick="navigate('sup_log', { ref: 'armItems:${it.id}' })" class="${RS_BTN_GHOST}"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i>ประวัติ</button>`,
+                     <button type="button" onclick="navigate('sup_log', { ref: 'armItems:${it.id}' })" class="${RS_BTN_GHOST}"><i class="fa-solid fa-clock-rotate-left mr-1.5"></i>ประวัติ</button>
+                     <button type="button" onclick="armMvMenu('${it.id}')" class="${RS_BTN_GHOST}" title="ย้ายเลขไปรายการอื่น / ย้ายรายการไปประเภทอื่น"><i class="fa-solid fa-right-left mr-1.5"></i>ย้าย</button>`,
                     `<div class="arl-kpi"><span><small>เลขประจำอุปกรณ์</small><b>${armNum(tot)}</b></span><span class="o"><small>เบิกอยู่</small><b>${armNum(out)}</b></span><span class="l"><small>อยู่ในคลัง</small><b>${armNum(left)}</b></span>
                         <div class="arl-kpi-bar"><span><i style="width:${pct}%"></i></span><em>เบิกอยู่ ${pct}%</em></div></div>`)}
                 <div id="armSnFocus">${armSnFocusHtml(it)}</div>
                 ${armItemInfoHtml(it)}
+                ${typeof armMvBarHtml === 'function' ? armMvBarHtml(it) : ''}
                 <div class="bw-tb armsn-tb">
                     <div class="bw-tb-r">
                         <div class="bw-fchips" role="group" aria-label="ตัวกรอง">${[['all', 'ทั้งหมด', tot, 'all'], ['in', 'อยู่ในคลัง', left, 'back'], ['out', 'เบิกอยู่', out, 'out']].map(([k, t, n, c]) => bwChipHtml(c, t, armNum(n), `armSnUi.f = '${k}'; armSnRefresh(); document.querySelectorAll('.armsn-tb .bw-fchips button').forEach(b => b.classList.toggle('on', b.dataset.k === '${k}'))`, armSnUi.f === k).replace('<button ', `<button data-k="${k}" `)).join('')}</div>
@@ -36586,11 +36654,13 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     ${armColsOf(it).length ? `<div class="bw-tb-r arm-colchips" id="armColChips">${armColChipsHtml(it)}</div>` : ''}
                 </div>
                 <div id="armSnRes"></div>
+                <div id="armMvBar"></div>
                 <div id="armHist">${armHistHtml(it)}</div>
                 ${armGone(it).length ? `<details class="arm-gone"><summary><i class="fa-solid fa-ban"></i>ตัดยอดออกจากคลัง ${armNum(armGone(it).length)} รายการ<span>เบิกขาด / จำหน่าย / คืน ฝอ. — ไม่นับในยอดทั้งหมด</span></summary>
                     <div class="bwx-tw ${armGone(it).length > 12 ? 'scroll-10' : ''}"><table class="bwx-tbl"><thead><tr><th class="c-no">ลำดับ</th><th>เลขประจำอุปกรณ์</th><th>สถานะในไฟล์</th><th>ผู้เบิก / ผู้รับ</th><th>เหตุผล / หมายเหตุ</th></tr></thead>
                     <tbody>${armGone(it).map((g, i) => `<tr><td class="c-no">${i + 1}</td><td class="c-dev" data-l="เลข"><b class="armsn-no">${escHtml(g.sn)}</b></td><td data-l="สถานะในไฟล์">${escHtml(g.st || '—')}</td><td data-l="ผู้เบิก / ผู้รับ">${escHtml(g.who || '—')}</td><td data-l="เหตุผล">${escHtml(g.why || '—')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}`;
             armSnRefresh();
+            if (typeof armMvBarSync === 'function') armMvBarSync(); // v2.72.0
             if (armSnUi.focus && armSnUi.scroll) { armSnUi.scroll = false; setTimeout(() => { const el = document.getElementById('armSnFocus'); if (el && el.firstElementChild) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80); }
         }
         function armSnMove(dir, idx) { const it = armItem(armSnUi.id); if (!it) return; const s = armSer(it)[idx]; if (s) armMoveOpen(it.id, dir, s.sn); }
@@ -36626,18 +36696,22 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const all = armSer(it);
             const rows = all.filter(s => (armSnUi.f === 'all' || (armSnUi.f === 'out') === !!s.out) && (!q || (s.sn + ' ' + (s.out ? armSnWho(s) + ' ' + bwStr(s.note) : '') + ' ' + Object.values(s.x || {}).join(' ')).toLowerCase().includes(q)));
             const E = escHtml, hid = armColHidden(it), cols = armColsOf(it).filter(c => !hid.includes(c));
+            const mv = typeof armMvOn === 'function' && armMvOn(it); // v2.72.0: โหมดเลือกเลขที่จะย้าย
+            armSnUi.vis = rows.map(s => String(s.sn));
+            const mvN = mv ? armSnUi.vis.filter(k => armMv.sns.has(k)).length : 0;
             // v2.65.0: ตารางกระชับ — สถานะ + ผู้เบิก + เบิกเมื่อ + หมายเหตุ รวมในช่องเดียว • แตะแถว = แก้ไขทุกหัวข้อ (armSnEdit)
-            box.innerHTML = `<div class="bwx-tw ${rows.length > 12 ? 'scroll-10' : ''} armsn armsn2 ${cols.length > 4 ? 'many' : ''}"><table class="bwx-tbl">
-                <thead><tr><th class="c-no">ลำดับ</th><th>เลขประจำอุปกรณ์</th>${cols.map(c => `<th class="armsn-x">${E(c)}</th>`).join('')}<th class="armsn-st">สถานะ / ผู้เบิก</th><th class="c-act">ดำเนินการ</th></tr></thead>
-                <tbody>${rows.map((s, i) => { const ix = all.indexOf(s), who = armSnWho(s); return `<tr class="${s.out ? 'st-out' : 'st-free'} ${armSnUi.focus && armSnUi.focus === s.sn ? 'armsn-hit' : ''}" data-sn="${E(s.sn)}" onclick="armSnEdit('${it.id}', ${ix})" title="แตะเพื่อแก้ไขข้อมูลของเลขนี้">
+            box.innerHTML = `<div class="bwx-tw ${rows.length > 12 ? 'scroll-10' : ''} armsn armsn2 ${cols.length > 4 ? 'many' : ''} ${mv ? 'armmv-on' : ''}"><table class="bwx-tbl">
+                <thead><tr>${mv ? `<th class="armmv-pk" onclick="armMvVisToggle()" title="เลือก / ไม่เลือก ทุกแถวที่แสดง"><i class="fa-regular ${rows.length && mvN === rows.length ? 'fa-square-check' : mvN ? 'fa-square-minus' : 'fa-square'}"></i></th>` : ''}<th class="c-no">ลำดับ</th><th>เลขประจำอุปกรณ์</th>${cols.map(c => `<th class="armsn-x">${E(c)}</th>`).join('')}<th class="armsn-st">สถานะ / ผู้เบิก</th>${mv ? '' : '<th class="c-act">ดำเนินการ</th>'}</tr></thead>
+                <tbody>${rows.map((s, i) => { const ix = all.indexOf(s), who = armSnWho(s), pk = mv && armMv.sns.has(String(s.sn)); return `<tr class="${s.out ? 'st-out' : 'st-free'} ${armSnUi.focus && armSnUi.focus === s.sn ? 'armsn-hit' : ''} ${pk ? 'armmv-sel' : ''}" data-sn="${E(s.sn)}" data-ix="${ix}" onclick="${mv ? `armMvToggle(${ix})` : `armSnEdit('${it.id}', ${ix})`}" title="${mv ? 'แตะเพื่อเลือก / ไม่เลือกเลขนี้' : 'แตะเพื่อแก้ไขข้อมูลของเลขนี้'}">
+                    ${mv ? `<td class="armmv-pk" data-l="เลือก"><i class="fa-regular ${pk ? 'fa-square-check' : 'fa-square'}"></i></td>` : ''}
                     <td class="c-no" data-l="ลำดับ">${i + 1}</td>
                     <td class="c-dev" data-l="เลขประจำอุปกรณ์"><b class="armsn-no">${E(s.sn)}</b></td>
                     ${cols.map(c => s.x && bwStr(s.x[c]) ? `<td class="armsn-x" data-l="${E(c)}">${E(s.x[c])}</td>` : `<td class="armsn-x emp" data-l="${E(c)}"><span class="mut">—</span></td>`).join('')}
                     <td class="armsn-st" data-l="สถานะ"><div class="st-l">${s.out ? `<span class="ln-pill out"><i class="fa-solid fa-hand-holding"></i>เบิกอยู่</span><span class="armsn-who ${who ? '' : 'none'}"><i class="fa-solid fa-user"></i>${E(who || 'ไม่ระบุผู้เบิก')}</span>` : '<span class="ln-pill free"><i class="fa-solid fa-circle-check"></i>อยู่ในคลัง</span>'}</div>
                         ${s.out && (s.at || s.note) ? `<small>${[s.at ? 'เบิก ' + E(armSnAtTxt(s.at)) : '', s.note ? E(s.note) : ''].filter(Boolean).join(' • ')}</small>` : ''}${!s.out && s.ret ? `<div class="st-r"><button type="button" class="armh-lnk" onclick="event.stopPropagation(); armHistFor(${escHtml(JSON.stringify(String(s.sn)))})" title="${escHtml(armRetLineTxt(s.ret))}"><i class="fa-solid fa-clock-rotate-left"></i>คืนแล้ว ${escHtml(s.ret.date ? lnDTTxt(s.ret.date, s.ret.time) : '')} • ดูประวัติ</button></div>` : ''}</td>
-                    <td class="c-act"><div class="bwx-ra">${s.out ? `<button type="button" class="ret rtn-arm" onclick="event.stopPropagation(); armSnMove('in', ${ix})"><i class="fa-solid fa-arrow-right-to-bracket"></i>คืน</button>` : `<button type="button" class="pri" onclick="event.stopPropagation(); armSnMove('out', ${ix})">เบิก</button>`}<button type="button" class="ic armsn-ed" onclick="event.stopPropagation(); armSnEdit('${it.id}', ${ix})" title="แก้ไขข้อมูลทุกหัวข้อของเลขนี้" aria-label="แก้ไข ${E(s.sn)}"><i class="fa-solid fa-pen"></i></button></div></td>
+                    ${mv ? '' : `<td class="c-act"><div class="bwx-ra">${s.out ? `<button type="button" class="ret rtn-arm" onclick="event.stopPropagation(); armSnMove('in', ${ix})"><i class="fa-solid fa-arrow-right-to-bracket"></i>คืน</button>` : `<button type="button" class="pri" onclick="event.stopPropagation(); armSnMove('out', ${ix})">เบิก</button>`}<button type="button" class="ic armsn-ed" onclick="event.stopPropagation(); armSnEdit('${it.id}', ${ix})" title="แก้ไขข้อมูลทุกหัวข้อของเลขนี้" aria-label="แก้ไข ${E(s.sn)}"><i class="fa-solid fa-pen"></i></button></div></td>`}
                 </tr>`; }).join('') || `<tr class="bwx-none"><td colspan="${4 + cols.length}"><i class="fa-solid fa-magnifying-glass"></i>${all.length ? 'ไม่พบเลขที่ตรงกับตัวกรอง / คำค้น' : 'ยังไม่มีเลขประจำอุปกรณ์ — กด “แก้ไข / เพิ่มเลข”'}</td></tr>`}</tbody></table></div>
-                <div class="bwx-foot">แสดง ${armNum(rows.length)} จาก ${armNum(all.length)} เลข • เบิกอยู่ ${armNum(all.filter(s => s.out).length)} • อยู่ในคลัง ${armNum(all.filter(s => !s.out).length)}<span class="armsn-hint"><i class="fa-solid fa-hand-pointer"></i>แตะแถวเพื่อแก้ไขข้อมูล</span></div>`;
+                <div class="bwx-foot">แสดง ${armNum(rows.length)} จาก ${armNum(all.length)} เลข • เบิกอยู่ ${armNum(all.filter(s => s.out).length)} • อยู่ในคลัง ${armNum(all.filter(s => !s.out).length)}<span class="armsn-hint"><i class="fa-solid fa-hand-pointer"></i>${mv ? 'แตะแถวเพื่อเลือกเลขที่จะย้าย' : 'แตะแถวเพื่อแก้ไขข้อมูล'}</span></div>`;
         }
     </script>
     <script>
@@ -37599,7 +37673,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         let armSel = { on: false, ids: new Set() };
         function armSelToolsHtml() {
             if (!armItemsAll().length && !armTypes().length) return '';
-            return `${armItemsAll().length ? `<button type="button" onclick="armSelMode(${!armSel.on})" class="mnu-btn ${armSel.on ? 'mnu-btn-primary' : 'mnu-btn-ghost'}" title="เลือกรายการหลายรายการเพื่อลบ"><i class="fa-solid ${armSel.on ? 'fa-check' : 'fa-list-check'}"></i><span class="tb-l">${armSel.on ? 'เสร็จสิ้น' : 'เลือกลบ'}</span></button>` : ''}
+            return `${armItemsAll().length ? `<button type="button" onclick="armSelMode(${!armSel.on})" class="mnu-btn ${armSel.on ? 'mnu-btn-primary' : 'mnu-btn-ghost'}" title="เลือกหลายรายการเพื่อย้ายประเภท / ลบ"><i class="fa-solid ${armSel.on ? 'fa-check' : 'fa-list-check'}"></i><span class="tb-l">${armSel.on ? 'เสร็จสิ้น' : 'เลือกย้าย / ลบ'}</span></button>` : ''}
 `;
         }
         function armSelMode(on) {
@@ -37638,7 +37712,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             b.innerHTML = `<div class="arm-selbar" data-noswipe role="toolbar" aria-label="เลือกลบหลายรายการ">
                 <button type="button" onclick="armSelAll()"><i class="fa-regular ${allSel ? 'fa-square-check' : 'fa-square'}"></i>${allSel ? 'ไม่เลือกทั้งหมด' : `เลือกทั้งหมด${filt ? ' (ตามตัวกรอง)' : ''}`}</button>
                 <span>เลือกแล้ว <b>${armNum(armSel.ids.size)}</b> รายการ</span>
-                <span class="arm-selbar-r"><button type="button" class="del" onclick="armSelDelAsk()" ${armSel.ids.size ? '' : 'disabled'}><i class="fa-solid fa-trash-can"></i>ลบที่เลือก</button><button type="button" onclick="armSelMode(false)"><i class="fa-solid fa-xmark"></i>ยกเลิก</button></span></div>`;
+                <span class="arm-selbar-r"><button type="button" class="mv" onclick="armMvTypeOpen([...armSel.ids])" ${armSel.ids.size ? '' : 'disabled'} title="ย้ายรายการที่เลือกไปประเภทอื่น"><i class="fa-solid fa-folder-tree"></i>ย้ายประเภท</button><button type="button" class="del" onclick="armSelDelAsk()" ${armSel.ids.size ? '' : 'disabled'}><i class="fa-solid fa-trash-can"></i>ลบที่เลือก</button><button type="button" onclick="armSelMode(false)"><i class="fa-solid fa-xmark"></i>ยกเลิก</button></span></div>`;
         }
         function armSelDelAsk() {
             const its = armItemsAll().filter(x => armSel.ids.has(x.id)); if (!its.length) return;
@@ -40757,6 +40831,319 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 : `<p class="axs-psign kwp"><span>ลงชื่อ ........................................ ผู้รับการตรวจ</span><span>ลงชื่อ ........................................ ผู้ตรวจ</span></p>`;
             return `${infoHtml}<table class="axs-t"><thead>${head}</thead>${rows}${tot}</table>${sign}`;
         }
+    </script>
+    <script>
+        // =====================================================================
+        // v2.72.0: คลังอาวุธ — ย้ายเลข (พร้อมข้อมูลเพิ่มเติมของแต่ละเลข) ไปรายการอื่น • ย้ายรายการไปประเภทอื่น
+        //  - หน้า arm_item: แถบ "ย้ายข้อมูล" ใต้ข้อมูลเพิ่มเติมของรายการ armMvBarHtml(it) (#armMvTop)
+        //    ย้ายเลข = โหมดเลือก armMv = { id, on, sns: Set(เลข) } → แตะแถว / เลือกเป็นกลุ่มตามช่อง armMvGroups(it) → แถบล่าง #armMvBar → armMvDestOpen()
+        //    ปลายทาง (modal armXfer → armXferSubmit): รายการที่มีอยู่ (ประเภทใดก็ได้) หรือสร้างรายการใหม่ (เลือก / สร้างประเภท) • เลขที่ซ้ำกับปลายทางไม่ย้าย
+        //    ประวัติการเบิก-คืนที่เป็นของเลขที่ย้ายทั้งหมด ย้ายตามไปที่รายการปลายทาง (ref) • ย้ายหมดทั้งรายการ = เลือกลบรายการเดิมได้
+        //  - ย้ายรายการไปประเภทอื่น armMvTypeOpen(id | [ids]) (หน้า arm_item / รายละเอียด armInfo / แถบเลือกหลายรายการในหน้าคลังอาวุธ)
+        // =====================================================================
+        let armMv = { id: '', on: false, sns: new Set() };
+        let armMvT = []; // รายการที่กำลังย้ายประเภท
+        function armMvOn(it) { return !!(armMv.on && it && armMv.id === it.id); }
+        function armMvK(sn) { return String(sn == null ? '' : sn).trim().toLowerCase(); }
+        function armMvMode(on) {
+            const it = armItem(armSnUi.id);
+            armMv = { id: it ? it.id : '', on: !!on && !!it, sns: new Set() };
+            if (it) armMvPaintAll(it);
+            if (on) setTimeout(() => { const el = document.getElementById('armMvTop'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+        }
+        function armMvPaintAll(it) {
+            const t = document.getElementById('armMvTop'); if (t) t.outerHTML = armMvBarHtml(it);
+            armSnRefresh(); armMvBarSync();
+        }
+        // ปุ่ม "ย้าย" บนหัวหน้า = เลือกวิธีย้าย
+        function armMvMenu(id) {
+            const it = armItem(id); if (!it) return;
+            const n = armSer(it).length, E = escHtml;
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-right-left"></i></span><div><b>ย้าย — ${E(armName(it))}</b><small>เลือกสิ่งที่ต้องการย้าย</small></div></div>
+                <div class="armmv-menu">
+                    ${n ? `<button type="button" onclick="bwPopClose(); armMvMode(true)"><i class="fa-solid fa-list-check"></i><span><b>ย้ายเลขไปรายการอื่น</b><small>เลือกได้หลายเลข / ทั้งกลุ่ม — ไปรายการที่มีอยู่ หรือสร้างรายการใหม่ (ประเภทใดก็ได้)</small></span><i class="fa-solid fa-chevron-right cv"></i></button>
+                    <button type="button" onclick="bwPopClose(); armMvMode(true); armMvVisAll()"><i class="fa-solid fa-object-group"></i><span><b>รวมทั้งรายการเข้ากับรายการอื่น</b><small>ย้ายทั้ง ${armNum(n)} เลขไปรายการอื่น แล้วเลือกลบรายการนี้</small></span><i class="fa-solid fa-chevron-right cv"></i></button>` : ''}
+                    <button type="button" onclick="armMvTypeOpen('${id}')"><i class="fa-solid fa-folder-tree"></i><span><b>ย้ายรายการไปประเภทอื่น</b><small>ย้ายทั้งรายการ (เลข / ข้อมูล / ประวัติ อยู่ครบ)</small></span><i class="fa-solid fa-chevron-right cv"></i></button>
+                </div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ยกเลิก</button></div>`);
+        }
+        function armMvVisAll() {
+            const it = armItem(armMv.id); if (!it) return;
+            armSer(it).forEach(s => armMv.sns.add(String(s.sn)));
+            armMvPaintAll(it); armMvDestOpen();
+        }
+        // จัดกลุ่มเลขตามช่องเพิ่มเติม (เช่น "รายการครุภัณฑ์") เพื่อเลือกทีละกลุ่ม — ใช้ช่องที่แบ่งได้ 2–20 กลุ่ม (ช่องชื่อรายการก่อน)
+        function armMvGroups(it) {
+            const all = armSer(it); if (all.length < 2) return null;
+            const cols = armColsOf(it).slice().sort((a, b) => (ARM_NM_KEY.test(bwStr(b)) ? 1 : 0) - (ARM_NM_KEY.test(bwStr(a)) ? 1 : 0));
+            for (const c of cols) {
+                const m = new Map();
+                all.forEach(s => { const v = bwStr(s.x && s.x[c]); if (!m.has(v)) m.set(v, []); m.get(v).push(String(s.sn)); });
+                const named = [...m.keys()].filter(Boolean).length;
+                if (m.size >= 2 && m.size <= 20 && named >= 1 && (named >= 2 || m.has(''))) return { col: c, groups: [...m.entries()].map(([v, sns]) => ({ v, sns })) };
+            }
+            return null;
+        }
+        function armMvBarHtml(it) {
+            if (!it) return '';
+            if (!armMvOn(it)) return `<div class="armmv-bar" id="armMvTop">
+                <span class="armmv-l"><span class="armmv-ic"><i class="fa-solid fa-right-left"></i></span><span><b>ย้ายข้อมูล</b><small>ย้ายเลขที่ปนกันไปไว้รายการที่ถูกต้อง หรือย้ายรายการนี้ไปประเภทอื่น</small></span></span>
+                <span class="armmv-bs">
+                    ${armSer(it).length ? `<button type="button" class="pri" onclick="armMvMode(true)"><i class="fa-solid fa-list-check"></i>ย้ายเลขไปรายการอื่น</button>` : ''}
+                    <button type="button" onclick="armMvTypeOpen('${it.id}')"><i class="fa-solid fa-folder-tree"></i>ย้ายรายการไปประเภทอื่น</button>
+                </span></div>`;
+            const G = armMvGroups(it), E = escHtml;
+            return `<div class="armmv-bar on" id="armMvTop">
+                <span class="armmv-l"><span class="armmv-ic"><i class="fa-solid fa-hand-pointer"></i></span><span><b>เลือกเลขที่จะย้าย</b><small>แตะแถวในตาราง${G ? ' หรือแตะกลุ่มด้านล่างเพื่อเลือกทั้งกลุ่ม' : ''} แล้วกด “ย้ายไปยัง…” ที่แถบด้านล่าง</small></span></span>
+                <span class="armmv-bs"><button type="button" onclick="armMvMode(false)"><i class="fa-solid fa-xmark"></i>ยกเลิกการย้าย</button></span>
+                ${G ? `<div class="armmv-grp"><span class="armmv-gl"><i class="fa-solid fa-layer-group"></i>เลือกตาม “${E(G.col)}”</span>${G.groups.map((g, i) => { const n = g.sns.filter(s => armMv.sns.has(s)).length, on = n === g.sns.length; return `<button type="button" class="${on ? 'on' : n ? 'part' : ''}" onclick="armMvGroupToggle(${i})" title="${E(g.v || 'ไม่ระบุ')}"><i class="fa-regular ${on ? 'fa-square-check' : n ? 'fa-square-minus' : 'fa-square'}"></i><span>${E(g.v || '(ไม่ระบุ)')}</span><em>${armNum(g.sns.length)}</em></button>`; }).join('')}</div>` : ''}
+            </div>`;
+        }
+        function armMvTopSync(it) { const t = document.getElementById('armMvTop'); if (t && it) t.outerHTML = armMvBarHtml(it); }
+        function armMvToggle(ix) {
+            const it = armItem(armMv.id); if (!it) return;
+            const s = armSer(it)[ix]; if (!s) return;
+            const k = String(s.sn);
+            if (armMv.sns.has(k)) armMv.sns.delete(k); else armMv.sns.add(k);
+            const on = armMv.sns.has(k);
+            document.querySelectorAll('#armSnRes tr[data-ix="' + ix + '"]').forEach(tr => { tr.classList.toggle('armmv-sel', on); const i = tr.querySelector('.armmv-pk i'); if (i) i.className = `fa-regular ${on ? 'fa-square-check' : 'fa-square'}`; });
+            armMvTopSync(it); armMvBarSync(); armMvHeadSync();
+        }
+        function armMvGroupToggle(i) {
+            const it = armItem(armMv.id); if (!it) return;
+            const G = armMvGroups(it), g = G && G.groups[i]; if (!g) return;
+            const all = g.sns.every(s => armMv.sns.has(s));
+            g.sns.forEach(s => { if (all) armMv.sns.delete(s); else armMv.sns.add(s); });
+            armMvPaintAll(it);
+        }
+        // เลือก / ไม่เลือก ทุกแถวที่แสดงอยู่ (ตามตัวกรอง / คำค้น)
+        function armMvVisToggle() {
+            const it = armItem(armMv.id); if (!it) return;
+            const vis = armSnUi.vis || [], all = vis.length && vis.every(s => armMv.sns.has(s));
+            vis.forEach(s => { if (all) armMv.sns.delete(s); else armMv.sns.add(s); });
+            armMvPaintAll(it);
+        }
+        function armMvHeadSync() {
+            const i = document.querySelector('#armSnRes th.armmv-pk i'); if (!i) return;
+            const vis = armSnUi.vis || [], n = vis.filter(s => armMv.sns.has(s)).length;
+            i.className = `fa-regular ${vis.length && n === vis.length ? 'fa-square-check' : n ? 'fa-square-minus' : 'fa-square'}`;
+        }
+        function armMvBarSync() {
+            const b = document.getElementById('armMvBar'); if (!b) return;
+            const it = armItem(armMv.id);
+            if (!armMvOn(it)) { b.innerHTML = ''; return; }
+            const keys = new Set(armSer(it).map(s => String(s.sn)));
+            [...armMv.sns].forEach(s => { if (!keys.has(s)) armMv.sns.delete(s); });
+            const n = armMv.sns.size, vis = armSnUi.vis || [], allVis = vis.length && vis.every(s => armMv.sns.has(s));
+            const filt = armSnUi.f !== 'all' || !!bwStr(armSnUi.q);
+            b.innerHTML = `<div class="arm-selbar armmv-sb" data-noswipe role="toolbar" aria-label="เลือกเลขที่จะย้าย">
+                <button type="button" onclick="armMvVisToggle()"><i class="fa-regular ${allVis ? 'fa-square-check' : 'fa-square'}"></i>${allVis ? 'ไม่เลือกทั้งหมด' : `เลือกทั้งหมด${filt ? ' (ที่แสดง)' : ''}`}</button>
+                <span>เลือกแล้ว <b>${armNum(n)}</b> จาก ${armNum(keys.size)} เลข</span>
+                <span class="arm-selbar-r"><button type="button" class="mv" onclick="armMvDestOpen()" ${n ? '' : 'disabled'}><i class="fa-solid fa-right-left"></i>ย้ายไปยัง…</button><button type="button" onclick="armMvMode(false)"><i class="fa-solid fa-xmark"></i>ยกเลิก</button></span></div>`;
+        }
+
+        // ---------- ปลายทาง: รายการที่มีอยู่ / สร้างรายการใหม่ ----------
+        function armMvCanTake(x) { return !!x && (x.useSerial || armTotal(x) === 0); }
+        function armMvListHtml(srcId, pick) {
+            const E = escHtml, types = armTypes();
+            const html = types.map(T => {
+                const its = armItemsAll().filter(x => x.typeId === T.id && x.id !== srcId);
+                if (!its.length) return '';
+                return `<div class="armmv-tg" data-tg="${T.id}"><div class="armmv-th"><i class="fa-solid ${E(T.icon || 'fa-box')}"></i>${E(T.name)}</div>
+                    ${its.map(x => { const ok = armMvCanTake(x), on = pick === x.id; return `<button type="button" class="armmv-it ${on ? 'on' : ''}" data-id="${x.id}" data-q="${E((armName(x) + ' ' + bwStr(x.name) + ' ' + T.name).toLowerCase())}" ${ok ? `onclick="armMvPick('${x.id}')"` : 'disabled'}>
+                        <i class="fa-regular ${on ? 'fa-circle-dot' : 'fa-circle'} rd"></i><span><b>${E(armName(x) || '-')}</b><small>${ok ? `${armNum(armSer(x).length)} เลข${armOut(x) ? ' • เบิกอยู่ ' + armNum(armOut(x)) : ''}` : `นับจำนวน ${armNum(armTotal(x))} ${E(armUnit(x))} — รับเลขไม่ได้`}</small></span></button>`; }).join('')}</div>`;
+            }).join('');
+            return html || '<div class="armmv-none"><i class="fa-regular fa-folder-open"></i>ยังไม่มีรายการอื่น — เลือก “สร้างรายการใหม่”</div>';
+        }
+        function armMvPick(id) {
+            const h = document.getElementById('armmv_to'); if (h) h.value = id;
+            document.querySelectorAll('#armmvList .armmv-it').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('on', on); const i = b.querySelector('.rd'); if (i) i.className = `fa-regular ${on ? 'fa-circle-dot' : 'fa-circle'} rd`; });
+            armMvSumSync();
+        }
+        function armMvFilter(q) {
+            q = bwStr(q).toLowerCase();
+            document.querySelectorAll('#armmvList .armmv-tg').forEach(g => {
+                let vis = 0;
+                g.querySelectorAll('.armmv-it').forEach(b => { const on = !q || (b.dataset.q || '').includes(q); b.style.display = on ? '' : 'none'; if (on) vis++; });
+                g.style.display = vis ? '' : 'none';
+            });
+        }
+        function armMvSetMode(m) {
+            const h = document.getElementById('armmv_mode'); if (h) h.value = m;
+            document.querySelectorAll('.armmv-seg button').forEach(b => { const on = b.dataset.v === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+            const a = document.getElementById('armmvExist'), b = document.getElementById('armmvNew');
+            if (a) a.style.display = m === 'exist' ? '' : 'none';
+            if (b) b.style.display = m === 'new' ? '' : 'none';
+            if (m === 'new') setTimeout(() => { const i = document.getElementById('armmv_name'); if (i && !i.value) i.focus(); }, 40);
+            armMvSumSync();
+        }
+        // ประเภทที่น่าจะใช่ตามชื่อ (จำแนกจากชื่อ → จับคู่ชื่อประเภทที่มีอยู่) — ไม่พบ = ประเภทเดิม
+        function armMvGuessType(name, fallback) {
+            try {
+                const c = armCat(armCatOf(name));
+                if (c && c.k !== 'other') { const t = armTypes().find(t => c.tre.test(t.name)); if (t) return t.id; }
+            } catch (e) {}
+            return fallback;
+        }
+        function armMvSumSync() {
+            const el = document.getElementById('armmvTo'); if (!el) return;
+            const m = fv('armmv_mode'), E = escHtml;
+            if (m === 'new') { const n = bwStr(fv('armmv_name')), T = armType(fv('arm_type')); el.innerHTML = `<i class="fa-solid fa-arrow-right"></i>ไปที่ <b>รายการใหม่ “${E(n || '…')}”</b>${T ? ` ในประเภท <b>${E(T.name)}</b>` : ''}`; return; }
+            const x = armItem(fv('armmv_to')), T = x && armType(x.typeId);
+            el.innerHTML = x ? `<i class="fa-solid fa-arrow-right"></i>ไปที่ <b>${E(armName(x))}</b>${T ? ` (ประเภท ${E(T.name)})` : ''}` : '<i class="fa-solid fa-circle-info"></i>เลือกรายการปลายทางด้านล่าง';
+        }
+        function armMvDestOpen() {
+            const it = armItem(armMv.id); if (!it) return;
+            const keys = new Set([...armMv.sns]), sel = armSer(it).filter(s => keys.has(String(s.sn)));
+            if (!sel.length) { showStatusPopup('ยังไม่ได้เลือกเลข', 'แตะแถวในตารางเพื่อเลือกเลขที่จะย้าย', 'edit', 1800); return; }
+            const E = escHtml, all = sel.length === armSer(it).length, nOut = sel.filter(s => s.out).length, T = armType(it.typeId);
+            // ชื่อแนะนำ = ค่าเดียวกันของช่องชื่อรายการ (เช่น "รายการครุภัณฑ์") ในเลขที่เลือก
+            let sug = '';
+            const nk = armColsOf(it).find(c => ARM_NM_KEY.test(bwStr(c)));
+            if (nk) { const vs = [...new Set(sel.map(s => bwStr(s.x && s.x[nk])).filter(Boolean))]; if (vs.length === 1) sug = vs[0]; }
+            const norm = v => (typeof armImpNorm === 'function' ? armImpNorm(v) : bwStr(v).replace(/\s+/g, '').toLowerCase());
+            const match = sug ? armItemsAll().find(x => x.id !== it.id && armMvCanTake(x) && norm(armName(x)) === norm(sug)) : null;
+            const mode = sug && !match ? 'new' : 'exist';
+            const tDef = armMvGuessType(sug || armName(it), it.typeId), hasInfo = armInfoOf(it).filter(([k]) => !ARM_NM_KEY.test(bwStr(k))).length;
+            openModal('ย้ายเลขไปรายการอื่น', `
+                <div class="bwf armm armmv">
+                    <div class="armw-sum"><i class="fa-solid fa-right-left"></i><span><b>ย้าย ${armNum(sel.length)} เลข${all ? ' (ทั้งหมดของรายการนี้)' : ''}</b><small>จาก “${E(armName(it))}”${T ? ' • ประเภท ' + E(T.name) : ''}${nOut ? ` • เบิกอยู่ ${armNum(nOut)} เลข (ผู้เบิกย้ายไปด้วย)` : ''}</small></span></div>
+                    <div class="armmv-sns">${sel.slice(0, 40).map(s => `<span class="arm-sn ${s.out ? 'out' : ''}">${E(s.sn)}</span>`).join('')}${sel.length > 40 ? `<span class="armmv-more">และอีก ${armNum(sel.length - 40)} เลข</span>` : ''}</div>
+                    <div class="armf-sec">
+                        <div class="armf-h"><span>1</span>ย้ายไปที่</div>
+                        <input type="hidden" id="armmv_mode" value="${mode}">
+                        <div class="armmv-seg" role="group" aria-label="ปลายทาง">
+                            <button type="button" data-v="exist" class="${mode === 'exist' ? 'on' : ''}" aria-pressed="${mode === 'exist'}" onclick="armMvSetMode('exist')"><i class="fa-solid fa-box-open"></i>รายการที่มีอยู่</button>
+                            <button type="button" data-v="new" class="${mode === 'new' ? 'on' : ''}" aria-pressed="${mode === 'new'}" onclick="armMvSetMode('new')"><i class="fa-solid fa-plus"></i>สร้างรายการใหม่</button>
+                        </div>
+                        <div id="armmvExist" style="${mode === 'exist' ? '' : 'display:none'}">
+                            <input type="hidden" id="armmv_to" value="${match ? match.id : ''}">
+                            <div class="bw-search armmv-q"><i class="fa-solid fa-magnifying-glass"></i><input type="search" oninput="armMvFilter(this.value)" placeholder="ค้นหารายการ / ประเภท" autocomplete="off"></div>
+                            <div class="armmv-list" id="armmvList">${armMvListHtml(it.id, match ? match.id : '')}</div>
+                            ${hasInfo ? `<label class="armw-chk"><input type="checkbox" id="armmv_info"><span>คัดลอก <b>ข้อมูลเพิ่มเติมของรายการ</b> (${armInfoOf(it).filter(([k]) => !ARM_NM_KEY.test(bwStr(k))).map(([k]) => E(k)).join(' / ')}) ไปด้วย — เฉพาะหัวข้อที่ปลายทางยังไม่มี</span></label>` : ''}
+                        </div>
+                        <div id="armmvNew" style="${mode === 'new' ? '' : 'display:none'}">
+                            <div><label class="bwf-l" for="armmv_name">ชื่อรายการใหม่ <span class="text-red-500">*</span></label><input type="text" id="armmv_name" class="bw-inp lg" value="${E(sug)}" placeholder="เช่น ชุดโรยตัว พร้อมอุปกรณ์ขึ้นลงทางดิ่ง" autocomplete="off" oninput="armMvSumSync()"></div>
+                            <div class="bwf-2 mt-2">
+                                <div><label class="bwf-l" for="arm_type">ประเภท</label><div class="armmv-tsel"><select id="arm_type" class="bw-inp" onchange="armMvSumSync()">${armTypes().map(t => `<option value="${t.id}" ${t.id === tDef ? 'selected' : ''}>${E(t.name)}</option>`).join('')}</select><button type="button" class="armmv-tadd" onclick="armTypeQuick()" title="เพิ่มประเภทใหม่"><i class="fa-solid fa-folder-plus"></i><span>ประเภทใหม่</span></button></div></div>
+                                <div><label class="bwf-l" for="armmv_unit">หน่วยนับ</label><input type="text" id="armmv_unit" class="bw-inp" value="${E(bwStr(it.unit))}" placeholder="เช่น กระบอก / ชุด / ตัว"></div>
+                            </div>
+                            ${hasInfo ? `<label class="armw-chk mt-2"><input type="checkbox" id="armmv_info2" checked><span>คัดลอก <b>ข้อมูลเพิ่มเติมของรายการ</b> (${armInfoOf(it).filter(([k]) => !ARM_NM_KEY.test(bwStr(k))).map(([k]) => E(k)).join(' / ')}) ไปที่รายการใหม่</span></label>` : ''}
+                        </div>
+                    </div>
+                    <div class="armmv-to" id="armmvTo"></div>
+                    ${all ? `<label class="armw-chk"><input type="checkbox" id="armmv_del" checked><span>ย้ายหมดแล้ว <b>ลบรายการ “${E(armName(it))}”</b> ที่ไม่มีเลขเหลือ</span></label>` : ''}
+                    <div class="bwp-note"><i class="fa-solid fa-circle-info"></i><span>ข้อมูลของแต่ละเลข (ช่องเพิ่มเติม / สถานะ / ผู้เบิก / ข้อมูลการคืน) ย้ายไปด้วยทั้งหมด • ประวัติการเบิก-คืนของเลขเหล่านี้ย้ายตามไป • เลขที่มีอยู่แล้วในรายการปลายทางจะไม่ถูกย้าย</span></div>
+                </div>`, { type: 'armXfer', id: it.id, sns: sel.map(s => String(s.sn)), all });
+            const sb = document.getElementById('modalSaveBtn'); if (sb) sb.innerHTML = `<i class="fa-solid fa-right-left mr-1.5"></i> ย้าย ${armNum(sel.length)} เลข`;
+            armMvSumSync();
+            if (match) setTimeout(() => { const b = document.querySelector('#armmvList .armmv-it.on'); if (b) b.scrollIntoView({ block: 'nearest' }); }, 60);
+        }
+        function armXferSubmit(ctx) {
+            const src = armItem(ctx.id); if (!src) { closeModal(); return; }
+            const mode = fv('armmv_mode'), stamp = bwNow();
+            let dst = null, created = false;
+            if (mode === 'new') {
+                const name = bwStr(fv('armmv_name'));
+                if (!name) { showStatusPopup('กรุณาใส่ชื่อรายการใหม่', 'เช่น ชุดโรยตัว', 'edit', 1800); return; }
+                const typeId = fv('arm_type'); if (!armType(typeId)) { showStatusPopup('กรุณาเลือกประเภท', 'หรือกด “ประเภทใหม่”', 'edit', 1800); return; }
+                dst = { id: bwNewId('arm'), order: armItemsAll().filter(x => x.typeId === typeId).length, name, typeId, unit: bwStr(fv('armmv_unit')), useSerial: true, serials: [], total: 0, out: 0 };
+                const c = document.getElementById('armmv_info2');
+                if (c && c.checked) { const inf = {}; armInfoOf(src).forEach(([k, v]) => { if (!ARM_NM_KEY.test(bwStr(k))) inf[k] = v; }); if (Object.keys(inf).length) dst.info = inf; }
+                if (!dst.unit) delete dst.unit;
+                bwStamp(dst, true); supArr('armItems').push(dst); created = true;
+            } else {
+                dst = armItem(fv('armmv_to'));
+                if (!dst || dst.id === src.id) { showStatusPopup('กรุณาเลือกรายการปลายทาง', 'แตะรายการในรายชื่อ หรือเลือก “สร้างรายการใหม่”', 'edit', 2200); return; }
+                if (!armMvCanTake(dst)) { showStatusPopup('รายการนี้รับเลขไม่ได้', 'เป็นรายการแบบนับจำนวน', 'edit', 2000); return; }
+                const c = document.getElementById('armmv_info');
+                if (c && c.checked) { const inf = Object.assign({}, dst.info || {}); armInfoOf(src).forEach(([k, v]) => { if (!ARM_NM_KEY.test(bwStr(k)) && !bwStr(inf[k])) inf[k] = v; }); if (Object.keys(inf).length) dst.info = inf; }
+            }
+            const have = new Set(armSer(dst).map(s => armMvK(s.sn))), want = new Set(ctx.sns || []), moving = [], dup = [];
+            armSer(src).forEach(s => { if (!want.has(String(s.sn))) return; const k = armMvK(s.sn); if (have.has(k)) dup.push(String(s.sn)); else { moving.push(s); have.add(k); } });
+            if (!moving.length) {
+                if (created) { dst.deleted = true; bwStamp(dst); }
+                showStatusPopup('ไม่มีเลขที่ย้ายได้', dup.length ? `เลขที่เลือกมีอยู่แล้วในรายการปลายทาง (${dup.slice(0, 5).join(', ')}${dup.length > 5 ? ' …' : ''})` : 'ไม่พบเลขที่เลือก', 'edit', 2800); return;
+            }
+            const mset = new Set(moving), mk = new Set(moving.map(s => String(s.sn)));
+            // ช่องเพิ่มเติมตามลำดับเดิมของต้นทาง
+            const cols = [];
+            (Array.isArray(src.cols) ? src.cols : []).forEach(c => { if (moving.some(s => s.x && bwStr(s.x[c]))) cols.push(c); });
+            moving.forEach(s => Object.keys(s.x || {}).forEach(k => { if (bwStr(k) && !cols.includes(k)) cols.push(k); }));
+            src.serials = (Array.isArray(src.serials) ? src.serials : []).filter(s => !mset.has(s));
+            dst.useSerial = true;
+            dst.serials = (Array.isArray(dst.serials) ? dst.serials.filter(Boolean) : []).concat(moving);
+            const dc = [...new Set([...(Array.isArray(dst.cols) ? dst.cols : []), ...cols])]; if (dc.length) dst.cols = dc;
+            src.total = armTotal(src); src.out = armOut(src); dst.total = armTotal(dst); dst.out = armOut(dst);
+            bwStamp(src); if (!created) bwStamp(dst);
+            // ประวัติการเบิก-คืนที่เป็นของเลขที่ย้ายทั้งหมด ย้ายตามไป (ประวัติที่ปนเลขอื่นอยู่คงไว้ที่ต้นทาง)
+            let hMoved = 0;
+            supArr('supplyLog').forEach(x => {
+                if (!x || x.deleted || x.ref !== 'armItems:' + src.id || !Array.isArray(x.sns) || !x.sns.length) return;
+                if (!x.sns.every(v => mk.has(String(v)))) return;
+                x.ref = 'armItems:' + dst.id; x.movedFrom = src.id; x.updatedAt = stamp; hMoved++;
+            });
+            const Td = armType(dst.typeId), Ts = armType(src.typeId), dName = armName(dst), sName = armName(src), sns = [...mk];
+            const delSrc = !armSer(src).length && (document.getElementById('armmv_del') || {}).checked;
+            supLogAdd({ kind: 'arm', act: 'edit', ref: 'armItems:' + src.id, item: sName, sns, qty: -moving.length,
+                note: `ย้าย ${armNum(moving.length)} เลขไปยัง “${dName}”${Td && Td.id !== src.typeId ? ` (ประเภท ${Td.name})` : ''}${dup.length ? ` • ไม่ย้าย ${armNum(dup.length)} เลขที่ซ้ำกับปลายทาง` : ''} • คงเหลือทั้งหมด ${armNum(armTotal(src))}` });
+            supLogAdd({ kind: 'arm', act: created ? 'add' : 'edit', ref: 'armItems:' + dst.id, item: dName, sns, qty: moving.length,
+                note: `${created ? 'สร้างรายการใหม่ • ' : ''}รับย้าย ${armNum(moving.length)} เลขจาก “${sName}”${Ts && Ts.id !== dst.typeId ? ` (ประเภท ${Ts.name})` : ''}${hMoved ? ` • ย้ายประวัติตามมา ${armNum(hMoved)} รายการ` : ''} • รวมทั้งหมด ${armNum(armTotal(dst))}` });
+            if (delSrc) { src.deleted = true; bwStamp(src); supLogAdd({ kind: 'arm', act: 'delete', ref: 'armItems:' + src.id, item: sName, note: `ลบรายการ — ย้ายเลขทั้งหมดไปยัง “${dName}” แล้ว` }); }
+            armMv = { id: '', on: false, sns: new Set() };
+            saveDB(); closeModal();
+            if (delSrc) navigate('arm_item', { id: dst.id }, false); else render();
+            const E = escHtml;
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-circle-check"></i></span><div><b>ย้ายแล้ว ${armNum(moving.length)} เลข</b><small>${E(sName)} → ${E(dName)}${Td ? ' (ประเภท ' + E(Td.name) + ')' : ''}</small></div></div>
+                <div class="armmv-res">
+                    ${created ? '<span><i class="fa-solid fa-plus"></i>สร้างรายการใหม่แล้ว</span>' : ''}
+                    ${dup.length ? `<span class="w"><i class="fa-solid fa-triangle-exclamation"></i>ไม่ได้ย้าย ${armNum(dup.length)} เลขที่มีอยู่แล้วในปลายทาง: ${E(dup.slice(0, 8).join(', '))}${dup.length > 8 ? ' …' : ''}</span>` : ''}
+                    ${hMoved ? `<span><i class="fa-solid fa-clock-rotate-left"></i>ย้ายประวัติการเบิก-คืนตามไป ${armNum(hMoved)} รายการ</span>` : ''}
+                    ${delSrc ? `<span><i class="fa-solid fa-trash-can"></i>ลบรายการ “${E(sName)}” ที่ว่างแล้ว</span>` : `<span><i class="fa-solid fa-box"></i>“${E(sName)}” เหลือ ${armNum(armTotal(src))} เลข</span>`}
+                </div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">${delSrc ? 'ปิด' : 'อยู่หน้านี้'}</button>${delSrc ? '' : `<button type="button" class="bwp-b pri" onclick="bwPopClose(); navigate('arm_item', { id: '${dst.id}' })"><i class="fa-solid fa-arrow-right"></i>ไปที่รายการปลายทาง</button>`}</div>`);
+        }
+
+        // ---------- ย้ายรายการไปประเภทอื่น (หนึ่งรายการ / หลายรายการ) ----------
+        function armMvTypeOpen(ids) {
+            ids = (Array.isArray(ids) ? ids : ids ? [ids] : (typeof armSel !== 'undefined' ? [...armSel.ids] : [])).filter(id => armItem(id));
+            if (!ids.length) { showStatusPopup('ยังไม่ได้เลือกรายการ', '', 'edit', 1600); return; }
+            armMvT = ids;
+            const its = ids.map(armItem), E = escHtml, cur = new Set(its.map(x => x.typeId)), one = its.length === 1;
+            const T0 = one ? armType(its[0].typeId) : null;
+            bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-folder-tree"></i></span><div><b>${one ? `ย้าย “${E(armName(its[0]))}” ไปประเภทอื่น` : `ย้าย ${armNum(its.length)} รายการไปประเภทอื่น`}</b><small>${one ? `ประเภทปัจจุบัน: ${E(T0 ? T0.name : '-')} • ${armNum(armTotal(its[0]))} ${E(armUnit(its[0]))}` : E(its.slice(0, 5).map(x => armName(x)).join(', ') + (its.length > 5 ? ` และอีก ${its.length - 5} รายการ` : ''))} — แตะประเภทที่ต้องการ</small></div></div>
+                <div class="armmv-types">${armTypes().map(t => { const isCur = one && cur.has(t.id), n = armItemsAll().filter(x => x.typeId === t.id).length; return `<button type="button" class="${isCur ? 'cur' : ''}" ${isCur ? 'disabled' : `onclick="armMvTypeDo('${t.id}')"`}><i class="fa-solid ${E(t.icon || 'fa-box')}"></i><span><b>${E(t.name)}</b><small>${isCur ? 'ประเภทปัจจุบัน' : `${armNum(n)} รายการ`}</small></span>${isCur ? '<em>ปัจจุบัน</em>' : '<i class="fa-solid fa-chevron-right cv"></i>'}</button>`; }).join('')}</div>
+                <div class="armmv-tnew"><span><i class="fa-solid fa-folder-plus"></i>หรือสร้างประเภทใหม่</span><input type="text" id="armmvt_name" class="bw-inp" placeholder="ชื่อประเภทใหม่ เช่น อุปกรณ์ยุทธวิธี" autocomplete="off" maxlength="60" onkeydown="if(event.key==='Enter'){event.preventDefault();armMvTypeNew()}"><button type="button" class="bwp-b pri" onclick="armMvTypeNew()"><i class="fa-solid fa-plus"></i>สร้างแล้วย้าย</button></div>
+                <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ยกเลิก</button></div>`, true);
+        }
+        function armMvTypeNew() {
+            const name = bwStr(fv('armmvt_name'));
+            if (!name) { showStatusPopup('กรุณาใส่ชื่อประเภท', 'เช่น อุปกรณ์ยุทธวิธี', 'edit', 1800); return; }
+            const ex = armTypes().find(t => t.name.replace(/\s+/g, '') === name.replace(/\s+/g, ''));
+            const t = ex || armTypeCreate(name, typeof armGuessIcon === 'function' ? armGuessIcon(name) : 'fa-box');
+            armMvTypeDo(t.id);
+        }
+        function armMvTypeDo(tid) {
+            const T = armType(tid), its = armMvT.map(armItem).filter(x => x && x.typeId !== tid);
+            if (!T) return;
+            if (!its.length) { bwPopClose(); showStatusPopup('อยู่ในประเภทนี้อยู่แล้ว', T.name, 'edit', 1600); return; }
+            let ord = armItemsAll().filter(x => x.typeId === tid).length;
+            its.forEach(x => {
+                const from = armType(x.typeId);
+                x.typeId = tid; x.order = ord++; bwStamp(x);
+                supLogAdd({ kind: 'arm', act: 'edit', ref: 'armItems:' + x.id, item: armName(x), note: `ย้ายประเภท “${from ? from.name : '-'}” → “${T.name}”` });
+            });
+            armMvT = [];
+            if (typeof armSel !== 'undefined' && armSel.on) armSel = { on: false, ids: new Set() };
+            if (Array.isArray(armUi.closed)) { armUi.closed = armUi.closed.filter(id => id !== tid); armUiSave(); }
+            saveDB(); bwPopClose(); render();
+            showStatusPopup('ย้ายประเภทแล้ว', `${its.length === 1 ? armName(its[0]) : armNum(its.length) + ' รายการ'} → ${T.name}`, 'success', 2200);
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape' || !armMv.on || ((currentRoute || {}).page || '') !== 'arm_item') return;
+            if ((typeof bwPopIsOpen === 'function' && bwPopIsOpen()) || isModalOpen('formModal')) return;
+            e.stopImmediatePropagation(); armMvMode(false);
+        }, true);
     </script>
     <script>
         // =====================================================================
