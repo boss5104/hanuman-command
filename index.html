@@ -20,8 +20,8 @@
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
     <meta name="app-update-note" content="">
-    <meta name="app-update-note-owner" content="อัปเดต v2.78.1: เจ้าหน้าที่ › ค้นหาการเบิก — แสดงเฉพาะช่องค้นหา (ไม่แสดงรายชื่อผู้ที่เบิกอยู่ทั้งหมดก่อนค้นหา) พิมพ์ชื่อแล้วจึงแสดงรายการที่เบิกแยกประเภท">
-    <meta name="app-version" content="2.78.1">
+    <meta name="app-update-note-owner" content="อัปเดต v2.79.0: เข้าสู่ระบบส่วนเจ้าหน้าที่ต้องระบุชื่อผู้ใช้เครื่องเหมือนผู้ดูแลระบบ — ยังไม่ระบุชื่อ = ป๊อปอัพบังคับ (ปิดไม่ได้จนกว่าจะบันทึกชื่อ หรือออกจากระบบ) • ล้างชื่อไม่ได้ • เปลี่ยนชื่อได้ที่หมายเหตุ &quot;แก้ไขล่าสุด&quot; ท้ายหน้า">
+    <meta name="app-version" content="2.79.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -6127,7 +6127,7 @@
                     <div class="es-h">เวลาแก้ไขข้อมูลแต่ละส่วน</div><ul class="es-list">${secRows}</ul>
                     <div class="es-dev"><span><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(editDevice())}</b>${myName ? '' : ' <small>(อัตโนมัติ)</small>'}</span>
                         <button type="button" onclick="editDeviceRename()">${myName ? 'เปลี่ยนชื่อเครื่อง' : 'ตั้งชื่อเครื่องนี้'}</button></div>
-                    ${role === 'admin' ? `<div class="es-dev"><span><i class="fa-solid fa-user-pen"></i>ผู้แก้ไขบนเครื่องนี้: <b>${escHtml(editEditorName() || 'ยังไม่ระบุ')}</b></span>
+                    ${role ? `<div class="es-dev"><span><i class="fa-solid fa-user-pen"></i>ผู้แก้ไขบนเครื่องนี้: <b>${escHtml(editEditorName() || 'ยังไม่ระบุ')}</b></span>
                         <button type="button" onclick="editEditorPick()">${editEditorName() ? 'เปลี่ยนชื่อผู้แก้ไข' : 'บันทึกชื่อผู้แก้ไข'}</button></div>` : ''}
                     <div class="es-note"><i class="fa-solid fa-user-shield"></i>แสดงเฉพาะการแก้ไขของผู้ดูแลระบบ</div>
                 </div>`;
@@ -18781,7 +18781,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.78.1';
+        const APP_VERSION = '2.79.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -31863,9 +31863,11 @@ ${st.leader2Name}
         // ---------- ผู้แก้ไขของเครื่องนี้ (กดเพื่อบันทึกชื่อ — การแก้ไขครั้งต่อไปแสดงชื่อทันที) ----------
         let _edPickCb = null, _edForce = false;
         // v2.73.0: ผู้ดูแลระบบต้องระบุชื่อผู้แก้ไขของเครื่อง — ยังไม่ระบุ = ป๊อปอัพบังคับ (ปิดไม่ได้จนกว่าจะบันทึกชื่อ / ออกจากระบบ)
-        //  เรียกจาก editStampSync() (หลัง render / saveDB / เข้าสู่ระบบ) • เจ้าหน้าที่ไม่บังคับ (การแก้ไขของเจ้าหน้าที่ไม่แสดงในหมายเหตุแก้ไขล่าสุด)
+        //  เรียกจาก editStampSync() (หลัง render / saveDB / เข้าสู่ระบบ) และ authGuard() ทุกรอบ
+        //  v2.79.0 (ผู้ใช้กำหนด): เจ้าหน้าที่ก็บังคับใส่ชื่อเหมือนผู้ดูแลระบบ
         function editEditorEnforce() {
-            if (typeof authRole !== 'function' || authRole() !== 'admin' || editEditorName()) return;
+            const role = typeof authRole === 'function' ? authRole() : '';
+            if ((role !== 'admin' && role !== 'staff') || editEditorName()) return;
             const gate = document.getElementById('authGate'); if (gate && !gate.classList.contains('hidden')) return;
             if (bwPopIsOpen()) return;
             editEditorPick(null, { force: true });
@@ -31875,7 +31877,7 @@ ${st.leader2Name}
             const cur = editEditorName();
             const curP = (db.personnel || []).find(p => personFullName(p) === cur);
             if (opts.force) {
-                bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-user-pen"></i></span><div><b>กรุณาระบุชื่อผู้ใช้เครื่องนี้</b><small>ผู้ดูแลระบบต้องระบุชื่อก่อนใช้งาน — ชื่อนี้ใช้ระบุตัวตนว่าเครื่องนี้ใครเป็นผู้ใช้ และเก็บไว้ถาวร (การแก้ไขข้อมูลจากเครื่องนี้จะแสดงชื่อนี้)</small></div></div>
+                bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-user-pen"></i></span><div><b>กรุณาระบุชื่อผู้ใช้เครื่องนี้</b><small>${typeof authRole === 'function' && authRole() === 'staff' ? 'เจ้าหน้าที่' : 'ผู้ดูแลระบบ'}ต้องระบุชื่อก่อนใช้งาน — ชื่อนี้ใช้ระบุตัวตนว่าเครื่องนี้ใครเป็นผู้ใช้ และเก็บไว้ถาวร (การแก้ไขข้อมูลจากเครื่องนี้จะแสดงชื่อนี้)</small></div></div>
                     ${bwPfHtml('edp', { pid: '', name: '' }, { ph: 'ค้นหาจากข้อมูลกำลังพล หรือพิมพ์ชื่อ' })}
                     <div class="bwp-err bw-hide" id="edp_err"><i class="fa-solid fa-circle-exclamation"></i>กรุณาระบุชื่อผู้แก้ไข</div>
                     <div class="bwp-note"><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(typeof editDevice === 'function' ? editDevice() : '-')}</b> • เปลี่ยนชื่อภายหลังได้ที่หมายเหตุ "แก้ไขล่าสุด" ท้ายหน้า</div>
@@ -31887,7 +31889,7 @@ ${st.leader2Name}
                 setTimeout(() => { const i = document.getElementById('edp_name'); if (i) i.focus(); }, 60);
                 return;
             }
-            const admin = typeof authRole === 'function' && authRole() === 'admin';
+            const admin = typeof authRole === 'function' && !!authRole(); // v2.79.0: ทุกบัญชีต้องมีชื่อ (ล้างชื่อไม่ได้)
             bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-user-pen"></i></span><div><b>ผู้แก้ไขบนเครื่องนี้</b><small>บันทึกชื่อไว้ในเครื่องนี้ — การแก้ไขข้อมูลครั้งต่อไปจากเครื่องนี้จะแสดงว่าใครเป็นผู้แก้ไขทันที</small></div></div>
                 ${bwPfHtml('edp', { pid: curP ? curP.id : '', name: cur }, { ph: 'ค้นหาจากข้อมูลกำลังพล หรือพิมพ์ชื่อ' })}
                 <div class="bwp-err bw-hide" id="edp_err"><i class="fa-solid fa-circle-exclamation"></i>กรุณาระบุชื่อผู้แก้ไข</div>
@@ -31904,8 +31906,8 @@ ${st.leader2Name}
             let name = v;
             if (name === undefined) name = bwPfVal('edp').name;
             name = bwStr(name).slice(0, 60);
-            // v2.73.0: ผู้ดูแลระบบต้องมีชื่อผู้แก้ไข
-            if (!name && (_edForce || (typeof authRole === 'function' && authRole() === 'admin'))) {
+            // v2.73.0: ผู้ดูแลระบบต้องมีชื่อผู้แก้ไข • v2.79.0: เจ้าหน้าที่ด้วย
+            if (!name && (_edForce || (typeof authRole === 'function' && !!authRole()))) {
                 const er = document.getElementById('edp_err'); if (er) er.classList.remove('bw-hide');
                 const i = document.getElementById('edp_name'); if (i) i.focus();
                 return;
@@ -41573,7 +41575,11 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const role = authRole();
             if (!role || _auKicking) return;
             const gate = document.getElementById('authGate'); if (gate && !gate.classList.contains('hidden')) return;
-            if (role === 'staff') { auStaffGuard(); const n = editEditorName(); if (n) auDevNote(n, 'staff'); return; } // v2.76.0: ชื่อเจ้าหน้าที่แสดงในรายชื่อผู้ใช้งานด้วย • v2.77.0: ทะเบียนเครื่อง
+            if (role === 'staff') { // v2.76.0: ชื่อเจ้าหน้าที่แสดงในรายชื่อผู้ใช้งานด้วย • v2.77.0: ทะเบียนเครื่อง • v2.79.0: ยังไม่มีชื่อ = บังคับใส่ชื่อ
+                auStaffGuard(); const n = editEditorName();
+                if (n) auDevNote(n, 'staff'); else { try { editEditorEnforce(); } catch (e) {} }
+                return;
+            }
             if (role !== 'admin') return;
             let cred = auCred();
             if (!cred) { // เครื่องที่เข้าสู่ระบบไว้ก่อน v2.74.0 — ตั้งจุดเริ่มจากรหัสที่จำไว้ / รหัสปัจจุบัน
