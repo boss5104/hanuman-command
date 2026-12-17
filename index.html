@@ -20,8 +20,8 @@
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
     <meta name="app-update-note" content="">
-    <meta name="app-update-note-owner" content="อัปเดต v2.82.0: คลังอาวุธ — ซ่อน / แสดงได้ทุกหัวข้อของตาราง รวมถึง &quot;ลำดับ&quot; / &quot;เลขประจำอุปกรณ์&quot; / &quot;สถานะ&quot; (ไอคอนตาที่หัวข้อในโหมดแก้ไขตาราง + ปุ่ม &quot;หัวข้อ&quot; เหนือตาราง)">
-    <meta name="app-version" content="2.82.0">
+    <meta name="app-update-note-owner" content="อัปเดต v2.82.1: แก้หมายเหตุ &quot;แก้ไขล่าสุด — ผู้ใช้งาน / รหัสผ่าน&quot; ที่เปลี่ยนเองเกือบทุกนาที (เครื่องที่ชื่อเหมือนกัน เช่น &quot;Mac • แอป&quot; เขียนทะเบียนเครื่องทับกันสลับไปมา — ตอนนี้แต่ละเครื่องมีรหัสของตัวเอง)">
+    <meta name="app-version" content="2.82.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -18913,7 +18913,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.82.0';
+        const APP_VERSION = '2.82.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -41850,13 +41850,29 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         // =====================================================================
         // v2.77.0: ทะเบียนเครื่อง (ใครใช้เครื่องไหน) — db.authUsers kind 'dev' (ซิงค์ทุกเครื่อง, เก็บถาวร ห้ามล้างตามอายุ)
-        //  { id: 'ad_<hash ชื่อเครื่อง>', kind: 'dev', dev, name, role, uid, firstAt, hist: [{ name, role, uid, at }] }
+        //  { id: 'adk_<hash รหัสเครื่อง>' (v2.82.1 — รายการเดิม 'ad_<hash ชื่อเครื่อง>' ไม่เขียนแล้ว), kind: 'dev', dk, dev, name, role, uid, firstAt, hist: [{ name, role, uid, at }] }
         //  - เพิ่มประวัติเมื่อชื่อ / กลุ่มของเครื่องเปลี่ยนเท่านั้น (auDevNote ใน authGuard) — แต่ละเครื่องเขียนเฉพาะรายการของตัวเอง
         //  - การแก้ไขที่บันทึกตอนเครื่องยังไม่ระบุชื่อ → ระบุผู้ใช้จากทะเบียนเครื่อง auDevWho(dev) (ชื่อแรกที่เครื่องนั้นระบุ)
         // =====================================================================
-        function auDevId(dev) { return 'ad_' + editHash('dev|' + String(dev || '')).split(':')[0]; }
-        function auDevRecs() { return auArr().filter(x => x && x.kind === 'dev' && x.dev && !x.deleted); }
-        function auDevRec(dev) { const id = auDevId(dev); return auArr().find(x => x && x.id === id) || null; }
+        function auDevId(dev) { return 'ad_' + editHash('dev|' + String(dev || '')).split(':')[0]; } // ข้อมูลเดิม (ก่อน v2.82.1 — ตามชื่อเครื่อง)
+        // v2.82.1: รหัสประจำเครื่องจริง (สุ่มครั้งเดียว เก็บในเครื่อง) — เครื่องคนละเครื่องที่ชื่ออัตโนมัติเหมือนกัน (เช่น "Mac • แอป") ไม่ใช้รายการเดียวกัน
+        //  (เดิมสองเครื่องเขียนทับรายการเดียวกันสลับไปมาทุกครั้งที่ซิงค์ → "แก้ไขล่าสุด ผู้ใช้งาน / รหัสผ่าน" เปลี่ยนเองทุกนาที)
+        let _auDevKeyMem = '';
+        function auDevKey() {
+            let k = lsGet('hanuman_dev_key', '') || '';
+            if (!k) { k = _auDevKeyMem || uid('dk'); lsSet('hanuman_dev_key', k); _auDevKeyMem = k; if ((lsGet('hanuman_dev_key', '') || '') !== k) return ''; } // เก็บในเครื่องไม่ได้ = ไม่ลงทะเบียน (กันสร้างรายการใหม่ทุกครั้งที่เปิดแอป)
+            return k;
+        }
+        function auDevIdK(dk) { return 'adk_' + editHash('devk|' + String(dk || '')).split(':')[0]; }
+        function auDevRecs() {
+            const all = auArr().filter(x => x && x.kind === 'dev' && x.dev && !x.deleted);
+            const keyed = new Set(all.filter(x => x.dk).map(x => x.dev));
+            return all.filter(x => x.dk || !keyed.has(x.dev)); // รายการเดิม (ตามชื่อเครื่อง) ซ่อนเมื่อมีรายการแบบรหัสเครื่องชื่อเดียวกันแล้ว — ข้อมูลยังเก็บถาวร
+        }
+        function auDevRecsOf(dev) {
+            return auArr().filter(x => x && x.kind === 'dev' && x.dev === dev && !x.deleted)
+                .sort((a, b) => String(a.firstAt || a.createdAt || '').localeCompare(String(b.firstAt || b.createdAt || '')));
+        }
         // ทะเบียนใหม่ของเครื่องนี้สร้างหลังรับข้อมูลจาก Sheet แล้ว (หรือ 45 วิหลังเปิดแอป) — ไม่เขียนทับประวัติเดิมใน Sheet
         var _auRemoteOk = false; const _auT0 = Date.now();
         function auDevHistMerge(a, b) {
@@ -41865,27 +41881,28 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             return [...m.values()].sort((x, y) => String(x.at).localeCompare(String(y.at)));
         }
         function auDevNote(name, role) {
-            const dev = editDevice(); name = String(name || '').trim(); if (!dev || !name) return;
-            let R = auDevRec(dev);
+            const dev = editDevice(), dk = auDevKey(); name = String(name || '').trim(); if (!dev || !dk || !name) return;
+            const id = auDevIdK(dk);
+            let R = auArr().find(x => x && x.id === id) || null;
             if (!R && !_auRemoteOk && Date.now() - _auT0 < 45000) return;
-            const loc = lsJSON('hanuman_dev_hist', null), lh = loc && loc.dev === dev && Array.isArray(loc.hist) ? loc.hist : [];
+            const loc = lsJSON('hanuman_dev_hist', null), lh = loc && loc.dk === dk && Array.isArray(loc.hist) ? loc.hist : [];
             if (R && R.kind === 'dev' && lh.length && auDevHistMerge(R.hist, lh).length !== (R.hist || []).length) { R.hist = auDevHistMerge(R.hist, lh); auStamp(R); saveDB(); } // สำเนาในเครื่องมีประวัติที่ Sheet ยังไม่มี
-            const me = auMe(), uid = me && !me.deleted && authNameKey(me.name) === authNameKey(name) ? me.id : '';
-            if (R && R.kind === 'dev' && authNameKey(R.name) === authNameKey(name) && R.role === role && (R.uid || '') === uid && !R.deleted) return;
+            const me = auMe(), u = me && !me.deleted && authNameKey(me.name) === authNameKey(name) ? me.id : '';
+            if (R && R.kind === 'dev' && R.dev === dev && authNameKey(R.name) === authNameKey(name) && R.role === role && (R.uid || '') === u && !R.deleted) return;
             const now = auNow();
-            if (!R || R.kind !== 'dev') { R = { id: auDevId(dev), kind: 'dev', dev, hist: [], firstAt: now, createdAt: now }; auArr().push(R); }
+            if (!R || R.kind !== 'dev') { R = { id, kind: 'dev', dk, dev, hist: [], firstAt: now, createdAt: now }; auArr().push(R); }
             if (!Array.isArray(R.hist)) R.hist = [];
             const last = R.hist[R.hist.length - 1];
-            if (!last || authNameKey(last.name) !== authNameKey(name) || last.role !== role) R.hist.push({ name, role, uid, at: now });
-            R.hist = auDevHistMerge(R.hist, lh); lsSet('hanuman_dev_hist', JSON.stringify({ dev, hist: R.hist }));
-            R.deleted = false; R.dev = dev; R.name = name; R.role = role; R.uid = uid; R.at = now; auStamp(R);
+            if (!last || authNameKey(last.name) !== authNameKey(name) || last.role !== role) R.hist.push({ name, role, uid: u, at: now });
+            R.hist = auDevHistMerge(R.hist, lh); lsSet('hanuman_dev_hist', JSON.stringify({ dk, dev, hist: R.hist }));
+            R.deleted = false; R.dk = dk; R.dev = dev; R.name = name; R.role = role; R.uid = u; R.at = now; auStamp(R);
             saveDB();
         }
         // ผู้ใช้ของเครื่อง (สำหรับการแก้ไขที่ไม่มีชื่อ) — ชื่อแรกในส่วนผู้ดูแลระบบที่เครื่องนั้นระบุ (ก่อนระบุชื่อ = คนเดียวกับที่ระบุครั้งแรก)
         function auDevWho(dev) {
             dev = String(dev || ''); if (!dev) return '';
-            const R = auDevRec(dev);
-            if (R && R.kind === 'dev' && Array.isArray(R.hist) && R.hist.length) { const h = R.hist.find(x => x.role !== 'staff') || R.hist[0]; return h.name || ''; }
+            const R = auDevRecsOf(dev).find(x => Array.isArray(x.hist) && x.hist.length);
+            if (R) { const h = R.hist.find(x => x.role !== 'staff') || R.hist[0]; return h.name || ''; }
             const U = auUsers().filter(u => (u.devs || []).includes(dev)).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))[0];
             return U ? U.name : '';
         }
