@@ -20,8 +20,8 @@
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
     <meta name="app-update-note" content="">
-    <meta name="app-update-note-owner" content="อัปเดต v2.75.0: รหัสส่วนตัวของคุณคือรหัสที่แจ้งไว้ (เข้าสู่ระบบแล้วใส่ชื่อให้อัตโนมัติ) • ผู้ดูแลคนอื่นใช้รหัสกลางเดิม • ผู้ที่เข้าสู่ระบบอยู่แล้วไม่ต้องเข้าใหม่ • ตั้งค่า › ผู้ใช้งาน / รหัสผ่าน: เพิ่ม / ยกเลิกผู้ดูแลหลักได้ (ตรวจจากชื่อผู้แก้ไขของเครื่อง) — บัญชีของคุณจัดการได้โดยคุณคนเดียว">
-    <meta name="app-version" content="2.75.0">
+    <meta name="app-update-note-owner" content="อัปเดต v2.76.0: ตั้งค่า › ผู้ใช้งาน / รหัสผ่าน แสดงรายชื่อทั้งหมด แยกผู้ดูแลระบบ / เจ้าหน้าที่ (ค้นหาได้) • ปุ่มแก้ไข (ชื่อ / กลุ่ม / ผู้ร่วมดูแลหลัก) • ตั้งผู้ร่วมดูแลหลักได้ในแตะเดียว • ลบ = เอาออกจากรายชื่อเท่านั้น ไม่ตัดสิทธิ์ — ใช้ชื่อนั้นได้อีก">
+    <meta name="app-version" content="2.76.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4624,6 +4624,33 @@
         body.theme-dark .au-ro { background: #1e293b; color: #cbd5e1; } body.theme-dark .au-warn { background: #2a2312; border-color: #a16207; color: #fcd34d; }
         body.theme-dark .au-a { background: #0f172a; border-color: #334155; color: #e2e8f0; } body.theme-dark .au-a.pri { background: #c5a059; border-color: #c5a059; color: #0a1128; }
         body.theme-dark .au-tags em { background: #1e293b; color: #cbd5e1; } body.theme-dark .au-tags em.o { background: #c5a059; color: #0a1128; }
+    </style>
+    <style id="v76Styles">
+        /* v2.76.0: ผู้ใช้งาน — แยกผู้ดูแลระบบ / เจ้าหน้าที่ • ค้นหา • ผู้ร่วมดูแลหลัก */
+        .au-list[data-g] { max-height: 34vh; }
+        .au-tools { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+        .au-q { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 12px; background: #fff; }
+        .au-q i { color: #94a3b8; font-size: 13px; }
+        .au-q input { flex: 1; min-width: 0; padding: 8px 0; border: 0; outline: none; background: transparent; font-size: 13px; }
+        .au-q:focus-within { border-color: #c5a059; box-shadow: 0 0 0 3px rgba(197,160,89,.25); }
+        .au-tools .au-a.pri { padding: 8px 12px; }
+        .au-cnt { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 11.5px; color: #475569; }
+        .au-cnt span { padding: 3px 10px; border-radius: 999px; background: #f1f5f9; } .au-cnt i { margin-right: 4px; color: #c9a227; } .au-cnt b { color: #0a1128; }
+        .au-u.stf .au-av { background: #e2e8f0; color: #0a1128; }
+        .au-tags em.s { background: #e0e7ff; color: #3730a3; }
+        .au-a.star { color: #92400e; border-color: #fcd34d; background: #fffbeb; }
+        .au-seg { display: flex; gap: 6px; margin-top: 6px; }
+        .au-seg-b { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 12px; border: 1px solid #d1d5db; background: #fff; color: #334155; font-size: 12.5px; font-weight: 600; }
+        .au-seg-b.on { background: #0a1128; border-color: #0a1128; color: #e6c25b; }
+        .au-seg-b:disabled { opacity: .55; cursor: not-allowed; }
+        body.theme-dark .au-q, body.theme-dark .au-seg-b { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .au-q input { color: #e2e8f0; }
+        body.theme-dark .au-seg-b.on { background: #c5a059; border-color: #c5a059; color: #0a1128; }
+        body.theme-dark .au-cnt { color: #cbd5e1; } body.theme-dark .au-cnt span { background: #1e293b; } body.theme-dark .au-cnt b { color: #f3d98b; }
+        body.theme-dark .au-u.stf .au-av { background: #334155; color: #e2e8f0; }
+        body.theme-dark .au-tags em.s { background: #312e81; color: #c7d2fe; }
+        body.theme-dark .au-a.star { background: #2a2312; border-color: #a16207; color: #fcd34d; }
+        @media (max-width: 560px) { .au-tools .au-a.pri span { display: inline; } }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -18694,7 +18721,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.75.0';
+        const APP_VERSION = '2.76.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -20833,7 +20860,8 @@ ${st.leader2Name}
         //  - ผู้ใช้งาน { id, kind: 'user', name, key, pinH (รหัสส่วนตัว — ว่าง = ใช้รหัสผู้ดูแลระบบกลาง), primary, devs, deleted, ...เวลา }
         //  - รหัสผู้ดูแลระบบกลาง { id: 'au_role_admin', kind: 'role', pinH } (ไม่มี = ค่าเริ่มต้น AUTH_PINS.admin) • เก็บเป็นลายเซ็น ไม่เก็บตัวเลข
         //  - การเข้าสู่ระบบของเครื่อง localStorage.hanuman_auth_cred = { via: 'role' | 'user', uid, h } → authGuard() ตรวจทุกครั้งที่ข้อมูลเปลี่ยน
-        //  - v2.75.0: ผู้ที่เข้าสู่ระบบอยู่แล้วไม่ต้องเข้าใหม่ — หลุดเฉพาะเมื่อรหัสที่ใช้ถูกเปลี่ยน (รหัสกลาง / รหัสส่วนตัวของชื่อที่ใช้ `hanuman_user_ph`) หรือถูกลบ
+        //  - v2.75.0: ผู้ที่เข้าสู่ระบบอยู่แล้วไม่ต้องเข้าใหม่ — หลุดเฉพาะเมื่อรหัสที่ใช้ถูกเปลี่ยน (รหัสกลาง / รหัสส่วนตัวของชื่อที่ใช้ `hanuman_user_ph`)
+        //  - v2.76.0: ผู้ใช้งานแยก role 'admin' / 'staff' (auRoleOf) • ลบ = เอาออกจากรายชื่อเท่านั้น ไม่ออกจากระบบ / ใช้ชื่อนั้นได้อีก
         const OWNER_NAME = 'ณัฐดนัย วันจันทึก', OWNER_KEY = 'ณัฐดนัยวันจันทึก';
         const OWNER_PIN_H = 'as2btfs8ti:16'; // v2.75.0: รหัสส่วนตัวเริ่มต้นของผู้ดูแลหลัก (ผู้ใช้กำหนด — ลายเซ็น authPinHash) • เปลี่ยนได้ในหน้าผู้ใช้งาน
         function authNameKey(n) { return String(n || '').replace(/[\s.]/g, '').toLowerCase(); }
@@ -20864,7 +20892,7 @@ ${st.leader2Name}
         function auCredFor(U) { const c = auCred(), p = auPinOf(U); return !!(p && c && c.via === 'user' && c.uid === U.id && c.h === p); }
         function auCredOk(c) {
             if (!c) return false;
-            if (c.via === 'user') { const U = auById(c.uid); return !!(U && !U.deleted && auPinOf(U) === c.h); }
+            if (c.via === 'user') { const U = auById(c.uid); return !!(U && (U.deleted || auPinOf(U) === c.h)); } // v2.76.0: ลบออกจากรายชื่อ = ไม่ตัดสิทธิ์ (ไม่ออกจากระบบ)
             return c.h === auRolePinH();
         }
         // รหัสส่วนตัวของชื่อที่เครื่องนี้ใช้ ณ ตอนที่เริ่มใช้ชื่อนั้น (เปลี่ยนภายหลัง = ต้องเข้าสู่ระบบใหม่)
@@ -20888,7 +20916,7 @@ ${st.leader2Name}
             pin = String(pin || '');
             if (role === 'staff') return pin === AUTH_PINS.staff ? { via: 'role' } : null;
             if (role !== 'admin' || !/^\d{4}$/.test(pin)) return null;
-            const h = authPinHash(pin), u = auUsers().find(x => auPinOf(x) === h);
+            const h = authPinHash(pin), u = auUsers().find(x => auPinOf(x) === h) || auUsers(true).find(x => x.deleted && auPinOf(x) === h); // v2.76.0: ผู้ใช้ที่ลบออกจากรายชื่อยังเข้าด้วยรหัสส่วนตัวได้ (กลับเข้ารายชื่อ)
             if (u) return { via: 'user', user: u, h };
             if (h === OWNER_PIN_H && !auOwnerRec()) return { via: 'user', user: null, owner: true, h }; // ยังไม่มีบัญชีผู้ดูแลหลักในข้อมูล
             return h === auRolePinH() ? { via: 'role', h } : null;
@@ -20898,6 +20926,7 @@ ${st.leader2Name}
             if (chk.via === 'user') {
                 if (!chk.user && typeof auEnsureOwner === 'function') chk.user = auEnsureOwner();
                 if (!chk.user) { auCredSet({ via: 'role', h: auRolePinH() }); return; }
+                if (chk.user.deleted && typeof auRevive === 'function') auRevive(chk.user); // v2.76.0: ใช้ชื่อที่ลบออกจากรายชื่ออีกครั้ง = กลับเข้ารายชื่อ
                 editEditorSet(chk.user.name); lsSet('hanuman_user_id', chk.user.id);
                 auCredSet({ via: 'user', uid: chk.user.id, h: chk.h }); auPhSet(chk.user);
             } else {
@@ -41400,13 +41429,22 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         const auNow = () => new Date().toISOString();
         function auStamp(o) { o.updatedAt = auNow(); o.updatedBy = editEditorName() || ''; o.updatedDev = editDevice(); return o; }
         function auIdFor(name) { const id = 'au_' + editHash(authNameKey(name)).split(':')[0]; return auArr().some(x => x && x.id === id) ? uid('au') : id; }
+        // v2.76.0: กลุ่มของผู้ใช้งาน — 'admin' ผู้ดูแลระบบ / 'staff' เจ้าหน้าที่ (ข้อมูลเดิมไม่มี role = ผู้ดูแลระบบ • ผู้ดูแลหลัก = ผู้ดูแลระบบเสมอ)
+        function auRoleOf(U) { return U && U.role === 'staff' && !U.primary && !auIsSuperU(U) ? 'staff' : 'admin'; }
         function auRegister(name, o = {}) {
             const now = auNow(), me = editEditorName() || '';
-            const rec = { id: auIdFor(name), kind: 'user', name, key: authNameKey(name), pinH: o.pinH || '', owner: authIsOwnerName(name), devs: o.noDev ? [] : [editDevice()],
+            const rec = { id: auIdFor(name), kind: 'user', name, key: authNameKey(name), role: o.role === 'staff' ? 'staff' : 'admin', pinH: o.pinH || '', owner: authIsOwnerName(name), devs: o.noDev ? [] : [editDevice()],
                 createdAt: now, createdBy: o.by || me || name, createdDev: editDevice(), updatedAt: now, updatedBy: o.by || me || name, updatedDev: editDevice() };
             if (o.pinH) { rec.pinAt = now; rec.pinBy = me; }
             auArr().push(rec);
             return rec;
+        }
+        // v2.76.0: ชื่อที่ลบออกจากรายชื่อ ถูกเลือกใช้ / เข้าสู่ระบบอีกครั้ง = กลับเข้ารายชื่อ (สิทธิ์ผู้ร่วมดูแลหลักไม่กลับมาเอง)
+        function auRevive(U, name) {
+            if (!U) return U;
+            if (name && authNameKey(name) === U.key) U.name = name;
+            U.deleted = false; U.restoredAt = auNow(); U.restoredBy = editEditorName() || U.name; auStamp(U);
+            return U;
         }
         // บัญชีเจ้าของ (ผู้ดูแลหลัก) — ไม่มีในข้อมูล = สร้าง (เข้าสู่ระบบด้วยรหัสส่วนตัวครั้งแรก)
         function auEnsureOwner() {
@@ -41415,33 +41453,67 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             setTimeout(() => { try { saveDB(); } catch (e) {} }, 0);
             return U;
         }
-        function auLink(U) {
+        function auLink(U, role) {
             if (!U) return;
             const ph = lsJSON('hanuman_user_ph', null); if (!ph || ph.uid !== U.id) auPhSet(U);
             lsSet('hanuman_user_id', U.id);
             const dev = editDevice(), devs = Array.isArray(U.devs) ? U.devs : [];
-            if (!devs.includes(dev)) { U.devs = devs.concat(dev).slice(-AU_DEV_MAX); auStamp(U); saveDB(); }
+            let ch = false;
+            if (!devs.includes(dev)) { U.devs = devs.concat(dev).slice(-AU_DEV_MAX); ch = true; }
+            if (role === 'admin' && U.role === 'staff') { U.role = 'admin'; ch = true; } // v2.76.0: เข้าใช้ส่วนผู้ดูแลระบบด้วยชื่อนี้ = ผู้ดูแลระบบ
+            if (ch) { auStamp(U); saveDB(); }
         }
         function auChipSync() {
             const el = document.getElementById('authChipLabel'); if (!el || authRole() !== 'admin') return;
-            const t = authIsOwner() ? 'ผู้ดูแลหลัก' : AUTH_LABEL.admin; if (el.textContent !== t) el.textContent = t;
+            const t = authIsSuper() ? 'ผู้ดูแลหลัก' : authIsOwner() ? 'ผู้ร่วมดูแลหลัก' : AUTH_LABEL.admin; if (el.textContent !== t) el.textContent = t;
             document.body.classList.toggle('role-owner', authIsOwner());
         }
         let _auKicking = false;
         function authKick(why, U) {
             if (_auKicking) return; _auKicking = true;
-            if (why === 'deleted') { editEditorSet(''); lsSet('hanuman_user_id', null); }
             auCredSet(null);
             try { if (typeof bwPopClose === 'function') bwPopClose(); } catch (e) {}
             authLogout();
             _auKicking = false;
-            setTimeout(() => showStatusPopup(why === 'deleted' ? 'บัญชีผู้ใช้งานถูกลบ' : 'รหัสผ่านถูกเปลี่ยน',
-                why === 'deleted' ? `ผู้ดูแลหลักลบผู้ใช้งาน "${(U && U.name) || ''}" ออกจากระบบแล้ว — ติดต่อผู้ดูแลหลัก (${OWNER_NAME})`
-                    : `ผู้ดูแลหลักเปลี่ยนรหัสผ่านแล้ว — กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่`, 'delete', 8000), 200);
+            setTimeout(() => showStatusPopup('รหัสผ่านถูกเปลี่ยน', `ผู้ดูแลหลักเปลี่ยนรหัสผ่านแล้ว — กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่`, 'delete', 8000), 200);
+        }
+        // ผู้ดูแลหลักแก้ไขชื่อผู้ใช้งานของเครื่องนี้ → ใช้ชื่อใหม่
+        function auRenamedTo(me, name) {
+            if (me.key === authNameKey(name) || (authIsOwnerName(me.name) && authIsOwnerName(name))) { editEditorSet(me.name); try { editStampSync(); } catch (e) {} return; }
+            const was = name; editEditorSet(me.name);
+            try { editStampSync(); bwSyncEditorChips(); } catch (e) {}
+            showStatusPopup('ชื่อผู้ใช้งานถูกแก้ไข', `ผู้ดูแลหลักแก้ไขชื่อผู้ใช้งานของเครื่องนี้จาก "${was}" เป็น "${me.name}"`, 'success', 5000);
+        }
+        // v2.76.0: เครื่องเจ้าหน้าที่ใช้ชื่อร่วมกับบัญชีได้เฉพาะบัญชีที่ไม่มีรหัสส่วนตัว / ไม่ใช่ผู้ดูแลหลัก (กันการใช้ชื่อแล้วได้สิทธิ์ผู้ดูแล)
+        function auStaffOk(U) { return !!U && !auPinOf(U) && !auIsPrimaryU(U); }
+        function auStaffGuard() {
+            const name = editEditorName(), me = auMe();
+            if (me) {
+                if (me.deleted || !name) { lsSet('hanuman_user_id', null); return; } // ลบออกจากรายชื่อ = ใช้ชื่อต่อได้ (ไม่ผูกบัญชี)
+                if (authNameKey(me.name) !== authNameKey(name)) auRenamedTo(me, name);
+                return;
+            }
+            if (!name) return;
+            const U = auFind(name);
+            if (U) { if (auStaffOk(U)) auLink(U); return; }
+            if (auFindDeleted(name)) return; // ลบออกจากรายชื่อแล้ว — ใช้ชื่อได้ตามปกติ (กลับเข้ารายชื่อเมื่อเลือกชื่อใหม่)
+            const R = auRegister(name, { role: 'staff' }); lsSet('hanuman_user_id', R.id); saveDB();
+        }
+        // เจ้าหน้าที่เลือก / เปลี่ยนชื่อผู้แก้ไขของเครื่อง
+        function auStaffPicked() {
+            const name = editEditorName();
+            if (!name) { lsSet('hanuman_user_id', null); return; }
+            let U = auFind(name);
+            if (!U) { const D = auFindDeleted(name); if (D && auStaffOk(D)) { U = auRevive(D, name); saveDB(); } else if (D) { lsSet('hanuman_user_id', null); return; } }
+            if (!U) { const R = auRegister(name, { role: 'staff' }); lsSet('hanuman_user_id', R.id); saveDB(); return; }
+            if (auStaffOk(U)) auLink(U); else lsSet('hanuman_user_id', null);
         }
         function authGuard() {
-            if (authRole() !== 'admin' || _auKicking) return;
+            const role = authRole();
+            if (!role || _auKicking) return;
             const gate = document.getElementById('authGate'); if (gate && !gate.classList.contains('hidden')) return;
+            if (role === 'staff') return auStaffGuard(); // v2.76.0: ชื่อเจ้าหน้าที่แสดงในรายชื่อผู้ใช้งานด้วย
+            if (role !== 'admin') return;
             let cred = auCred();
             if (!cred) { // เครื่องที่เข้าสู่ระบบไว้ก่อน v2.74.0 — ตั้งจุดเริ่มจากรหัสที่จำไว้ / รหัสปัจจุบัน
                 let rem = null; try { rem = JSON.parse(localStorage.getItem('hanuman_auth_remember') || 'null'); } catch (e) {}
@@ -41450,39 +41522,32 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 cred = chk && chk.via === 'user' && chk.user ? { via: 'user', uid: chk.user.id, h: chk.h } : { via: 'role', h: auRolePinH() };
                 auCredSet(cred);
             }
-            if (!auCredOk(cred)) { const U = cred.via === 'user' ? auById(cred.uid) : null; return authKick(U && U.deleted ? 'deleted' : 'pin', U); }
+            if (!auCredOk(cred)) return authKick('pin', cred.via === 'user' ? auById(cred.uid) : null);
             const name = editEditorName();
             const me = auMe();
             if (me) {
-                if (me.deleted) return authKick('deleted', me);
+                // v2.76.0: ลบออกจากรายชื่อ = ไม่ตัดสิทธิ์ — เครื่องนี้ใช้ชื่อเดิมต่อได้ (เลิกผูกบัญชี ไม่ลงทะเบียนกลับเอง)
+                if (me.deleted) { lsSet('hanuman_user_id', null); auChipSync(); return; }
                 // v2.75.0: ไม่ต้องเข้าใหม่ถ้ารหัสไม่เปลี่ยน — หลุดเฉพาะเมื่อรหัสส่วนตัวของชื่อนี้เปลี่ยนหลังจากเครื่องนี้เริ่มใช้ชื่อ
                 const ph = lsJSON('hanuman_user_ph', null), cur = auPinOf(me);
                 if (!ph || ph.uid !== me.id) auPhSet(me);
                 else if (ph.ph !== cur) { if (cur && !auCredFor(me)) return authKick('pin', me); auPhSet(me); }
                 if (!name) { lsSet('hanuman_user_id', null); return; }
-                if (authNameKey(me.name) !== authNameKey(name)) {
-                    if (me.key === authNameKey(name) || (authIsOwnerName(me.name) && authIsOwnerName(name))) { editEditorSet(me.name); try { editStampSync(); } catch (e) {} }
-                    else { // ผู้ดูแลหลักเปลี่ยนชื่อผู้ใช้งานนี้
-                        const was = name; editEditorSet(me.name);
-                        try { editStampSync(); bwSyncEditorChips(); } catch (e) {}
-                        showStatusPopup('ชื่อผู้ใช้งานถูกแก้ไข', `ผู้ดูแลหลักแก้ไขชื่อผู้ใช้งานของเครื่องนี้จาก "${was}" เป็น "${me.name}"`, 'success', 5000);
-                    }
-                }
+                if (authNameKey(me.name) !== authNameKey(name)) auRenamedTo(me, name);
             } else if (name) {
                 const U = auFind(name);
                 if (U) { // v2.75.0: เครื่องที่ใช้ชื่อนี้อยู่ก่อนแล้ว = ใช้ต่อได้ (ไม่ต้องเข้าใหม่) • เลือกชื่อใหม่ / เข้าสู่ระบบใหม่จึงต้องกรอกรหัส
                     if (U.name !== name) editEditorSet(U.name);
-                    auLink(U);
-                } else {
-                    const D = auFindDeleted(name);
-                    if (D) return authKick('deleted', D);
+                    auLink(U, 'admin');
+                } else if (!auFindDeleted(name)) {
                     const R = auRegister(name); lsSet('hanuman_user_id', R.id); saveDB();
-                }
+                } // ชื่อที่ลบออกจากรายชื่อ = ใช้ต่อได้ — กลับเข้ารายชื่อเมื่อเลือกชื่อ / เข้าสู่ระบบด้วยรหัสส่วนตัวอีกครั้ง
             }
             auChipSync();
         }
         function authAfterLogin() {
             authGuard();
+            try { const me = auMe(); if (authRole() === 'admin' && me && !me.deleted && me.role === 'staff') { me.role = 'admin'; auStamp(me); saveDB(); } } catch (e) {} // v2.76.0
             // ข้อความ "มีอะไรใหม่" เฉพาะผู้ดูแลหลัก ที่ค้างไว้ตอนยังไม่ได้เข้าสู่ระบบ
             try {
                 if (localStorage.getItem('hanuman_owner_note') === APP_CODE_FP) {
@@ -41501,24 +41566,25 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         // ---------- ใช้ชื่อของผู้ใช้ที่มีรหัสส่วนตัว = ต้องกรอกรหัส • ชื่อที่ถูกลบใช้ไม่ได้ ----------
         const _auEdSave0 = editEditorSave;
         editEditorSave = function (v) {
-            if (authRole() !== 'admin') return _auEdSave0(v);
+            if (authRole() !== 'admin') { // v2.76.0: เจ้าหน้าที่ — บันทึกชื่อแล้วลงทะเบียนเป็นผู้ใช้งานกลุ่มเจ้าหน้าที่
+                const r = _auEdSave0(v);
+                if (authRole() === 'staff') { try { auStaffPicked(); } catch (e) {} }
+                return r;
+            }
             let name = v; if (name === undefined) name = bwPfVal('edp').name;
             name = bwStr(name).slice(0, 60);
             if (!name) return _auEdSave0(name);
-            const err = msg => { const er = document.getElementById('edp_err'); if (er) { er.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i>${escHtml(msg)}`; er.classList.remove('bw-hide'); } };
             const finish = U => {
-                const old = auMe();
+                const old = auMe(), rev = !!(U && U.deleted);
+                if (rev) auRevive(U, name); // v2.76.0: ชื่อที่ลบออกจากรายชื่อ ใช้ได้อีก = กลับเข้ารายชื่อ
                 _auEdSave0(U ? U.name : name);
-                if (U) auLink(U);
+                if (U) { auLink(U, 'admin'); if (rev) saveDB(); }
                 else { const R = auRegister(name); lsSet('hanuman_user_id', R.id); saveDB(); }
                 if (old && (!U || old.id !== U.id) && auCredFor(old)) auCredSet({ via: 'role', h: auRolePinH() }); // เปลี่ยนเป็นคนอื่น = ไม่ใช้รหัสส่วนตัวของคนเดิม
                 auChipSync();
             };
-            const U = auFind(name);
-            if (!U) {
-                if (auFindDeleted(name)) return err(`ชื่อนี้ถูกลบออกจากผู้ใช้งานโดยผู้ดูแลหลัก — ติดต่อ${OWNER_NAME}`);
-                return finish(null);
-            }
+            const U = auFind(name) || auFindDeleted(name);
+            if (!U) return finish(null);
             if (auPinOf(U) && !auIsMine(U)) {
                 const force = _edForce, cb = _edPickCb;
                 authPinAsk({
@@ -41565,56 +41631,84 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if (authIsSuper()) return true;
             return !auIsPrimaryU(U) || U.id === auMyId();
         }
+        // v2.76.0: ผู้ร่วมดูแลหลัก — เจ้าของกดตั้ง / ยกเลิกได้ทันทีจากรายชื่อ (ตั้งรหัสส่วนตัวให้ในหน้าต่างเดียวกันได้)
         function auPrimaryToggle(id) {
-            if (!authIsSuper()) return showStatusPopup('เฉพาะเจ้าของ', `การเพิ่ม / ยกเลิกผู้ดูแลหลัก ทำได้เฉพาะ ${OWNER_NAME}`, 'delete', 4000);
+            if (!authIsSuper()) return showStatusPopup('เฉพาะเจ้าของ', `การตั้ง / ยกเลิกผู้ร่วมดูแลหลัก ทำได้เฉพาะ ${OWNER_NAME}`, 'delete', 4000);
             const U = auById(id); if (!U || U.deleted || auIsSuperU(U)) return;
-            const on = !U.primary;
-            auFormOpen(on ? `ตั้ง ${U.name} เป็นผู้ดูแลหลัก` : `ยกเลิกผู้ดูแลหลักของ ${U.name}`,
-                on ? 'ผู้ดูแลหลักจัดการผู้ใช้งาน (แก้ไขชื่อ / ลบ / รหัสผ่าน) ของผู้ดูแลระบบทั่วไปได้ — บัญชีของคุณจัดการได้โดยคุณคนเดียว • ตรวจจากชื่อผู้แก้ไขของเครื่อง' : 'กลับเป็นผู้ดูแลระบบทั่วไป (แก้ไขข้อมูลได้เหมือนเดิม แต่จัดการผู้ใช้งานไม่ได้)',
-                on && !auPinOf(U) ? '<div class="au-warn"><i class="fa-solid fa-shield-halved"></i><span>แนะนำตั้งรหัสส่วนตัวให้ด้วย — ไม่เช่นนั้นผู้ดูแลที่เข้าด้วยรหัสกลางเลือกชื่อนี้ได้</span></div>' : '',
-                on ? '<i class="fa-solid fa-star"></i>ตั้งเป็นผู้ดูแลหลัก' : '<i class="fa-solid fa-user"></i>ยกเลิกผู้ดูแลหลัก', () => {
+            const on = !U.primary, needPin = on && !auPinOf(U);
+            auFormOpen(on ? `ตั้ง ${U.name} เป็นผู้ร่วมดูแลหลัก` : `ยกเลิกผู้ร่วมดูแลหลักของ ${U.name}`,
+                on ? 'ผู้ร่วมดูแลหลักจัดการผู้ใช้งาน (แก้ไข / ลบ / รหัสผ่าน) ของผู้ดูแลระบบทั่วไปและเจ้าหน้าที่ได้ — บัญชีของคุณจัดการได้โดยคุณคนเดียว • ตรวจจากชื่อผู้แก้ไขของเครื่อง' : 'กลับเป็นผู้ดูแลระบบทั่วไป (แก้ไขข้อมูลได้เหมือนเดิม แต่จัดการผู้ใช้งานไม่ได้)',
+                (on && auRoleOf(U) === 'staff' ? '<div class="au-warn"><i class="fa-solid fa-user-shield"></i><span>ย้ายจากกลุ่มเจ้าหน้าที่เป็นผู้ดูแลระบบด้วย</span></div>' : '')
+                + (needPin ? `<div class="au-warn"><i class="fa-solid fa-shield-halved"></i><span>แนะนำตั้งรหัสส่วนตัว — เข้าสู่ระบบด้วยรหัสนี้ได้เลย และเครื่องอื่นใช้ชื่อนี้ได้เมื่อกรอกรหัสนี้เท่านั้น (เว้นว่างได้)</span></div>${auPinInputs()}` : ''),
+                on ? '<i class="fa-solid fa-star"></i>ตั้งเป็นผู้ร่วมดูแลหลัก' : '<i class="fa-solid fa-user"></i>ยกเลิกผู้ร่วมดูแลหลัก', () => {
                     if (!authIsSuper()) return;
-                    U.primary = on; U.primaryAt = auNow(); U.primaryBy = editEditorName(); auStamp(U);
-                    saveDB(); auOpen();
+                    let h = '';
+                    if (needPin && (document.getElementById('au_p1').value || document.getElementById('au_p2').value)) { h = auPinRead(U.id); if (!h) return; }
+                    U.primary = on; U.primaryAt = auNow(); U.primaryBy = editEditorName(); delete U.primaryPrev;
+                    if (on) U.role = 'admin';
+                    if (h) { U.pinH = h; U.pinAt = auNow(); U.pinBy = editEditorName(); }
+                    auStamp(U); saveDB(); auOpen();
+                    showStatusPopup(on ? 'ตั้งผู้ร่วมดูแลหลักแล้ว' : 'ยกเลิกผู้ร่วมดูแลหลักแล้ว', U.name, 'success', 2500);
                 }, !on);
         }
         function auFmt(iso) { const t = Date.parse(iso || ''); if (!t) return ''; try { return editFmt(t); } catch (e) { return new Date(t).toLocaleString('th-TH'); } }
-        let auShowDel = false;
+        let auShowDel = false, auQ = '';
+        function auInitial(n) { return (String(n).replace(/^[^\u0E01-\u0E2E A-Za-z]*/, '').replace(/^(?:[ก-ฮ]{1,3}\.)+\s*/, '') || n).trim().charAt(0) || '?'; }
+        // v2.76.0: ค้นหาในรายชื่อ (กรองในหน้าจอ ไม่วาดใหม่)
+        function auFilter(q) {
+            auQ = String(q || ''); const k = authNameKey(auQ);
+            document.querySelectorAll('#bwPopBox .au-u[data-k]').forEach(li => { li.classList.toggle('bw-hide', !!k && !li.dataset.k.includes(k)); });
+            document.querySelectorAll('#bwPopBox .au-list[data-g]').forEach(ul => {
+                const n = ul.querySelectorAll('.au-u[data-k]:not(.bw-hide)').length, e = ul.querySelector('.au-nf');
+                if (e) e.classList.toggle('bw-hide', !k || n > 0);
+            });
+        }
         function auOpen() {
             if (authRole() !== 'admin') return;
             const own = authIsOwner(), sup = authIsSuper(), me = auMe(), role = auRoleRec();
             const rank = u => auIsSuperU(u) ? 2 : u.primary ? 1 : 0;
-            const users = auUsers().slice().sort((a, b) => (rank(b) - rank(a)) || String(a.name).localeCompare(String(b.name), 'th'));
-            const dels = auUsers(true).filter(u => u.deleted);
-            const nopin = own ? users.filter(u => u.primary && !auIsSuperU(u) && !auPinOf(u) && auCanManage(u)) : [];
+            const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'th');
+            const all = auUsers();
+            const admins = all.filter(u => auRoleOf(u) === 'admin').sort((a, b) => (rank(b) - rank(a)) || byName(a, b));
+            const staff = all.filter(u => auRoleOf(u) === 'staff').sort(byName);
+            const dels = auUsers(true).filter(u => u.deleted).sort((a, b) => String(b.deletedAt || '').localeCompare(String(a.deletedAt || '')));
+            const nopin = own ? admins.filter(u => u.primary && !auIsSuperU(u) && !auPinOf(u) && auCanManage(u)) : [];
             const btn = (fn, ic, t, cls = '') => `<button type="button" class="au-a ${cls}" onclick="${fn}" title="${escHtml(t)}"><i class="fa-solid ${ic}"></i><span>${escHtml(t)}</span></button>`;
             const row = u => {
-                const isO = auIsSuperU(u), isP = !isO && !!u.primary, mine = me && me.id === u.id, can = auCanManage(u), pin = !!auPinOf(u);
+                const isO = auIsSuperU(u), isP = !isO && !!u.primary, mine = me && me.id === u.id, can = auCanManage(u), pin = !!auPinOf(u), st = auRoleOf(u) === 'staff';
                 const devs = (u.devs || []).filter(Boolean);
-                const acts = (can ? btn(`auRenameAsk('${u.id}')`, 'fa-pen', 'แก้ไขชื่อ') + btn(`auPinAsk('${u.id}')`, 'fa-key', pin ? 'เปลี่ยนรหัส' : 'ตั้งรหัส') + (u.pinH && !isO ? btn(`auPinClearAsk('${u.id}')`, 'fa-eraser', 'ล้างรหัส') : '') : '')
-                    + (sup && !isO ? btn(`auPrimaryToggle('${u.id}')`, isP ? 'fa-user' : 'fa-star', isP ? 'ยกเลิกผู้ดูแลหลัก' : 'ตั้งเป็นผู้ดูแลหลัก') : '')
+                const acts = (can ? btn(`auEditAsk('${u.id}')`, 'fa-pen', 'แก้ไข') + (st ? '' : btn(`auPinAsk('${u.id}')`, 'fa-key', pin ? 'เปลี่ยนรหัส' : 'ตั้งรหัส')) : '')
+                    + (sup && !isO ? btn(`auPrimaryToggle('${u.id}')`, isP ? 'fa-user-minus' : 'fa-star', isP ? 'ยกเลิกผู้ร่วมดูแลหลัก' : 'ตั้งเป็นผู้ร่วมดูแลหลัก', isP ? '' : 'star') : '')
                     + (can && !isO && !mine ? btn(`auDelAsk('${u.id}')`, 'fa-trash-can', 'ลบ', 'del') : '');
-                return `<li class="au-u ${isO || isP ? 'own' : ''}">
-                    <span class="au-av">${escHtml((String(u.name).replace(/^[^\u0E01-\u0E2E A-Za-z]*/, '').replace(/^(?:[ก-ฮ]{1,3}\.)+\s*/, '') || u.name).trim().charAt(0) || '?')}</span>
+                return `<li class="au-u ${isO || isP ? 'own' : ''} ${st ? 'stf' : ''}" data-k="${escHtml(u.key || authNameKey(u.name))}">
+                    <span class="au-av">${escHtml(auInitial(u.name))}</span>
                     <div class="au-m"><b>${escHtml(u.name)}</b>
-                        <div class="au-tags">${isO ? '<em class="o"><i class="fa-solid fa-crown"></i>ผู้ดูแลหลัก (เจ้าของ)</em>' : isP ? '<em class="o"><i class="fa-solid fa-star"></i>ผู้ดูแลหลัก</em>' : ''}${mine ? '<em class="me">เครื่องนี้</em>' : ''}${pin ? '<em class="k"><i class="fa-solid fa-key"></i>รหัสส่วนตัว</em>' : '<em>ใช้รหัสกลาง</em>'}</div>
+                        <div class="au-tags">${isO ? '<em class="o"><i class="fa-solid fa-crown"></i>ผู้ดูแลหลัก (เจ้าของ)</em>' : isP ? '<em class="o"><i class="fa-solid fa-star"></i>ผู้ร่วมดูแลหลัก</em>' : ''}${mine ? '<em class="me">เครื่องนี้</em>' : ''}${st ? '<em class="s"><i class="fa-solid fa-user-gear"></i>เจ้าหน้าที่</em>' : pin ? '<em class="k"><i class="fa-solid fa-key"></i>รหัสส่วนตัว</em>' : '<em>ใช้รหัสกลาง</em>'}</div>
                         <small>${devs.length ? `<i class="fa-solid fa-mobile-screen-button"></i>${escHtml(devs.join(' • '))}` : 'ยังไม่มีเครื่องที่ใช้ชื่อนี้'}${u.createdAt ? ` • เริ่มใช้ ${escHtml(auFmt(u.createdAt))}` : ''}</small></div>
                     ${acts ? `<div class="au-acts">${acts}</div>` : ''}
                 </li>`;
             };
+            const list = (g, arr, empty) => `<ul class="au-list" data-g="${g}">${arr.map(row).join('') || `<li class="au-empty">${empty}</li>`}<li class="au-empty au-nf bw-hide">ไม่พบชื่อที่ค้นหา</li></ul>`;
+            const delRow = u => `<li class="au-u" data-k="${escHtml(u.key || authNameKey(u.name))}"><span class="au-av">${escHtml(auInitial(u.name))}</span><div class="au-m"><b>${escHtml(u.name)}</b><div class="au-tags"><em>${auRoleOf(u) === 'staff' ? 'เจ้าหน้าที่' : 'ผู้ดูแลระบบ'}</em></div><small>ลบออกจากรายชื่อเมื่อ ${escHtml(auFmt(u.deletedAt || u.updatedAt))}${u.deletedBy ? ' โดย ' + escHtml(u.deletedBy) : ''} • ยังใช้ชื่อนี้ได้</small></div>${own ? `<div class="au-acts">${btn(`auRestore('${u.id}')`, 'fa-rotate-left', 'กลับเข้ารายชื่อ')}</div>` : ''}</li>`;
             bwPopOpen(`<div class="au-box" data-noswipe>
-                <div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-users-gear"></i></span><div><b>ผู้ใช้งาน / รหัสผ่าน</b><small>ผู้ดูแลหลัก: <b>${escHtml(OWNER_NAME)}</b> (+ ผู้ดูแลหลักที่เพิ่ม) — ลบผู้ใช้งาน / เปลี่ยนรหัสผ่าน / แก้ไขชื่อผู้ใช้งาน • ผู้ดูแลระบบทุกคนแก้ไข / เพิ่มข้อมูลได้เหมือนเดิม • ข้อมูลซิงค์ทุกเครื่อง</small></div></div>
+                <div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-users-gear"></i></span><div><b>ผู้ใช้งาน / รหัสผ่าน</b><small>ผู้ดูแลหลัก: <b>${escHtml(OWNER_NAME)}</b> (+ ผู้ร่วมดูแลหลัก) — แก้ไข / เปลี่ยนชื่อ / ลบ / รหัสผ่าน / ตั้งผู้ร่วมดูแลหลัก • ผู้ดูแลระบบทุกคนแก้ไข / เพิ่มข้อมูลได้เหมือนเดิม • ข้อมูลซิงค์ทุกเครื่อง</small></div></div>
                 ${own ? '' : `<div class="au-ro"><i class="fa-solid fa-lock"></i>ดูได้อย่างเดียว — การแก้ไขผู้ใช้งาน / รหัสผ่าน ทำได้เฉพาะผู้ดูแลหลัก</div>`}
-                ${nopin.map(u => `<div class="au-warn"><i class="fa-solid fa-shield-halved"></i><span>แนะนำ: ตั้ง<b>รหัสส่วนตัว</b>ให้ผู้ดูแลหลัก "${escHtml(u.name)}" — เครื่องอื่นจะใช้ชื่อนี้ได้เมื่อกรอกรหัสนี้เท่านั้น</span><button type="button" onclick="auPinAsk('${u.id}')">ตั้งรหัส</button></div>`).join('')}
+                ${nopin.map(u => `<div class="au-warn"><i class="fa-solid fa-shield-halved"></i><span>แนะนำ: ตั้ง<b>รหัสส่วนตัว</b>ให้ผู้ร่วมดูแลหลัก "${escHtml(u.name)}" — เครื่องอื่นจะใช้ชื่อนี้ได้เมื่อกรอกรหัสนี้เท่านั้น</span><button type="button" onclick="auPinAsk('${u.id}')">ตั้งรหัส</button></div>`).join('')}
                 <div class="au-sec"><div class="au-sh"><span><i class="fa-solid fa-user-shield"></i>รหัสผ่านผู้ดูแลระบบ (รหัสกลาง)</span>${own ? `<button type="button" class="au-a" onclick="auPinAsk('role')"><i class="fa-solid fa-key"></i><span>เปลี่ยนรหัส</span></button>` : ''}</div>
                     <small class="au-sub">ใช้เข้าสู่ระบบส่วนผู้ดูแลระบบ แล้วเลือกชื่อผู้แก้ไข • ${role && role.pinH ? `เปลี่ยนล่าสุด ${escHtml(auFmt(role.pinAt || role.updatedAt))}${role.pinBy ? ' โดย ' + escHtml(role.pinBy) : ''}` : 'ยังเป็นรหัสเริ่มต้น'} • เปลี่ยนแล้วเครื่องที่เข้าด้วยรหัสเดิมจะออกจากระบบ</small></div>
-                <div class="au-sh au-sh2"><span><i class="fa-solid fa-users"></i>ผู้ใช้งาน (ผู้ดูแลระบบ) ${users.length} คน</span>${own ? `<button type="button" class="au-a pri" onclick="auAddAsk()"><i class="fa-solid fa-user-plus"></i><span>เพิ่มผู้ใช้งาน</span></button>` : ''}</div>
-                <ul class="au-list">${users.map(row).join('') || '<li class="au-empty">ยังไม่มีผู้ใช้งาน — ชื่อผู้แก้ไขของแต่ละเครื่องจะถูกเพิ่มอัตโนมัติ</li>'}</ul>
-                ${dels.length ? `<button type="button" class="au-dt" onclick="auShowDel = !auShowDel; auOpen()"><i class="fa-solid fa-chevron-${auShowDel ? 'up' : 'down'}"></i>ผู้ใช้งานที่ลบแล้ว ${dels.length} คน</button>
-                    ${auShowDel ? `<ul class="au-list del">${dels.map(u => `<li class="au-u"><div class="au-m"><b>${escHtml(u.name)}</b><small>ลบเมื่อ ${escHtml(auFmt(u.deletedAt || u.updatedAt))}${u.deletedBy ? ' โดย ' + escHtml(u.deletedBy) : ''}</small></div>${own ? `<div class="au-acts">${btn(`auRestore('${u.id}')`, 'fa-rotate-left', 'คืนค่า')}</div>` : ''}</li>`).join('')}</ul>` : ''}` : ''}
-                <div class="bwp-note"><i class="fa-solid fa-circle-info"></i>ผู้ดูแลหลักตรวจจากชื่อผู้แก้ไขของเครื่อง (หมายเหตุ "แก้ไขล่าสุด … โดย") • ผู้ใช้ที่มีรหัสส่วนตัว เข้าสู่ระบบด้วยรหัสนั้นได้เลย (ระบบใส่ชื่อให้อัตโนมัติ) • ลบผู้ใช้งาน = เครื่องที่ใช้ชื่อนั้นออกจากระบบ และใช้ชื่อนั้นอีกไม่ได้</div>
+                <div class="au-tools"><label class="au-q"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="au_q" placeholder="ค้นหาชื่อผู้ใช้งาน" value="${escHtml(auQ)}" oninput="auFilter(this.value)" autocomplete="off"></label>
+                    ${own ? `<button type="button" class="au-a pri" onclick="auAddAsk()"><i class="fa-solid fa-user-plus"></i><span>เพิ่มผู้ใช้งาน</span></button>` : ''}</div>
+                <div class="au-cnt"><span><i class="fa-solid fa-user-shield"></i>ผู้ดูแลระบบ <b>${admins.length}</b></span><span><i class="fa-solid fa-user-gear"></i>เจ้าหน้าที่ <b>${staff.length}</b></span><span>รวม <b>${admins.length + staff.length}</b> คน</span></div>
+                <div class="au-sh au-sh2"><span><i class="fa-solid fa-user-shield"></i>ผู้ดูแลระบบ ${admins.length} คน</span></div>
+                ${list('admin', admins, 'ยังไม่มีผู้ดูแลระบบ — ชื่อผู้แก้ไขของแต่ละเครื่องจะถูกเพิ่มอัตโนมัติ')}
+                <div class="au-sh au-sh2"><span><i class="fa-solid fa-user-gear"></i>เจ้าหน้าที่ ${staff.length} คน</span></div>
+                ${list('staff', staff, 'ยังไม่มีเจ้าหน้าที่ — เครื่องเจ้าหน้าที่ที่ระบุชื่อผู้แก้ไขจะถูกเพิ่มอัตโนมัติ')}
+                ${dels.length ? `<button type="button" class="au-dt" onclick="auShowDel = !auShowDel; auOpen()"><i class="fa-solid fa-chevron-${auShowDel ? 'up' : 'down'}"></i>ลบออกจากรายชื่อแล้ว ${dels.length} คน (ยังใช้ชื่อได้)</button>
+                    ${auShowDel ? `<ul class="au-list del" data-g="del">${dels.map(delRow).join('')}<li class="au-empty au-nf bw-hide">ไม่พบชื่อที่ค้นหา</li></ul>` : ''}` : ''}
+                <div class="bwp-note"><i class="fa-solid fa-circle-info"></i>ผู้ดูแลหลักตรวจจากชื่อผู้แก้ไขของเครื่อง (หมายเหตุ "แก้ไขล่าสุด … โดย") • ผู้ใช้ที่มีรหัสส่วนตัว เข้าสู่ระบบด้วยรหัสนั้นได้เลย (ระบบใส่ชื่อให้อัตโนมัติ) • <b>ลบ = เอาออกจากรายชื่อเท่านั้น ไม่ตัดสิทธิ์การใช้งาน</b> — เครื่องที่ใช้ชื่อนั้นใช้งานต่อได้ และเลือกใช้ชื่อนั้นได้อีก (กลับเข้ารายชื่ออัตโนมัติ)</div>
                 <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>
             </div>`, true);
+            if (auQ) auFilter(auQ);
         }
         function auFormOpen(title, sub, body, okLbl, okFn, danger) {
             window._auFormFn = okFn;
@@ -41635,7 +41729,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const h = authPinHash(a);
             if (exceptId !== 'role' && h === auRolePinH()) { auErr('au_f_err', 'ซ้ำกับรหัสผู้ดูแลระบบกลาง กรุณาตั้งรหัสอื่น'); return null; }
             if (!auOwnerRec() && h === OWNER_PIN_H) { auErr('au_f_err', 'ซ้ำกับรหัสของผู้ดูแลหลัก กรุณาตั้งรหัสอื่น'); return null; }
-            if (auUsers().some(u => auPinOf(u) === h && u.id !== exceptId)) { auErr('au_f_err', exceptId === 'role' ? 'ซ้ำกับรหัสส่วนตัวของผู้ใช้งาน กรุณาตั้งรหัสอื่น' : 'ซ้ำกับรหัสของผู้ใช้งานคนอื่น กรุณาตั้งรหัสอื่น'); return null; }
+            if (auUsers(true).some(u => auPinOf(u) === h && u.id !== exceptId)) { auErr('au_f_err', exceptId === 'role' ? 'ซ้ำกับรหัสส่วนตัวของผู้ใช้งาน กรุณาตั้งรหัสอื่น' : 'ซ้ำกับรหัสของผู้ใช้งานคนอื่น กรุณาตั้งรหัสอื่น'); return null; }
             return h;
         }
         function auPinAsk(id) {
@@ -41681,67 +41775,108 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if ((!U || !authIsOwnerName(U.name)) && authIsOwnerName(name)) return 'ชื่อนี้เป็นของผู้ดูแลหลัก';
             return '';
         }
-        function auRenameAsk(id) {
-            const U = auById(id); if (!U || U.deleted || !auOwnerOnly(U)) return;
-            auFormOpen(`แก้ไขชื่อผู้ใช้งาน`, `ชื่อเดิม: ${U.name} • เครื่องที่ใช้ชื่อนี้จะเปลี่ยนเป็นชื่อใหม่อัตโนมัติ`,
-                `<label class="au-l">ชื่อใหม่</label><input type="text" id="au_nm" class="bw-inp au-inp" maxlength="60" value="${escHtml(U.name)}" onkeydown="if (event.key === 'Enter') { event.preventDefault(); window._auFormFn && window._auFormFn(); }">`, '<i class="fa-solid fa-floppy-disk"></i>บันทึกชื่อ', () => {
-                if (!auCanManage(U)) return;
-                const name = bwStr(document.getElementById('au_nm').value).slice(0, 60);
-                const e = auNameCheck(name, U.id); if (e) return auErr('au_f_err', e);
-                const old = U.name, mine = auMyId() === U.id;
-                U.prevNames = [...new Set([...(U.prevNames || []), old])].slice(-5);
-                U.name = name; U.key = authNameKey(name); U.owner = authIsOwnerName(name); auStamp(U);
-                if (mine) { editEditorSet(name); try { bwSyncEditorChips(); } catch (x) {} }
-                saveDB(); auOpen();
-                showStatusPopup('แก้ไขชื่อผู้ใช้งานแล้ว', `"${old}" → "${name}"`, 'success', 2500);
-            });
+        // v2.76.0: กลุ่มผู้ใช้งาน (ผู้ดูแลระบบ / เจ้าหน้าที่) — ปุ่มเลือก
+        function auRoleSegHtml(cur, lock) {
+            const b = (v, ic, t) => `<button type="button" class="au-seg-b ${cur === v ? 'on' : ''}" data-v="${v}" ${lock ? 'disabled' : ''} onclick="auRoleSegPick('${v}')"><i class="fa-solid ${ic}"></i>${t}</button>`;
+            return `<label class="au-l">กลุ่มผู้ใช้งาน</label><div class="au-seg" id="au_role" data-v="${cur}">${b('admin', 'fa-user-shield', 'ผู้ดูแลระบบ')}${b('staff', 'fa-user-gear', 'เจ้าหน้าที่')}</div>`;
         }
+        function auRoleSegPick(v) {
+            const seg = document.getElementById('au_role'); if (!seg) return;
+            seg.dataset.v = v; seg.querySelectorAll('.au-seg-b').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+            document.querySelectorAll('#bwPopBox .au-adm-only').forEach(el => el.classList.toggle('bw-hide', v !== 'admin'));
+            document.querySelectorAll('#bwPopBox .au-stf-only').forEach(el => el.classList.toggle('bw-hide', v !== 'staff'));
+            const pr = document.getElementById('au_prim'); if (pr && v !== 'admin') pr.checked = false;
+        }
+        function auRoleSegVal() { const seg = document.getElementById('au_role'); return seg && seg.dataset.v === 'staff' ? 'staff' : 'admin'; }
+        // v2.76.0: แก้ไขผู้ใช้งาน — ชื่อ / กลุ่ม / ผู้ร่วมดูแลหลัก ในหน้าต่างเดียว
+        function auEditAsk(id) {
+            const U = auById(id); if (!U || U.deleted || !auOwnerOnly(U)) return;
+            const isO = auIsSuperU(U), r = auRoleOf(U), canP = authIsSuper() && !isO;
+            auFormOpen(`แก้ไขผู้ใช้งาน`, `${U.name} • เครื่องที่ใช้ชื่อนี้จะเปลี่ยนตามอัตโนมัติ`,
+                `<label class="au-l">ชื่อผู้ใช้งาน</label><input type="text" id="au_nm" class="bw-inp au-inp" maxlength="60" value="${escHtml(U.name)}" onkeydown="if (event.key === 'Enter') { event.preventDefault(); window._auFormFn && window._auFormFn(); }">
+                 ${isO ? '' : auRoleSegHtml(r, !!U.primary)}
+                 ${canP ? `<label class="au-chk au-adm-only ${r === 'admin' ? '' : 'bw-hide'}"><input type="checkbox" id="au_prim" ${U.primary ? 'checked' : ''}> ผู้ร่วมดูแลหลัก (จัดการผู้ใช้งานของผู้ดูแลระบบทั่วไป / เจ้าหน้าที่ได้)</label>` : ''}
+                 ${U.primary && !isO ? '<small class="au-sub">ผู้ร่วมดูแลหลักเป็นผู้ดูแลระบบเสมอ — ยกเลิกผู้ร่วมดูแลหลักก่อนจึงย้ายกลุ่มได้</small>' : ''}
+                 ${!isO && U.pinH ? `<div class="au-warn au-stf-only ${r === 'staff' ? '' : 'bw-hide'}"><i class="fa-solid fa-key"></i><span>เจ้าหน้าที่ไม่ใช้รหัสส่วนตัว — ย้ายเป็นเจ้าหน้าที่จะล้างรหัสส่วนตัวของชื่อนี้</span></div>` : ''}`,
+                '<i class="fa-solid fa-floppy-disk"></i>บันทึก', () => {
+                    if (!auCanManage(U)) return;
+                    const name = bwStr(document.getElementById('au_nm').value).slice(0, 60);
+                    const e = auNameCheck(name, U.id); if (e) return auErr('au_f_err', e);
+                    const nr = isO || U.primary ? 'admin' : auRoleSegVal();
+                    const pEl = document.getElementById('au_prim'), np = canP && pEl ? !!pEl.checked && nr === 'admin' : !!U.primary;
+                    const old = U.name, mine = auMyId() === U.id, ch = [];
+                    if (name !== old) {
+                        U.prevNames = [...new Set([...(U.prevNames || []), old])].slice(-5);
+                        U.name = name; U.key = authNameKey(name); U.owner = authIsOwnerName(name); ch.push(`ชื่อ "${old}" → "${name}"`);
+                        if (mine) { editEditorSet(name); try { bwSyncEditorChips(); } catch (x) {} }
+                    }
+                    if (!isO && nr !== auRoleOf(U)) {
+                        U.role = nr; ch.push(nr === 'staff' ? 'ย้ายเป็นเจ้าหน้าที่' : 'ย้ายเป็นผู้ดูแลระบบ');
+                        if (nr === 'staff' && U.pinH) { U.pinH = ''; U.pinAt = auNow(); U.pinBy = editEditorName(); if (mine) { auCredSet({ via: 'role', h: auRolePinH() }); auPhSet(U); } }
+                    }
+                    if (canP && np !== !!U.primary) { U.primary = np; U.primaryAt = auNow(); U.primaryBy = editEditorName(); delete U.primaryPrev; ch.push(np ? 'ตั้งเป็นผู้ร่วมดูแลหลัก' : 'ยกเลิกผู้ร่วมดูแลหลัก'); }
+                    if (!ch.length) return auOpen();
+                    auStamp(U); saveDB(); auOpen();
+                    showStatusPopup('แก้ไขผู้ใช้งานแล้ว', ch.join(' • '), 'success', 2800);
+                });
+        }
+        function auRenameAsk(id) { return auEditAsk(id); }
+        // v2.76.0: ลบ = เอาออกจากรายชื่อเท่านั้น (ไม่ตัดสิทธิ์การใช้งาน — เครื่องที่ใช้ชื่อนี้ใช้งานต่อได้ / เลือกใช้ชื่อนี้ได้อีก)
         function auDelAsk(id) {
             const U = auById(id); if (!U || U.deleted || auIsSuperU(U) || auMyId() === U.id || !auOwnerOnly(U)) return;
-            auFormOpen(`ลบผู้ใช้งาน ${U.name}`, 'เครื่องที่ใช้ชื่อนี้จะออกจากระบบ และใช้ชื่อนี้อีกไม่ได้ (คืนค่าได้ภายหลัง) • ข้อมูลที่ผู้ใช้นี้เคยบันทึกไม่ถูกลบ', '', '<i class="fa-solid fa-trash-can"></i>ลบผู้ใช้งาน', () => {
-                if (!auCanManage(U)) return;
-                U.deleted = true; U.deletedAt = auNow(); U.deletedBy = editEditorName(); auStamp(U);
-                saveDB(); auOpen();
-                showStatusPopup('ลบผู้ใช้งานแล้ว', `${U.name} ออกจากระบบทุกเครื่องเมื่อซิงค์ข้อมูล`, 'success', 3000);
-            }, true);
+            auFormOpen(`ลบ ${U.name} ออกจากรายชื่อ`, 'ไม่ตัดสิทธิ์การใช้งาน — เครื่องที่ใช้ชื่อนี้ใช้งานต่อได้ตามปกติ และเลือกใช้ชื่อนี้ได้อีก (กลับเข้ารายชื่ออัตโนมัติ) • ข้อมูลที่เคยบันทึกไม่ถูกลบ',
+                (U.primary ? '<div class="au-warn"><i class="fa-solid fa-star"></i><span>ยกเลิกสิทธิ์ผู้ร่วมดูแลหลักของชื่อนี้ด้วย</span></div>' : '')
+                + (U.pinH ? '<label class="au-chk"><input type="checkbox" id="au_delpin"> ล้างรหัสส่วนตัวด้วย (ไม่เลือก = ยังเข้าสู่ระบบด้วยรหัสนี้ได้)</label>' : ''),
+                '<i class="fa-solid fa-trash-can"></i>ลบออกจากรายชื่อ', () => {
+                    if (!auCanManage(U)) return;
+                    const now = auNow();
+                    if ((document.getElementById('au_delpin') || {}).checked) { U.pinH = ''; U.pinAt = now; U.pinBy = editEditorName(); }
+                    if (U.primary) { U.primary = false; U.primaryPrev = true; U.primaryAt = now; U.primaryBy = editEditorName(); }
+                    U.deleted = true; U.deletedAt = now; U.deletedBy = editEditorName(); auStamp(U);
+                    saveDB(); auOpen();
+                    showStatusPopup('ลบออกจากรายชื่อแล้ว', `${U.name} — ยังใช้งานได้ตามปกติ`, 'success', 3000);
+                }, true);
         }
         function auRestore(id) {
-            const U = auById(id); if (!U || !U.deleted) return;
-            if (!auOwnerOnly(U.primary ? U : undefined)) return; // ผู้ดูแลหลักที่ถูกลบ = เจ้าของคืนค่าได้คนเดียว
-            if (auUsers().some(u => u.key === U.key)) return showStatusPopup('คืนค่าไม่ได้', 'มีผู้ใช้งานชื่อนี้อยู่แล้ว', 'delete', 3000);
-            U.deleted = false; U.restoredAt = auNow(); U.restoredBy = editEditorName(); auStamp(U);
+            const U = auById(id); if (!U || !U.deleted || !auOwnerOnly()) return;
+            if (auUsers().some(u => u.key === U.key)) return showStatusPopup('กลับเข้ารายชื่อไม่ได้', 'มีผู้ใช้งานชื่อนี้อยู่แล้ว', 'delete', 3000);
+            auRevive(U);
+            if (U.primaryPrev && authIsSuper()) { U.primary = true; U.role = 'admin'; } // ผู้ร่วมดูแลหลักเดิม = เจ้าของคืนสิทธิ์ได้คนเดียว
+            delete U.primaryPrev;
             saveDB(); auOpen();
         }
         function auAddAsk() {
             if (!auOwnerOnly()) return;
-            auFormOpen('เพิ่มผู้ใช้งาน', 'ตั้งรหัสส่วนตัวไว้ = ผู้ใช้งานเข้าสู่ระบบด้วยรหัสนั้นได้เลย • เว้นว่าง = ใช้รหัสผู้ดูแลระบบกลางแล้วเลือกชื่อ',
+            auFormOpen('เพิ่มผู้ใช้งาน', 'ผู้ดูแลระบบ: ตั้งรหัสส่วนตัวไว้ = เข้าสู่ระบบด้วยรหัสนั้นได้เลย • เว้นว่าง = ใช้รหัสผู้ดูแลระบบกลางแล้วเลือกชื่อ • เจ้าหน้าที่ไม่ใช้รหัส',
                 `<label class="au-l">ชื่อผู้ใช้งาน</label><input type="text" id="au_nm" class="bw-inp au-inp" maxlength="60" placeholder="เช่น ยศ ชื่อ นามสกุล">
-                 <label class="au-l">รหัสผ่านส่วนตัว (ไม่บังคับ — ตัวเลข 4 หลัก)</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="au_p1" class="au-pin" autocomplete="new-password" placeholder="••••">
+                 ${auRoleSegHtml('admin')}
+                 <div class="au-adm-only"><label class="au-l">รหัสผ่านส่วนตัว (ไม่บังคับ — ตัวเลข 4 หลัก)</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="au_p1" class="au-pin" autocomplete="new-password" placeholder="••••">
                  <label class="au-l">ยืนยันรหัสผ่าน</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="au_p2" class="au-pin" autocomplete="new-password" placeholder="••••">
-                 ${authIsSuper() ? '<label class="au-chk"><input type="checkbox" id="au_prim"> ตั้งเป็นผู้ดูแลหลัก (จัดการผู้ใช้งานของผู้ดูแลระบบทั่วไปได้)</label>' : ''}`, '<i class="fa-solid fa-user-plus"></i>เพิ่มผู้ใช้งาน', () => {
+                 ${authIsSuper() ? '<label class="au-chk"><input type="checkbox" id="au_prim"> ตั้งเป็นผู้ร่วมดูแลหลัก (จัดการผู้ใช้งานของผู้ดูแลระบบทั่วไป / เจ้าหน้าที่ได้)</label>' : ''}</div>`, '<i class="fa-solid fa-user-plus"></i>เพิ่มผู้ใช้งาน', () => {
                 if (!authIsOwner()) return;
                 const name = bwStr(document.getElementById('au_nm').value).slice(0, 60);
                 const e = auNameCheck(name, ''); if (e) return auErr('au_f_err', e);
+                const rl = auRoleSegVal();
                 let h = '';
-                if (document.getElementById('au_p1').value || document.getElementById('au_p2').value) { h = auPinRead(''); if (!h) return; }
+                if (rl === 'admin' && (document.getElementById('au_p1').value || document.getElementById('au_p2').value)) { h = auPinRead(''); if (!h) return; }
                 const D = auFindDeleted(name);
-                if (D && D.primary && !authIsSuper()) return auErr('au_f_err', `ชื่อนี้เป็นผู้ดูแลหลักที่ถูกลบ — คืนค่าได้เฉพาะ ${OWNER_NAME}`);
-                const prim = authIsSuper() && !!(document.getElementById('au_prim') || {}).checked;
+                const prim = rl === 'admin' && authIsSuper() && !!(document.getElementById('au_prim') || {}).checked;
                 let R = D;
-                if (D) { D.deleted = false; D.name = name; D.restoredAt = auNow(); D.restoredBy = editEditorName(); if (h) { D.pinH = h; D.pinAt = auNow(); D.pinBy = editEditorName(); } auStamp(D); }
-                else R = auRegister(name, { pinH: h, noDev: true });
+                if (D) { auRevive(D, name); D.name = name; D.role = rl; delete D.primaryPrev; if (h) { D.pinH = h; D.pinAt = auNow(); D.pinBy = editEditorName(); } else if (rl === 'staff') D.pinH = ''; }
+                else R = auRegister(name, { pinH: h, noDev: true, role: rl });
                 if (authIsSuper()) { R.primary = prim; if (prim) { R.primaryAt = auNow(); R.primaryBy = editEditorName(); } }
-                saveDB(); auOpen();
+                auStamp(R); saveDB(); auOpen();
+                showStatusPopup('เพิ่มผู้ใช้งานแล้ว', `${name} (${rl === 'staff' ? 'เจ้าหน้าที่' : prim ? 'ผู้ร่วมดูแลหลัก' : 'ผู้ดูแลระบบ'})`, 'success', 2500);
             });
         }
 
         // ---------- หน้าตั้งค่า: กล่องผู้ใช้งาน / รหัสผ่าน ----------
         function auSettingsSync() {
             const el = document.getElementById('auSettingsBox'); if (!el) return;
-            const own = authIsOwner(), n = auUsers().length;
+            const own = authIsOwner(), us = auUsers(), ns = us.filter(u => auRoleOf(u) === 'staff').length, na = us.length - ns;
             el.innerHTML = `<div class="text-xs font-semibold text-gray-600 mb-2"><i class="fa-solid fa-users-gear text-gold-600 mr-1"></i>ผู้ใช้งาน / รหัสผ่าน</div>
                 <button type="button" onclick="closeSettingsModal(); auOpen();" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 hover:bg-gray-100 text-navy-900 text-xs font-semibold text-left flex items-center gap-2">
-                    <i class="fa-solid ${own ? 'fa-crown text-gold-600' : 'fa-lock text-gray-400'} text-base"></i><span class="flex-grow">${own ? 'จัดการผู้ใช้งาน — แก้ไขชื่อ / ลบ / เปลี่ยนรหัสผ่าน' : 'ดูรายชื่อผู้ใช้งาน'}<br><span class="text-[10px] text-gray-500 font-normal">ผู้ใช้งาน ${n} คน • ${authIsSuper() ? 'คุณเป็นผู้ดูแลหลัก (เจ้าของ)' : own ? 'คุณเป็นผู้ดูแลหลัก' : 'แก้ไขได้เฉพาะผู้ดูแลหลัก (' + escHtml(OWNER_NAME) + ')'}</span></span><i class="fa-solid fa-chevron-right text-gray-400"></i>
+                    <i class="fa-solid ${own ? 'fa-crown text-gold-600' : 'fa-lock text-gray-400'} text-base"></i><span class="flex-grow">${own ? 'จัดการผู้ใช้งาน — แก้ไข / ลบ / รหัสผ่าน / ผู้ร่วมดูแลหลัก' : 'ดูรายชื่อผู้ใช้งาน'}<br><span class="text-[10px] text-gray-500 font-normal">ผู้ดูแลระบบ ${na} • เจ้าหน้าที่ ${ns} คน • ${authIsSuper() ? 'คุณเป็นผู้ดูแลหลัก (เจ้าของ)' : own ? 'คุณเป็นผู้ร่วมดูแลหลัก' : 'แก้ไขได้เฉพาะผู้ดูแลหลัก (' + escHtml(OWNER_NAME) + ')'}</span></span><i class="fa-solid fa-chevron-right text-gray-400"></i>
                 </button>`;
         }
         (function auSettingsHook() {
