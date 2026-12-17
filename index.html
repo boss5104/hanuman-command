@@ -20,8 +20,8 @@
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
     <meta name="app-update-note" content="">
-    <meta name="app-update-note-owner" content="อัปเดต v2.78.0: เจ้าหน้าที่มีเมนูใหม่ (ดูอย่างเดียว แก้ไขไม่ได้) • ค้นหาการเบิก: ค้นหาชื่อ → เบิกอะไรไปบ้าง แยก เบิกรถ / เบิกวิทยุ / เบิกส่วนคลังอาวุธ / รายการเบิกอื่น ๆ ตามหมวด • ภารกิจทั้งหมด: ดูตารางภารกิจ แผนปฏิบัติ นัดหมาย กำลังพล ยานพาหนะ">
-    <meta name="app-version" content="2.78.0">
+    <meta name="app-update-note-owner" content="อัปเดต v2.78.1: เจ้าหน้าที่ › ค้นหาการเบิก — แสดงเฉพาะช่องค้นหา (ไม่แสดงรายชื่อผู้ที่เบิกอยู่ทั้งหมดก่อนค้นหา) พิมพ์ชื่อแล้วจึงแสดงรายการที่เบิกแยกประเภท">
+    <meta name="app-version" content="2.78.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4672,10 +4672,6 @@
         .sw-sec { display: flex; flex-direction: column; gap: 8px; }
         .sw-sh { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: #0a1128; }
         .sw-sh > i { color: #a3803b; } .sw-sh span { margin-left: auto; font-weight: 600; font-size: 11.5px; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 2px 9px; }
-        .sw-ppl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-        .sw-ppl button { text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid #e2e8f0; background: #fff; }
-        .sw-ppl button:hover { border-color: #c5a059; } .sw-ppl b { display: block; font-size: 13.5px; color: #0a1128; }
-        .sw-ppl small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; font-size: 12px; color: #475569; } .sw-ppl small i { color: #a3803b; margin-right: 2px; } .sw-ppl .sep { color: #cbd5e1; }
         .sw-p { border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; overflow: hidden; }
         .sw-ph { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: linear-gradient(135deg, #fffbeb, #fff); border-bottom: 1px solid #f1e6c8; }
         .sw-ph b { display: block; font-size: 15px; color: #0a1128; } .sw-ph small { display: block; font-size: 11.5px; color: #64748b; line-height: 1.4; }
@@ -4703,12 +4699,12 @@
         .sm-plan { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; margin-left: 4px; } .sm-plan.ok { background: #d1fae5; color: #047857; }
         .sm-st { flex: none; } .sm-go { flex: none; color: #cbd5e1; font-size: 12px; }
         @media (max-width: 560px) { .sm-st { display: none; } .sw-ph { flex-wrap: wrap; } .sw-ph > .min-w-0 { flex-basis: calc(100% - 44px); } .sw-tot { margin-left: 44px; } .sw-ph .who-cp { margin-left: auto; } }
-        body.theme-dark .sw-kb, body.theme-dark .sw-ppl button, body.theme-dark .sw-p, body.theme-dark .sw-sec > .sw-list, body.theme-dark .sm-res > .sw-list, body.theme-dark .sw-clr { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .sw-kb, body.theme-dark .sw-p, body.theme-dark .sw-sec > .sw-list, body.theme-dark .sm-res > .sw-list, body.theme-dark .sw-clr { background: #0f172a; border-color: #334155; color: #e2e8f0; }
         body.theme-dark .sw-kb.on { background: #c5a059; border-color: #c5a059; color: #0a1128; } body.theme-dark .sw-kb.on i { color: #0a1128; }
         body.theme-dark .sw-kb em, body.theme-dark .sw-sh span, body.theme-dark .sm-mh span { background: #1e293b; color: #cbd5e1; }
         body.theme-dark .sw-ph { background: linear-gradient(135deg, rgba(197,160,89,.14), transparent); border-color: #334155; }
-        body.theme-dark .sw-ph b, body.theme-dark .sw-m b, body.theme-dark .sw-ppl b, body.theme-dark .sw-sh, body.theme-dark .sw-gh, body.theme-dark .sm-mh { color: #f1f5f9; }
-        body.theme-dark .sw-m small.t, body.theme-dark .sw-ppl small, body.theme-dark .sw-tot { color: #cbd5e1; }
+        body.theme-dark .sw-ph b, body.theme-dark .sw-m b, body.theme-dark .sw-sh, body.theme-dark .sw-gh, body.theme-dark .sm-mh { color: #f1f5f9; }
+        body.theme-dark .sw-m small.t, body.theme-dark .sw-tot { color: #cbd5e1; }
         body.theme-dark .sw-it, body.theme-dark .sm-it, body.theme-dark .sw-g + .sw-g { border-color: #1e293b; }
         body.theme-dark .sm-it:hover { background: #1e293b; } body.theme-dark .sm-it.today { background: rgba(16,185,129,.1); }
     </style>
@@ -18785,7 +18781,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.78.0';
+        const APP_VERSION = '2.78.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -42144,12 +42140,13 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const nq = whoNorm(swQ), all = swItems();
             const hit = nq.length >= 2 ? all.filter(x => swMatch(x, nq)) : all;
             const kb = document.getElementById('swKinds');
+            if (kb) kb.classList.toggle('hidden', nq.length < 2); // v2.78.1: ยังไม่พิมพ์ = ช่องค้นหาอย่างเดียว
+            if (nq.length < 2) { box.innerHTML = `<div class="who-empty sw-hint"><i class="fa-solid fa-magnifying-glass"></i><b>พิมพ์ชื่อผู้เบิกเพื่อค้นหา</b><small>ชื่อ / ชื่อเล่น (ไม่ต้องใส่ยศ) หรือเลขประจำอุปกรณ์ / ทะเบียนรถ — อย่างน้อย 2 ตัวอักษร</small></div>`; return; }
             if (kb) kb.innerHTML = [{ k: 'all', s: 'ทั้งหมด', icon: 'fa-layer-group' }, ...SW_KINDS].map(K => {
                 const n = K.k === 'all' ? swCount(hit) : swCount(hit.filter(x => x.k === K.k));
                 return `<button type="button" class="sw-kb ${swKind === K.k ? 'on' : ''}" onclick="swSetKind('${K.k}')"><i class="fa-solid ${K.icon}"></i>${K.s}<em>${armNum(n)}</em></button>`;
             }).join('');
             const shown = swKind === 'all' ? hit : hit.filter(x => x.k === swKind);
-            if (nq.length < 2) { box.innerHTML = swOverviewHtml(shown); return; }
             const P = swGroupPeople(shown);
             let html = P.map(p => swPersonHtml(p)).join('');
             // กำลังพลที่ชื่อตรงแต่ไม่มีรายการเบิกอยู่
@@ -42163,21 +42160,6 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if (sns.length) html += `<section class="sw-sec"><div class="sw-sh"><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ / ทะเบียนรถที่ตรงกัน <span>${armNum(sns.length)}</span></div>
                 <div class="sw-list">${sns.map(x => swRowHtml(x, { who: true })).join('')}</div></section>`;
             box.innerHTML = html || `<div class="who-empty"><i class="fa-solid fa-magnifying-glass"></i><b>ไม่พบชื่อ / เลขที่ตรงกับ “${escHtml(swQ)}”</b><small>ลองพิมพ์ชื่อ (ไม่ต้องใส่ยศ) ชื่อเล่น หรือเลขบางส่วน</small></div>`;
-        }
-        // ยังไม่พิมพ์ = รายชื่อผู้ที่เบิกอยู่ทั้งหมด (แตะเพื่อดูรายละเอียด)
-        function swOverviewHtml(items) {
-            const P = swGroupPeople(items);
-            if (!P.length) return `<div class="who-empty"><i class="fa-solid fa-circle-check"></i><b>ไม่มีรายการที่เบิกอยู่${swKind !== 'all' ? ` (${escHtml(swKindOf(swKind).s)})` : ''}</b><small>พิมพ์ชื่อเพื่อค้นหา</small></div>`;
-            return `<div class="sw-sh"><i class="fa-solid fa-users"></i>ผู้ที่เบิกอยู่ตอนนี้ — แตะชื่อเพื่อดูว่าเบิกอะไรไปบ้าง <span>${armNum(P.length)} คน</span></div>
-                <div class="sw-ppl">${P.map(p => `<button type="button" onclick="swPick(${escHtml(JSON.stringify(p.name))})"><b>${escHtml(p.name)}</b>
-                    <small>${SW_KINDS.map(K => { const n = swCount(p.items.filter(x => x.k === K.k)); return n ? `<i class="fa-solid ${K.icon}"></i>${armNum(n)}` : ''; }).filter(Boolean).join('<span class="sep">•</span>')}</small></button>`).join('')}</div>`;
-        }
-        function swPick(name) {
-            const p = (db.personnel || []).find(x => x && personFullName(x) === name);
-            swQ = p ? `${p.firstName || ''} ${p.lastName || ''}`.trim() || name : name;
-            const i = document.getElementById('swQ'); if (i) i.value = swQ;
-            swRefresh();
-            const r = document.getElementById('swRes'); if (r) try { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
         }
         function swPersonHtml(P) {
             const p = P.p, sub = p ? [p.position, typeof teamLabelOf === 'function' ? teamLabelOf(p.team) : '', p.nickname ? 'ชื่อเล่น ' + p.nickname : ''].filter(Boolean).join(' • ') : 'ไม่อยู่ในข้อมูลกำลังพล';
