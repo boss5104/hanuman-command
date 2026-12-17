@@ -20,8 +20,8 @@
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
     <meta name="app-update-note" content="">
-    <meta name="app-update-note-owner" content="อัปเดต v2.76.0: ตั้งค่า › ผู้ใช้งาน / รหัสผ่าน แสดงรายชื่อทั้งหมด แยกผู้ดูแลระบบ / เจ้าหน้าที่ (ค้นหาได้) • ปุ่มแก้ไข (ชื่อ / กลุ่ม / ผู้ร่วมดูแลหลัก) • ตั้งผู้ร่วมดูแลหลักได้ในแตะเดียว • ลบ = เอาออกจากรายชื่อเท่านั้น ไม่ตัดสิทธิ์ — ใช้ชื่อนั้นได้อีก">
-    <meta name="app-version" content="2.76.0">
+    <meta name="app-update-note-owner" content="อัปเดต v2.76.1: รายชื่อผู้ใช้งานดึงชื่อผู้ดูแลระบบ / เจ้าหน้าที่เก่าจากประวัติการแก้ไขให้อัตโนมัติ (ป้าย &quot;จากประวัติการแก้ไข&quot; + เวลาแก้ไขล่าสุด) • แยกผู้ดูแลระบบ / เจ้าหน้าที่ • ลบ = เอาออกจากรายชื่อเท่านั้น ไม่ตัดสิทธิ์">
+    <meta name="app-version" content="2.76.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -18721,7 +18721,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.76.0';
+        const APP_VERSION = '2.76.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -41631,6 +41631,57 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if (authIsSuper()) return true;
             return !auIsPrimaryU(U) || U.id === auMyId();
         }
+        // v2.76.1: ดึงชื่อผู้ใช้งานเก่าจากประวัติ (ก่อนมีรายชื่อผู้ใช้งาน / เครื่องที่ยังไม่ได้เปิดแอปรุ่นใหม่) — editLog.s / editLog.d / supplyLog
+        //  กลุ่ม: editLog.s.by / supplyLog.role • editLog.d ไม่มีกลุ่ม = ดูจากเครื่อง (editStaffDevs) • ชื่อที่ลบออกจากรายชื่อแล้วไม่ดึงกลับ
+        //  รหัสบัญชีคงที่ตามชื่อ (auIdFor) → หลายเครื่องดึงพร้อมกันได้บัญชีเดียวกัน (รวมด้วย mergeLeaves)
+        let _auSeenSig = '', _auSeen = {};
+        function auHistScan() {
+            const L = (db.editLog && typeof db.editLog === 'object') ? db.editLog : {}, S = L.s || {}, D = L.d || {}, R = L.r || {};
+            const sl = Array.isArray(db.supplyLog) ? db.supplyLog : [];
+            const sig = Object.keys(S).length + '|' + Object.keys(D).length + '|' + sl.length + '|' + Object.values(S).reduce((m, e) => Math.max(m, +(e && e.t) || 0), 0);
+            if (sig === _auSeenSig) return _auSeen;
+            const out = {}, sd = editStaffDevs(L);
+            const add = (name, role, dev, t) => {
+                name = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+                const k = authNameKey(name); if (k.length < 2 || /^(admin|staff|ผู้ดูแลระบบ|เจ้าหน้าที่)$/i.test(k)) return;
+                const o = out[k] || (out[k] = { name, roles: {}, devs: {}, first: 0, last: 0 });
+                if (role) o.roles[role] = 1;
+                if (dev) o.devs[String(dev).slice(0, 40)] = Math.max(o.devs[dev] || 0, t || 0);
+                if (t) { if (!o.first || t < o.first) o.first = t; if (t > o.last) { o.last = t; o.name = name; } }
+            };
+            Object.values(S).forEach(e => {
+                if (!e) return;
+                if (e.who) add(e.who, e.by === 'staff' ? 'staff' : 'admin', e.dev, +e.t);
+                if (e.adm && e.adm.who) add(e.adm.who, 'admin', e.adm.dev, +e.adm.t);
+            });
+            Object.keys(D).forEach(key => {
+                let v = String(D[key] || ''), t = +R[key] || 0, staffFmt = editDIsStaff(v);
+                if (staffFmt) { const m = v.slice(EDIT_STAFF_D.length).match(/^(\d+)~(.*)$/); if (!m) return; t = +m[1]; v = m[2]; }
+                const i = v.indexOf(' | '); if (i <= 0) return;
+                const dev = v.slice(i + 3);
+                add(v.slice(0, i), staffFmt ? 'admin' : (sd.has(dev) ? 'staff' : 'admin'), dev, t);
+            });
+            sl.forEach(x => { if (x && x.by && !x.deleted) add(x.by, x.role === 'staff' ? 'staff' : x.role === 'admin' ? 'admin' : '', x.dvc, Date.parse(x.at || x.createdAt || '') || 0); });
+            _auSeenSig = sig; _auSeen = out;
+            return out;
+        }
+        function auSeedHist() {
+            if (authRole() !== 'admin') return 0;
+            let seen; try { seen = auHistScan(); } catch (e) { return 0; }
+            let n = 0;
+            Object.values(seen).forEach(o => {
+                if (authIsOwnerName(o.name) || auFind(o.name) || auFindDeleted(o.name)) return;
+                const role = o.roles.admin || !o.roles.staff ? 'admin' : 'staff';
+                const R = auRegister(o.name, { role, noDev: true, by: 'ประวัติการแก้ไข' });
+                R.devs = Object.keys(o.devs).sort((a, b) => o.devs[a] - o.devs[b]).slice(-AU_DEV_MAX);
+                R.src = 'hist';
+                if (o.first) R.createdAt = new Date(o.first).toISOString();
+                n++;
+            });
+            if (n) saveDB();
+            return n;
+        }
+        function auLastSeen(u) { const o = _auSeen[u.key || authNameKey(u.name)]; return o && o.last ? o.last : 0; }
         // v2.76.0: ผู้ร่วมดูแลหลัก — เจ้าของกดตั้ง / ยกเลิกได้ทันทีจากรายชื่อ (ตั้งรหัสส่วนตัวให้ในหน้าต่างเดียวกันได้)
         function auPrimaryToggle(id) {
             if (!authIsSuper()) return showStatusPopup('เฉพาะเจ้าของ', `การตั้ง / ยกเลิกผู้ร่วมดูแลหลัก ทำได้เฉพาะ ${OWNER_NAME}`, 'delete', 4000);
@@ -41653,7 +41704,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         function auFmt(iso) { const t = Date.parse(iso || ''); if (!t) return ''; try { return editFmt(t); } catch (e) { return new Date(t).toLocaleString('th-TH'); } }
         let auShowDel = false, auQ = '';
-        function auInitial(n) { return (String(n).replace(/^[^\u0E01-\u0E2E A-Za-z]*/, '').replace(/^(?:[ก-ฮ]{1,3}\.)+\s*/, '') || n).trim().charAt(0) || '?'; }
+        function auInitial(n) { const t = (String(n).replace(/^[^\u0E01-\u0E2E A-Za-z]*/, '').replace(/^(?:[ก-ฮ]{1,3}\.)+\s*/, '') || String(n)).trim(), m = t.match(/[ก-ฮA-Za-z0-9]/); return m ? m[0] : t.charAt(0) || '?'; }
         // v2.76.0: ค้นหาในรายชื่อ (กรองในหน้าจอ ไม่วาดใหม่)
         function auFilter(q) {
             auQ = String(q || ''); const k = authNameKey(auQ);
@@ -41665,6 +41716,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         function auOpen() {
             if (authRole() !== 'admin') return;
+            auSeedHist(); // v2.76.1: ชื่อผู้ใช้งานเก่าจากประวัติการแก้ไข
             const own = authIsOwner(), sup = authIsSuper(), me = auMe(), role = auRoleRec();
             const rank = u => auIsSuperU(u) ? 2 : u.primary ? 1 : 0;
             const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'th');
@@ -41684,7 +41736,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     <span class="au-av">${escHtml(auInitial(u.name))}</span>
                     <div class="au-m"><b>${escHtml(u.name)}</b>
                         <div class="au-tags">${isO ? '<em class="o"><i class="fa-solid fa-crown"></i>ผู้ดูแลหลัก (เจ้าของ)</em>' : isP ? '<em class="o"><i class="fa-solid fa-star"></i>ผู้ร่วมดูแลหลัก</em>' : ''}${mine ? '<em class="me">เครื่องนี้</em>' : ''}${st ? '<em class="s"><i class="fa-solid fa-user-gear"></i>เจ้าหน้าที่</em>' : pin ? '<em class="k"><i class="fa-solid fa-key"></i>รหัสส่วนตัว</em>' : '<em>ใช้รหัสกลาง</em>'}</div>
-                        <small>${devs.length ? `<i class="fa-solid fa-mobile-screen-button"></i>${escHtml(devs.join(' • '))}` : 'ยังไม่มีเครื่องที่ใช้ชื่อนี้'}${u.createdAt ? ` • เริ่มใช้ ${escHtml(auFmt(u.createdAt))}` : ''}</small></div>
+                        <small>${devs.length ? `<i class="fa-solid fa-mobile-screen-button"></i>${escHtml(devs.join(' • '))}` : 'ยังไม่มีเครื่องที่ใช้ชื่อนี้'}${u.createdAt ? ` • เริ่มใช้ ${escHtml(auFmt(u.createdAt))}` : ''}${auLastSeen(u) ? ` • แก้ไขล่าสุด ${escHtml(auFmt(new Date(auLastSeen(u)).toISOString()))}` : ''}${u.src === 'hist' ? ' • <i class="fa-solid fa-clock-rotate-left"></i>จากประวัติการแก้ไข' : ''}</small></div>
                     ${acts ? `<div class="au-acts">${acts}</div>` : ''}
                 </li>`;
             };
@@ -41873,6 +41925,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         // ---------- หน้าตั้งค่า: กล่องผู้ใช้งาน / รหัสผ่าน ----------
         function auSettingsSync() {
             const el = document.getElementById('auSettingsBox'); if (!el) return;
+            try { auSeedHist(); } catch (e) {} // v2.76.1
             const own = authIsOwner(), us = auUsers(), ns = us.filter(u => auRoleOf(u) === 'staff').length, na = us.length - ns;
             el.innerHTML = `<div class="text-xs font-semibold text-gray-600 mb-2"><i class="fa-solid fa-users-gear text-gold-600 mr-1"></i>ผู้ใช้งาน / รหัสผ่าน</div>
                 <button type="button" onclick="closeSettingsModal(); auOpen();" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 hover:bg-gray-100 text-navy-900 text-xs font-semibold text-left flex items-center gap-2">
