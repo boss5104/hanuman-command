@@ -20,8 +20,8 @@
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
     <meta name="app-update-note" content="">
-    <meta name="app-update-note-owner" content="อัปเดต v2.77.0: ผู้ดูแลระบบทุกเครื่องต้องระบุชื่อผู้ใช้เครื่อง (บังคับ ตรวจซ้ำตลอด) • ทะเบียนเครื่องถาวร: ตั้งค่า › ผู้ใช้งาน › เครื่องที่ใช้งาน (ใครใช้เครื่องไหน / เคยใช้ชื่อใด / เครื่องที่ยังไม่ระบุชื่อ) • การแก้ไขเดิมที่ไม่มีชื่อ แสดงชื่อผู้ใช้จากเครื่องนั้นให้อัตโนมัติ">
-    <meta name="app-version" content="2.77.0">
+    <meta name="app-update-note-owner" content="อัปเดต v2.78.0: เจ้าหน้าที่มีเมนูใหม่ (ดูอย่างเดียว แก้ไขไม่ได้) • ค้นหาการเบิก: ค้นหาชื่อ → เบิกอะไรไปบ้าง แยก เบิกรถ / เบิกวิทยุ / เบิกส่วนคลังอาวุธ / รายการเบิกอื่น ๆ ตามหมวด • ภารกิจทั้งหมด: ดูตารางภารกิจ แผนปฏิบัติ นัดหมาย กำลังพล ยานพาหนะ">
+    <meta name="app-version" content="2.78.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4657,6 +4657,61 @@
         .au-tags em.x { background: #fee2e2; color: #b91c1c; } .au-dt-x { color: #dc2626; }
         body.theme-dark .au-dv .au-av { background: #334155; color: #e2e8f0; } body.theme-dark .au-dv.anon { background: #2a1215; } body.theme-dark .au-tags em.x { background: #450a0a; color: #fecaca; }
     </style>
+    <style id="v78Styles">
+        /* v2.78.0: เจ้าหน้าที่ — ค้นหาการเบิก / ภารกิจทั้งหมด (ดูอย่างเดียว) */
+        .sw-ro { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.12); border: 1px solid rgba(230,194,91,.45); color: #f3d98b; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .sw-card { display: flex; flex-direction: column; gap: 12px; }
+        .sw-q { position: relative; flex: none; } .sw-q input { font-size: 15px; padding-right: 40px; }
+        .sw-q input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+        .sw-clr { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 9px; border: 0; background: #f1f5f9; color: #475569; }
+        .sw-kinds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } .sw-kinds::-webkit-scrollbar { display: none; }
+        .sw-kb { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; color: #334155; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+        .sw-kb i { color: #a3803b; } .sw-kb em { font-style: normal; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #f1f5f9; color: #475569; }
+        .sw-kb.on { background: #0a1128; border-color: #0a1128; color: #e6c25b; } .sw-kb.on i { color: #e6c25b; } .sw-kb.on em { background: rgba(230,194,91,.2); color: #f3d98b; }
+        .sw-res, .sm-res { display: flex; flex-direction: column; gap: 12px; }
+        .sw-sec { display: flex; flex-direction: column; gap: 8px; }
+        .sw-sh { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: #0a1128; }
+        .sw-sh > i { color: #a3803b; } .sw-sh span { margin-left: auto; font-weight: 600; font-size: 11.5px; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 2px 9px; }
+        .sw-ppl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+        .sw-ppl button { text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid #e2e8f0; background: #fff; }
+        .sw-ppl button:hover { border-color: #c5a059; } .sw-ppl b { display: block; font-size: 13.5px; color: #0a1128; }
+        .sw-ppl small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; font-size: 12px; color: #475569; } .sw-ppl small i { color: #a3803b; margin-right: 2px; } .sw-ppl .sep { color: #cbd5e1; }
+        .sw-p { border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; overflow: hidden; }
+        .sw-ph { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: linear-gradient(135deg, #fffbeb, #fff); border-bottom: 1px solid #f1e6c8; }
+        .sw-ph b { display: block; font-size: 15px; color: #0a1128; } .sw-ph small { display: block; font-size: 11.5px; color: #64748b; line-height: 1.4; }
+        .sw-ph .who-cp { margin-left: 0; }
+        .sw-tot { flex: none; font-size: 12px; color: #475569; white-space: nowrap; } .sw-tot b { display: inline; font-size: 15px; color: #c2410c; }
+        .sw-g + .sw-g { border-top: 1px solid #f1f5f9; }
+        .sw-gh { display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; font-size: 12.5px; font-weight: 700; color: #0a1128; }
+        .sw-gh i { width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 11.5px; background: #eef2ff; color: #3730a3; }
+        .sw-gh.veh i { background: #e0f2fe; color: #0369a1; } .sw-gh.radio i { background: #ede9fe; color: #6d28d9; } .sw-gh.arm i { background: #fee2e2; color: #b91c1c; } .sw-gh.o i { background: #fef3c7; color: #92400e; }
+        .sw-gh span { margin-left: auto; font-size: 11.5px; font-weight: 600; color: #64748b; }
+        .sw-list { display: flex; flex-direction: column; }
+        .sw-sec > .sw-list, .sm-res > .sw-list { border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; overflow: hidden; }
+        .sw-it, .sm-it { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid #f1f5f9; }
+        .sw-list > .sw-it:first-child, .sw-list > .sm-it:first-child { border-top: 0; }
+        .sw-it.st-out .who-ic { background: #fff7ed; color: #c2410c; } .sw-it.st-wait .who-ic { background: #fef3c7; color: #b45309; } .sw-it.st-in .who-ic { background: #ecfdf5; color: #047857; }
+        .sw-m { flex: 1; min-width: 0; } .sw-m b { display: block; font-size: 13.5px; color: #0f172a; overflow-wrap: anywhere; }
+        .sw-m small { display: block; font-size: 11.5px; color: #64748b; line-height: 1.45; overflow-wrap: anywhere; } .sw-m small.t { color: #334155; } .sw-m small.over { color: #b91c1c; font-weight: 600; }
+        .sw-m small.t i { margin-right: 4px; color: #a3803b; }
+        .sm-mh { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: #0a1128; margin-top: 2px; }
+        .sm-mh > i { color: #a3803b; } .sm-mh span { margin-left: auto; font-weight: 600; font-size: 11.5px; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 2px 9px; }
+        .sm-it { cursor: pointer; } .sm-it:hover { background: #fffbeb; } .sm-it.today { background: #f0fdf4; }
+        .sm-d { flex: none; width: 52px; text-align: center; border-radius: 12px; padding: 6px 0; background: #0a1128; color: #e6c25b; }
+        .sm-d b { display: block; font-size: 18px; line-height: 1; } .sm-d small { display: block; font-size: 10px; margin-top: 2px; }
+        .sm-it.struck .sm-d { background: #e5e7eb; color: #6b7280; } .sm-it.struck .sw-m b { color: #94a3b8; text-decoration: line-through; text-decoration-color: #ef4444; }
+        .sm-plan { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: #fef3c7; color: #92400e; margin-left: 4px; } .sm-plan.ok { background: #d1fae5; color: #047857; }
+        .sm-st { flex: none; } .sm-go { flex: none; color: #cbd5e1; font-size: 12px; }
+        @media (max-width: 560px) { .sm-st { display: none; } .sw-ph { flex-wrap: wrap; } .sw-ph > .min-w-0 { flex-basis: calc(100% - 44px); } .sw-tot { margin-left: 44px; } .sw-ph .who-cp { margin-left: auto; } }
+        body.theme-dark .sw-kb, body.theme-dark .sw-ppl button, body.theme-dark .sw-p, body.theme-dark .sw-sec > .sw-list, body.theme-dark .sm-res > .sw-list, body.theme-dark .sw-clr { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+        body.theme-dark .sw-kb.on { background: #c5a059; border-color: #c5a059; color: #0a1128; } body.theme-dark .sw-kb.on i { color: #0a1128; }
+        body.theme-dark .sw-kb em, body.theme-dark .sw-sh span, body.theme-dark .sm-mh span { background: #1e293b; color: #cbd5e1; }
+        body.theme-dark .sw-ph { background: linear-gradient(135deg, rgba(197,160,89,.14), transparent); border-color: #334155; }
+        body.theme-dark .sw-ph b, body.theme-dark .sw-m b, body.theme-dark .sw-ppl b, body.theme-dark .sw-sh, body.theme-dark .sw-gh, body.theme-dark .sm-mh { color: #f1f5f9; }
+        body.theme-dark .sw-m small.t, body.theme-dark .sw-ppl small, body.theme-dark .sw-tot { color: #cbd5e1; }
+        body.theme-dark .sw-it, body.theme-dark .sm-it, body.theme-dark .sw-g + .sw-g { border-color: #1e293b; }
+        body.theme-dark .sm-it:hover { background: #1e293b; } body.theme-dark .sm-it.today { background: rgba(16,185,129,.1); }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5976,7 +6031,8 @@
             routine: ['routine', 'routineCfg'],
             borrow: ['borrowLists', 'borrows', 'borrowLog', 'vehicleLoans', 'loanIssues', 'armItems', 'armTypes'], borrow_list: ['borrows', 'borrowLists', 'borrowLog'], borrow_hist: ['borrowLog', 'borrows', 'borrowLists'],
             loan_menu: ['vehicleLoans', 'borrows', 'borrowLog', 'loanIssues'], loan_form: ['vehicleLoans', 'borrows', 'borrowLog', 'loanIssues'], loan_admin: ['vehicleLoans', 'borrows', 'borrowLog', 'loanIssues'],
-            supply: ['borrows', 'borrowLists', 'vehicleLoans', 'armItems', 'armTypes', 'supplyLog'], armory: ['armItems', 'armTypes'], arm_item: ['armItems', 'armTypes', 'supplyLog'], sup_log: ['supplyLog'], arm_import: ['armItems', 'armTypes'], arm_check: ['armChecks', 'armItems', 'armTypes', 'personnel', 'borrows', 'vehicleLoans', 'supplyLog'] // v2.69.0: เช็คลิสต์ • v2.55.0: ส่วนพัสดุ • v2.59.0: นำเข้าคลังอาวุธ
+            supply: ['borrows', 'borrowLists', 'vehicleLoans', 'armItems', 'armTypes', 'supplyLog'], armory: ['armItems', 'armTypes'], arm_item: ['armItems', 'armTypes', 'supplyLog'], sup_log: ['supplyLog'], arm_import: ['armItems', 'armTypes'], arm_check: ['armChecks', 'armItems', 'armTypes', 'personnel', 'borrows', 'vehicleLoans', 'supplyLog'],
+            staff_who: ['vehicleLoans', 'borrows', 'borrowLists', 'borrowLog', 'armItems', 'armTypes', 'supplyLog', 'personnel', 'vehicles'], staff_missions: ['missions', 'personnel'], staff_mission: ['missions', 'personnel', 'vehicles'] // v2.78.0: หน้าดูอย่างเดียวของเจ้าหน้าที่ • v2.69.0: เช็คลิสต์ • v2.55.0: ส่วนพัสดุ • v2.59.0: นำเข้าคลังอาวุธ
         };
         function editFmt(t) {
             const d = new Date(+t); if (!(+t) || isNaN(d)) return '-';
@@ -6970,6 +7026,9 @@
                 case 'arm_item': renderArmItem(app, params); break; // v2.57.0: เลขประจำอุปกรณ์ของรายการ
                 case 'arm_import': renderArmImport(app); break; // v2.59.0: นำเข้าข้อมูลคลังอาวุธ
                 case 'arm_check': renderArmCheck(app); break; // v2.69.0: เช็คลิสต์ตรวจอาวุธประจำตัว
+                case 'staff_who': renderStaffWho(app); break; // v2.78.0: ค้นหาการเบิก (เจ้าหน้าที่ — ดูอย่างเดียว)
+                case 'staff_missions': renderStaffMissions(app); break; // v2.78.0: ภารกิจทั้งหมด (ดูอย่างเดียว)
+                case 'staff_mission': renderStaffMission(app, params.id); break;
                 case 'sup_log': renderSupLog(app); break; // v2.55.0: ประวัติการดำเนินการ
                 default: renderHome(app);
             }
@@ -18726,7 +18785,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.77.0';
+        const APP_VERSION = '2.78.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -20856,7 +20915,7 @@ ${st.leader2Name}
         // ---------- 1) เข้าสู่ระบบ ----------
         const AUTH_PINS = { staff: '1234', admin: '9999' };
         const AUTH_LABEL = { staff: 'เจ้าหน้าที่', admin: 'ผู้ดูแลระบบ' };
-        const STAFF_PAGES = ['home', 'vcheck', 'vcheck_history', 'loan_menu', 'loan_form', 'personnel_list']; // v2.50.0: เบิก / ยืม • v2.54.0: ข้อมูลกำลังพลทั้งหมด (ดูอย่างเดียว)
+        const STAFF_PAGES = ['home', 'vcheck', 'vcheck_history', 'loan_menu', 'loan_form', 'personnel_list', 'staff_who', 'staff_missions', 'staff_mission']; // v2.50.0: เบิก / ยืม • v2.54.0: ข้อมูลกำลังพลทั้งหมด (ดูอย่างเดียว) • v2.78.0: ค้นหาการเบิก / ภารกิจทั้งหมด (ดูอย่างเดียว)
         let authState = { role: null, pick: 'staff', pin: '', busy: false };
 
         // ---------- v2.74.0: ผู้ดูแลหลัก / ผู้ใช้งาน (db.authUsers — ซิงค์ทุกเครื่อง) ----------
@@ -21321,6 +21380,7 @@ ${st.leader2Name}
                         </div>
                     </div>
                     ${typeof lnStaffCardHtml === 'function' ? lnStaffCardHtml() : ''}
+                    ${typeof swStaffCardsHtml === 'function' ? swStaffCardsHtml() : ''}
                     <div onclick="navigate('personnel_list', { filter: 'all', title: 'ข้อมูลกำลังพลทั้งหมด' })" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col sm:flex-row sm:items-center gap-5">
                         <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-4xl shadow-lg border border-gold-500/30 shrink-0 relative">
                             <i class="fa-solid fa-users"></i>
@@ -42020,6 +42080,246 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const o = openSettingsModal;
             openSettingsModal = function () { const r = o.apply(this, arguments); try { auSettingsSync(); } catch (e) {} return r; };
         })();
+    </script>
+    <script>
+        // =====================================================================
+        // v2.78.0: เจ้าหน้าที่ — ค้นหาการเบิก (ชื่อ → เบิกอะไรไปบ้าง แยกประเภท) • ภารกิจทั้งหมด — ดูอย่างเดียว แก้ไขไม่ได้
+        //   หน้า staff_who / staff_missions / staff_mission (อยู่ใน STAFF_PAGES) • ไม่มีปุ่มคืน / แก้ไข / ลบ
+        //   ข้อมูลการเบิกอ่านจาก whoIndex() (รายการที่เบิกอยู่เท่านั้น — คืนแล้วไม่แสดงชื่อผู้เบิก ตามกฎ v2.48.0)
+        //   ตัวกรอง / แท็บ / คำค้น = รูปแบบการแสดงของเครื่องนี้ (ไม่บันทึกลง db)
+        // =====================================================================
+        const SW_KINDS = [
+            { k: 'veh', t: 'เบิกรถ', s: 'รถยนต์', icon: 'fa-car-side', u: 'คัน' },
+            { k: 'radio', t: 'เบิกวิทยุสื่อสาร', s: 'วิทยุ', icon: 'fa-walkie-talkie', u: 'เครื่อง' },
+            { k: 'arm', t: 'เบิกส่วนคลังอาวุธ', s: 'คลังอาวุธ', icon: 'fa-gun', u: 'รายการ' },
+            { k: 'bw', t: 'รายการเบิกอื่น ๆ', s: 'อื่น ๆ', icon: 'fa-box', u: 'รายการ' }
+        ];
+        let swQ = '', swKind = 'all';
+        function swCrumbs(label) { updateBreadcrumbs([{ label: authRole() === 'staff' ? 'หน้าหลักเจ้าหน้าที่' : 'หน้าหลัก', action: "navigate('home')" }, { label }]); }
+        function swRoBadge() { return `<span class="sw-ro"><i class="fa-solid fa-eye"></i>ดูอย่างเดียว</span>`; }
+        // รายการที่เบิกอยู่ (มีผู้เบิก) — ไม่รวมฟังก์ชันคืน / เปิดหน้าแก้ไข
+        function swItems() {
+            let I = [];
+            try { I = whoIndex(); } catch (e) { console.warn('staff who', e); }
+            return I.filter(x => x && x.st !== 'in' && x.who).map(x => ({ ...x, go: null, ret: null }));
+        }
+        function swAllIndex() { try { return whoIndex().map(x => ({ ...x, go: null, ret: null })); } catch (e) { return []; } }
+        function swKindOf(k) { return SW_KINDS.find(x => x.k === k) || SW_KINDS[3]; }
+        function swPersonOf(x) { return x.pid ? bwPerson(x.pid) : null; }
+        function swMatch(x, nq) {
+            if (whoNorm(x.who).includes(nq)) return true;
+            const p = swPersonOf(x);
+            return !!(p && (whoNorm(personFullName(p)).includes(nq) || (p.nickname && whoNorm(p.nickname).includes(nq))));
+        }
+        function swGroupPeople(items) {
+            const by = new Map();
+            items.forEach(x => {
+                const k = whoPersonKey(x);
+                if (!by.has(k)) { const p = swPersonOf(x); by.set(k, { key: k, name: p ? personFullName(p) : x.who, p, items: [] }); }
+                by.get(k).items.push(x);
+            });
+            return [...by.values()].sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name, 'th'));
+        }
+        function swCount(items) { return items.reduce((a, x) => a + (+x.qty || 1), 0); }
+        // ---------- หน้า "ค้นหาการเบิก" ----------
+        function renderStaffWho(container) {
+            swCrumbs('ค้นหาการเบิก');
+            const all = swItems();
+            const per = k => swCount(all.filter(x => x.k === k));
+            container.innerHTML = `
+                ${bwHeroHtml('fa-magnifying-glass', 'ค้นหาการเบิก', `ค้นหาชื่อ → เบิกอะไรไปบ้าง • ${escHtml(formatThaiDateFullYear(todayIso()))}`, swRoBadge(),
+                    `<div class="ln-hero-st">${SW_KINDS.map(K => `<span><i class="fa-solid ${K.icon}"></i>${K.s} <b>${armNum(per(K.k))}</b></span>`).join('')}<span><i class="fa-solid fa-users"></i>ผู้เบิก <b>${armNum(swGroupPeople(all).length)}</b> คน</span></div>`)}
+                <div class="bw-card sw-card">
+                    <div class="bw-search sw-q"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="swQ" value="${escHtml(swQ)}" oninput="swQ = this.value; swRefresh()" placeholder="พิมพ์ชื่อ / ชื่อเล่น ผู้เบิก (หรือเลขประจำอุปกรณ์ / ทะเบียนรถ)" autocomplete="off" enterkeyhint="search">
+                        <button type="button" class="sw-clr ${swQ ? '' : 'hidden'}" id="swClr" onclick="swQ = ''; const i = document.getElementById('swQ'); if (i) { i.value = ''; i.focus(); } swRefresh()" title="ล้างคำค้น"><i class="fa-solid fa-xmark"></i></button></div>
+                    <div class="sw-kinds" id="swKinds"></div>
+                    <div id="swRes" class="sw-res"></div>
+                </div>`;
+            swRefresh();
+        }
+        function swSetKind(k) { swKind = k; swRefresh(); }
+        function swRefresh() {
+            const box = document.getElementById('swRes'); if (!box) return;
+            const clr = document.getElementById('swClr'); if (clr) clr.classList.toggle('hidden', !swQ);
+            const nq = whoNorm(swQ), all = swItems();
+            const hit = nq.length >= 2 ? all.filter(x => swMatch(x, nq)) : all;
+            const kb = document.getElementById('swKinds');
+            if (kb) kb.innerHTML = [{ k: 'all', s: 'ทั้งหมด', icon: 'fa-layer-group' }, ...SW_KINDS].map(K => {
+                const n = K.k === 'all' ? swCount(hit) : swCount(hit.filter(x => x.k === K.k));
+                return `<button type="button" class="sw-kb ${swKind === K.k ? 'on' : ''}" onclick="swSetKind('${K.k}')"><i class="fa-solid ${K.icon}"></i>${K.s}<em>${armNum(n)}</em></button>`;
+            }).join('');
+            const shown = swKind === 'all' ? hit : hit.filter(x => x.k === swKind);
+            if (nq.length < 2) { box.innerHTML = swOverviewHtml(shown); return; }
+            const P = swGroupPeople(shown);
+            let html = P.map(p => swPersonHtml(p)).join('');
+            // กำลังพลที่ชื่อตรงแต่ไม่มีรายการเบิกอยู่
+            const has = new Set(P.map(p => p.p && p.p.id).filter(Boolean)), hasN = new Set(P.map(p => whoNorm(p.name)));
+            const none = (db.personnel || []).filter(p => p && !p.deleted && !has.has(p.id) && !hasN.has(whoNorm(personFullName(p)))
+                && (whoNorm(personFullName(p)).includes(nq) || (p.nickname && whoNorm(p.nickname).includes(nq)))).slice(0, 12);
+            if (none.length) html += `<section class="sw-sec"><div class="sw-sh"><i class="fa-solid fa-circle-check"></i>ไม่มีรายการที่เบิกอยู่${swKind !== 'all' ? ` (${escHtml(swKindOf(swKind).s)})` : ''}</div>
+                <div class="who-none">${none.map(p => `<span><i class="fa-solid fa-circle-check"></i>${escHtml(personFullName(p))}${p.nickname ? ` (${escHtml(p.nickname)})` : ''}</span>`).join('')}</div></section>`;
+            // เลขประจำอุปกรณ์ / ทะเบียนรถที่ตรงกับคำค้น
+            const sns = swAllIndex().filter(x => x.sn && whoNorm(x.sn).includes(nq) && (swKind === 'all' || x.k === swKind)).slice(0, 40);
+            if (sns.length) html += `<section class="sw-sec"><div class="sw-sh"><i class="fa-solid fa-barcode"></i>เลขประจำอุปกรณ์ / ทะเบียนรถที่ตรงกัน <span>${armNum(sns.length)}</span></div>
+                <div class="sw-list">${sns.map(x => swRowHtml(x, { who: true })).join('')}</div></section>`;
+            box.innerHTML = html || `<div class="who-empty"><i class="fa-solid fa-magnifying-glass"></i><b>ไม่พบชื่อ / เลขที่ตรงกับ “${escHtml(swQ)}”</b><small>ลองพิมพ์ชื่อ (ไม่ต้องใส่ยศ) ชื่อเล่น หรือเลขบางส่วน</small></div>`;
+        }
+        // ยังไม่พิมพ์ = รายชื่อผู้ที่เบิกอยู่ทั้งหมด (แตะเพื่อดูรายละเอียด)
+        function swOverviewHtml(items) {
+            const P = swGroupPeople(items);
+            if (!P.length) return `<div class="who-empty"><i class="fa-solid fa-circle-check"></i><b>ไม่มีรายการที่เบิกอยู่${swKind !== 'all' ? ` (${escHtml(swKindOf(swKind).s)})` : ''}</b><small>พิมพ์ชื่อเพื่อค้นหา</small></div>`;
+            return `<div class="sw-sh"><i class="fa-solid fa-users"></i>ผู้ที่เบิกอยู่ตอนนี้ — แตะชื่อเพื่อดูว่าเบิกอะไรไปบ้าง <span>${armNum(P.length)} คน</span></div>
+                <div class="sw-ppl">${P.map(p => `<button type="button" onclick="swPick(${escHtml(JSON.stringify(p.name))})"><b>${escHtml(p.name)}</b>
+                    <small>${SW_KINDS.map(K => { const n = swCount(p.items.filter(x => x.k === K.k)); return n ? `<i class="fa-solid ${K.icon}"></i>${armNum(n)}` : ''; }).filter(Boolean).join('<span class="sep">•</span>')}</small></button>`).join('')}</div>`;
+        }
+        function swPick(name) {
+            const p = (db.personnel || []).find(x => x && personFullName(x) === name);
+            swQ = p ? `${p.firstName || ''} ${p.lastName || ''}`.trim() || name : name;
+            const i = document.getElementById('swQ'); if (i) i.value = swQ;
+            swRefresh();
+            const r = document.getElementById('swRes'); if (r) try { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        }
+        function swPersonHtml(P) {
+            const p = P.p, sub = p ? [p.position, typeof teamLabelOf === 'function' ? teamLabelOf(p.team) : '', p.nickname ? 'ชื่อเล่น ' + p.nickname : ''].filter(Boolean).join(' • ') : 'ไม่อยู่ในข้อมูลกำลังพล';
+            const secs = [];
+            ['veh', 'radio', 'arm'].forEach(k => { const L = P.items.filter(x => x.k === k); if (L.length) secs.push({ K: swKindOf(k), title: swKindOf(k).t, icon: swKindOf(k).icon, items: L }); });
+            // รายการเบิก-ยืมอื่น ๆ — แยกตามหมวด
+            const cats = new Map(); P.items.filter(x => x.k === 'bw').forEach(x => { if (!cats.has(x.cat)) cats.set(x.cat, []); cats.get(x.cat).push(x); });
+            [...cats.entries()].forEach(([c, L]) => secs.push({ K: swKindOf('bw'), title: 'เบิก' + c.replace(/^เบิก\s*/, ''), icon: L[0].icon || 'fa-box', items: L, other: true }));
+            const n = swCount(P.items);
+            return `<div class="sw-p">
+                <div class="sw-ph"><span class="who-av"><i class="fa-solid fa-user"></i></span><div class="min-w-0 flex-1"><b>${escHtml(P.name)}</b><small>${escHtml(sub)}</small></div>
+                    <span class="sw-tot">เบิกอยู่ <b>${armNum(n)}</b></span>
+                    <button type="button" class="who-cp" onclick="swCopy(${escHtml(JSON.stringify(P.key))})" title="คัดลอกรายการของบุคคลนี้"><i class="fa-regular fa-copy"></i></button></div>
+                ${secs.map(S => `<div class="sw-g"><div class="sw-gh ${S.other ? 'o' : S.K.k}"><i class="fa-solid ${escHtml(S.icon)}"></i>${escHtml(S.title)}<span>${armNum(swCount(S.items))} ${S.K.u}</span></div>
+                    <div class="sw-list">${S.items.map(x => swRowHtml(x)).join('')}</div></div>`).join('')}
+            </div>`;
+        }
+        function swRowHtml(x, o = {}) {
+            const today = todayIso(), st = x.st === 'wait' ? ['รอรับทราบการคืน', 'wait'] : x.st === 'in' ? ['อยู่ในคลัง / ว่าง', 'in'] : ['เบิกอยู่', 'out'];
+            const top = [x.k === 'arm' ? x.cat : '', x.sn && !String(x.dev).includes(x.sn) ? (x.k === 'veh' ? 'ทะเบียน ' : 'เลข ') + x.sn : '', (+x.qty > 1 || (x.k === 'arm' && !x.sn)) ? `${armNum(x.qty)} ${x.unit || ''}`.trim() : ''].filter(Boolean);
+            const over = x.due && x.st !== 'in' && x.due < today;
+            const bot = [
+                o.who ? (x.st === 'in' ? (x.back ? `คืนแล้ว ${fmtThaiDMY(x.back)}` : 'ไม่มีผู้เบิก') : `ผู้เบิก: ${x.who || (x.anon ? 'ไม่ทราบผู้เบิก' : 'ไม่ระบุ')}`) : '',
+                x.st !== 'in' && x.at ? `ตั้งแต่ ${whoDT(x.at, x.time)}` : '',
+                x.st !== 'in' && x.due ? `${over ? 'เกินกำหนดคืน' : 'กำหนดคืน'} ${fmtThaiDMY(x.due)}` : '',
+                x.st !== 'in' && x.note ? `${x.k === 'veh' ? 'ภารกิจ' : 'หมายเหตุ'}: ${x.note}` : ''
+            ].filter(Boolean);
+            return `<div class="sw-it st-${st[1]}">
+                <span class="who-ic"><i class="fa-solid ${escHtml(x.icon || 'fa-box')}"></i></span>
+                <span class="sw-m"><b>${escHtml(x.dev || '-')}</b>${top.length ? `<small>${escHtml(top.join(' • '))}</small>` : ''}${bot.length ? `<small class="t ${over ? 'over' : ''}">${escHtml(bot.join(' • '))}</small>` : ''}</span>
+                <span class="who-st ${st[1]}">${st[0]}</span>
+            </div>`;
+        }
+        function swCopy(key) {
+            const P = swGroupPeople(swItems().filter(x => whoPersonKey(x) === key))[0]; if (!P) return;
+            const lines = [`${P.name} — เบิกอยู่ ${swCount(P.items)} รายการ (ณ ${formatThaiDateFullYear(todayIso())})`];
+            const add = (title, L) => { if (!L.length) return; lines.push('', title); L.forEach(x => lines.push(whoLineTxt(x, true))); };
+            add('เบิกรถ', P.items.filter(x => x.k === 'veh'));
+            add('เบิกวิทยุสื่อสาร', P.items.filter(x => x.k === 'radio'));
+            add('เบิกส่วนคลังอาวุธ', P.items.filter(x => x.k === 'arm'));
+            const cats = new Map(); P.items.filter(x => x.k === 'bw').forEach(x => { if (!cats.has(x.cat)) cats.set(x.cat, []); cats.get(x.cat).push(x); });
+            cats.forEach((L, c) => add('เบิก' + c.replace(/^เบิก\s*/, ''), L));
+            copyTextToClipboard(lines.join('\n'));
+        }
+
+        // ---------- หน้า "ภารกิจทั้งหมด" (ดูอย่างเดียว) ----------
+        let smUi = (() => { try { const o = JSON.parse(localStorage.getItem('hanuman_sm_ui') || '{}') || {}; return { tab: ['up', 'all', 'past'].includes(o.tab) ? o.tab : 'up', q: '' }; } catch (e) { return { tab: 'up', q: '' }; } })();
+        function smSave() { try { localStorage.setItem('hanuman_sm_ui', JSON.stringify({ tab: smUi.tab })); } catch (e) {} }
+        function smOps(m) { return m && m.ops ? normalizeOps(JSON.parse(JSON.stringify(m.ops))) : null; }
+        function smList() { return (db.missions || []).filter(m => m && m.id && !m.deleted); }
+        function smText(m) {
+            const o = smOps(m) || {};
+            const crew = m.ops ? opsCrewResolved(o).map(x => personFullName(x.p) + ' ' + (x.p.nickname || '')).join(' ') : '';
+            return whoNorm([m.name, m.supportUnit, m.commander, m.teamUsed, m.note, o.area, o.apptPlace, crew, m.personnelList, (m.coordinators || []).map(c => c && c.name).join(' ')].join(' '));
+        }
+        function smTabOf(m) { return !missionIsCancelled(m) && !missionIsPast(m) ? 'up' : 'past'; }
+        function renderStaffMissions(container) {
+            swCrumbs('ภารกิจทั้งหมด');
+            const L = smList(), today = todayIso();
+            const nUp = L.filter(m => smTabOf(m) === 'up').length, nToday = L.filter(m => m.date === today && !missionIsCancelled(m)).length;
+            const tabs = [['up', 'กำลังจะถึง', nUp], ['all', 'ทั้งหมด', L.length], ['past', 'ผ่านไปแล้ว / ยกเลิก', L.length - nUp]];
+            container.innerHTML = `
+                ${bwHeroHtml('fa-flag', 'ภารกิจทั้งหมด', `ตารางภารกิจปฏิบัติการ • ${escHtml(formatThaiDateFullYear(today))}`, swRoBadge(),
+                    `<div class="ln-hero-st"><span><i class="fa-solid fa-bolt"></i>วันนี้ <b>${armNum(nToday)}</b></span><span><i class="fa-regular fa-hourglass-half"></i>กำลังจะถึง <b>${armNum(nUp)}</b></span><span><i class="fa-solid fa-layer-group"></i>ทั้งหมด <b>${armNum(L.length)}</b></span></div>`)}
+                <div class="bw-card sw-card">
+                    <div class="bw-search sw-q"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="smQ" value="${escHtml(smUi.q)}" oninput="smUi.q = this.value; smRefresh()" placeholder="ค้นหาชื่อภารกิจ / พื้นที่ / สถานที่ / หน่วย / ชื่อกำลังพล" autocomplete="off" enterkeyhint="search"></div>
+                    <div class="sw-kinds">${tabs.map(([k, t, n]) => `<button type="button" class="sw-kb ${smUi.tab === k ? 'on' : ''}" onclick="smUi.tab = '${k}'; smSave(); render()">${t}<em>${armNum(n)}</em></button>`).join('')}</div>
+                    <div id="smRes" class="sm-res"></div>
+                </div>`;
+            smRefresh();
+        }
+        function smRefresh() {
+            const box = document.getElementById('smRes'); if (!box) return;
+            const nq = whoNorm(smUi.q), today = todayIso();
+            let L = smList();
+            if (smUi.tab !== 'all') L = L.filter(m => smTabOf(m) === smUi.tab);
+            if (nq) L = L.filter(m => smText(m).includes(nq));
+            const asc = smUi.tab === 'up';
+            L.sort((a, b) => asc ? String(a.date || '9999').localeCompare(String(b.date || '9999')) : String(b.date || '').localeCompare(String(a.date || '')));
+            if (!L.length) { box.innerHTML = `<div class="who-empty"><i class="fa-solid fa-flag"></i><b>${nq ? `ไม่พบภารกิจที่ตรงกับ “${escHtml(smUi.q)}”` : smUi.tab === 'up' ? 'ไม่มีภารกิจที่กำลังจะถึง' : 'ยังไม่มีรายการภารกิจ'}</b>${smUi.tab === 'up' ? '<small>ดูภารกิจที่ผ่านมาได้ที่แท็บ “ทั้งหมด”</small>' : ''}</div>`; return; }
+            const groups = new Map();
+            L.forEach(m => { const ym = String(m.date || '').slice(0, 7) || '-'; if (!groups.has(ym)) groups.set(ym, []); groups.get(ym).push(m); });
+            box.innerHTML = [...groups.entries()].map(([ym, ms]) => {
+                const [y, mo] = ym.split('-').map(Number);
+                const head = y && mo ? `${THAI_MONTHS_FULL[mo - 1]} ${y + 543}` : 'ไม่ระบุวันที่';
+                return `<div class="sm-mh"><i class="fa-regular fa-calendar"></i>${head}<span>${armNum(ms.length)} ภารกิจ</span></div>
+                    <div class="sw-list">${ms.map(m => smRowHtml(m, today)).join('')}</div>`;
+            }).join('');
+        }
+        function smRowHtml(m, today) {
+            const o = smOps(m), struck = missionIsStruck(m), dp = String(m.date || '').split('-'), hasDate = dp.length === 3;
+            const appt = missionApptText(m), crewN = o ? opsCrewResolved(o).length : 0;
+            const sub = [o && o.area, appt, m.supportUnit ? 'สนับสนุน ' + m.supportUnit : ''].filter(Boolean).join(' • ');
+            return `<div class="sm-it ${struck ? 'struck' : ''} ${m.date === today ? 'today' : ''}" role="button" tabindex="0" onclick="navigate('staff_mission', { id: '${escHtml(m.id)}' })" onkeydown="if(event.key==='Enter'){navigate('staff_mission', { id: '${escHtml(m.id)}' })}">
+                <span class="sm-d"><b>${hasDate ? parseInt(dp[2], 10) : '-'}</b><small>${hasDate ? THAI_MONTHS_SHORT[parseInt(dp[1], 10) - 1] + ' ' + String(parseInt(dp[0], 10) + 543).slice(-2) : ''}</small></span>
+                <span class="sw-m"><b>${escHtml(m.name || '-')}</b>${sub ? `<small>${escHtml(sub)}</small>` : ''}
+                    <small class="t">${crewN || m.personnelCount ? `<i class="fa-solid fa-user-shield"></i>${armNum(crewN || m.personnelCount)} นาย` : ''}${o ? ` <span class="sm-plan ok">มีแผนปฏิบัติ</span>` : ` <span class="sm-plan">ยังไม่กรอกแผน</span>`}</small></span>
+                <span class="sm-st">${missionStateBadge(m)}</span><i class="fa-solid fa-chevron-right sm-go"></i>
+            </div>`;
+        }
+        function renderStaffMission(container, id) {
+            const m = smList().find(x => x.id === id);
+            if (!m) return navigate('staff_missions');
+            updateBreadcrumbs([{ label: authRole() === 'staff' ? 'หน้าหลักเจ้าหน้าที่' : 'หน้าหลัก', action: "navigate('home')" }, { label: 'ภารกิจทั้งหมด', action: "navigate('staff_missions')" }, { label: escHtml(m.name || 'ภารกิจ') }]);
+            let plan = '', info = '';
+            try { plan = m.ops ? opsViewHtml(m) : `<div class="who-empty"><i class="fa-solid fa-clipboard-list"></i><b>ยังไม่ได้กรอกแผนการปฏิบัติ</b><small>ผู้ดูแลระบบเป็นผู้กรอกแผนการปฏิบัติภารกิจ</small></div>`; } catch (e) { console.warn('staff mission', e); }
+            try { info = missionGeneralInfoHtml(m); } catch (e) { console.warn('staff mission info', e); }
+            container.innerHTML = `
+                <div class="glass-card gold-border-top rounded-2xl overflow-hidden mb-5 sm-detail">
+                    <div class="luxury-header px-5 sm:px-6 py-5 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="min-w-0">
+                            <span class="px-3 py-1 rounded-full bg-gold-500 text-navy-950 text-xs font-bold">คำสั่งปฏิบัติการ</span>
+                            ${missionIsCancelled(m) ? '<span class="ml-1 px-3 py-1 rounded-full bg-red-600 text-white text-xs font-bold"><i class="fa-solid fa-ban mr-1"></i>ยกเลิกแล้ว</span>' : (missionIsPast(m) ? '<span class="ml-1 px-3 py-1 rounded-full bg-gray-500 text-white text-xs font-bold"><i class="fa-solid fa-check-double mr-1"></i>ผ่านไปแล้ว</span>' : '')}
+                            <h2 class="text-xl sm:text-2xl font-bold mt-2">${escHtml(m.name || '-')}</h2>
+                            <p class="text-gold-400 text-xs sm:text-sm mt-1"><i class="fa-solid fa-building-shield mr-1.5"></i> สนับสนุน: ${escHtml(m.supportUnit || '-')} | วันที่ปฏิบัติ: ${m.date ? formatThaiDateFullYear(m.date) : '-'}</p>
+                        </div>
+                        <div class="self-start shrink-0">${swRoBadge()}</div>
+                    </div>
+                    <div class="p-4 sm:p-6">${plan}</div>
+                </div>
+                ${info}`;
+        }
+        // การ์ดบนหน้าหลักเจ้าหน้าที่
+        function swStaffCardsHtml() {
+            let ppl = 0, up = 0;
+            try { ppl = swGroupPeople(swItems()).length; } catch (e) {}
+            try { up = smList().filter(m => smTabOf(m) === 'up').length; } catch (e) {}
+            const card = (go, icon, badge, tag, title, sub, right) => `<div onclick="${go}" class="nav-btn-card glass-card gold-border-top rounded-2xl p-6 cursor-pointer flex flex-col sm:flex-row sm:items-center gap-5">
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-navy-900 to-navy-700 text-gold-400 flex items-center justify-center text-4xl shadow-lg border border-gold-500/30 shrink-0 relative">
+                    <i class="fa-solid ${icon}"></i>
+                    <span class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 text-navy-950 text-sm flex items-center justify-center shadow"><i class="fa-solid ${badge}"></i></span>
+                </div>
+                <div class="flex-grow">
+                    <span class="text-xs font-semibold text-gold-600 uppercase tracking-wider">${tag}</span>
+                    <h3 class="text-xl sm:text-2xl font-bold text-navy-900 mt-0.5">${title}</h3>
+                    <div class="ln-card-sub">${sub}</div>
+                </div>
+                <div class="shrink-0 px-5 py-3 rounded-2xl border-2 border-gold-500 text-navy-900 font-bold text-sm text-center bg-white/70">${right} <i class="fa-solid fa-arrow-right ml-1 text-gold-600"></i></div>
+            </div>`;
+            return card("navigate('staff_who')", 'fa-magnifying-glass', 'fa-user-check', 'ค้นหาชื่อ • ดูอย่างเดียว', 'ค้นหาการเบิก', 'ใครเบิกอะไร — รถ • วิทยุ • คลังอาวุธ • อื่น ๆ', ppl ? `ผู้เบิก ${ppl} คน` : 'เปิดเมนู')
+                + card("navigate('staff_missions')", 'fa-flag', 'fa-eye', 'ตารางภารกิจ • ดูอย่างเดียว', 'ภารกิจทั้งหมด', 'แผนปฏิบัติ • นัดหมาย • กำลังพล • ยานพาหนะ', up ? `กำลังจะถึง ${up}` : 'เปิดดู');
+        }
     </script>
     <script>
         // =====================================================================
