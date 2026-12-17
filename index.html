@@ -18,8 +18,8 @@
          app-update-required = 1 (ค่าเริ่มต้น) => แก้โค้ดแล้ว บังคับทุกเครื่องที่เปิดอยู่ให้รีเฟรช / 0 => แค่แจ้งเตือนให้กดรีเฟรชเอง
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
-    <meta name="app-update-note" content="อัปเดต v2.72.0: คลังอาวุธ — ปุ่ม “ย้าย” ในหน้ารายการ: เลือกเลขหลายเลข (หรือเลือกทั้งกลุ่มตามช่อง เช่น รายการครุภัณฑ์) แล้วย้ายพร้อมข้อมูลเพิ่มเติมไปรายการอื่น / สร้างรายการใหม่ในประเภทใดก็ได้ • ย้ายรายการไปประเภทอื่น (ทีละรายการ หรือเลือกหลายรายการ) • ประวัติการเบิก-คืนย้ายตามเลข">
-    <meta name="app-version" content="2.72.0">
+    <meta name="app-update-note" content="อัปเดต v2.73.0: หมายเหตุ “แก้ไขล่าสุด” ท้ายหน้าแสดงเฉพาะการแก้ไขของผู้ดูแลระบบ (การแก้ไขจากบัญชีเจ้าหน้าที่ไม่แสดง) • ผู้ดูแลระบบต้องระบุชื่อผู้แก้ไขของเครื่องก่อนใช้งาน เพื่อให้เห็นว่าใครเป็นผู้แก้ไข">
+    <meta name="app-version" content="2.73.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4572,6 +4572,14 @@
         body.theme-dark .armmv-seg button.on, body.theme-dark .armmv-bs button.pri, body.theme-dark .armmv-grp button.on { background: #c5a059; border-color: #c5a059; color: #0a1128; } body.theme-dark .armmv-bs button.pri i { color: #0a1128; }
         body.theme-dark .armmv-res { color: #cbd5e1; } body.theme-dark .armmv-tnew > span { color: #cbd5e1; }
     </style>
+    <style id="v73Styles">
+        /* v2.73.0: หมายเหตุแก้ไขล่าสุด — เฉพาะผู้ดูแลระบบ • บังคับใส่ชื่อผู้แก้ไข */
+        .edit-stamp-pop .es-note { margin-top: 8px; font-size: 11px; color: #94a3b8; }
+        .edit-stamp-pop .es-note i { margin-right: 5px; color: #c9a227; }
+        .bwp-err { margin: 6px 0 2px; font-size: 12px; font-weight: 600; color: #dc2626; }
+        .bwp-err i { margin-right: 6px; }
+        body.theme-dark .bwp-err { color: #f87171; }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5622,6 +5630,37 @@
         }
         // editLog.d = 'ชื่อผู้แก้ไข | เครื่อง' (v2.44.0) หรือ 'เครื่อง' (เดิม)
         function editDTxt(v) { const s = String(v || ''), i = s.indexOf(' | '); return i > 0 ? `โดย ${s.slice(0, i)} • จาก ${s.slice(i + 3)}` : s ? `จาก ${s}` : ''; }
+        // ---- v2.73.0: หมายเหตุแก้ไขล่าสุดแสดงเฉพาะการแก้ไขของผู้ดูแลระบบ (เจ้าหน้าที่ไม่แสดง) ----
+        //  ส่วน: editLog.s[ส่วน] ของเจ้าหน้าที่ = { t, by: 'staff', dev, adm: การแก้ไขล่าสุดของผู้ดูแลระบบ } (Apps Script เก็บทั้งออบเจ็กต์)
+        //  รายการ: editLog.d['ส่วน:รหัส'] ของเจ้าหน้าที่ = '~s~<เวลาผู้ดูแลแก้ไข>~<ผู้แก้ไข | เครื่อง>' (ไม่มีการแก้ไขของผู้ดูแล = '~s~')
+        //  editLog.r ยังเป็นเวลาแก้ไขจริง (ใช้รวมข้อมูลกับ Sheet) — แสดงผลผ่าน editSecAdm() / editRecAdm() เท่านั้น
+        const EDIT_STAFF_D = '~s~';
+        function editDIsStaff(v) { return String(v || '').startsWith(EDIT_STAFF_D); }
+        function editDStaff(at, d) { return EDIT_STAFF_D + (+at > 0 ? (+at) + '~' + String(d || '') : ''); }
+        function editAdmCopy(a) { const o = { t: +a.t, by: a.by || 'admin', dev: a.dev || '' }; if (a.who) o.who = a.who; return o; }
+        function editSecAdm(e) {
+            if (!e || !(+e.t)) return null;
+            if (e.by !== 'staff') return e;
+            return e.adm && +e.adm.t ? e.adm : null;
+        }
+        // เครื่องที่พบว่าใช้บัญชีเจ้าหน้าที่เท่านั้น (ใช้แยกข้อมูลเดิมก่อน v2.73.0 ที่ไม่มีเครื่องหมาย)
+        function editStaffDevs(L) {
+            const st = new Set(), ad = new Set();
+            Object.values(L.s || {}).forEach(e => { if (!e || !e.dev) return; (e.by === 'staff' ? st : ad).add(String(e.dev)); if (e.adm && e.adm.dev) ad.add(String(e.adm.dev)); });
+            ad.forEach(d => st.delete(d));
+            return st;
+        }
+        // การแก้ไขล่าสุดของผู้ดูแลระบบสำหรับรายการ → { t, d } หรือ null
+        function editRecAdm(L, key, staffDevs) {
+            const t = +L.r[key] || 0; if (!t) return null;
+            const v = L.d[key];
+            if (!editDIsStaff(v)) {
+                if (staffDevs && v && String(v).indexOf(' | ') < 0 && staffDevs.has(String(v))) return null; // ข้อมูลเดิม: เครื่องเจ้าหน้าที่ ไม่มีชื่อผู้แก้ไข
+                return { t, d: v || '' };
+            }
+            const s = String(v).slice(EDIT_STAFF_D.length), i = s.indexOf('~'), at = i > 0 ? +s.slice(0, i) || 0 : 0;
+            return at ? { t: at, d: s.slice(i + 1) } : null;
+        }
         // Android (Chrome): ขอรุ่นเครื่องจริง (UA แบบย่อไม่บอกรุ่นแล้ว) — เก็บไว้ใช้ครั้งต่อไป
         try {
             if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues && /Android/.test(navigator.userAgent || '')) {
@@ -5683,21 +5722,29 @@
             const snap = editSnapshot();
             if (!_editSnap) { _editSnap = snap; return false; }
             const L = editLogObj(), now = Date.now(), by = (typeof authRole === 'function' && authRole()) || '', dev = editDevice();
-            const who = editEditorName(), dTxt = who ? `${who} | ${dev}` : dev, sEnt = () => who ? { t: now, by, dev, who } : { t: now, by, dev };
+            const who = editEditorName(), dTxt = who ? `${who} | ${dev}` : dev, staff = by === 'staff';
+            // v2.73.0: เจ้าหน้าที่แก้ไข = คงการแก้ไขล่าสุดของผู้ดูแลระบบไว้แสดง (editSecAdm / editRecAdm)
+            const sEnt = k => {
+                const e = who ? { t: now, by, dev, who } : { t: now, by, dev };
+                if (staff) { const a = editSecAdm(L.s[k]); if (a) e.adm = editAdmCopy(a); }
+                return e;
+            };
+            let SD = null;
+            const dEnt = key => { if (!staff) return dTxt; if (!SD) SD = editStaffDevs(L); const a = editRecAdm(L, key, SD); return editDStaff(a && a.t, a && a.d); };
             let changed = false;
             Object.keys(snap).forEach(k => {
                 const a = _editSnap[k], b = snap[k];
                 if (a && a.all === b.all) return;
-                L.s[k] = sEnt(); changed = true;
+                L.s[k] = sEnt(k); changed = true;
                 if (b.items) {
                     const ai = (a && a.items) || {};
-                    Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) { L.r[k + ':' + id] = now; L.d[k + ':' + id] = dTxt; pendMark(k, id, now, false); } });
+                    Object.keys(b.items).forEach(id => { if (ai[id] !== b.items[id]) { const key = k + ':' + id; L.d[key] = dEnt(key); L.r[key] = now; pendMark(k, id, now, false); } });
                     // v2.40.0: รายการที่ลบในเครื่อง • v2.41.0: เครื่องหมายลบ (editLog.x) ให้ Apps Script v3 ไม่นำรายการที่ลบกลับมา
                     Object.keys(ai).forEach(id => { if (!(id in b.items)) { pendMark(k, id, now, true); L.x[k + ':' + id] = now; } });
                 }
             });
             pendFlush();
-            Object.keys(_editSnap).forEach(k => { if (!snap[k]) { L.s[k] = sEnt(); changed = true; } }); // ทั้งส่วนถูกลบ
+            Object.keys(_editSnap).forEach(k => { if (!snap[k]) { L.s[k] = sEnt(k); changed = true; } }); // ทั้งส่วนถูกลบ
             if (changed) editLogPrune(L);
             _editSnap = snap;
             return changed;
@@ -5724,6 +5771,17 @@
             Object.keys(B.r).forEach(k => { if (B.d[k]) out.d[k] = B.d[k]; });
             Object.keys(A.s).forEach(k => { const a = A.s[k]; if (a && (!out.s[k] || (+a.t || 0) > (+out.s[k].t || 0))) out.s[k] = a; });
             Object.keys(A.r).forEach(k => { if ((+A.r[k] || 0) > (+out.r[k] || 0)) { out.r[k] = A.r[k]; if (A.d[k]) out.d[k] = A.d[k]; else delete out.d[k]; } });
+            // v2.73.0: ฉบับล่าสุดเป็นการแก้ไขของเจ้าหน้าที่ → เก็บการแก้ไขล่าสุดของผู้ดูแลระบบจากทั้งสองฝั่ง
+            Object.keys(out.s).forEach(k => {
+                const w = out.s[k]; if (!w || w.by !== 'staff') return;
+                const best = [A.s[k], B.s[k]].map(editSecAdm).filter(Boolean).sort((a, b) => b.t - a.t)[0];
+                if (best && (!w.adm || +best.t > +w.adm.t)) out.s[k] = Object.assign({}, w, { adm: editAdmCopy(best) });
+            });
+            Object.keys(out.r).forEach(k => {
+                if (!editDIsStaff(out.d[k])) return;
+                const cur = editRecAdm(out, k), best = [A, B].map(L => editRecAdm(L, k)).filter(Boolean).sort((a, b) => b.t - a.t)[0];
+                if (best && (!cur || best.t > cur.t)) out.d[k] = editDStaff(best.t, best.d);
+            });
             return out;
         }
 
@@ -5907,15 +5965,18 @@
             const info = editPageInfo();
             if (info.page !== editStampPage) { editStampPage = info.page; editStampOpen = false; }
             const L = editParseLog(db.editLog);
-            const secs = info.secs.filter(k => L.s[k] && +L.s[k].t).sort((a, b) => L.s[b].t - L.s[a].t);
+            // v2.73.0: แสดงเฉพาะการแก้ไขของผู้ดูแลระบบ
+            const SA = {}; info.secs.forEach(k => { const a = editSecAdm(L.s[k]); if (a) SA[k] = a; });
+            const secs = Object.keys(SA).sort((a, b) => SA[b].t - SA[a].t);
+            setTimeout(() => { try { if (typeof editEditorEnforce === 'function') editEditorEnforce(); } catch (e) {} }, 300); // v2.73.0: ผู้ดูแลระบบต้องมีชื่อผู้แก้ไข
             if (!role || !secs.length) { el.innerHTML = ''; el.classList.add('hidden'); return; }
-            const want = new Set(info.secs);
+            const want = new Set(info.secs), SD = editStaffDevs(L);
             const secOf = key => key.slice(0, key.indexOf(':'));
             const recLabel = key => { const i = key.indexOf(':'); return editRecLabel(key.slice(0, i), key.slice(i + 1)); };
-            const recT = info.rec ? +L.r[info.rec] || 0 : 0;
-            const top = L.s[secs[0]];
+            const recA = info.rec ? editRecAdm(L, info.rec, SD) : null, recT = recA ? recA.t : 0;
+            const top = SA[secs[0]];
             const mainTxt = recT ? `แก้ไขรายการนี้ล่าสุด ${editFmt(recT)}` : `แก้ไขล่าสุด ${editFmt(top.t)}`;
-            const who = recT ? editDShort(L.d[info.rec]) : editWhoShort(top);
+            const who = recT ? editDShort(recA.d) : editWhoShort(top);
             const mainHtml = `${escHtml(mainTxt)}${who ? ` ${escHtml(who)}` : ''}`;
             let detail = '';
             if (editStampOpen) {
@@ -5923,17 +5984,20 @@
                 const tgC = new Map(), tg = k => { if (!tgC.has(k)) { let T = null; try { T = editTarget(k); } catch (e) {} tgC.set(k, T); } return tgC.get(k); };
                 const goAttr = k => tg(k) ? ` class="es-go" data-k="${escHtml(k)}" onclick="editStampGo(this.dataset.k)" role="button" tabindex="0" onkeydown="if(event.key==='Enter')editStampGo(this.dataset.k)" title="ไปที่ส่วนนี้"` : '';
                 const chev = k => tg(k) ? '<i class="fa-solid fa-chevron-right es-go-i"></i>' : '';
-                const recs = Object.keys(L.r).filter(key => want.has(secOf(key)) && +L.r[key]).sort((a, b) => L.r[b] - L.r[a]).slice(0, EDIT_STAMP_REC_MAX);
-                const recRows = recs.map(key => `<li${goAttr(key)}><span>${escHtml(recLabel(key))} <small>${escHtml(editSecLabel(secOf(key)))}</small></span><b>${editFmt(L.r[key])}${L.d[key] ? `<em>${escHtml(editDTxt(L.d[key]))}</em>` : ''}</b>${chev(key)}</li>`).join('');
-                const secRows = secs.map(k => `<li${goAttr(k)}><span>${escHtml(editSecLabel(k))}</span><b>${editFmt(L.s[k].t)}${whoHtml(L.s[k])}</b>${chev(k)}</li>`).join('');
+                const RA = {};
+                Object.keys(L.r).forEach(key => { if (want.has(secOf(key))) { const a = editRecAdm(L, key, SD); if (a) RA[key] = a; } });
+                const recs = Object.keys(RA).sort((a, b) => RA[b].t - RA[a].t).slice(0, EDIT_STAMP_REC_MAX);
+                const recRows = recs.map(key => `<li${goAttr(key)}><span>${escHtml(recLabel(key))} <small>${escHtml(editSecLabel(secOf(key)))}</small></span><b>${editFmt(RA[key].t)}${RA[key].d ? `<em>${escHtml(editDTxt(RA[key].d))}</em>` : ''}</b>${chev(key)}</li>`).join('');
+                const secRows = secs.map(k => `<li${goAttr(k)}><span>${escHtml(editSecLabel(k))}</span><b>${editFmt(SA[k].t)}${whoHtml(SA[k])}</b>${chev(k)}</li>`).join('');
                 const myName = editDeviceName();
                 detail = `<div class="edit-stamp-pop" data-noswipe>
                     ${recRows ? `<div class="es-h">รายการที่แก้ไขล่าสุด <small>${recs.length > EDIT_STAMP_ROWS ? `${EDIT_STAMP_ROWS} รายการล่าสุด • เลื่อนดูอีก ${recs.length - EDIT_STAMP_ROWS} รายการ` : `${recs.length} รายการ`} • แตะเพื่อไปที่รายการ</small></div><ul class="es-list">${recRows}</ul>` : ''}
                     <div class="es-h">เวลาแก้ไขข้อมูลแต่ละส่วน</div><ul class="es-list">${secRows}</ul>
                     <div class="es-dev"><span><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(editDevice())}</b>${myName ? '' : ' <small>(อัตโนมัติ)</small>'}</span>
                         <button type="button" onclick="editDeviceRename()">${myName ? 'เปลี่ยนชื่อเครื่อง' : 'ตั้งชื่อเครื่องนี้'}</button></div>
-                    <div class="es-dev"><span><i class="fa-solid fa-user-pen"></i>ผู้แก้ไขบนเครื่องนี้: <b>${escHtml(editEditorName() || 'ยังไม่ระบุ')}</b></span>
-                        <button type="button" onclick="editEditorPick()">${editEditorName() ? 'เปลี่ยนชื่อผู้แก้ไข' : 'บันทึกชื่อผู้แก้ไข'}</button></div>
+                    ${role === 'admin' ? `<div class="es-dev"><span><i class="fa-solid fa-user-pen"></i>ผู้แก้ไขบนเครื่องนี้: <b>${escHtml(editEditorName() || 'ยังไม่ระบุ')}</b></span>
+                        <button type="button" onclick="editEditorPick()">${editEditorName() ? 'เปลี่ยนชื่อผู้แก้ไข' : 'บันทึกชื่อผู้แก้ไข'}</button></div>` : ''}
+                    <div class="es-note"><i class="fa-solid fa-user-shield"></i>แสดงเฉพาะการแก้ไขของผู้ดูแลระบบ</div>
                 </div>`;
             }
             const keep = Array.from(el.querySelectorAll('.es-list')).map(u => u.scrollTop); // วาดใหม่ระหว่างเปิดอยู่ = คงตำแหน่งเลื่อน
@@ -6014,7 +6078,7 @@
         function editStampGo(key) {
             const T = editTarget(key); if (!T) return;
             editStampOpen = false;
-            const t = (() => { const L = editParseLog(db.editLog), i = String(key).indexOf(':'); return i < 0 ? (L.s[key] || {}).t : L.r[key]; })();
+            const t = (() => { const L = editParseLog(db.editLog), i = String(key).indexOf(':'), a = i < 0 ? editSecAdm(L.s[key]) : editRecAdm(L, key, editStaffDevs(L)); return a ? a.t : 0; })(); // v2.73.0
             try { if (T.pre) T.pre(); } catch (e) {}
             if (T.fn) { editStampSync(); try { T.fn(); } catch (e) {} return; }
             navigate(T.page, T.params || {});
@@ -18570,7 +18634,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.72.0';
+        const APP_VERSION = '2.73.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -31536,16 +31600,17 @@ ${st.leader2Name}
             if (!el) {
                 el = document.createElement('div');
                 el.id = 'bwPop'; el.className = 'bw-pop hidden'; el.setAttribute('data-noswipe', '');
-                el.onclick = e => { if (e.target === el) bwPopClose(); };
+                el.onclick = e => { if (e.target === el && !_edForce) bwPopClose(); }; // v2.73.0: บังคับใส่ชื่อผู้แก้ไข = ปิดไม่ได้
                 el.innerHTML = '<div class="bw-pop-box" id="bwPopBox" role="dialog" aria-modal="true"></div>';
                 document.body.appendChild(el);
             }
             const box = document.getElementById('bwPopBox');
+            _edForce = false;
             box.classList.toggle('wide', !!wide);
             box.innerHTML = html;
             el.classList.remove('hidden');
         }
-        function bwPopClose() { const el = document.getElementById('bwPop'); if (el) el.classList.add('hidden'); _edPickCb = null; }
+        function bwPopClose() { const el = document.getElementById('bwPop'); if (el) el.classList.add('hidden'); _edPickCb = null; _edForce = false; }
         function bwPopIsOpen() { const el = document.getElementById('bwPop'); return !!el && !el.classList.contains('hidden'); }
         function bwConfirm(title, desc, okLabel, fn, danger) {
             window._bwConfirmFn = fn;
@@ -31555,22 +31620,46 @@ ${st.leader2Name}
         }
         document.addEventListener('keydown', e => {
             if (e.key !== 'Escape') return;
-            if (bwPopIsOpen()) { e.stopImmediatePropagation(); bwPopClose(); return; }
+            if (bwPopIsOpen()) { e.stopImmediatePropagation(); if (!_edForce) bwPopClose(); return; }
             if ((bwSelMode || bwSel.size) && /^borrow/.test(currentRoute.page) && !isModalOpen('formModal')) { e.stopImmediatePropagation(); bwSelModeToggle(false); return; }
             if (bwManageOn && /^borrow/.test(currentRoute.page) && !isModalOpen('formModal')) { bwManageOn = false; render(); }
         }, true);
 
         // ---------- ผู้แก้ไขของเครื่องนี้ (กดเพื่อบันทึกชื่อ — การแก้ไขครั้งต่อไปแสดงชื่อทันที) ----------
-        let _edPickCb = null;
+        let _edPickCb = null, _edForce = false;
+        // v2.73.0: ผู้ดูแลระบบต้องระบุชื่อผู้แก้ไขของเครื่อง — ยังไม่ระบุ = ป๊อปอัพบังคับ (ปิดไม่ได้จนกว่าจะบันทึกชื่อ / ออกจากระบบ)
+        //  เรียกจาก editStampSync() (หลัง render / saveDB / เข้าสู่ระบบ) • เจ้าหน้าที่ไม่บังคับ (การแก้ไขของเจ้าหน้าที่ไม่แสดงในหมายเหตุแก้ไขล่าสุด)
+        function editEditorEnforce() {
+            if (typeof authRole !== 'function' || authRole() !== 'admin' || editEditorName()) return;
+            const gate = document.getElementById('authGate'); if (gate && !gate.classList.contains('hidden')) return;
+            if (bwPopIsOpen()) return;
+            editEditorPick(null, { force: true });
+        }
+        function editEditorForceOut() { _edForce = false; bwPopClose(); if (typeof authLogout === 'function') authLogout(); }
         function editEditorPick(cb, opts = {}) {
             const cur = editEditorName();
             const curP = (db.personnel || []).find(p => personFullName(p) === cur);
+            if (opts.force) {
+                bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-user-pen"></i></span><div><b>กรุณาระบุชื่อผู้แก้ไข</b><small>ผู้ดูแลระบบต้องระบุชื่อผู้แก้ไขของเครื่องนี้ก่อนใช้งาน — การแก้ไขข้อมูลจากเครื่องนี้จะแสดงว่าใครเป็นผู้แก้ไข</small></div></div>
+                    ${bwPfHtml('edp', { pid: '', name: '' }, { ph: 'ค้นหาจากข้อมูลกำลังพล หรือพิมพ์ชื่อ' })}
+                    <div class="bwp-err bw-hide" id="edp_err"><i class="fa-solid fa-circle-exclamation"></i>กรุณาระบุชื่อผู้แก้ไข</div>
+                    <div class="bwp-note"><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(typeof editDevice === 'function' ? editDevice() : '-')}</b> • เปลี่ยนชื่อภายหลังได้ที่หมายเหตุ "แก้ไขล่าสุด" ท้ายหน้า</div>
+                    <div class="bwp-btns">
+                        <button type="button" class="bwp-b ghost" onclick="editEditorForceOut()"><i class="fa-solid fa-right-from-bracket"></i>ออกจากระบบ</button>
+                        <button type="button" class="bwp-b pri" onclick="editEditorSave()"><i class="fa-solid fa-floppy-disk"></i>บันทึกชื่อ</button>
+                    </div>`);
+                _edForce = true; _edPickCb = null;
+                setTimeout(() => { const i = document.getElementById('edp_name'); if (i) i.focus(); }, 60);
+                return;
+            }
+            const admin = typeof authRole === 'function' && authRole() === 'admin';
             bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-user-pen"></i></span><div><b>ผู้แก้ไขบนเครื่องนี้</b><small>บันทึกชื่อไว้ในเครื่องนี้ — การแก้ไขข้อมูลครั้งต่อไปจากเครื่องนี้จะแสดงว่าใครเป็นผู้แก้ไขทันที</small></div></div>
                 ${bwPfHtml('edp', { pid: curP ? curP.id : '', name: cur }, { ph: 'ค้นหาจากข้อมูลกำลังพล หรือพิมพ์ชื่อ' })}
+                <div class="bwp-err bw-hide" id="edp_err"><i class="fa-solid fa-circle-exclamation"></i>กรุณาระบุชื่อผู้แก้ไข</div>
                 <div class="bwp-note"><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(typeof editDevice === 'function' ? editDevice() : '-')}</b>${cur ? ` • ผู้แก้ไขปัจจุบัน: <b>${escHtml(cur)}</b>` : ''}</div>
                 <div class="bwp-btns">
                     ${opts.skip ? '<button type="button" class="bwp-b ghost" onclick="bwEditorSkip()">ข้าม (ไม่ระบุชื่อ)</button>' : '<button type="button" class="bwp-b ghost" onclick="bwPopClose()">ยกเลิก</button>'}
-                    ${cur && !opts.skip ? `<button type="button" class="bwp-b danger" onclick="editEditorSave('')">ล้างชื่อ</button>` : ''}
+                    ${cur && !opts.skip && !admin ? `<button type="button" class="bwp-b danger" onclick="editEditorSave('')">ล้างชื่อ</button>` : ''}
                     <button type="button" class="bwp-b pri" onclick="editEditorSave()"><i class="fa-solid fa-floppy-disk"></i>บันทึกชื่อ${opts.skip ? 'แล้วบันทึกข้อมูล' : ''}</button>
                 </div>`);
             _edPickCb = typeof cb === 'function' ? cb : null;
@@ -31580,6 +31669,12 @@ ${st.leader2Name}
             let name = v;
             if (name === undefined) name = bwPfVal('edp').name;
             name = bwStr(name).slice(0, 60);
+            // v2.73.0: ผู้ดูแลระบบต้องมีชื่อผู้แก้ไข
+            if (!name && (_edForce || (typeof authRole === 'function' && authRole() === 'admin'))) {
+                const er = document.getElementById('edp_err'); if (er) er.classList.remove('bw-hide');
+                const i = document.getElementById('edp_name'); if (i) i.focus();
+                return;
+            }
             editEditorSet(name);
             const cb = _edPickCb; _edPickCb = null;
             bwPopClose();
