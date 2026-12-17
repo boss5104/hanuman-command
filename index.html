@@ -20,8 +20,8 @@
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
     <meta name="app-update-note" content="">
-    <meta name="app-update-note-owner" content="อัปเดต v2.76.1: รายชื่อผู้ใช้งานดึงชื่อผู้ดูแลระบบ / เจ้าหน้าที่เก่าจากประวัติการแก้ไขให้อัตโนมัติ (ป้าย &quot;จากประวัติการแก้ไข&quot; + เวลาแก้ไขล่าสุด) • แยกผู้ดูแลระบบ / เจ้าหน้าที่ • ลบ = เอาออกจากรายชื่อเท่านั้น ไม่ตัดสิทธิ์">
-    <meta name="app-version" content="2.76.1">
+    <meta name="app-update-note-owner" content="อัปเดต v2.77.0: ผู้ดูแลระบบทุกเครื่องต้องระบุชื่อผู้ใช้เครื่อง (บังคับ ตรวจซ้ำตลอด) • ทะเบียนเครื่องถาวร: ตั้งค่า › ผู้ใช้งาน › เครื่องที่ใช้งาน (ใครใช้เครื่องไหน / เคยใช้ชื่อใด / เครื่องที่ยังไม่ระบุชื่อ) • การแก้ไขเดิมที่ไม่มีชื่อ แสดงชื่อผู้ใช้จากเครื่องนั้นให้อัตโนมัติ">
+    <meta name="app-version" content="2.77.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4651,6 +4651,11 @@
         body.theme-dark .au-tags em.s { background: #312e81; color: #c7d2fe; }
         body.theme-dark .au-a.star { background: #2a2312; border-color: #a16207; color: #fcd34d; }
         @media (max-width: 560px) { .au-tools .au-a.pri span { display: inline; } }
+        /* v2.77.0: ทะเบียนเครื่อง */
+        .au-dv .au-av { background: #e2e8f0; color: #334155; font-size: 14px; }
+        .au-dv.anon { background: #fef2f2; } .au-dv.anon .au-av { background: #fecaca; color: #b91c1c; }
+        .au-tags em.x { background: #fee2e2; color: #b91c1c; } .au-dt-x { color: #dc2626; }
+        body.theme-dark .au-dv .au-av { background: #334155; color: #e2e8f0; } body.theme-dark .au-dv.anon { background: #2a1215; } body.theme-dark .au-tags em.x { background: #450a0a; color: #fecaca; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -18721,7 +18726,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.76.1';
+        const APP_VERSION = '2.77.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -31814,7 +31819,7 @@ ${st.leader2Name}
             const cur = editEditorName();
             const curP = (db.personnel || []).find(p => personFullName(p) === cur);
             if (opts.force) {
-                bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-user-pen"></i></span><div><b>กรุณาระบุชื่อผู้แก้ไข</b><small>ผู้ดูแลระบบต้องระบุชื่อผู้แก้ไขของเครื่องนี้ก่อนใช้งาน — การแก้ไขข้อมูลจากเครื่องนี้จะแสดงว่าใครเป็นผู้แก้ไข</small></div></div>
+                bwPopOpen(`<div class="bwp-h"><span class="bwp-ic"><i class="fa-solid fa-user-pen"></i></span><div><b>กรุณาระบุชื่อผู้ใช้เครื่องนี้</b><small>ผู้ดูแลระบบต้องระบุชื่อก่อนใช้งาน — ชื่อนี้ใช้ระบุตัวตนว่าเครื่องนี้ใครเป็นผู้ใช้ และเก็บไว้ถาวร (การแก้ไขข้อมูลจากเครื่องนี้จะแสดงชื่อนี้)</small></div></div>
                     ${bwPfHtml('edp', { pid: '', name: '' }, { ph: 'ค้นหาจากข้อมูลกำลังพล หรือพิมพ์ชื่อ' })}
                     <div class="bwp-err bw-hide" id="edp_err"><i class="fa-solid fa-circle-exclamation"></i>กรุณาระบุชื่อผู้แก้ไข</div>
                     <div class="bwp-note"><i class="fa-solid fa-mobile-screen-button"></i>เครื่องนี้: <b>${escHtml(typeof editDevice === 'function' ? editDevice() : '-')}</b> • เปลี่ยนชื่อภายหลังได้ที่หมายเหตุ "แก้ไขล่าสุด" ท้ายหน้า</div>
@@ -41425,7 +41430,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         //    ผู้ดูแลหลักที่เพิ่ม จัดการได้เฉพาะผู้ดูแลระบบทั่วไป (+ รหัสของตัวเอง) — บัญชีเจ้าของจัดการได้โดยเจ้าของคนเดียว
         //    • เข้าสู่ระบบอยู่แล้วไม่ต้องเข้าใหม่ — หลุดเฉพาะเมื่อรหัสที่ใช้ถูกเปลี่ยน (`hanuman_user_ph`) / ถูกลบ
         // =====================================================================
-        const AU_DEV_MAX = 8;
+        const AU_DEV_MAX = 100; // v2.77.0: เก็บเครื่องที่เคยใช้ชื่อไว้ถาวร (เดิม 8)
         const auNow = () => new Date().toISOString();
         function auStamp(o) { o.updatedAt = auNow(); o.updatedBy = editEditorName() || ''; o.updatedDev = editDevice(); return o; }
         function auIdFor(name) { const id = 'au_' + editHash(authNameKey(name)).split(':')[0]; return auArr().some(x => x && x.id === id) ? uid('au') : id; }
@@ -41512,7 +41517,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const role = authRole();
             if (!role || _auKicking) return;
             const gate = document.getElementById('authGate'); if (gate && !gate.classList.contains('hidden')) return;
-            if (role === 'staff') return auStaffGuard(); // v2.76.0: ชื่อเจ้าหน้าที่แสดงในรายชื่อผู้ใช้งานด้วย
+            if (role === 'staff') { auStaffGuard(); const n = editEditorName(); if (n) auDevNote(n, 'staff'); return; } // v2.76.0: ชื่อเจ้าหน้าที่แสดงในรายชื่อผู้ใช้งานด้วย • v2.77.0: ทะเบียนเครื่อง
             if (role !== 'admin') return;
             let cred = auCred();
             if (!cred) { // เครื่องที่เข้าสู่ระบบไว้ก่อน v2.74.0 — ตั้งจุดเริ่มจากรหัสที่จำไว้ / รหัสปัจจุบัน
@@ -41543,6 +41548,10 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     const R = auRegister(name); lsSet('hanuman_user_id', R.id); saveDB();
                 } // ชื่อที่ลบออกจากรายชื่อ = ใช้ต่อได้ — กลับเข้ารายชื่อเมื่อเลือกชื่อ / เข้าสู่ระบบด้วยรหัสส่วนตัวอีกครั้ง
             }
+            // v2.77.0: ชื่อผู้แก้ไข = ตัวตนของผู้ใช้เครื่องนี้ — บันทึกในทะเบียนเครื่อง (ถาวร) • ยังไม่มีชื่อ = บังคับใส่ชื่อ (ตรวจทุกรอบ ไม่ใช่เฉพาะตอนวาดหน้า)
+            const nm = editEditorName();
+            if (nm) auDevNote(nm, 'admin');
+            else { try { editEditorEnforce(); } catch (e) {} }
             auChipSync();
         }
         function authAfterLogin() {
@@ -41558,7 +41567,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         (function auHooks() {
             const ap = applyRemoteDB;
-            applyRemoteDB = function () { const r = ap.apply(this, arguments); setTimeout(authGuard, 0); return r; };
+            applyRemoteDB = function () { const r = ap.apply(this, arguments); _auRemoteOk = true; setTimeout(authGuard, 0); return r; };
             setInterval(authGuard, 4000);
             setTimeout(authAfterLogin, 1500);
         })();
@@ -41631,6 +41640,57 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if (authIsSuper()) return true;
             return !auIsPrimaryU(U) || U.id === auMyId();
         }
+        // =====================================================================
+        // v2.77.0: ทะเบียนเครื่อง (ใครใช้เครื่องไหน) — db.authUsers kind 'dev' (ซิงค์ทุกเครื่อง, เก็บถาวร ห้ามล้างตามอายุ)
+        //  { id: 'ad_<hash ชื่อเครื่อง>', kind: 'dev', dev, name, role, uid, firstAt, hist: [{ name, role, uid, at }] }
+        //  - เพิ่มประวัติเมื่อชื่อ / กลุ่มของเครื่องเปลี่ยนเท่านั้น (auDevNote ใน authGuard) — แต่ละเครื่องเขียนเฉพาะรายการของตัวเอง
+        //  - การแก้ไขที่บันทึกตอนเครื่องยังไม่ระบุชื่อ → ระบุผู้ใช้จากทะเบียนเครื่อง auDevWho(dev) (ชื่อแรกที่เครื่องนั้นระบุ)
+        // =====================================================================
+        function auDevId(dev) { return 'ad_' + editHash('dev|' + String(dev || '')).split(':')[0]; }
+        function auDevRecs() { return auArr().filter(x => x && x.kind === 'dev' && x.dev && !x.deleted); }
+        function auDevRec(dev) { const id = auDevId(dev); return auArr().find(x => x && x.id === id) || null; }
+        // ทะเบียนใหม่ของเครื่องนี้สร้างหลังรับข้อมูลจาก Sheet แล้ว (หรือ 45 วิหลังเปิดแอป) — ไม่เขียนทับประวัติเดิมใน Sheet
+        var _auRemoteOk = false; const _auT0 = Date.now();
+        function auDevHistMerge(a, b) {
+            const m = new Map();
+            [].concat(a || [], b || []).forEach(x => { if (x && x.name && x.at) m.set(x.at + '|' + authNameKey(x.name), x); });
+            return [...m.values()].sort((x, y) => String(x.at).localeCompare(String(y.at)));
+        }
+        function auDevNote(name, role) {
+            const dev = editDevice(); name = String(name || '').trim(); if (!dev || !name) return;
+            let R = auDevRec(dev);
+            if (!R && !_auRemoteOk && Date.now() - _auT0 < 45000) return;
+            const loc = lsJSON('hanuman_dev_hist', null), lh = loc && loc.dev === dev && Array.isArray(loc.hist) ? loc.hist : [];
+            if (R && R.kind === 'dev' && lh.length && auDevHistMerge(R.hist, lh).length !== (R.hist || []).length) { R.hist = auDevHistMerge(R.hist, lh); auStamp(R); saveDB(); } // สำเนาในเครื่องมีประวัติที่ Sheet ยังไม่มี
+            const me = auMe(), uid = me && !me.deleted && authNameKey(me.name) === authNameKey(name) ? me.id : '';
+            if (R && R.kind === 'dev' && authNameKey(R.name) === authNameKey(name) && R.role === role && (R.uid || '') === uid && !R.deleted) return;
+            const now = auNow();
+            if (!R || R.kind !== 'dev') { R = { id: auDevId(dev), kind: 'dev', dev, hist: [], firstAt: now, createdAt: now }; auArr().push(R); }
+            if (!Array.isArray(R.hist)) R.hist = [];
+            const last = R.hist[R.hist.length - 1];
+            if (!last || authNameKey(last.name) !== authNameKey(name) || last.role !== role) R.hist.push({ name, role, uid, at: now });
+            R.hist = auDevHistMerge(R.hist, lh); lsSet('hanuman_dev_hist', JSON.stringify({ dev, hist: R.hist }));
+            R.deleted = false; R.dev = dev; R.name = name; R.role = role; R.uid = uid; R.at = now; auStamp(R);
+            saveDB();
+        }
+        // ผู้ใช้ของเครื่อง (สำหรับการแก้ไขที่ไม่มีชื่อ) — ชื่อแรกในส่วนผู้ดูแลระบบที่เครื่องนั้นระบุ (ก่อนระบุชื่อ = คนเดียวกับที่ระบุครั้งแรก)
+        function auDevWho(dev) {
+            dev = String(dev || ''); if (!dev) return '';
+            const R = auDevRec(dev);
+            if (R && R.kind === 'dev' && Array.isArray(R.hist) && R.hist.length) { const h = R.hist.find(x => x.role !== 'staff') || R.hist[0]; return h.name || ''; }
+            const U = auUsers().filter(u => (u.devs || []).includes(dev)).sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))[0];
+            return U ? U.name : '';
+        }
+        // หมายเหตุ "แก้ไขล่าสุด": การแก้ไขที่ไม่มีชื่อ → ระบุผู้ใช้จากทะเบียนเครื่อง
+        (function auDevWhoHooks() {
+            const tag = n => `${n} (ระบุจากเครื่อง)`;
+            const dT = editDTxt, dS = editDShort, wT = editWhoTxt, wS = editWhoShort;
+            editDTxt = function (v) { const s = String(v || ''); if (s && s.indexOf(' | ') < 0) { const n = auDevWho(s); if (n) return `โดย ${tag(n)} • จาก ${s}`; } return dT(v); };
+            editDShort = function (v) { const s = String(v || ''); if (s && s.indexOf(' | ') < 0) { const n = auDevWho(s); if (n) return `โดย ${n}`; } return dS(v); };
+            editWhoTxt = function (e) { if (e && !e.who && e.dev && e.by !== 'staff') { const n = auDevWho(e.dev); if (n) return wT(Object.assign({}, e, { who: tag(n) })); } return wT(e); };
+            editWhoShort = function (e) { if (e && !e.who && e.dev && e.by !== 'staff') { const n = auDevWho(e.dev); if (n) return `โดย ${n}`; } return wS(e); };
+        })();
+        let _auAnon = {};
         // v2.76.1: ดึงชื่อผู้ใช้งานเก่าจากประวัติ (ก่อนมีรายชื่อผู้ใช้งาน / เครื่องที่ยังไม่ได้เปิดแอปรุ่นใหม่) — editLog.s / editLog.d / supplyLog
         //  กลุ่ม: editLog.s.by / supplyLog.role • editLog.d ไม่มีกลุ่ม = ดูจากเครื่อง (editStaffDevs) • ชื่อที่ลบออกจากรายชื่อแล้วไม่ดึงกลับ
         //  รหัสบัญชีคงที่ตามชื่อ (auIdFor) → หลายเครื่องดึงพร้อมกันได้บัญชีเดียวกัน (รวมด้วย mergeLeaves)
@@ -41649,20 +41709,24 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 if (dev) o.devs[String(dev).slice(0, 40)] = Math.max(o.devs[dev] || 0, t || 0);
                 if (t) { if (!o.first || t < o.first) o.first = t; if (t > o.last) { o.last = t; o.name = name; } }
             };
+            const anon = {}, an = (dev, t) => { if (dev) anon[dev] = Math.max(anon[dev] || 0, t || 0); };
             Object.values(S).forEach(e => {
                 if (!e) return;
+                if (!e.who && e.by !== 'staff' && e.dev && !sd.has(String(e.dev))) an(String(e.dev), +e.t); // v2.77.0: เครื่องที่แก้ไขโดยไม่ระบุชื่อ
                 if (e.who) add(e.who, e.by === 'staff' ? 'staff' : 'admin', e.dev, +e.t);
                 if (e.adm && e.adm.who) add(e.adm.who, 'admin', e.adm.dev, +e.adm.t);
             });
             Object.keys(D).forEach(key => {
                 let v = String(D[key] || ''), t = +R[key] || 0, staffFmt = editDIsStaff(v);
                 if (staffFmt) { const m = v.slice(EDIT_STAFF_D.length).match(/^(\d+)~(.*)$/); if (!m) return; t = +m[1]; v = m[2]; }
-                const i = v.indexOf(' | '); if (i <= 0) return;
+                const i = v.indexOf(' | ');
+                if (i < 0 && v && !staffFmt && !sd.has(v)) an(v, t);
+                if (i <= 0) return;
                 const dev = v.slice(i + 3);
                 add(v.slice(0, i), staffFmt ? 'admin' : (sd.has(dev) ? 'staff' : 'admin'), dev, t);
             });
             sl.forEach(x => { if (x && x.by && !x.deleted) add(x.by, x.role === 'staff' ? 'staff' : x.role === 'admin' ? 'admin' : '', x.dvc, Date.parse(x.at || x.createdAt || '') || 0); });
-            _auSeenSig = sig; _auSeen = out;
+            _auSeenSig = sig; _auSeen = out; _auAnon = anon;
             return out;
         }
         function auSeedHist() {
@@ -41757,6 +41821,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 ${list('staff', staff, 'ยังไม่มีเจ้าหน้าที่ — เครื่องเจ้าหน้าที่ที่ระบุชื่อผู้แก้ไขจะถูกเพิ่มอัตโนมัติ')}
                 ${dels.length ? `<button type="button" class="au-dt" onclick="auShowDel = !auShowDel; auOpen()"><i class="fa-solid fa-chevron-${auShowDel ? 'up' : 'down'}"></i>ลบออกจากรายชื่อแล้ว ${dels.length} คน (ยังใช้ชื่อได้)</button>
                     ${auShowDel ? `<ul class="au-list del" data-g="del">${dels.map(delRow).join('')}<li class="au-empty au-nf bw-hide">ไม่พบชื่อที่ค้นหา</li></ul>` : ''}` : ''}
+                ${auDevSecHtml()}
                 <div class="bwp-note"><i class="fa-solid fa-circle-info"></i>ผู้ดูแลหลักตรวจจากชื่อผู้แก้ไขของเครื่อง (หมายเหตุ "แก้ไขล่าสุด … โดย") • ผู้ใช้ที่มีรหัสส่วนตัว เข้าสู่ระบบด้วยรหัสนั้นได้เลย (ระบบใส่ชื่อให้อัตโนมัติ) • <b>ลบ = เอาออกจากรายชื่อเท่านั้น ไม่ตัดสิทธิ์การใช้งาน</b> — เครื่องที่ใช้ชื่อนั้นใช้งานต่อได้ และเลือกใช้ชื่อนั้นได้อีก (กลับเข้ารายชื่ออัตโนมัติ)</div>
                 <div class="bwp-btns"><button type="button" class="bwp-b ghost" onclick="bwPopClose()">ปิด</button></div>
             </div>`, true);
@@ -41826,6 +41891,25 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             if (U && authIsOwnerName(U.name) && !authIsOwnerName(name)) return `ชื่อผู้ดูแลหลักต้องเป็น "${OWNER_NAME}" (เพิ่มยศได้)`;
             if ((!U || !authIsOwnerName(U.name)) && authIsOwnerName(name)) return 'ชื่อนี้เป็นของผู้ดูแลหลัก';
             return '';
+        }
+        // v2.77.0: ส่วน "เครื่องที่ใช้งาน" — ใครใช้เครื่องไหน (ทะเบียนเครื่อง ถาวร) + เครื่องที่เคยแก้ไขโดยยังไม่ระบุชื่อ
+        let auShowDev = false;
+        function auDevSecHtml() {
+            const recs = auDevRecs().sort((a, b) => String(b.at || b.updatedAt || '').localeCompare(String(a.at || a.updatedAt || '')));
+            const known = new Set(recs.map(r => r.dev));
+            const anon = Object.keys(_auAnon || {}).filter(d => !known.has(d) && !auDevWho(d)).sort((a, b) => _auAnon[b] - _auAnon[a]);
+            if (!recs.length && !anon.length) return '';
+            const rt = r => r === 'staff' ? 'เจ้าหน้าที่' : 'ผู้ดูแลระบบ';
+            const row = r => {
+                const h = (r.hist || []).slice(0, -1);
+                return `<li class="au-u au-dv" data-k="${escHtml(authNameKey(r.name) + ' ' + authNameKey(r.dev))}"><span class="au-av"><i class="fa-solid fa-mobile-screen-button"></i></span><div class="au-m"><b>${escHtml(r.dev)}</b>
+                    <div class="au-tags"><em class="me"><i class="fa-solid fa-user"></i>${escHtml(r.name)}</em><em${r.role === 'staff' ? ' class="s"' : ''}>${rt(r.role)}</em></div>
+                    <small>ใช้ชื่อนี้ตั้งแต่ ${escHtml(auFmt(((r.hist || [])[(r.hist || []).length - 1] || {}).at || r.at))} • ลงทะเบียนเครื่อง ${escHtml(auFmt(r.firstAt || r.createdAt))}${h.length ? `<br><i class="fa-solid fa-clock-rotate-left"></i>เคยใช้ชื่อ: ${h.map(x => `${escHtml(x.name)} (${escHtml(auFmt(x.at))})`).join(' → ')}` : ''}</small></div></li>`;
+            };
+            const arow = d => `<li class="au-u au-dv anon" data-k="${escHtml(authNameKey(d))}"><span class="au-av"><i class="fa-solid fa-circle-question"></i></span><div class="au-m"><b>${escHtml(d)}</b>
+                <div class="au-tags"><em class="x">ยังไม่ระบุชื่อ</em></div><small>แก้ไขล่าสุด ${escHtml(auFmt(new Date(_auAnon[d]).toISOString()))} • ถูกบังคับใส่ชื่อเมื่อเปิดแอปเวอร์ชันนี้ แล้วการแก้ไขเดิมจะแสดงชื่อนั้น</small></div></li>`;
+            return `<button type="button" class="au-dt" onclick="auShowDev = !auShowDev; auOpen()"><i class="fa-solid fa-chevron-${auShowDev ? 'up' : 'down'}"></i>เครื่องที่ใช้งาน (ใครใช้เครื่องไหน) ${recs.length} เครื่อง${anon.length ? ` • <span class="au-dt-x">ยังไม่ระบุชื่อ ${anon.length}</span>` : ''}</button>
+                ${auShowDev ? `<ul class="au-list" data-g="dev">${anon.map(arow).join('')}${recs.map(row).join('')}<li class="au-empty au-nf bw-hide">ไม่พบชื่อที่ค้นหา</li></ul>` : ''}`;
         }
         // v2.76.0: กลุ่มผู้ใช้งาน (ผู้ดูแลระบบ / เจ้าหน้าที่) — ปุ่มเลือก
         function auRoleSegHtml(cur, lock) {
