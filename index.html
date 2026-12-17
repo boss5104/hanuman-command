@@ -20,8 +20,8 @@
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
     <meta name="app-update-note" content="">
-    <meta name="app-update-note-owner" content="อัปเดต v2.81.0: คลังอาวุธ — แก้ไขตาราง: ปุ่มซ่อน / แสดงหัวข้อ (ไอคอนตาที่หัวข้อ + แถบ &quot;ซ่อน / แสดงหัวข้อ&quot; — ข้อมูลไม่หาย) • หัวข้อ &quot;ส่วนควบ&quot; แก้ชื่อได้ / ซ่อนได้ • ช่องส่วนควบแสดงเฉพาะเลข">
-    <meta name="app-version" content="2.81.0">
+    <meta name="app-update-note-owner" content="อัปเดต v2.82.0: คลังอาวุธ — ซ่อน / แสดงได้ทุกหัวข้อของตาราง รวมถึง &quot;ลำดับ&quot; / &quot;เลขประจำอุปกรณ์&quot; / &quot;สถานะ&quot; (ไอคอนตาที่หัวข้อในโหมดแก้ไขตาราง + ปุ่ม &quot;หัวข้อ&quot; เหนือตาราง)">
+    <meta name="app-version" content="2.82.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4829,6 +4829,7 @@
         .armte-hidbar button.off { border-style: dashed; border-color: #cbd5e1; background: #fff; color: #94a3b8; } .armte-hidbar button.off span { text-decoration: line-through; } .armte-hidbar button.off i { color: #94a3b8; }
         .armte-hidbar button.all { border-color: #d5dbe5; background: #fff; color: #475569; }
         .armte-hc button.hd:hover { background: #fef3c7; color: #92400e; }
+        .armte-hc.fx { min-width: 0; } /* v2.82.0: หัวข้อหลักมีปุ่มซ่อน */
         .armte-tbl th.acc .armte-hc { min-width: 200px; } .armte-tbl th.acc .armte-h { border-color: #818cf8; background: #eef2ff; }
         .armte-acci { flex: none; width: 24px; text-align: center; color: #4f46e5; font-size: 12px; }
         .armte-tbl td.acc { min-width: 180px; } .armte-ro { display: block; pointer-events: none; opacity: .9; }
@@ -18912,7 +18913,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.81.0';
+        const APP_VERSION = '2.82.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -37116,7 +37117,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                         <div class="bw-fchips" role="group" aria-label="ตัวกรอง">${[['all', 'ทั้งหมด', tot, 'all'], ['in', 'อยู่ในคลัง', left, 'back'], ['out', 'เบิกอยู่', out, 'out']].map(([k, t, n, c]) => bwChipHtml(c, t, armNum(n), `armSnUi.f = '${k}'; armSnRefresh(); document.querySelectorAll('.armsn-tb .bw-fchips button').forEach(b => b.classList.toggle('on', b.dataset.k === '${k}'))`, armSnUi.f === k).replace('<button ', `<button data-k="${k}" `)).join('')}</div>
                         <div class="bw-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" value="${escHtml(armSnUi.q)}" oninput="armSnUi.q = this.value; armSnRefresh()" placeholder="ค้นหาเลขประจำอุปกรณ์ / ผู้เบิก / ช่องเพิ่มเติม" autocomplete="off"></div>
                     </div>
-                    ${armColsOf(it).length || (typeof armAccColInfo === 'function' && armAccColInfo(it)) ? `<div class="bw-tb-r arm-colchips" id="armColChips">${armColChipsHtml(it)}</div>` : ''}
+                    <div class="bw-tb-r arm-colchips" id="armColChips">${armColChipsHtml(it)}</div>
                 </div>
                 <div id="armSnRes"></div>
                 <div id="armMvBar"></div>
@@ -37133,7 +37134,9 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         // v2.59.0: ช่องเพิ่มเติม (ซ่อน / แสดง เก็บในเครื่อง) + ข้อมูลของรายการ
         const ARM_COLS_KEY = 'hanuman_arm_cols';
         const ARM_ACC_COLK = '@acc'; // v2.81.0: คีย์ของหัวข้อส่วนควบในรายการหัวข้อที่ซ่อน
+        const ARM_FIX_COLK = { no: '@no', sn: '@sn', st: '@st' }; // v2.82.0: หัวข้อหลัก (ลำดับ / เลขประจำอุปกรณ์ / สถานะ) ซ่อนได้
         function armColHidden(it) { const o = lsJSON(ARM_COLS_KEY, null) || {}; return Array.isArray(o[it.id]) ? o[it.id] : []; }
+        function armFixHid(it, hid) { hid = hid || armColHidden(it); return { no: hid.includes(ARM_FIX_COLK.no), sn: hid.includes(ARM_FIX_COLK.sn), st: hid.includes(ARM_FIX_COLK.st) }; }
         function armColToggle(c) {
             const it = armItem(armSnUi.id); if (!it) return;
             const o = lsJSON(ARM_COLS_KEY, null) || {}, h = new Set(Array.isArray(o[it.id]) ? o[it.id] : []);
@@ -37145,7 +37148,9 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function armColChipsHtml(it) {
             const hid = armColHidden(it);
             const AC = typeof armAccColInfo === 'function' ? armAccColInfo(it) : null, ah = hid.includes(ARM_ACC_COLK); // v2.81.0: หัวข้อส่วนควบ
-            return `<span class="arm-colchips-l"><i class="fa-solid fa-table-columns"></i>ช่องเพิ่มเติม</span>${AC ? `<button type="button" class="${ah ? '' : 'on'}" onclick="armColToggle(ARM_ACC_COLK)" aria-pressed="${!ah}"><i class="fa-solid ${ah ? 'fa-eye-slash' : 'fa-eye'}"></i>${escHtml(AC.lbl)}</button>` : ''}${armColsOf(it).map((c, i) => `<button type="button" class="${hid.includes(c) ? '' : 'on'}" onclick="armColToggle(armColsOf(armItem(armSnUi.id))[${i}])" aria-pressed="${!hid.includes(c)}"><i class="fa-solid ${hid.includes(c) ? 'fa-eye-slash' : 'fa-eye'}"></i>${escHtml(c)}</button>`).join('')}`;
+            const L = k => typeof armSnLbl === 'function' ? armSnLbl(it, k) : { no: 'ลำดับ', sn: 'เลขประจำอุปกรณ์', st: 'สถานะ / ผู้เบิก' }[k];
+            const fx = k => { const h = hid.includes(ARM_FIX_COLK[k]); return `<button type="button" class="${h ? '' : 'on'}" onclick="armColToggle(ARM_FIX_COLK.${k})" aria-pressed="${!h}"><i class="fa-solid ${h ? 'fa-eye-slash' : 'fa-eye'}"></i>${escHtml(L(k))}</button>`; }; // v2.82.0
+            return `<span class="arm-colchips-l"><i class="fa-solid fa-table-columns"></i>หัวข้อ</span>${fx('no')}${fx('sn')}${AC ? `<button type="button" class="${ah ? '' : 'on'}" onclick="armColToggle(ARM_ACC_COLK)" aria-pressed="${!ah}"><i class="fa-solid ${ah ? 'fa-eye-slash' : 'fa-eye'}"></i>${escHtml(AC.lbl)}</button>` : ''}${armColsOf(it).map((c, i) => `<button type="button" class="${hid.includes(c) ? '' : 'on'}" onclick="armColToggle(armColsOf(armItem(armSnUi.id))[${i}])" aria-pressed="${!hid.includes(c)}"><i class="fa-solid ${hid.includes(c) ? 'fa-eye-slash' : 'fa-eye'}"></i>${escHtml(c)}</button>`).join('')}${fx('st')}`;
         }
         function armItemInfoHtml(it) {
             const inf = armInfoOf(it), src = it.src && it.src.file ? `นำเข้าจาก “${escHtml(it.src.file)}”${it.src.at ? ' • ' + escHtml(bwFmtT(it.src.at)) : ''}` : '';
@@ -37166,23 +37171,24 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const AC = typeof armAccColInfo === 'function' && !armColHidden(it).includes(ARM_ACC_COLK) ? armAccColInfo(it) : null; // v2.80.0: ส่วนควบ • v2.81.0: ซ่อนได้
             const rows = all.filter(s => (armSnUi.f === 'all' || (armSnUi.f === 'out') === !!s.out) && (!q || (s.sn + ' ' + (s.out ? armSnWho(s) + ' ' + bwStr(s.note) : '') + ' ' + Object.values(s.x || {}).join(' ')).toLowerCase().includes(q)));
             const E = escHtml, hid = armColHidden(it), cols = armColsOf(it).filter(c => !hid.includes(c));
+            const FH = armFixHid(it, hid); if (FH.no && FH.sn && FH.st && !AC && !cols.length) FH.sn = false; // v2.82.0: ซ่อนหัวข้อหลักได้ (ซ่อนทุกหัวข้อ = ยังแสดงเลข)
             const mv = typeof armMvOn === 'function' && armMvOn(it); // v2.72.0: โหมดเลือกเลขที่จะย้าย
             armSnUi.vis = rows.map(s => String(s.sn));
             const mvN = mv ? armSnUi.vis.filter(k => armMv.sns.has(k)).length : 0;
             // v2.65.0: ตารางกระชับ — สถานะ + ผู้เบิก + เบิกเมื่อ + หมายเหตุ รวมในช่องเดียว • แตะแถว = แก้ไขทุกหัวข้อ (armSnEdit)
             box.innerHTML = `${mv ? '' : '<div class="armte-mb"><button type="button" onclick="armTEStart()"><i class="fa-solid fa-pen-to-square"></i>แก้ไขตาราง (หัวข้อ / ข้อมูล)</button></div>'}<div class="bwx-tw ${rows.length > 12 ? 'scroll-10' : ''} armsn armsn2 ${cols.length > 4 ? 'many' : ''} ${mv ? 'armmv-on' : ''}"><table class="bwx-tbl">
-                <thead><tr>${mv ? `<th class="armmv-pk" onclick="armMvVisToggle()" title="เลือก / ไม่เลือก ทุกแถวที่แสดง"><i class="fa-regular ${rows.length && mvN === rows.length ? 'fa-square-check' : mvN ? 'fa-square-minus' : 'fa-square'}"></i></th>` : ''}<th class="c-no">${E(L('no'))}</th><th>${E(L('sn'))}</th>${AC ? `<th class="armsn-acc">${E(AC.lbl)}</th>` : ''}${cols.map(c => `<th class="armsn-x">${E(c)}</th>`).join('')}<th class="armsn-st">${E(L('st'))}</th>${mv ? '' : '<th class="c-act"><button type="button" class="armte-hb" onclick="armTEStart()" title="แก้ไขชื่อหัวข้อ / เพิ่ม-ลบหัวข้อ / กรอกข้อมูลหลายแถว"><i class="fa-solid fa-pen-to-square"></i>แก้ไขตาราง</button></th>'}</tr></thead>
+                <thead><tr>${mv ? `<th class="armmv-pk" onclick="armMvVisToggle()" title="เลือก / ไม่เลือก ทุกแถวที่แสดง"><i class="fa-regular ${rows.length && mvN === rows.length ? 'fa-square-check' : mvN ? 'fa-square-minus' : 'fa-square'}"></i></th>` : ''}${FH.no ? '' : `<th class="c-no">${E(L('no'))}</th>`}${FH.sn ? '' : `<th>${E(L('sn'))}</th>`}${AC ? `<th class="armsn-acc">${E(AC.lbl)}</th>` : ''}${cols.map(c => `<th class="armsn-x">${E(c)}</th>`).join('')}${FH.st ? '' : `<th class="armsn-st">${E(L('st'))}</th>`}${mv ? '' : '<th class="c-act"><button type="button" class="armte-hb" onclick="armTEStart()" title="แก้ไขชื่อหัวข้อ / เพิ่ม-ลบหัวข้อ / กรอกข้อมูลหลายแถว"><i class="fa-solid fa-pen-to-square"></i>แก้ไขตาราง</button></th>'}</tr></thead>
                 <tbody>${rows.map((s, i) => { const ix = all.indexOf(s), who = armSnWho(s), pk = mv && armMv.sns.has(String(s.sn)); return `<tr class="${s.out ? 'st-out' : 'st-free'} ${armSnUi.focus && armSnUi.focus === s.sn ? 'armsn-hit' : ''} ${pk ? 'armmv-sel' : ''}" data-sn="${E(s.sn)}" data-ix="${ix}" onclick="${mv ? `armMvToggle(${ix})` : `armSnEdit('${it.id}', ${ix})`}" title="${mv ? 'แตะเพื่อเลือก / ไม่เลือกเลขนี้' : 'แตะเพื่อแก้ไขข้อมูลของเลขนี้'}">
                     ${mv ? `<td class="armmv-pk" data-l="เลือก"><i class="fa-regular ${pk ? 'fa-square-check' : 'fa-square'}"></i></td>` : ''}
-                    <td class="c-no" data-l="${E(L('no'))}">${i + 1}</td>
-                    <td class="c-dev" data-l="${E(L('sn'))}"><b class="armsn-no">${E(s.sn)}</b></td>
+                    ${FH.no ? '' : `<td class="c-no" data-l="${E(L('no'))}">${i + 1}</td>`}
+                    ${FH.sn ? '' : `<td class="c-dev" data-l="${E(L('sn'))}"><b class="armsn-no">${E(s.sn)}</b></td>`}
                     ${AC ? `<td class="armsn-acc" data-l="${E(AC.lbl)}">${AC.cell(s, ix)}</td>` : ''}
                     ${cols.map(c => s.x && bwStr(s.x[c]) ? `<td class="armsn-x" data-l="${E(c)}">${E(s.x[c])}</td>` : `<td class="armsn-x emp" data-l="${E(c)}"><span class="mut">—</span></td>`).join('')}
-                    <td class="armsn-st" data-l="${E(L('st'))}"><div class="st-l">${s.out ? `<span class="ln-pill out"><i class="fa-solid fa-hand-holding"></i>${s.accOut ? 'เบิกแล้ว' : 'เบิกอยู่'}</span><span class="armsn-who ${who ? '' : 'none'}"><i class="fa-solid fa-user"></i>${E(who || 'ไม่ระบุผู้เบิก')}</span>` : '<span class="ln-pill free"><i class="fa-solid fa-circle-check"></i>อยู่ในคลัง</span>'}</div>
+                    ${FH.st ? '' : `<td class="armsn-st" data-l="${E(L('st'))}"><div class="st-l">${s.out ? `<span class="ln-pill out"><i class="fa-solid fa-hand-holding"></i>${s.accOut ? 'เบิกแล้ว' : 'เบิกอยู่'}</span><span class="armsn-who ${who ? '' : 'none'}"><i class="fa-solid fa-user"></i>${E(who || 'ไม่ระบุผู้เบิก')}</span>` : '<span class="ln-pill free"><i class="fa-solid fa-circle-check"></i>อยู่ในคลัง</span>'}</div>
                         ${s.out && s.accOut && typeof armAccWithHtml === 'function' ? armAccWithHtml(it, s) : ''}
-                        ${s.out && (s.at || s.note) ? `<small>${[s.at ? 'เบิก ' + E(armSnAtTxt(s.at)) : '', s.note ? E(s.note) : ''].filter(Boolean).join(' • ')}</small>` : ''}${!s.out && s.ret ? `<div class="st-r"><button type="button" class="armh-lnk" onclick="event.stopPropagation(); armHistFor(${escHtml(JSON.stringify(String(s.sn)))})" title="${escHtml(armRetLineTxt(s.ret))}"><i class="fa-solid fa-clock-rotate-left"></i>คืนแล้ว ${escHtml(s.ret.date ? lnDTTxt(s.ret.date, s.ret.time) : '')} • ดูประวัติ</button></div>` : ''}</td>
+                        ${s.out && (s.at || s.note) ? `<small>${[s.at ? 'เบิก ' + E(armSnAtTxt(s.at)) : '', s.note ? E(s.note) : ''].filter(Boolean).join(' • ')}</small>` : ''}${!s.out && s.ret ? `<div class="st-r"><button type="button" class="armh-lnk" onclick="event.stopPropagation(); armHistFor(${escHtml(JSON.stringify(String(s.sn)))})" title="${escHtml(armRetLineTxt(s.ret))}"><i class="fa-solid fa-clock-rotate-left"></i>คืนแล้ว ${escHtml(s.ret.date ? lnDTTxt(s.ret.date, s.ret.time) : '')} • ดูประวัติ</button></div>` : ''}</td>`}
                     ${mv ? '' : `<td class="c-act"><div class="bwx-ra">${s.out && s.accOut ? `<button type="button" class="armacc-go" onclick="event.stopPropagation(); armAccGoParent('${it.id}', ${ix})" title="ส่วนควบ — คืนพร้อมอุปกรณ์หลัก (เปิดเลขของอุปกรณ์หลัก)"><i class="fa-solid fa-puzzle-piece"></i>คืนพร้อมหลัก</button>` : s.out ? `<button type="button" class="ret rtn-arm" onclick="event.stopPropagation(); armSnMove('in', ${ix})"><i class="fa-solid fa-arrow-right-to-bracket"></i>คืน</button>` : `<button type="button" class="pri" onclick="event.stopPropagation(); armSnMove('out', ${ix})">เบิก</button>`}<button type="button" class="ic armsn-ed" onclick="event.stopPropagation(); armSnEdit('${it.id}', ${ix})" title="แก้ไขข้อมูลทุกหัวข้อของเลขนี้" aria-label="แก้ไข ${E(s.sn)}"><i class="fa-solid fa-pen"></i></button></div></td>`}
-                </tr>`; }).join('') || `<tr class="bwx-none"><td colspan="${4 + cols.length + (AC ? 1 : 0)}"><i class="fa-solid fa-magnifying-glass"></i>${all.length ? 'ไม่พบเลขที่ตรงกับตัวกรอง / คำค้น' : 'ยังไม่มีเลขประจำอุปกรณ์ — กด “แก้ไข / เพิ่มเลข”'}</td></tr>`}</tbody></table></div>
+                </tr>`; }).join('') || `<tr class="bwx-none"><td colspan="${1 + (FH.no ? 0 : 1) + (FH.sn ? 0 : 1) + (FH.st ? 0 : 1) + cols.length + (AC ? 1 : 0)}"><i class="fa-solid fa-magnifying-glass"></i>${all.length ? 'ไม่พบเลขที่ตรงกับตัวกรอง / คำค้น' : 'ยังไม่มีเลขประจำอุปกรณ์ — กด “แก้ไข / เพิ่มเลข”'}</td></tr>`}</tbody></table></div>
                 <div class="bwx-foot">แสดง ${armNum(rows.length)} จาก ${armNum(all.length)} เลข • เบิกอยู่ ${armNum(all.filter(s => s.out).length)} • อยู่ในคลัง ${armNum(all.filter(s => !s.out).length)}<span class="armsn-hint"><i class="fa-solid fa-hand-pointer"></i>${mv ? 'แตะแถวเพื่อเลือกเลขที่จะย้าย' : 'แตะแถวเพื่อแก้ไขข้อมูล'}</span></div>`;
         }
     </script>
@@ -42780,7 +42786,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 fill: { col: 'sn', txt: '', mode: 'app', inc: false, scope: 'sel', from: '', to: '' } };
             T.rows = armSer(it).map(s => ({ id: 'r' + (T.rseq++), s, sn: String(s.sn), x: Object.fromEntries(T.cols.map(c => [c.id, bwStr(s.x && s.x[c.k])])), del: false }));
             const AC0 = typeof armAccColInfo === 'function' ? armAccColInfo(it) : null; T.acc = AC0 ? { def: AC0.def } : null; T.lbl.acc = AC0 ? AC0.lbl : ''; // v2.81.0: หัวข้อส่วนควบ (แก้ชื่อ / ซ่อนได้)
-            const hid0 = armColHidden(it); T.hid = new Set(T.cols.filter(c => hid0.includes(c.k)).map(c => c.id)); T.accHid = !!AC0 && hid0.includes(ARM_ACC_COLK); // v2.81.0: หัวข้อที่ซ่อน (รูปแบบการแสดง — เก็บในเครื่อง ARM_COLS_KEY)
+            const hid0 = armColHidden(it); T.hid = new Set(T.cols.filter(c => hid0.includes(c.k)).map(c => c.id)); T.accHid = !!AC0 && hid0.includes(ARM_ACC_COLK); T.fix = armFixHid(it, hid0); // v2.81.0 • v2.82.0: หัวข้อหลักซ่อนได้ (T.fix): หัวข้อที่ซ่อน (รูปแบบการแสดง — เก็บในเครื่อง ARM_COLS_KEY)
             armTE = T;
             const mt = document.getElementById('armMvTop'); if (mt && typeof armMvBarHtml === 'function') mt.outerHTML = armMvBarHtml(it);
             const mb = document.getElementById('armMvBar'); if (mb) mb.innerHTML = '';
@@ -42814,20 +42820,21 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                     <span id="armTERng" class="armte-rng ${F.scope === 'rng' ? '' : 'bw-hide'}"><input type="number" min="1" class="bw-inp" value="${E(F.from)}" oninput="armTE.fill.from = this.value" placeholder="จาก" inputmode="numeric">–<input type="number" min="1" class="bw-inp" value="${E(F.to)}" oninput="armTE.fill.to = this.value" placeholder="ถึง" inputmode="numeric"></span>
                     <button type="button" class="pri" onclick="armTEFillGo()"><i class="fa-solid fa-check"></i>ใส่ข้อมูล</button>
                 </div>
-                <div id="armTEHid" class="armte-hidbar ${T.cols.length || T.acc ? '' : 'bw-hide'}">${armTEHidHtml()}</div>
+                <div id="armTEHid" class="armte-hidbar">${armTEHidHtml()}</div>
                 <div id="armTETbl">${armTETblHtml(it)}</div>
             </div>`;
         }
         function armTETblHtml(it) {
             const T = armTE, E = escHtml, live = T.rows.filter(r => !r.del), V = armTEVis();
             const AC = T.acc && !T.accHid && typeof armAccColInfo === 'function' ? armAccColInfo(it) : null, ser = AC ? armSer(it) : [];
-            const selN = T.rows.filter(r => T.sel.has(r.id)).length;
+            const selN = T.rows.filter(r => T.sel.has(r.id)).length, FX = T.fix || {};
+            const fxHd = k => `<button type="button" class="hd" onclick="armTEColHide('${ARM_FIX_COLK[k]}')" title="ซ่อนหัวข้อนี้ (ข้อมูลไม่หาย — แสดงกลับได้)"><i class="fa-solid fa-eye-slash"></i></button>`; // v2.82.0
             let no = 0;
             return `<div class="armte-tw ${T.rows.length > 12 ? 'scroll-10' : ''}"><table class="armte-tbl">
                 <thead><tr>
                     <th class="pk"><button type="button" onclick="armTESelAll()" title="เลือก / ไม่เลือก ทุกแถว"><i class="fa-regular ${T.rows.length && selN === T.rows.length ? 'fa-square-check' : selN ? 'fa-square-minus' : 'fa-square'}"></i></button></th>
-                    <th class="no"><input class="armte-h" value="${E(T.lbl.no)}" oninput="armTE.lbl.no = this.value; armTEDirty()" aria-label="ชื่อหัวข้อลำดับ" placeholder="${ARM_LBL_DEF.no}"></th>
-                    <th class="sn"><input class="armte-h" value="${E(T.lbl.sn)}" oninput="armTE.lbl.sn = this.value; armTEDirty()" aria-label="ชื่อหัวข้อเลข" placeholder="${ARM_LBL_DEF.sn}"></th>
+                    ${FX.no ? '' : `<th class="no"><div class="armte-hc fx"><input class="armte-h" value="${E(T.lbl.no)}" oninput="armTE.lbl.no = this.value; armTEDirty(); armTEFixLbl('no', this.value)" aria-label="ชื่อหัวข้อลำดับ" placeholder="${ARM_LBL_DEF.no}">${fxHd('no')}</div></th>`}
+                    ${FX.sn ? '' : `<th class="sn"><div class="armte-hc fx"><input class="armte-h" value="${E(T.lbl.sn)}" oninput="armTE.lbl.sn = this.value; armTEDirty(); armTEFixLbl('sn', this.value)" aria-label="ชื่อหัวข้อเลข" placeholder="${ARM_LBL_DEF.sn}">${fxHd('sn')}</div></th>`}
                     ${AC ? `<th class="x acc"><div class="armte-hc"><span class="armte-acci" title="ส่วนควบ — ข้อมูลจากการจับคู่ (แก้ได้เฉพาะชื่อหัวข้อ)"><i class="fa-solid fa-puzzle-piece"></i></span>
                         <input class="armte-h" value="${E(T.lbl.acc)}" oninput="armTE.lbl.acc = this.value; armTEDirty(); const b = document.querySelector('#armTEHid button[data-c=&quot;@acc&quot;] span'); if (b) b.textContent = this.value.trim() || armTE.acc.def" aria-label="ชื่อหัวข้อส่วนควบ" placeholder="${E(T.acc.def)}">
                         <button type="button" class="hd" onclick="armTEColHide('@acc')" title="ซ่อนหัวข้อนี้"><i class="fa-solid fa-eye-slash"></i></button></div></th>` : ''}
@@ -42838,32 +42845,32 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                         <button type="button" class="hd" onclick="armTEColHide('${c.id}')" title="ซ่อนหัวข้อนี้ (ข้อมูลไม่หาย — แสดงกลับได้)"><i class="fa-solid fa-eye-slash"></i></button>
                         <button type="button" class="rm" onclick="armTEColDel('${c.id}')" title="ลบหัวข้อนี้"><i class="fa-solid fa-xmark"></i></button></div></th>`).join('')}
                     <th class="addc"><button type="button" onclick="armTEColAdd()" title="เพิ่มหัวข้อ"><i class="fa-solid fa-plus"></i></button></th>
-                    <th class="st"><input class="armte-h" value="${E(T.lbl.st)}" oninput="armTE.lbl.st = this.value; armTEDirty()" aria-label="ชื่อหัวข้อสถานะ" placeholder="${ARM_LBL_DEF.st}"></th>
+                    ${FX.st ? '' : `<th class="st"><div class="armte-hc fx"><input class="armte-h" value="${E(T.lbl.st)}" oninput="armTE.lbl.st = this.value; armTEDirty(); armTEFixLbl('st', this.value)" aria-label="ชื่อหัวข้อสถานะ" placeholder="${ARM_LBL_DEF.st}">${fxHd('st')}</div></th>`}
                     <th class="rm"></th>
                 </tr></thead>
                 <tbody>${T.rows.map(r => { const s = r.s, n = r.del ? '' : ++no, sel = T.sel.has(r.id);
                     return `<tr data-r="${r.id}" class="${r.del ? 'del' : ''} ${sel ? 'sel' : ''} ${s ? '' : 'new'}">
                         <td class="pk"><input type="checkbox" ${sel ? 'checked' : ''} onchange="armTESel('${r.id}', this.checked)" aria-label="เลือกแถว"></td>
-                        <td class="no">${n || '<i class="fa-solid fa-trash-can"></i>'}</td>
-                        <td class="sn"><input class="armte-c" data-r="${r.id}" data-c="sn" value="${E(r.sn)}" oninput="armTECell(this)" onpaste="armTEPaste(event, this)" ${r.del ? 'disabled' : ''} placeholder="${s ? '' : 'เลขใหม่'}"></td>
+                        ${FX.no ? '' : `<td class="no">${n || '<i class="fa-solid fa-trash-can"></i>'}</td>`}
+                        ${FX.sn ? '' : `<td class="sn"><input class="armte-c" data-r="${r.id}" data-c="sn" value="${E(r.sn)}" oninput="armTECell(this)" onpaste="armTEPaste(event, this)" ${r.del ? 'disabled' : ''} placeholder="${s ? '' : 'เลขใหม่'}"></td>`}
                         ${AC ? `<td class="acc"><span class="armte-ro">${s && ser.indexOf(s) >= 0 ? AC.cell(s, ser.indexOf(s)) : '<span class="mut">—</span>'}</span></td>` : ''}
                         ${V.map(c => `<td class="x"><input class="armte-c" data-r="${r.id}" data-c="${c.id}" value="${E(r.x[c.id] || '')}" oninput="armTECell(this)" onpaste="armTEPaste(event, this)" ${r.del ? 'disabled' : ''}></td>`).join('')}
                         <td class="addc"></td>
-                        <td class="st">${!s ? '<span class="armte-tag new">แถวใหม่</span>' : s.out ? `<span class="armte-tag out">${s.accOut ? 'เบิกแล้ว (ส่วนควบ)' : 'เบิกอยู่'}</span>${armSnWho(s) ? `<small>${E(armSnWho(s))}</small>` : ''}` : '<span class="armte-tag in">อยู่ในคลัง</span>'}</td>
+                        ${FX.st ? '' : `<td class="st">${!s ? '<span class="armte-tag new">แถวใหม่</span>' : s.out ? `<span class="armte-tag out">${s.accOut ? 'เบิกแล้ว (ส่วนควบ)' : 'เบิกอยู่'}</span>${armSnWho(s) ? `<small>${E(armSnWho(s))}</small>` : ''}` : '<span class="armte-tag in">อยู่ในคลัง</span>'}</td>`}
                         <td class="rm"><button type="button" onclick="armTERowDel('${r.id}')" title="${r.del ? 'ไม่ลบแถวนี้' : 'ลบแถวนี้'}"><i class="fa-solid ${r.del ? 'fa-rotate-left' : 'fa-trash-can'}"></i></button></td>
-                    </tr>`; }).join('') || `<tr><td colspan="${6 + V.length + (AC ? 1 : 0)}" class="armte-none">ยังไม่มีแถว — กด “เพิ่มแถวท้ายตาราง”</td></tr>`}</tbody></table></div>
+                    </tr>`; }).join('') || `<tr><td colspan="${3 + (FX.no ? 0 : 1) + (FX.sn ? 0 : 1) + (FX.st ? 0 : 1) + V.length + (AC ? 1 : 0)}" class="armte-none">ยังไม่มีแถว — กด “เพิ่มแถวท้ายตาราง”</td></tr>`}</tbody></table></div>
                 <div class="armte-foot" id="armTEFoot">${armTEFootHtml()}</div>`;
         }
         function armTEFootHtml() {
             const T = armTE, live = T.rows.filter(r => !r.del), selN = T.rows.filter(r => T.sel.has(r.id)).length;
-            return `${armNum(live.length)} แถว${T.rows.length - live.length ? ` • ลบ ${armNum(T.rows.length - live.length)}` : ''}${T.rows.filter(r => !r.s).length ? ` • แถวใหม่ ${armNum(T.rows.filter(r => !r.s).length)}` : ''} • เลือก ${armNum(selN)} • หัวข้อเพิ่มเติม ${armNum(T.cols.length)}${T.hid && T.hid.size ? ` (ซ่อน ${armNum(T.cols.filter(c => T.hid.has(c.id)).length)})` : ''}${selN ? ` <button type="button" onclick="armTE.sel.clear(); armTEPaint()">ล้างที่เลือก</button>` : ''}`;
+            return `${armNum(live.length)} แถว${T.rows.length - live.length ? ` • ลบ ${armNum(T.rows.length - live.length)}` : ''}${T.rows.filter(r => !r.s).length ? ` • แถวใหม่ ${armNum(T.rows.filter(r => !r.s).length)}` : ''} • เลือก ${armNum(selN)} • หัวข้อเพิ่มเติม ${armNum(T.cols.length)}${armTEHidN() ? ` • ซ่อน ${armNum(armTEHidN())} หัวข้อ` : ''}${selN ? ` <button type="button" onclick="armTE.sel.clear(); armTEPaint()">ล้างที่เลือก</button>` : ''}`;
         }
         // วาดเฉพาะตาราง (คงช่องกรอกด้านบน) + คงตำแหน่งเลื่อน
         function armTEPaint(focus) {
             const it = armItem(armTE.id), box = document.getElementById('armTETbl'); if (!it || !box) { armSnRefresh(); return; }
             const tw = box.querySelector('.armte-tw'), sx = tw ? tw.scrollLeft : 0, sy = tw ? tw.scrollTop : 0;
             box.innerHTML = armTETblHtml(it);
-            const hb = document.getElementById('armTEHid'); if (hb) { hb.innerHTML = armTEHidHtml(); hb.classList.toggle('bw-hide', !armTE.cols.length && !armTE.acc); }
+            const hb = document.getElementById('armTEHid'); if (hb) hb.innerHTML = armTEHidHtml();
             const tw2 = box.querySelector('.armte-tw'); if (tw2) { tw2.scrollLeft = sx; tw2.scrollTop = sy; }
             const sel = document.querySelector('.armte-fill select[onchange^="armTE.fill.scope"] option[value="sel"]'); if (sel) sel.textContent = `ที่เลือกไว้ (${armNum(armTE.sel.size)})`;
             const fc = document.getElementById('armTEFCol');
@@ -42887,26 +42894,36 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function armTEColName(id, v) { const c = armTE.cols.find(x => x.id === id); if (c) { c.name = v; armTEDirty(); const b = document.querySelector(`#armTEHid button[data-c="${id}"] span`); if (b) b.textContent = bwStr(v) || '(ไม่มีชื่อ)'; } }
         // v2.81.0: ซ่อน / แสดงหัวข้อในโหมดแก้ไขตาราง — รูปแบบการแสดงของเครื่องนี้ (ARM_COLS_KEY เดียวกับปุ่ม “ช่องเพิ่มเติม”) ข้อมูลในหัวข้อไม่หาย
         function armTEVis() { const T = armTE; return T.cols.filter(c => !(T.hid && T.hid.has(c.id))); }
-        function armTEColOpts() { const T = armTE; return [['sn', T.lbl.sn || ARM_LBL_DEF.sn], ...T.cols.map(c => [c.id, (c.name || '(ไม่มีชื่อ)') + (T.hid && T.hid.has(c.id) ? ' (ซ่อน)' : '')])]; }
+        function armTEColOpts() { const T = armTE; return [['sn', (T.lbl.sn || ARM_LBL_DEF.sn) + (T.fix && T.fix.sn ? ' (ซ่อน)' : '')], ...T.cols.map(c => [c.id, (c.name || '(ไม่มีชื่อ)') + (T.hid && T.hid.has(c.id) ? ' (ซ่อน)' : '')])]; }
         function armTEHidPersist() {
             const T = armTE; if (!T.on) return;
-            try { const o = lsJSON(ARM_COLS_KEY, null) || {}, h = T.cols.filter(c => c.k && T.hid.has(c.id)).map(c => c.k); if (T.acc && T.accHid) h.push(ARM_ACC_COLK); if (h.length) o[T.id] = h; else delete o[T.id]; lsSet(ARM_COLS_KEY, JSON.stringify(o)); } catch (e) {}
+            try { const o = lsJSON(ARM_COLS_KEY, null) || {}, h = [...T.cols.filter(c => c.k && T.hid.has(c.id)).map(c => c.k), ...armTEFixKeys()]; if (T.acc && T.accHid) h.push(ARM_ACC_COLK); if (h.length) o[T.id] = h; else delete o[T.id]; lsSet(ARM_COLS_KEY, JSON.stringify(o)); } catch (e) {}
         }
         function armTEColHide(id, show) {
             const T = armTE; if (!T.hid) T.hid = new Set();
-            if (id === '*') { if (show) T.hid.clear(); else T.cols.forEach(c => T.hid.add(c.id)); if (T.acc) T.accHid = !show; }
+            if (!T.fix) T.fix = { no: false, sn: false, st: false };
+            const fk = Object.keys(ARM_FIX_COLK).find(k => ARM_FIX_COLK[k] === id); // v2.82.0: หัวข้อหลัก
+            if (id === '*') { if (show) T.hid.clear(); else T.cols.forEach(c => T.hid.add(c.id)); if (T.acc) T.accHid = !show; T.fix = { no: !show, sn: false, st: !show }; } // ซ่อนทั้งหมด = คงเลขประจำอุปกรณ์ไว้ (ซ่อนเลขได้ทีละหัวข้อ)
+            else if (fk) T.fix[fk] = show === undefined ? !T.fix[fk] : !show;
             else if (id === ARM_ACC_COLK) T.accHid = show === undefined ? !T.accHid : !show;
             else if (show === undefined ? !T.hid.has(id) : !show) T.hid.add(id); else T.hid.delete(id);
             armTEHidPersist(); armTEPaint();
         }
         function armTEHidHtml() {
-            const T = armTE, E = escHtml; if (!(T.cols && T.cols.length) && !T.acc) return '';
-            const hn = T.cols.filter(c => T.hid && T.hid.has(c.id)).length + (T.acc && T.accHid ? 1 : 0);
+            const T = armTE, E = escHtml, FX = T.fix || {};
+            const hn = armTEHidN();
+            const fx = k => `<button type="button" data-c="${ARM_FIX_COLK[k]}" class="${FX[k] ? 'off' : 'on'}" onclick="armTEColHide('${ARM_FIX_COLK[k]}')" aria-pressed="${!FX[k]}" title="${FX[k] ? 'แสดงหัวข้อนี้' : 'ซ่อนหัวข้อนี้'}"><i class="fa-solid ${FX[k] ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${E(bwStr(T.lbl[k]) || ARM_LBL_DEF[k])}</span></button>`; // v2.82.0
             return `<span class="armte-hidl"><i class="fa-solid fa-eye-slash"></i>ซ่อน / แสดงหัวข้อ${hn ? ` <em>ซ่อน ${armNum(hn)}</em>` : ''}</span>
+                ${fx('no')}${fx('sn')}
                 ${T.acc ? `<button type="button" data-c="@acc" class="${T.accHid ? 'off' : 'on'}" onclick="armTEColHide('@acc')" aria-pressed="${!T.accHid}" title="${T.accHid ? 'แสดงหัวข้อนี้' : 'ซ่อนหัวข้อนี้'}"><i class="fa-solid ${T.accHid ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${E(bwStr(T.lbl.acc) || T.acc.def)}</span></button>` : ''}
                 ${T.cols.map(c => { const h = T.hid && T.hid.has(c.id); return `<button type="button" data-c="${c.id}" class="${h ? 'off' : 'on'}" onclick="armTEColHide('${c.id}')" aria-pressed="${!h}" title="${h ? 'แสดงหัวข้อนี้' : 'ซ่อนหัวข้อนี้'}"><i class="fa-solid ${h ? 'fa-eye-slash' : 'fa-eye'}"></i><span>${E(bwStr(c.name) || '(ไม่มีชื่อ)')}</span></button>`; }).join('')}
-                ${hn ? `<button type="button" class="all" onclick="armTEColHide('*', true)"><i class="fa-solid fa-eye"></i>แสดงทั้งหมด</button>` : `<button type="button" class="all" onclick="armTEColHide('*', false)"><i class="fa-solid fa-eye-slash"></i>ซ่อนทั้งหมด</button>`}`;
+                ${fx('st')}
+                ${hn ? `<button type="button" class="all" onclick="armTEColHide('*', true)"><i class="fa-solid fa-eye"></i>แสดงทั้งหมด</button>` : `<button type="button" class="all" onclick="armTEColHide('*', false)" title="ซ่อนทุกหัวข้อ ยกเว้นเลขประจำอุปกรณ์"><i class="fa-solid fa-eye-slash"></i>ซ่อนทั้งหมด</button>`}`;
         }
+        // v2.82.0: หัวข้อหลักที่ซ่อน (ลำดับ / เลขประจำอุปกรณ์ / สถานะ) + จำนวนหัวข้อที่ซ่อนทั้งหมด + ชื่อบนปุ่มตามที่แก้
+        function armTEFixKeys() { const F = armTE.fix || {}; return Object.keys(ARM_FIX_COLK).filter(k => F[k]).map(k => ARM_FIX_COLK[k]); }
+        function armTEHidN() { const T = armTE; return T.cols.filter(c => T.hid && T.hid.has(c.id)).length + (T.acc && T.accHid ? 1 : 0) + armTEFixKeys().length; }
+        function armTEFixLbl(k, v) { const b = document.querySelector(`#armTEHid button[data-c="${ARM_FIX_COLK[k]}"] span`); if (b) b.textContent = bwStr(v) || ARM_LBL_DEF[k]; }
         function armTEColAdd() {
             const T = armTE; let n = T.cols.length + 1, name = 'หัวข้อใหม่ ' + n;
             while (T.cols.some(c => bwStr(c.name) === name)) name = 'หัวข้อใหม่ ' + (++n);
@@ -42971,7 +42988,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             const t = e.clipboardData && e.clipboardData.getData('text/plain'); if (!t || !/[\t\n]/.test(t.replace(/\r?\n$/, ''))) return;
             e.preventDefault();
             const T = armTE, lines = t.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
-            const order = () => ['sn', ...armTEVis().map(c => c.id)]; // v2.81.0: วางเฉพาะหัวข้อที่แสดง
+            const order = () => [...(T.fix && T.fix.sn ? [] : ['sn']), ...armTEVis().map(c => c.id)]; // v2.81.0: วางเฉพาะหัวข้อที่แสดง
             const c0 = order().indexOf(el.dataset.c);
             let live = T.rows.filter(r => !r.del); const r0 = live.findIndex(r => r.id === el.dataset.r); if (c0 < 0 || r0 < 0) return;
             const need = r0 + lines.length - live.length; if (need > 0) { for (let i = 0; i < need; i++) T.rows.push({ id: 'r' + (T.rseq++), s: null, sn: '', x: Object.fromEntries(T.cols.map(c => [c.id, ''])), del: false }); live = T.rows.filter(r => !r.del); }
@@ -43033,7 +43050,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
                 if (T.acc) { const v = bwStr(T.lbl.acc); if (v && v !== T.acc.def) lbl.acc = v; } else if (accOld) lbl.acc = accOld;
                 if (Object.keys(lbl).length) it2.colLbl = lbl; else delete it2.colLbl;
                 // ช่องที่ซ่อนไว้ในเครื่อง (ARM_COLS_KEY) — ย้ายชื่อตามที่เปลี่ยน
-                try { const o = lsJSON(ARM_COLS_KEY, null) || {}, h = T.cols.filter(c => T.hid && T.hid.has(c.id)).map(c => bwStr(c.name)); if (T.acc && T.accHid) h.push(ARM_ACC_COLK); if (h.length) o[it2.id] = h; else delete o[it2.id]; lsSet(ARM_COLS_KEY, JSON.stringify(o)); } catch (e) {} // v2.81.0: รวมหัวข้อที่ซ่อนในโหมดแก้ไขตาราง
+                try { const o = lsJSON(ARM_COLS_KEY, null) || {}, h = [...T.cols.filter(c => T.hid && T.hid.has(c.id)).map(c => bwStr(c.name)), ...armTEFixKeys()]; if (T.acc && T.accHid) h.push(ARM_ACC_COLK); if (h.length) o[it2.id] = h; else delete o[it2.id]; lsSet(ARM_COLS_KEY, JSON.stringify(o)); } catch (e) {} // v2.81.0: รวมหัวข้อที่ซ่อนในโหมดแก้ไขตาราง
                 rename.forEach(([o, n]) => armAccRenameRefs(it2, o, n));
                 if (it2.accOf && armAccParent(it2)) armAccAuto(it2);
                 if (nEdit) chg.push(`แก้ไขข้อมูล ${armNum(nEdit)} เลข`);
