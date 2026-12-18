@@ -19,9 +19,9 @@
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
-    <meta name="app-update-note" content="อัปเดต v2.83.0: หน้าหลักเจ้าหน้าที่กระชับขึ้น (เมนูเป็นไทล์ เห็นครบในหน้าเดียว) • คลังอาวุธ แก้ไขตาราง: เลื่อนได้ทุกหัวข้อ รวมถึง ลำดับ / เลขประจำอุปกรณ์ / สถานะ — หัวข้อแรกเป็นหัวข้อหลักของรายการ • เลื่อนแถวขึ้น / ลงได้">
+    <meta name="app-update-note" content="อัปเดต v2.83.1: ค้นหาการเบิก (เจ้าหน้าที่) — พิมพ์ชื่อเล่นแสดงรายการเบิกครบ รวมรายการคลังอาวุธที่บันทึกผู้เบิกเป็นชื่อ">
     <meta name="app-update-note-owner" content="">
-    <meta name="app-version" content="2.83.0">
+    <meta name="app-version" content="2.83.1">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -18985,7 +18985,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.83.0';
+        const APP_VERSION = '2.83.1';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -42330,7 +42330,28 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         }
         function swAllIndex() { try { return whoIndex().map(x => ({ ...x, go: null, ret: null })); } catch (e) { return []; } }
         function swKindOf(k) { return SW_KINDS.find(x => x.k === k) || SW_KINDS[3]; }
-        function swPersonOf(x) { return x.pid ? bwPerson(x.pid) : null; }
+        // v2.83.1: รายการที่มีแต่ชื่อ (ไม่มี pid — เช่น ผู้เบิกจากไฟล์นำเข้าคลังอาวุธ "ร.ต.อ.ชื่อ นามสกุล / หนุมาน") จับคู่กับกำลังพลด้วยชื่อ
+        //   ตัดหน่วยท้ายชื่อ ("(หน่วย)" / " / หน่วย") → ชื่อเต็มตรงกัน หรือ ชื่อ+นามสกุลตรงกัน (ไม่สนยศ) เฉพาะเมื่อพบคนเดียว
+        //   → ค้นด้วยชื่อเล่นได้ครบ และรวมเป็นการ์ดบุคคลเดียวกับรายการที่ผูกกำลังพลแล้ว
+        let _swPMemo = null, _swPTag = '', _swPArr = null;
+        function swNameCore(s) { return bwStr(s).replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+\/\s*[^\/]*$/, '').trim(); }
+        function swPersonByName(who) {
+            const raw = bwStr(who); if (!raw) return null;
+            const P = db.personnel || [], tag = dbEditSeq + ':' + P.length;
+            if (!_swPMemo || _swPTag !== tag || _swPArr !== P) { _swPMemo = new Map(); _swPTag = tag; _swPArr = P; }
+            if (_swPMemo.has(raw)) return _swPMemo.get(raw);
+            let hit = null;
+            const n = whoNorm(swNameCore(raw)) || whoNorm(raw);
+            if (n.length > 2) {
+                const live = P.filter(p => p && p.id && !p.deleted);
+                let L = live.filter(p => whoNorm(personFullName(p)) === n);
+                if (!L.length) L = live.filter(p => { const fl = whoNorm(`${p.firstName || ''}${p.lastName || ''}`); return fl.length >= 4 && n.endsWith(fl); });
+                if (L.length === 1) hit = L[0];
+            }
+            _swPMemo.set(raw, hit); return hit;
+        }
+        function swPersonOf(x) { return x.pid ? bwPerson(x.pid) : swPersonByName(x.who); }
+        function swKeyOf(x) { const p = swPersonOf(x); return p ? p.id : whoPersonKey(x); }
         function swMatch(x, nq) {
             if (whoNorm(x.who).includes(nq)) return true;
             const p = swPersonOf(x);
@@ -42339,7 +42360,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         function swGroupPeople(items) {
             const by = new Map();
             items.forEach(x => {
-                const k = whoPersonKey(x);
+                const k = swKeyOf(x);
                 if (!by.has(k)) { const p = swPersonOf(x); by.set(k, { key: k, name: p ? personFullName(p) : x.who, p, items: [] }); }
                 by.get(k).items.push(x);
             });
@@ -42423,7 +42444,7 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             </div>`;
         }
         function swCopy(key) {
-            const P = swGroupPeople(swItems().filter(x => whoPersonKey(x) === key))[0]; if (!P) return;
+            const P = swGroupPeople(swItems().filter(x => swKeyOf(x) === key))[0]; if (!P) return;
             const lines = [`${P.name} — เบิกอยู่ ${swCount(P.items)} รายการ (ณ ${formatThaiDateFullYear(todayIso())})`];
             const add = (title, L) => { if (!L.length) return; lines.push('', title); L.forEach(x => lines.push(whoLineTxt(x, true))); };
             add('เบิกรถ', P.items.filter(x => x.k === 'veh'));
