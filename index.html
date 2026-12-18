@@ -19,9 +19,9 @@
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
-    <meta name="app-update-note" content="อัปเดต v2.84.0: หัวแอปบนมือถือเป็นระเบียบ — ปุ่มขนาดเท่ากัน รวมโหมดหน้าจอ / ตั้งค่า / ออกจากระบบ ไว้ในปุ่มเมนู ☰ • หน้าแรกทันสมัยขึ้น: แถบวันที่วันนี้ ยอดกำลังพลตรงแนว และเมนูเป็นรายการในกล่องเดียว">
+    <meta name="app-update-note" content="อัปเดต v2.85.0: จอกว้างมีแผงด้านข้าง — ซ้าย &quot;วันนี้&quot; (นาฬิกา เวรหนุมานวันนี้ ประชุมเปลี่ยนเวร ภารกิจวันนี้ / ถัดไป) • ขวา &quot;ภาพรวม&quot; (การแจ้งเตือน ยอดเบิกอยู่ ไปยังหน้า) — กดปุ่ม « » ที่หัวแผงเพื่อย่อ / แสดงได้">
     <meta name="app-update-note-owner" content="">
-    <meta name="app-version" content="2.84.0">
+    <meta name="app-version" content="2.85.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -5038,6 +5038,90 @@
             .mnu-grid .mnu-foot-r > .fa-arrow-right { color: #94a3b8; }
         }
     </style>
+    <style id="v85Styles">
+        /* v2.85.0: แผงด้านข้าง — จอ ≥ 1560px ใช้พื้นที่ว่างซ้าย / ขวา (ซ่อนบนจอเล็กเสมอ)
+           #appMain เป็นกริด [แผงซ้าย | เนื้อหา (กว้างสุดเท่าเดิม 1216px) | แผงขวา] • ย่อแผง = แถบแคบ 46px */
+        .side-rail { display: none; }
+        .app-center { min-width: 0; }
+        @media (min-width: 1560px) {
+            body.rail-on { --rail-w: clamp(214px, calc((100vw - 1280px) / 2 + 6px), 286px); --rail-gap: 24px; --rail-lw: var(--rail-w); --rail-rw: var(--rail-w); }
+            body.rail-on.rail-l-min { --rail-lw: 46px; } body.rail-on.rail-r-min { --rail-rw: 46px; }
+            body.rail-on main#appMain { display: grid; grid-template-columns: var(--rail-lw) minmax(0, 1fr) var(--rail-rw); column-gap: var(--rail-gap); align-items: start;
+                max-width: calc(1216px + var(--rail-lw) + var(--rail-rw) + 2 * var(--rail-gap) + 64px); }
+            body.rail-on .side-rail { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 104px; max-height: calc(100vh - 124px); overflow-y: auto; overscroll-behavior: contain;
+                scrollbar-width: thin; padding: 2px 2px 8px; animation: rlIn .3s ease both; }
+            body.rail-on:has(#breadcrumbBar:not(.hidden)) .side-rail { top: 150px; max-height: calc(100vh - 170px); }
+        }
+        @keyframes rlIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .rl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px; }
+        .rl-ttl { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1 'Prompt', sans-serif; letter-spacing: .1em; color: #94a3b8; text-transform: uppercase; }
+        .rl-ttl i { color: #c5a059; }
+        .rl-x { width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #94a3b8; border: 1px solid #e2e8f0; background: #fff; transition: .15s; }
+        .rl-x:hover { color: #0a1128; border-color: #c5a059; background: #fffbeb; }
+        .rl-clock { display: flex; flex-direction: column; gap: 4px; padding: 16px 16px 14px; border-radius: 18px; color: #fff; position: relative; overflow: hidden;
+            background: linear-gradient(140deg, #0a1128 0%, #14254a 60%, #1c335e 100%); border: 1px solid rgba(197, 160, 89, .35); box-shadow: 0 14px 30px -18px rgba(10, 17, 40, .75); }
+        .rl-clock::after { content: ''; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, rgba(197, 160, 89, .22), transparent 70%); }
+        .rl-clock b { font: 600 32px/1 'Prompt', sans-serif; letter-spacing: .02em; color: #f3d98b; font-variant-numeric: tabular-nums; }
+        .rl-clock b small { font-size: 16px; color: rgba(243, 217, 139, .6); }
+        .rl-clock > small { font: 500 12px/1.35 'Prompt', sans-serif; color: #cbd5e1; }
+        .rl-card { background: #fff; border: 1px solid #e8edf3; border-radius: 16px; padding: 12px; box-shadow: 0 6px 18px -16px rgba(10, 17, 40, .5); display: flex; flex-direction: column; gap: 6px; text-align: left; }
+        .rl-card h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font: 600 13px/1.2 'Prompt', sans-serif; color: #0a1128; }
+        .rl-card h4 > i:first-child { width: 24px; height: 24px; flex: none; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #a3803b; background: rgba(197, 160, 89, .13); }
+        .rl-card.rl-go { cursor: pointer; transition: border-color .15s, box-shadow .15s; } .rl-card.rl-go:hover { border-color: rgba(197, 160, 89, .6); box-shadow: 0 10px 22px -16px rgba(10, 17, 40, .55); }
+        .rl-chev { margin-left: auto; font-size: 10px; color: #cbd5e1; }
+        .rl-cnt { margin-left: auto; font: 600 10.5px/1 'Prompt', sans-serif; padding: 3px 7px; border-radius: 99px; background: #f1f5f9; color: #64748b; }
+        .rl-empty { font: 400 12px/1.4 'Prompt', sans-serif; color: #94a3b8; padding: 4px 2px; }
+        .rl-dh { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .rl-dh .dh-chip { flex: none; min-width: 48px; justify-content: center; text-align: center; font-size: 10.5px; }
+        .rl-dh b { font: 600 13px/1.3 'Prompt', sans-serif; color: #0a1128; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rl-note { display: flex; align-items: center; gap: 7px; margin-top: 4px; padding-top: 8px; border-top: 1px dashed #e2e8f0; font: 400 11.5px/1.35 'Prompt', sans-serif; color: #64748b; }
+        .rl-note i { color: #c5a059; } .rl-note b { color: #0a1128; font-weight: 600; }
+        .rl-ms { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px; border-radius: 11px; text-align: left; transition: background .15s; }
+        .rl-ms:hover { background: #f8fafc; }
+        .rl-ms-d { width: 38px; height: 40px; flex: none; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f1f5f9; color: #0a1128; }
+        .rl-ms-d b { font: 700 15px/1 'Prompt', sans-serif; } .rl-ms-d small { font: 500 9.5px/1.2 'Prompt', sans-serif; color: #64748b; }
+        .rl-ms.now .rl-ms-d { background: linear-gradient(135deg, #0a1128, #1c335e); color: #f3d98b; } .rl-ms.now .rl-ms-d small { color: #d9b86c; }
+        .rl-ms-t { min-width: 0; display: flex; flex-direction: column; }
+        .rl-ms-t b { font: 600 12.5px/1.3 'Prompt', sans-serif; color: #0a1128; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .rl-ms-t small { font: 400 11px/1.3 'Prompt', sans-serif; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rl-ms.now .rl-ms-t small { color: #a3803b; font-weight: 500; }
+        .rl-more { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; padding: 7px; border-radius: 10px; font: 600 11.5px/1 'Prompt', sans-serif; color: #a3803b; background: rgba(197, 160, 89, .08); transition: .15s; }
+        .rl-more:hover { background: rgba(197, 160, 89, .18); color: #0a1128; } .rl-more i { font-size: 10px; }
+        .rl-st { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border-radius: 11px; text-align: left; transition: background .15s; }
+        .rl-st:not(:disabled):hover { background: #f8fafc; }
+        .rl-st > i { width: 30px; height: 30px; flex: none; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: #1c335e; background: #eef2f8; }
+        .rl-st-l { flex: 1; min-width: 0; display: flex; flex-direction: column; font: 500 12.5px/1.3 'Prompt', sans-serif; color: #0a1128; }
+        .rl-st-l small { font: 400 10.5px/1.3 'Prompt', sans-serif; color: #94a3b8; }
+        .rl-st > b { font: 700 17px/1 'Prompt', sans-serif; color: #0a1128; font-variant-numeric: tabular-nums; }
+        .rl-st > b small { font-size: 11px; font-weight: 500; color: #94a3b8; }
+        .rl-st.warn > i { color: #b45309; background: #fef3c7; } .rl-st.warn > b { color: #b45309; }
+        .rl-st.ok > i { color: #047857; background: #d1fae5; } .rl-st.ok > b { color: #94a3b8; }
+        .rl-nav { display: flex; flex-direction: column; gap: 2px; }
+        .rl-nv { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border-radius: 10px; text-align: left; font: 500 12.5px/1.3 'Prompt', sans-serif; color: #334155; transition: background .15s, color .15s; }
+        .rl-nv i { width: 18px; text-align: center; font-size: 12px; color: #94a3b8; }
+        .rl-nv span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rl-nv:hover { background: #f8fafc; color: #0a1128; } .rl-nv:hover i { color: #c5a059; }
+        .rl-nv.on { background: linear-gradient(135deg, #0a1128, #1c335e); color: #f3d98b; font-weight: 600; } .rl-nv.on i { color: #e6c25b; }
+        /* แผงที่ย่อ */
+        .rl-mini { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: 46px; padding: 12px 0 14px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0;
+            color: #94a3b8; box-shadow: 0 6px 16px -14px rgba(10, 17, 40, .5); transition: .15s; }
+        .rl-mini:hover { border-color: #c5a059; color: #0a1128; }
+        .rl-mini-a { font-size: 10px; } .rl-mini-ic { font-size: 14px; color: #c5a059; }
+        .rl-mini span { writing-mode: vertical-rl; font: 600 12px/1 'Prompt', sans-serif; letter-spacing: .08em; color: #64748b; }
+        .rl-mini em { position: absolute; top: 30px; right: 5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; font: 700 10px/17px 'Prompt', sans-serif; font-style: normal; color: #fff; background: #dc2626; }
+        /* โหมดมืด / ถนอมสายตา */
+        body.theme-dark .rl-card, body.theme-dark .rl-mini, body.theme-dark .rl-x { background: #0f172a; border-color: #1e293b; }
+        body.theme-dark .rl-card h4, body.theme-dark .rl-dh b, body.theme-dark .rl-ms-t b, body.theme-dark .rl-st-l, body.theme-dark .rl-st > b, body.theme-dark .rl-note b { color: #e2e8f0; }
+        body.theme-dark .rl-nv { color: #cbd5e1; } body.theme-dark .rl-nv:hover, body.theme-dark .rl-ms:hover, body.theme-dark .rl-st:not(:disabled):hover { background: #1e293b; color: #f1f5f9; }
+        body.theme-dark .rl-ms-d, body.theme-dark .rl-cnt { background: #1e293b; color: #e2e8f0; } body.theme-dark .rl-st > i { background: #1e293b; color: #93c5fd; }
+        body.theme-dark .rl-nv.on { background: rgba(197, 160, 89, .16); color: #f3d98b; } body.theme-dark .rl-nv.on i { color: #e6c25b; }
+        body.theme-dark .rl-note { border-color: #334155; } body.theme-dark .rl-mini span { color: #94a3b8; }
+        body.theme-dark .rl-st.warn > i { background: #451a03; color: #fcd34d; } body.theme-dark .rl-st.warn > b { color: #fcd34d; } body.theme-dark .rl-st.ok > i { background: #022c22; color: #6ee7b7; }
+        body.theme-eyecare .rl-card, body.theme-eyecare .rl-mini, body.theme-eyecare .rl-x { background: #fffdf8; border-color: #e7dcc4; }
+        body.theme-eyecare .rl-ms-d, body.theme-eyecare .rl-st > i { background: #f3ead6; }
+        body.theme-eyecare .rl-nv:hover, body.theme-eyecare .rl-ms:hover, body.theme-eyecare .rl-st:not(:disabled):hover { background: #f7f0e0; }
+        @media print { .side-rail { display: none !important; } body.rail-on main#appMain { display: block !important; max-width: none !important; } }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5113,8 +5197,13 @@
 
     <!-- Main Content Container -->
     <main id="appMain" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div id="appContent"></div>
-        <div id="editStamp" class="edit-stamp hidden" aria-live="polite"></div>
+        <!-- v2.85.0: แผงด้านข้าง (จอกว้าง ≥ 1560px) — ซ่อน / แสดงได้ railToggle() -->
+        <aside id="railL" class="side-rail rail-l" data-noswipe aria-label="แผงวันนี้"></aside>
+        <div id="appCenter" class="app-center">
+            <div id="appContent"></div>
+            <div id="editStamp" class="edit-stamp hidden" aria-live="polite"></div>
+        </div>
+        <aside id="railR" class="side-rail rail-r" data-noswipe aria-label="แผงภาพรวม"></aside>
     </main>
 
     <!-- Footer -->
@@ -7309,6 +7398,7 @@
             try { if (typeof armTE !== 'undefined' && armTE.on && ((currentRoute || {}).page || '') !== 'arm_item') armTE = { id: '', on: false }; } catch (e) {} // v2.80.0: ออกจากหน้าเลขประจำอุปกรณ์ = ออกจากโหมดแก้ไขตาราง
             try { if (typeof armMv !== 'undefined' && armMv.on && ((currentRoute || {}).page || '') !== 'arm_item') armMv = { id: '', on: false, sns: new Set() }; } catch (e) {} // v2.72.0: ออกจากหน้าเลขประจำอุปกรณ์ = ออกจากโหมดย้ายเลข
             queueMicrotask(() => { try { if (typeof lnAckSync === 'function') lnAckSync(); } catch (e) {} });
+            queueMicrotask(() => { try { if (typeof railSync === 'function') railSync(); } catch (e) {} }); // v2.85.0: แผงด้านข้าง (จอกว้าง)
             setTimeout(() => { try { if (typeof tmHoldBindSync === 'function') tmHoldBindSync(); } catch (e) {} }, 0); // v2.61.0: เลื่อนจอลื่นขึ้น // v2.52.0: แจ้งเตือนการคืนรอรับทราบ (ผู้ดูแลระบบ)
             // v2.4: ต้องเข้าสู่ระบบก่อน / เจ้าหน้าที่เห็นเฉพาะเมนูของเจ้าหน้าที่
             if (typeof authRole === 'function') {
@@ -19120,7 +19210,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.84.0';
+        const APP_VERSION = '2.85.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -43457,6 +43547,143 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
         document.addEventListener('click', () => { if (hdrMoreOpen()) hdrMoreClose(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && hdrMoreOpen()) hdrMoreClose(); });
         window.addEventListener('resize', () => { if (hdrMoreOpen() && window.innerWidth >= 640) hdrMoreClose(); });
+    </script>
+    <script>
+        // =====================================================================
+        // v2.85.0: แผงด้านข้าง (จอกว้าง ≥ 1560px) — ใช้พื้นที่ว่างซ้าย / ขวาของเนื้อหา
+        //   ซ้าย "วันนี้" = นาฬิกา + วันที่ • เวรหนุมานวันนี้ / ประชุมเปลี่ยนเวร • ภารกิจวันนี้ / ถัดไป
+        //   ขวา "ภาพรวม" = ต้องดำเนินการ (ผู้ดูแลระบบ) • เบิกอยู่ (รถ / วิทยุ / คลังอาวุธ) • ไปยังหน้า
+        //   ย่อ / แสดงแต่ละแผงได้ (railToggle) — เป็นรูปแบบการแสดงของเครื่อง localStorage.hanuman_rails (ไม่ซิงค์)
+        //   ดูอย่างเดียว: ไม่มีปุ่มแก้ไข / บันทึกในแผง • สไตล์ใน <style id="v85Styles">
+        // =====================================================================
+        const RAIL_KEY = 'hanuman_rails', RAIL_MIN_W = 1560;
+        const RAIL_SEC = {
+            supply: ['supply', 'borrow', 'borrow_list', 'borrow_hist', 'loan_admin', 'armory', 'arm_item', 'arm_import', 'arm_check', 'sup_log'],
+            vehicles: ['vehicles', 'vcheck', 'vcheck_history'],
+            personnel: ['personnel_menu', 'personnel_list', 'personnel_chart', 'roster_menu', 'roster_status', 'roster_daily', 'roster_stats'],
+            missions: ['missions_list', 'mission_detail', 'mission_expenses'],
+            duty: ['duty_menu', 'duty_hanuman', 'duty_w5', 'report_tm', 'report_commander', 'present'],
+            routine: ['routine']
+        };
+        const RAIL_STAFF_NAV = [
+            { page: 'home', icon: 'fa-house', t: 'หน้าหลัก', go: "navigate('home')" },
+            { page: 'loan_menu', icon: 'fa-hand-holding-hand', t: 'เบิก / ยืม', go: "navigate('loan_menu')", also: ['loan_form'] },
+            { page: 'staff_who', icon: 'fa-magnifying-glass', t: 'ค้นหาการเบิก', go: "navigate('staff_who')" },
+            { page: 'staff_missions', icon: 'fa-crosshairs', t: 'ภารกิจทั้งหมด', go: "navigate('staff_missions')", also: ['staff_mission'] },
+            { page: 'personnel_list', icon: 'fa-users', t: 'ข้อมูลกำลังพล', go: "navigate('personnel_list', { filter: 'all', title: 'ข้อมูลกำลังพลทั้งหมด' })" },
+            { page: 'vcheck', icon: 'fa-car-on', t: 'ตรวจเช็คสภาพรถ', go: "navigate('vcheck')", also: ['vcheck_history'] }
+        ];
+        let railPrefs = (() => { try { const o = JSON.parse(localStorage.getItem(RAIL_KEY) || '{}'); return { l: !!o.l, r: !!o.r }; } catch (e) { return { l: false, r: false }; } })(); // true = ย่อ
+        let _railSig = { l: '', r: '' };
+        function railWide() { return window.innerWidth >= RAIL_MIN_W; }
+        function railToggle(side) {
+            railPrefs[side] = !railPrefs[side];
+            try { localStorage.setItem(RAIL_KEY, JSON.stringify(railPrefs)); } catch (e) {}
+            _railSig[side] = '';
+            railSync();
+        }
+        function railE(s) { return escHtml(String(s == null ? '' : s)); }
+        function railHeadHtml(side, icon, title) {
+            return `<div class="rl-head"><span class="rl-ttl"><i class="fa-solid ${icon}"></i>${title}</span>
+                <button type="button" class="rl-x" onclick="railToggle('${side}')" title="ย่อแผง${title}" aria-label="ย่อแผง${title}"><i class="fa-solid fa-angles-${side === 'l' ? 'left' : 'right'}"></i></button></div>`;
+        }
+        function railMiniHtml(side, icon, title, badge) {
+            return `<button type="button" class="rl-mini" onclick="railToggle('${side}')" title="แสดงแผง${title}" aria-label="แสดงแผง${title}">
+                <i class="fa-solid fa-angles-${side === 'l' ? 'right' : 'left'} rl-mini-a"></i><i class="fa-solid ${icon} rl-mini-ic"></i>${badge ? `<em>${badge}</em>` : ''}<span>${title}</span></button>`;
+        }
+        function railClockTxt() { const n = new Date(); return `${pad2(n.getHours())}:${pad2(n.getMinutes())}<small>:${pad2(n.getSeconds())}</small>`; }
+        function railDateTxt() {
+            const t = todayIso();
+            try { return `${dhWdFull(t)}ที่ ${formatThaiDateFullYear(t).replace(' พ.ศ.', '')}`; } catch (e) { return t; }
+        }
+        // ---------- ซ้าย: วันนี้ ----------
+        function railDutyHtml(role) {
+            if (typeof dhOn !== 'function') return '';
+            const t = todayIso(), on = dhOn(t);
+            const rows = ['High', 'Low', 'Rest'].filter(s => on[s].length).map(s => `<div class="rl-dh"><span class="dh-chip dh-c-${DH_META[s].k}">${DH_META[s].label}</span><b>ทีม ${railE(on[s].map(x => x.team).join(', '))}</b></div>`).join('');
+            let meet = '';
+            try {
+                const m = dhNextMeet(t);
+                if (m) meet = `<div class="rl-note"><i class="fa-solid fa-people-group"></i>ประชุมเปลี่ยนเวร ${m === t ? '<b>เย็นวันนี้</b>' : m === isoAddDays(t, 1) ? '<b>เย็นพรุ่งนี้</b>' : `<b>${railE(weekdayShort(m) + ' ' + fmtThaiDMY(m))}</b>`}</div>`;
+            } catch (e) {}
+            const go = role === 'admin' ? `onclick="navigate('duty_hanuman')" role="button" tabindex="0"` : '';
+            return `<section class="rl-card ${go ? 'rl-go' : ''}" ${go}><h4><i class="fa-solid fa-calendar-days"></i>เวรหนุมานวันนี้${go ? '<i class="fa-solid fa-chevron-right rl-chev"></i>' : ''}</h4>
+                ${rows || '<div class="rl-empty">ยังไม่มีตารางเวรวันนี้</div>'}${meet}</section>`;
+        }
+        function railMissionsHtml(role) {
+            const t = todayIso();
+            const L = (db.missions || []).filter(m => m && isIsoDate(m.date) && !(typeof missionIsCancelled === 'function' && missionIsCancelled(m)))
+                .map(m => ({ m, end: isIsoDate(m.endDate) && m.endDate > m.date ? m.endDate : m.date }))
+                .filter(x => x.end >= t).sort((a, b) => a.m.date.localeCompare(b.m.date) || String(a.m.name || '').localeCompare(String(b.m.name || '')));
+            const pg = role === 'staff' ? 'staff_mission' : 'mission_detail';
+            const rows = L.slice(0, 4).map(({ m, end }) => {
+                const now = m.date <= t, p = m.date.split('-');
+                let tm = ''; try { tm = missionEventTime(m) || ''; } catch (e) {}
+                const sub = now ? (end > t ? `วันนี้ • ถึง ${fmtThaiDMY(end)}` : 'วันนี้') : `${weekdayShort(m.date)} ${fmtThaiDMY(m.date)}`;
+                return `<button type="button" class="rl-ms ${now ? 'now' : ''}" onclick="navigate('${pg}', { id: '${railE(m.id)}' })">
+                    <span class="rl-ms-d"><b>${parseInt(p[2], 10)}</b><small>${THAI_MONTHS_SHORT[parseInt(p[1], 10) - 1]}</small></span>
+                    <span class="rl-ms-t"><b>${railE(m.name || '-')}</b><small>${railE(sub)}${tm ? ' • ' + railE(fmtTime(tm)) : ''}</small></span></button>`;
+            }).join('');
+            const all = role === 'staff' ? "navigate('staff_missions')" : "navigate('missions_list')";
+            return `<section class="rl-card"><h4><i class="fa-solid fa-crosshairs"></i>ภารกิจวันนี้ / ถัดไป${L.length > 4 ? `<span class="rl-cnt">${L.length}</span>` : ''}</h4>
+                ${rows || '<div class="rl-empty">ไม่มีภารกิจที่กำลังจะถึง</div>'}
+                <button type="button" class="rl-more" onclick="${all}">ดูภารกิจทั้งหมด<i class="fa-solid fa-arrow-right"></i></button></section>`;
+        }
+        function railLeftHtml(role) {
+            return `${railHeadHtml('l', 'fa-sun', 'วันนี้')}
+                <div class="rl-clock"><b id="railClock">${railClockTxt()}</b><small id="railDate">${railE(railDateTxt())}</small></div>
+                ${railDutyHtml(role)}${railMissionsHtml(role)}`;
+        }
+        // ---------- ขวา: ภาพรวม ----------
+        function railStatHtml(icon, label, val, sub, go, cls = '') {
+            return `<button type="button" class="rl-st ${cls}" ${go ? `onclick="${go}"` : 'disabled'}><i class="fa-solid ${icon}"></i><span class="rl-st-l">${label}${sub ? `<small>${sub}</small>` : ''}</span><b>${val}</b></button>`;
+        }
+        function railNtfN() { try { return typeof ntfItems === 'function' ? ntfItems().length : 0; } catch (e) { return 0; } }
+        function railRightHtml(role) {
+            const admin = role === 'admin';
+            let C = null; try { C = typeof lnCounts === 'function' ? lnCounts() : null; } catch (e) {}
+            let A = null; try { A = typeof armSum === 'function' ? armSum(armItemsAll()) : null; } catch (e) {}
+            const n = admin ? railNtfN() : 0;
+            const todo = admin ? `<section class="rl-card"><h4><i class="fa-solid fa-bell"></i>ต้องดำเนินการ</h4>
+                ${railStatHtml('fa-bell', 'การแจ้งเตือน', n, n ? 'แตะเพื่อดูรายการ' : 'ไม่มีรายการค้าง', 'event.stopPropagation(); ntfOpen()', n ? 'warn' : 'ok')}
+                ${C && C.wait ? railStatHtml('fa-hourglass-half', 'แจ้งคืนรอรับทราบ', C.wait, '', "navigate('borrow')", 'warn') : ''}</section>` : '';
+            const loanGo = admin ? "navigate('borrow')" : "navigate('loan_menu')";
+            const loans = C || A ? `<section class="rl-card"><h4><i class="fa-solid fa-hand-holding-hand"></i>เบิกอยู่</h4>
+                ${C ? railStatHtml('fa-car-side', 'รถยนต์', `${C.vOut}<small>/${C.vAll}</small>`, '', admin ? "navigate('vehicles')" : loanGo) : ''}
+                ${C ? railStatHtml('fa-walkie-talkie', 'วิทยุสื่อสาร', `${C.rOut}<small>/${C.rAll}</small>`, '', loanGo) : ''}
+                ${A && A.n ? railStatHtml('fa-gun', 'คลังอาวุธ', `${armNum(A.out)}<small>/${armNum(A.total)}</small>`, '', admin ? "navigate('armory')" : "navigate('staff_who')") : ''}</section>` : '';
+            const page = (currentRoute || {}).page || 'home';
+            let nav;
+            if (admin) {
+                const ids = typeof mnuVisible === 'function' ? mnuVisible('home') : [];
+                const act = (id) => (RAIL_SEC[id] || [id]).includes(page);
+                nav = [`<button type="button" class="rl-nv ${page === 'home' ? 'on' : ''}" onclick="navigate('home')"><i class="fa-solid fa-house"></i><span>หน้าแรก</span></button>`]
+                    .concat(ids.map(id => { const it = MNU_ITEMS[id]; if (!it) return ''; return `<button type="button" class="rl-nv ${act(id) ? 'on' : ''}" onclick="${railE(it.go)}"><i class="fa-solid ${it.icon}"></i><span>${railE(it.short || it.title)}</span></button>`; })).join('');
+            } else {
+                nav = RAIL_STAFF_NAV.map(x => `<button type="button" class="rl-nv ${x.page === page || (x.also || []).includes(page) ? 'on' : ''}" onclick="${railE(x.go)}"><i class="fa-solid ${x.icon}"></i><span>${x.t}</span></button>`).join('');
+            }
+            return `${railHeadHtml('r', 'fa-gauge-high', 'ภาพรวม')}${todo}${loans}
+                <section class="rl-card"><h4><i class="fa-solid fa-compass"></i>ไปยังหน้า</h4><div class="rl-nav">${nav}</div></section>`;
+        }
+        function railPut(el, side, html) { if (_railSig[side] !== html) { _railSig[side] = html; el.innerHTML = html; } }
+        function railSync() {
+            const L = document.getElementById('railL'), R = document.getElementById('railR'); if (!L || !R) return;
+            const role = typeof authRole === 'function' ? authRole() : null;
+            const on = !!role && railWide();
+            document.body.classList.toggle('rail-on', on);
+            document.body.classList.toggle('rail-l-min', on && railPrefs.l);
+            document.body.classList.toggle('rail-r-min', on && railPrefs.r);
+            if (!on) { if (_railSig.l || _railSig.r) { L.innerHTML = ''; R.innerHTML = ''; _railSig = { l: '', r: '' }; } return; }
+            try { railPut(L, 'l', railPrefs.l ? railMiniHtml('l', 'fa-sun', 'วันนี้') : railLeftHtml(role)); } catch (e) { console.warn('railL', e); }
+            try { const n = role === 'admin' ? railNtfN() : 0; railPut(R, 'r', railPrefs.r ? railMiniHtml('r', 'fa-gauge-high', 'ภาพรวม', n || '') : railRightHtml(role)); } catch (e) { console.warn('railR', e); }
+        }
+        setInterval(() => {
+            if (!document.body.classList.contains('rail-on') || railPrefs.l) return;
+            const c = document.getElementById('railClock'); if (c) c.innerHTML = railClockTxt();
+        }, 1000);
+        setInterval(() => { if (document.visibilityState === 'visible') try { railSync(); } catch (e) {} }, 15000); // ข้อมูลจากเครื่องอื่น / เปลี่ยนวัน
+        let _railRz = 0;
+        window.addEventListener('resize', () => { clearTimeout(_railRz); _railRz = setTimeout(() => { try { railSync(); } catch (e) {} }, 150); });
     </script>
     <script>
         // =====================================================================
