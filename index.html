@@ -19,9 +19,9 @@
          app-update-note = (ไม่บังคับ) ข้อความสรุปสิ่งที่แก้ไข แสดงในแจ้งเตือน — เว้นว่างได้ -->
     <meta name="app-update-required" content="1">
     <!-- v2.74.0: app-update-note-owner = ข้อความ "มีอะไรใหม่" ที่แสดงเฉพาะผู้ดูแลหลัก (คนอื่นเห็นเพียงว่ามีการอัปเดต) -->
-    <meta name="app-update-note" content="อัปเดต v2.83.1: ค้นหาการเบิก (เจ้าหน้าที่) — พิมพ์ชื่อเล่นแสดงรายการเบิกครบ รวมรายการคลังอาวุธที่บันทึกผู้เบิกเป็นชื่อ">
+    <meta name="app-update-note" content="อัปเดต v2.84.0: หัวแอปบนมือถือเป็นระเบียบ — ปุ่มขนาดเท่ากัน รวมโหมดหน้าจอ / ตั้งค่า / ออกจากระบบ ไว้ในปุ่มเมนู ☰ • หน้าแรกทันสมัยขึ้น: แถบวันที่วันนี้ ยอดกำลังพลตรงแนว และเมนูเป็นรายการในกล่องเดียว">
     <meta name="app-update-note-owner" content="">
-    <meta name="app-version" content="2.83.1">
+    <meta name="app-version" content="2.84.0">
     <!-- ===== ไอคอนแอป: หน้าจอโทรศัพท์ (iPhone/iPad/Android) + MacBook (Safari "เพิ่มไปยัง Dock" / Chrome ติดตั้งแอป) =====
          v2.16.0: ตรากองปราบปราม หนุมาน — ต่อท้าย ?v= เพื่อให้ทุกเครื่องโหลดไอคอนใหม่ ไม่ใช้ไอคอนเดิมที่แคชไว้ -->
     <link rel="icon" href="icons/favicon.ico?v=2.35.0" sizes="any">
@@ -4909,13 +4909,142 @@
         body.theme-dark .stf-t.pri { background: linear-gradient(135deg, #2a2312, #1c1708); border-color: #7a6331; }
         body.theme-dark .stf-m b { color: #f1f5f9; } body.theme-dark .stf-m small { color: #94a3b8; } body.theme-dark .stf-b { background: #1e293b; color: #e2e8f0; }
     </style>
+    <style id="v84Styles">
+        /* v2.84.0: หัวแอปบนมือถือเป็นระเบียบ + หน้าแรกทันสมัย / เป็นทางการ
+           มือถือ (< 640px) หัวแอป = [ตรา + HANUMAN] ......... [อัปเดต | รีเฟรช] [กระดิ่ง] [☰ เมนู] [หน้าหลัก] — ปุ่ม 38px เท่ากันทุกปุ่ม
+           โหมดจอ / ตั้งค่า / ผู้ใช้ + ออกจากระบบ อยู่ในเมนู #hdrMorePanel (hdrMoreToggle) */
+        .hdr-more { display: none; }
+        @media (min-width: 640px) { .app-head-actions > .hdr-more { display: none !important; } }
+        @media (max-width: 639px) {
+            .app-head-row { gap: 10px !important; }
+            .app-brand { gap: 10px; flex: 1 1 auto; }
+            .app-brand > * + * { margin-left: 0 !important; }
+            .app-brand h1 { font: 700 15px/1.15 'Prompt', sans-serif !important; letter-spacing: .14em !important; }
+            .app-brand p { font-size: 10.5px !important; letter-spacing: .04em; margin-top: 2px; color: #d9b86c !important; }
+            .app-head-actions { gap: 6px !important; }
+            .app-head-actions > .theme-seg, .app-head-actions > #hdrGearBtn, .app-head-actions > #authChip, .app-head-actions > .hdr-sep { display: none !important; }
+            .app-head-actions .hdr-more { display: inline-flex; }
+            .app-head-actions .hdr-btn:not(.hidden), .app-head-actions .hdr-more {
+                width: 38px !important; min-width: 38px; height: 38px; padding: 0 !important; border-radius: 11px !important; align-items: center; justify-content: center;
+                background: rgba(18, 34, 64, .92) !important; border: 1px solid rgba(255, 255, 255, .12) !important; color: #cbd5e1; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+            .app-head-actions .hdr-grp { height: 38px; border-radius: 11px; }
+            .app-head-actions .hdr-grp-btn { width: 37px; min-width: 37px; }
+            .app-head-actions .hdr-more.on { background: #1c335e !important; color: #f3d98b; border-color: rgba(197, 160, 89, .55) !important; }
+            .app-head-actions .hdr-home { color: #f3d98b !important; border-color: rgba(197, 160, 89, .55) !important; background: linear-gradient(135deg, #1a2c52, #0f1d3a) !important; }
+        }
+        @media (max-width: 360px) {
+            .app-brand p { display: none; }
+            .app-head-actions { gap: 4px !important; }
+            .app-head-actions .hdr-btn:not(.hidden), .app-head-actions .hdr-more, .app-head-actions .hdr-grp-btn { width: 34px !important; min-width: 34px; }
+        }
+        /* เมนูเพิ่มเติม */
+        .hdr-more-pnl { position: fixed; top: 66px; right: 10px; z-index: 60; width: min(300px, calc(100vw - 20px)); padding: 8px; border-radius: 18px; background: #fff;
+            border: 1px solid #e2e8f0; box-shadow: 0 24px 48px -16px rgba(10, 17, 40, .45), 0 2px 6px rgba(10, 17, 40, .08); animation: hmpIn .16s ease-out; font-family: 'Prompt', sans-serif; }
+        .hdr-more-pnl[hidden] { display: none; }
+        @keyframes hmpIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+        .hmp-user { display: flex; align-items: center; gap: 11px; padding: 10px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid #eef2f7; }
+        .hmp-av { width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #e6c25b; background: linear-gradient(135deg, #0a1128, #1c335e); border: 1px solid rgba(197, 160, 89, .35); }
+        .hmp-u { min-width: 0; display: flex; flex-direction: column; }
+        .hmp-u b { font: 600 14px/1.3 'Prompt', sans-serif; color: #0a1128; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hmp-u small { font: 500 11.5px/1.3 'Prompt', sans-serif; color: #a3803b; }
+        .hmp-sec { padding: 8px 10px 6px; font: 600 11px/1 'Prompt', sans-serif; color: #94a3b8; letter-spacing: .04em; }
+        .hmp-theme { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 0 4px 6px; border-radius: 12px; background: #f1f5f9; }
+        .hmp-theme button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 9px; font: 500 11.5px/1.2 'Prompt', sans-serif; color: #475569; }
+        .hmp-theme button i { font-size: 14px; color: #94a3b8; }
+        .hmp-theme button.on { background: #0a1128; color: #f3d98b; box-shadow: 0 4px 10px -4px rgba(10, 17, 40, .6); }
+        .hmp-theme button.on i { color: #e6c25b; }
+        .hmp-list { display: flex; flex-direction: column; border-top: 1px solid #eef2f7; padding-top: 4px; }
+        .hmp-it { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border-radius: 11px; text-align: left; font: 500 14px/1.2 'Prompt', sans-serif; color: #0a1128; }
+        .hmp-it > i:first-child { width: 30px; height: 30px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #a3803b; background: rgba(197, 160, 89, .13); }
+        .hmp-it span { flex: 1; }
+        .hmp-it .hmp-chev { font-size: 11px; color: #cbd5e1; }
+        .hmp-it:hover, .hmp-it:active { background: #f8fafc; }
+        .hmp-it.is-out { color: #b91c1c; } .hmp-it.is-out > i:first-child { color: #dc2626; background: #fee2e2; }
+        .hmp-ver { padding: 8px 10px 4px; margin-top: 4px; border-top: 1px solid #eef2f7; font: 500 10.5px/1.3 'Prompt', sans-serif; color: #94a3b8; letter-spacing: .04em; text-align: center; }
+        body.theme-dark .hdr-more-pnl { background: #0f172a; border-color: #334155; }
+        body.theme-dark .hmp-user, body.theme-dark .hmp-list, body.theme-dark .hmp-ver { border-color: #1e293b; }
+        body.theme-dark .hmp-u b, body.theme-dark .hmp-it { color: #e2e8f0; }
+        body.theme-dark .hmp-theme { background: #1e293b; } body.theme-dark .hmp-theme button { color: #cbd5e1; }
+        body.theme-dark .hmp-it:hover, body.theme-dark .hmp-it:active { background: #1e293b; }
+        body.theme-dark .hmp-it.is-out { color: #fca5a5; } body.theme-dark .hmp-it.is-out > i:first-child { background: #450a0a; color: #fca5a5; }
+        body.theme-eyecare .hdr-more-pnl { background: #fffdf8; border-color: #e7dcc4; } body.theme-eyecare .hmp-theme { background: #f3ead6; }
+
+        /* ---------- หน้าแรก ---------- */
+        .home-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .home-date { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+        .home-date > i { width: 36px; height: 36px; flex: none; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #a3803b; background: rgba(197, 160, 89, .13); border: 1px solid rgba(197, 160, 89, .28); }
+        .home-date > span { display: flex; flex-direction: column; min-width: 0; }
+        .home-date small { font: 500 10.5px/1.2 'Prompt', sans-serif; color: #94a3b8; letter-spacing: .04em; }
+        .home-date b { font: 600 13.5px/1.3 'Prompt', sans-serif; color: #0a1128; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .home-bar .mnu-edit-btn { flex: none; }
+        body.theme-dark .home-date b { color: #e2e8f0; }
+        /* หัวส่วน: ไอคอนกรมท่า-ทอง ชุดเดียวกับไอคอนเมนู */
+        .mnu-sec-ic { width: 32px; height: 32px; border-radius: 10px; color: #e6c25b; background: linear-gradient(135deg, #0a1128, #1c335e); border: 1px solid rgba(197, 160, 89, .35); box-shadow: 0 4px 10px -6px rgba(10, 17, 40, .6); }
+        .mnu-sec-title { font-size: 16px; letter-spacing: -.003em; }
+        .mnu-sec-actions .mnu-btn { height: 34px; padding: 0 13px; font-size: 12.5px; border-radius: 10px; }
+        /* เช็คยอดกำลังพล: ช่องตัวเลขตรงแนว */
+        .hr-l-s { display: none; }
+        .hr-st-l { white-space: nowrap; }
+        @media (max-width: 767px) {
+            .hr-card { padding: 14px !important; border-radius: 20px; }
+            .hr-card > .relative { gap: 10px !important; }
+            .hr-stats { display: grid !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 10px 2px !important; }
+            .hr-st { padding: 0 2px !important; min-width: 0; }
+            .hr-st + .hr-st { border-left: 1px solid rgba(255, 255, 255, .09); border-radius: 0; }
+            .hr-st-l { height: 16px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+            .hr-st-v { font-size: 22px !important; line-height: 1.25; margin-top: 2px; }
+            .hr-teams { gap: 8px !important; }
+            .hr-team { padding: 9px 10px !important; border-radius: 12px; }
+        }
+        @media (max-width: 639px) {
+            .hr-l-l { display: none; } .hr-l-s { display: inline; }
+            /* เมนูย่อยเช็คยอด = รายการในกล่องเดียว (เหมือนเมนูหลัก) */
+            .hr-subs { gap: 0 !important; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px -14px rgba(10, 17, 40, .45); }
+            .hr-subs > .hr-sub { border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid #eef2f7 !important; box-shadow: none !important; background: transparent !important; transform: none !important; padding: 11px 12px 11px 14px !important; min-height: 62px; }
+            .hr-subs > .hr-sub:last-child { border-bottom: 0 !important; }
+            .hr-subs > .hr-sub:active { background: #f8fafc !important; }
+            .hr-subs .fa-chevron-right { color: #94a3b8 !important; font-size: 12px; }
+            body.theme-dark .hr-subs { background: #0f172a; border-color: #334155; } body.theme-dark .hr-subs > .hr-sub { border-bottom-color: #1e293b !important; }
+            body.theme-eyecare .hr-subs { background: #fbf6ea; border-color: #e7dcc4; }
+
+            .home-hero { margin-bottom: 14px !important; }
+            .home-kicker { font-size: 10.5px !important; padding: 3px 12px !important; letter-spacing: .18em !important; }
+            .home-hero-title { font-size: 19px !important; margin-top: 10px !important; line-height: 1.35 !important; }
+            .home-hero .gold-divider { margin-top: 10px; }
+            .home-search-box { border-width: 1.5px !important; border-radius: 14px !important; padding: 5px !important; box-shadow: 0 8px 20px -14px rgba(10, 17, 40, .45) !important; }
+            .home-search-box > div:first-child { width: 36px !important; height: 36px !important; border-radius: 10px !important; }
+            .home-search-box input { font-size: 14px !important; }
+            .home-bar { margin-bottom: 22px !important; }
+            .home-bar .mnu-edit-btn { height: 34px; padding: 0 12px; font-size: 12.5px; border-radius: 10px; }
+            .mnu-sec { margin-bottom: 24px; }
+            .mnu-sec-head { margin-bottom: 10px; }
+
+            /* เมนูลัด = รายการในกล่องเดียว */
+            .mnu-sc-grid { grid-template-columns: 1fr !important; gap: 0 !important; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 6px 18px -14px rgba(10, 17, 40, .45); }
+            .mnu-sc-grid > .mnu-sc { flex-direction: row !important; align-items: center !important; gap: 12px !important; padding: 11px 36px 11px 14px !important; min-height: 62px !important; border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid #eef2f7 !important; box-shadow: none !important; background: transparent !important; transform: none !important; }
+            .mnu-sc-grid > .mnu-sc:last-child { border-bottom: 0 !important; }
+            .mnu-sc-grid > .mnu-sc:active { background: #f8fafc !important; }
+            .mnu-sc-grid > .mnu-sc::after { content: '\f054'; font: 900 12px/1 'Font Awesome 6 Free'; color: #94a3b8; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); }
+            body.mnu-editing .mnu-sc-grid > .mnu-sc::after { display: none; }
+            .mnu-sc-grid .mnu-sc-ic { width: 40px !important; height: 40px !important; font-size: 16px !important; border-radius: 12px !important; }
+            .mnu-sc-grid .mnu-sc-txt b { white-space: nowrap !important; font-size: 14.5px !important; }
+            .mnu-sc-grid .mnu-sc-txt small { -webkit-line-clamp: 1; font-size: 12px !important; }
+            .mnu-sc-grid .mnu-sc-x { top: 50%; transform: translateY(-50%); }
+            .mnu-sc-grid > .mnu-sc-add { border-radius: 0; border: 0; border-top: 1px dashed #d6dde8; min-height: 52px; flex-direction: row; }
+            body.theme-dark .mnu-sc-grid { background: #0f172a; border-color: #334155; } body.theme-dark .mnu-sc-grid > .mnu-sc { border-bottom-color: #1e293b !important; }
+            body.theme-eyecare .mnu-sc-grid { background: #fbf6ea; border-color: #e7dcc4; }
+            /* เมนูหลัก: ลูกศรเป็น › ชุดเดียวกันทุกรายการ */
+            .mnu-grid .mnu-foot-r > .fa-arrow-right::before { content: '\f054'; }
+            .mnu-grid .mnu-foot-r > .fa-arrow-right { color: #94a3b8; }
+        }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
     <!-- Top Luxury Header -->
     <header class="luxury-header text-white border-b-2 border-gold-500 sticky top-0 z-40">
         <div class="app-head-row max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
-            <div class="flex items-center space-x-3 sm:space-x-4 cursor-pointer min-w-0" onclick="navigate('home')">
+            <div class="app-brand flex items-center space-x-3 sm:space-x-4 cursor-pointer min-w-0" onclick="navigate('home')">
                 <img src="icons/logo-160.png?v=2.35.0" alt="ตรากองปราบปราม หนุมาน" class="app-logo brand-logo shrink-0">
                 <div class="truncate">
                     <h1 class="text-[15px] sm:text-xl font-bold tracking-wider text-white truncate"><span class="sm:hidden">HANUMAN</span><span class="hidden sm:inline">HANUMAN TACTICAL COMMAND</span></h1>
@@ -4960,6 +5089,10 @@
                     <i id="authChipIcon" class="fa-solid fa-user-shield text-gold-400"></i>
                     <span id="authChipLabel" class="hdr-lbl font-semibold"></span>
                     <i class="fa-solid fa-right-from-bracket hdr-out"></i>
+                </button>
+                <!-- v2.84.0: มือถือ (< 640px) รวม โหมดจอ / ตั้งค่า / ผู้ใช้ + ออกจากระบบ ไว้ในเมนูเดียว (hdrMoreToggle) -->
+                <button type="button" id="hdrMoreBtn" onclick="hdrMoreToggle(event)" class="hdr-btn hdr-more" title="เมนูเพิ่มเติม" aria-label="เมนูเพิ่มเติม" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa-solid fa-bars"></i>
                 </button>
                 <button type="button" id="hdrHomeBtn" onclick="navigate('home')" class="hdr-btn hdr-home px-3 sm:px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-500/50 font-semibold text-xs sm:text-sm transition" title="หน้าหลัก" aria-label="หน้าหลัก">
                     <i class="fa-solid fa-house"></i><span class="hdr-lbl">หน้าหลัก</span>
@@ -7452,14 +7585,14 @@
             const secs = typeof mnuHomeSectionsHtml === 'function' ? mnuHomeSectionsHtml() : '';
             container.innerHTML = `
                 <div class="home-hero text-center max-w-2xl mx-auto mb-5 sm:mb-7">
-                    <span class="px-3.5 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-semibold tracking-widest uppercase border border-gold-500/30 shadow-sm">Command Center</span>
+                    <span class="home-kicker px-3.5 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-semibold tracking-widest uppercase border border-gold-500/30 shadow-sm">Command Center</span>
                     <h2 class="home-hero-title text-navy-900 mt-3">ศูนย์บริหารจัดการข้อมูลหน่วยปฏิบัติการหนุมาน</h2>
                     <div class="gold-divider"><span></span></div>
                 </div>
 
                 <!-- ช่องค้นหาข้อมูลครอบคลุมทุกหัวข้อ (Global Search) -->
-                <div class="max-w-3xl mx-auto mb-3 relative z-30">
-                    <div class="glass-card rounded-2xl p-2 sm:p-2.5 border-2 border-gold-500/50 shadow-lg flex items-center gap-2">
+                <div class="home-search max-w-3xl mx-auto mb-3 relative z-30">
+                    <div class="home-search-box glass-card rounded-2xl p-2 sm:p-2.5 border-2 border-gold-500/50 shadow-lg flex items-center gap-2">
                         <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </div>
@@ -7474,7 +7607,9 @@
                     </div>
                     <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gold-500/40 overflow-hidden z-40"></div>
                 </div>
-                <div class="max-w-3xl mx-auto mb-6 sm:mb-8 flex justify-end">
+                <!-- v2.84.0: แถบวันที่วันนี้ + ปุ่มจัดการ (เดิมปุ่มจัดการลอยอยู่แถวเดียว) -->
+                <div class="home-bar max-w-3xl mx-auto mb-6 sm:mb-8">
+                    ${typeof homeDateChipHtml === 'function' ? homeDateChipHtml() : ''}
                     ${typeof mnuEditBtnHtml === 'function' ? mnuEditBtnHtml('home') : ''}
                 </div>
 
@@ -18985,7 +19120,7 @@ ${st.leader2Name}
         // v2.0 — ส่วนขยาย: เวอร์ชัน / ขนาดการแสดงผล / ไฟล์แนบภารกิจ / วิเคราะห์เอกสาร (AI + ในเครื่อง)
         //        / Google Calendar หลายบัญชี + Google Drive / ปฏิทินภารกิจ / ภารกิจที่กำลังจะถึง
         // =====================================================================
-        const APP_VERSION = '2.83.1';
+        const APP_VERSION = '2.84.0';
         const CDN = {
             anthropic: 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.6.0/+esm',
             pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.4.299/build/pdf.min.mjs',
@@ -23639,28 +23774,30 @@ ${st.leader2Name}
             const R = rsDutyReady(T, today);
             const roll = rsRollLive(today);
             const rt = roll ? rsRollTotals(roll) : null;
+            // v2.84.0: ป้ายยาว / สั้น (มือถือแสดงป้ายสั้นบรรทัดเดียว ตัวเลขตรงแนวกันทุกช่อง)
+            const lbl = (l) => { const [a, b] = String(l).split('|'); return b ? `<span class="hr-l-l">${a}</span><span class="hr-l-s">${b}</span>` : a; };
             const stat = (l, v, c, act = '') => act
-                ? `<button type="button" onclick="event.stopPropagation(); ${act}" class="text-center px-2 rounded-xl hover:bg-white/10" title="แตะเพื่อดูว่าเหลือใครบ้าง"><div class="text-[11px] text-gray-300">${l} <i class="fa-solid fa-list-ul text-[9px]"></i></div><div class="text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></button>`
-                : `<div class="text-center px-2"><div class="text-[11px] text-gray-300">${l}</div><div class="text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></div>`;
-            const sub = (page, icon, title, desc) => `<button type="button" onclick="event.stopPropagation(); navigate('${page}')" class="nav-btn-card glass-card rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3 w-full">
+                ? `<button type="button" onclick="event.stopPropagation(); ${act}" class="hr-st is-act text-center px-2 rounded-xl hover:bg-white/10" title="แตะเพื่อดูว่าเหลือใครบ้าง"><div class="hr-st-l text-[11px] text-gray-300">${lbl(l)} <i class="fa-solid fa-list-ul text-[9px]"></i></div><div class="hr-st-v text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></button>`
+                : `<div class="hr-st text-center px-2"><div class="hr-st-l text-[11px] text-gray-300">${lbl(l)}</div><div class="hr-st-v text-xl sm:text-2xl font-bold" style="color:${c}">${v}</div></div>`;
+            const sub = (page, icon, title, desc) => `<button type="button" onclick="event.stopPropagation(); navigate('${page}')" class="hr-sub nav-btn-card glass-card rounded-2xl p-3 sm:p-4 text-left flex items-center gap-3 w-full">
                     <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0"><i class="fa-solid ${icon}"></i></div>
                     <div class="min-w-0 flex-grow"><div class="text-sm sm:text-base font-bold text-navy-900">${title}</div><div class="text-[11px] sm:text-xs text-gray-500 font-body">${desc}</div></div>
                     <i class="fa-solid fa-chevron-right text-gold-500 shrink-0"></i></button>`;
             return `<div>
                 ${mnuSecHeadHtml('fa-users-between-lines', 'เช็คยอดกำลังพล', `ข้อมูล ณ ${escHtml(formatThaiDateFullYear(today))}`, `<button type="button" onclick="navigate('roster_menu')" class="mnu-btn mnu-btn-ghost">เมนูเช็คยอด<i class="fa-solid fa-chevron-right"></i></button>`)}
-                <div onclick="navigate('roster_status')" class="vc-hero cursor-pointer mb-3">
+                <div onclick="navigate('roster_status')" class="hr-card vc-hero cursor-pointer mb-3">
                     <div class="relative z-10 flex flex-col md:flex-row md:items-center gap-4">
-                        <div class="flex items-center justify-around md:justify-start md:gap-6 bg-white/5 rounded-2xl py-2 px-2 border border-white/10">
-                            ${stat('ยอดทั้งหมด', T.total, '#ffffff')}${stat('ติดภารกิจ', T.duty, '#a5b4fc')}${stat('ลา', T.leave, '#fda4af')}${stat('คงเหลือ', T.remain, '#6ee7b7', `rsRemainOpen('${today}', 'all')`)}${R.rows.length ? stat('เวร H+L เหลือ', `${R.remain}<span class="text-xs text-gray-300">/${R.total}</span>`, '#f3d98b', `rsRemainOpen('${today}', 'hl')`) : ''}
+                        <div class="hr-stats flex items-center justify-around md:justify-start md:gap-6 bg-white/5 rounded-2xl py-2 px-2 border border-white/10">
+                            ${stat('ยอดทั้งหมด|ทั้งหมด', T.total, '#ffffff')}${stat('ติดภารกิจ|ภารกิจ', T.duty, '#a5b4fc')}${stat('ลา', T.leave, '#fda4af')}${stat('คงเหลือ', T.remain, '#6ee7b7', `rsRemainOpen('${today}', 'all')`)}${R.rows.length ? stat('เวร H+L เหลือ|H+L', `${R.remain}<span class="text-xs text-gray-300">/${R.total}</span>`, '#f3d98b', `rsRemainOpen('${today}', 'hl')`) : ''}
                         </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-grow">
-                            ${T.teams.map(t => `<div onclick="event.stopPropagation(); rsOpenTeam('${t.key}', todayIso())" class="rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-2 text-center">
+                        <div class="hr-teams grid grid-cols-2 sm:grid-cols-4 gap-2 flex-grow">
+                            ${T.teams.map(t => `<div onclick="event.stopPropagation(); rsOpenTeam('${t.key}', todayIso())" class="hr-team rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 px-3 py-2 text-center">
                                 <div class="text-xs font-bold text-gold-300">${escHtml(t.label)}${(() => { const s = (dhRecsOn(today).find(d => d.team === t.key) || {}).status; return s ? ` <span class="dh-mini dh-c-${DH_META[s].k}">${s}</span>` : ''; })()}</div>
                                 <div class="text-[11px] text-gray-300">เหลือ <b class="text-white text-sm">${t.remain}</b>/${t.total}${t.duty.length || t.leave.length ? ` • ภารกิจ ${t.duty.length} ลา ${t.leave.length}` : ''}</div></div>`).join('')}
                         </div>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="hr-subs grid grid-cols-1 sm:grid-cols-3 gap-3">
                     ${sub('roster_status', 'fa-users-rectangle', 'เช็คยอดสถานะกำลังพล', 'ใครติดภารกิจ / ลา ตั้งแต่–ถึง')}
                     ${sub('roster_daily', 'fa-list-check', 'เช็คยอดสถานะประจำวัน', rt ? `บันทึกแล้ว • มา ${rt.present}/${rt.total} นาย` : 'วันนี้ยังไม่ได้เช็คยอด')}
                     ${sub('roster_stats', 'fa-chart-column', 'สถิติการลา', 'รายเดือน / รายปี / ปีงบประมาณ')}
@@ -43263,6 +43400,63 @@ tr:nth-child(even) td{background:#f8fafc}.o{color:#b45309;font-weight:700}.l{col
             armTEDirty(); armTEPaint();
             setTimeout(() => { const tw = document.querySelector('#armTETbl .armte-tw'); if (tw) tw.scrollTop = where === 'top' ? 0 : tw.scrollHeight; }, 30);
         }
+    </script>
+    <script>
+        // =====================================================================
+        // v2.84.0: หัวแอปบนมือถือเป็นระเบียบ — เมนูเพิ่มเติม (โหมดจอ / ตั้งค่า / ผู้ใช้ / ออกจากระบบ)
+        //          + แถบวันที่บนหน้าแรก • สไตล์ใน <style id="v84Styles">
+        // =====================================================================
+        const HDR_THEMES = [
+            { k: 'light', ic: 'fa-sun', t: 'สว่าง' },
+            { k: 'dark', ic: 'fa-moon', t: 'มืด' },
+            { k: 'eyecare', ic: 'fa-eye', t: 'ถนอมสายตา' }
+        ];
+        function homeDateChipHtml() {
+            const d = new Date(), days = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+            return `<span class="home-date"><i class="fa-regular fa-calendar"></i><span><small>วันนี้</small><b>วัน${days[d.getDay()]}ที่ ${escHtml(formatThaiDateFullYear(todayIso()).replace(' พ.ศ.', ''))}</b></span></span>`;
+        }
+        function hdrMoreOpen() { const p = document.getElementById('hdrMorePanel'); return !!(p && !p.hidden); }
+        function hdrMoreToggle(e) { if (e) e.stopPropagation(); hdrMoreOpen() ? hdrMoreClose() : hdrMoreShow(); }
+        function hdrMoreClose() {
+            const p = document.getElementById('hdrMorePanel'); if (p) p.hidden = true;
+            const b = document.getElementById('hdrMoreBtn'); if (b) { b.setAttribute('aria-expanded', 'false'); b.classList.remove('on'); }
+        }
+        function hdrMoreShow() {
+            if (typeof ntfClose === 'function') try { ntfClose(); } catch (e) {}
+            let p = document.getElementById('hdrMorePanel');
+            if (!p) {
+                p = document.createElement('div');
+                p.id = 'hdrMorePanel'; p.className = 'hdr-more-pnl'; p.setAttribute('role', 'menu'); p.setAttribute('aria-label', 'เมนูเพิ่มเติม');
+                p.onclick = (e) => e.stopPropagation();
+                document.body.appendChild(p);
+            }
+            hdrMoreRender();
+            p.hidden = false;
+            const b = document.getElementById('hdrMoreBtn'); if (b) { b.setAttribute('aria-expanded', 'true'); b.classList.add('on'); }
+        }
+        function hdrMoreRender() {
+            const p = document.getElementById('hdrMorePanel'); if (!p) return;
+            const role = typeof authRole === 'function' ? authRole() : null;
+            const lblEl = document.getElementById('authChipLabel');
+            const roleTxt = (lblEl && lblEl.textContent) || (role ? AUTH_LABEL[role] : '');
+            const name = typeof editEditorName === 'function' ? editEditorName() : '';
+            const cur = lsGet('hanuman_theme', 'light') || 'light';
+            const it = (fn, ic, t, cls = '') => `<button type="button" role="menuitem" class="hmp-it ${cls}" onclick="hdrMoreClose(); ${fn}"><i class="fa-solid ${ic}"></i><span>${t}</span><i class="fa-solid fa-chevron-right hmp-chev"></i></button>`;
+            p.innerHTML = `
+                ${role ? `<div class="hmp-user"><span class="hmp-av"><i class="fa-solid ${role === 'staff' ? 'fa-user-gear' : 'fa-user-shield'}"></i></span>
+                    <span class="hmp-u"><b>${escHtml(name || 'ยังไม่ระบุชื่อผู้ใช้')}</b><small>${escHtml(roleTxt)}</small></span></div>` : ''}
+                <div class="hmp-sec">โหมดหน้าจอ</div>
+                <div class="hmp-theme" role="group" aria-label="โหมดหน้าจอ">${HDR_THEMES.map(x => `<button type="button" class="${x.k === cur ? 'on' : ''}" aria-pressed="${x.k === cur}" onclick="setAppTheme('${x.k}'); hdrMoreRender()"><i class="fa-solid ${x.ic}"></i><span>${x.t}</span></button>`).join('')}</div>
+                <div class="hmp-list">
+                    ${it("navigate('home')", 'fa-house', 'หน้าหลัก')}
+                    ${role === 'admin' ? it('openSettingsModal()', 'fa-gear', 'ตั้งค่าระบบ') : ''}
+                    ${role ? it('authLogoutAsk()', 'fa-right-from-bracket', 'ออกจากระบบ', 'is-out') : ''}
+                </div>
+                <div class="hmp-ver">HANUMAN TACTICAL COMMAND • v${APP_VERSION}</div>`;
+        }
+        document.addEventListener('click', () => { if (hdrMoreOpen()) hdrMoreClose(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && hdrMoreOpen()) hdrMoreClose(); });
+        window.addEventListener('resize', () => { if (hdrMoreOpen() && window.innerWidth >= 640) hdrMoreClose(); });
     </script>
     <script>
         // =====================================================================
